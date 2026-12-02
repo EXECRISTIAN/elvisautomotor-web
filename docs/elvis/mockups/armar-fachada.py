@@ -8,6 +8,7 @@
 #    1,9 altos de panel por debajo del borde superior y a 3,1 altos de distancia, inclinada ~10° hacia arriba.
 #    Por eso de cada letra se ve un canto finito abajo y a la derecha.
 # Luz: el sol está detrás del edificio; el frente está a la sombra (luz de cielo, fría y pareja).
+# El destello del sol en la lente se saca de la foto antes de armar (destello.py).
 import os
 import sys
 import numpy as np
@@ -15,9 +16,10 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import neon  # noqa: E402
+from destello import quitar_destello  # noqa: E402
 
 foto, capas, salida = sys.argv[1:4]
-photo = Image.open(foto).convert('RGB')
+photo = quitar_destello(Image.open(foto).convert('RGB'))
 NW, NH = photo.size
 SS = 4  # sobremuestreo del lienzo antes de bajar a la resolución de la foto
 
@@ -145,12 +147,6 @@ inside = np.asarray(pmask) > 0
 base = np.median(lmap[inside], axis=0)
 factor = np.clip(lmap / base, .8, 1.35)
 
-# Reflejo del sol en la lente (franjas de colores): está en la cámara, así que pasa por encima de las letras.
-fl = Image.new('L', (NW, NH), 0); ImageDraw.Draw(fl).ellipse((235, 133, 355, 237), fill=255)
-flare_zone = np.asarray(fl.filter(ImageFilter.GaussianBlur(14))).astype(np.float32)[..., None] / 255
-fine = np.asarray(photo.filter(ImageFilter.GaussianBlur(.7))).astype(np.float32) / 255
-flare = np.clip(fine - lmap, 0, None) * flare_zone
-
 # Los agujeros por donde se ve el cielo no se oscurecen con la sombra ni se tiñen con el neón.
 lum = lambda a: a @ np.array([.3, .59, .11], np.float32)
 sky_holes = np.clip((lum(bg) - lum(lmap) - .06) / .10, 0, 1)
@@ -164,7 +160,6 @@ spill = gblur(Nl, 2.2) * .6 + gblur(Nl, 6) * .4
 out = out * (1 + 2.6 * spill[..., None] * np.array([1, .70, .26]) * solid)
 Lp = Lp * factor ** .85
 Lp = Lp * .93 + .07 * lmap * La[..., None]          # velo de la lente / aire
-Lp = Lp + .9 * flare * La[..., None]
 out = Lp + out * (1 - La[..., None])
 # Tubo encendido: centro casi blanco (la cámara lo satura) y bordes amarillos; tapas de silicona lechosa
 # (a la sombra, con un poco de la luz del tubo que se filtra).
@@ -175,7 +170,6 @@ out = out * (1 - Na[..., None]) + tube * lit_a + np.array([172, 168, 150]) / 255
 # Resplandor (en la lente): cerca, amarillo; más lejos, ámbar.
 glow = gblur(Nl, 1.2)[..., None] * np.array([1, .88, .42]) * 1.1 + gblur(Nl, 4)[..., None] * np.array([1, .58, .15]) * 1.5
 out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(glow, 0, 1))
-out = out + flare * .35 * Na[..., None]
 
 # Grano y compresión iguales a los de la foto.
 rng = np.random.default_rng(7)
