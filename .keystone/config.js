@@ -4167,6 +4167,7 @@ var TOTEM_DEFAULTS = {
   idleSeconds: 45,
   ticketType: "alphanumeric",
   ticketFormat: "reason-letter",
+  ticketSeparator: "auto",
   ticketDigits: 3,
   allowDni: true,
   allowPhone: true,
@@ -4201,32 +4202,137 @@ function cleanCellphone(value) {
   return digits.length === 10 ? digits : "";
 }
 var TOTEM_TICKET_TYPES = [
-  { value: "number", label: "Solo n\xFAmero", hint: "Ej.: 007. Una sola fila para todos los motivos." },
-  { value: "alphanumeric", label: "Letra y n\xFAmero", hint: "Como en los bancos. No se ve cu\xE1nta gente vino en el d\xEDa." }
+  { value: "number", label: "Solo n\xFAmero", hint: "Ej.: 007. F\xE1cil de leer y de llamar en voz alta." },
+  { value: "alphanumeric", label: "Letra y n\xFAmero", hint: "Como en los bancos. Puede indicar el motivo o ser imposible de adivinar." }
 ];
 var TOTEM_TICKET_FORMATS = [
-  { value: "reason-letter", label: "Letra seg\xFAn el motivo + n\xFAmero", hint: "Ej.: A007 = Comprar un 0 km, turno 7. Cada letra lleva su propio orden." },
-  { value: "random", label: "C\xF3digo aleatorio", hint: "Ej.: KXP-47. El m\xE1s seguro: no sigue ning\xFAn orden y no se puede adivinar." }
+  { value: "sequential", type: "number", label: "Correlativo", hint: "001, 002, 003\u2026 Una sola fila para todos los motivos.", usesDigits: true, secure: false },
+  { value: "random-number", type: "number", label: "N\xFAmero aleatorio", hint: "Ej.: 4827. No sigue un orden y no se puede adivinar el siguiente.", usesDigits: true, secure: true },
+  { value: "reason-letter", type: "alphanumeric", label: "Letra seg\xFAn el motivo", hint: "A001, A002\u2026 B001. Cada letra lleva su propio orden.", usesDigits: true, usesLetters: "one", secure: false },
+  { value: "reason-two-letters", type: "alphanumeric", label: "Dos letras seg\xFAn el motivo", hint: "PC001 = Plan canje. El vendedor reconoce el motivo de un vistazo.", usesDigits: true, usesLetters: "two", secure: false },
+  { value: "rotating-letter", type: "alphanumeric", label: "Letra rotativa", hint: "A001\u2026A999, despu\xE9s B001\u2026 Una sola fila; la letra avanza al llenarse el n\xFAmero.", usesDigits: true, secure: false },
+  { value: "reason-letter-random", type: "alphanumeric", label: "Letra del motivo + n\xFAmero aleatorio", hint: "Ej.: A-583. Indica el motivo pero no cu\xE1nta gente vino.", usesDigits: true, usesLetters: "one", secure: true },
+  { value: "random", type: "alphanumeric", label: "C\xF3digo aleatorio", hint: "Ej.: KXP-47 (3 letras y 2 n\xFAmeros). El m\xE1s dif\xEDcil de adivinar.", usesDigits: false, secure: true },
+  { value: "random-mixed", type: "alphanumeric", label: "C\xF3digo aleatorio corto", hint: "Ej.: K7P4. Letras y n\xFAmeros mezclados, 4 caracteres.", usesDigits: false, secure: true }
 ];
+var TOTEM_TICKET_SEPARATORS = [
+  { value: "auto", label: "Autom\xE1tico" },
+  { value: "none", label: "Sin separador" },
+  { value: "dash", label: "Guion" },
+  { value: "space", label: "Espacio" }
+];
+var TOTEM_DEFAULT_PREFIXES = {
+  "buy-new": "NK",
+  "buy-used": "US",
+  "sell-used": "VT",
+  "plan-canje": "PC",
+  "trade-new": "EN",
+  financing: "FN",
+  pickup: "RT",
+  appointment: "CT",
+  paperwork: "GS",
+  other: "OT"
+};
 var TOTEM_TICKET_ALPHABET = "ABCDEFGHJKLMNPRSTUVWXYZ";
+var SAFE_DIGITS = "23456789";
 function cleanTicketDigits(value) {
   const n = Math.round(Number(value));
   return Number.isFinite(n) ? Math.min(4, Math.max(2, n)) : TOTEM_DEFAULTS.ticketDigits;
 }
-function ticketLetters(saved) {
+function cleanTicketType(value) {
+  return value === "number" ? "number" : "alphanumeric";
+}
+function cleanTicketFormat(type, value) {
+  const found = TOTEM_TICKET_FORMATS.find((f) => f.value === value && f.type === type);
+  return found ? found.value : type === "number" ? "sequential" : "reason-letter";
+}
+function cleanTicketSeparator(value) {
+  return TOTEM_TICKET_SEPARATORS.some((s) => s.value === value) ? value : "auto";
+}
+function cleanLetterMap(saved, size, fallback) {
   const map = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  const pattern = size === 1 ? /^[A-Z]$/ : /^[A-Z]{2}$/;
   return Object.fromEntries(TOTEM_REASONS.map((r) => {
-    const letter = String(map[r.key] ?? "").trim().toUpperCase();
-    return [r.key, /^[A-Z]$/.test(letter) ? letter : r.letter];
+    const value = String(map[r.key] ?? "").trim().toUpperCase();
+    return [r.key, pattern.test(value) ? value : fallback(r)];
   }));
+}
+function ticketLetters(saved) {
+  return cleanLetterMap(saved, 1, (r) => r.letter);
+}
+function ticketPrefixes(saved) {
+  return cleanLetterMap(saved, 2, (r) => TOTEM_DEFAULT_PREFIXES[r.key]);
 }
 function padTicket(n, digits) {
   return String(n).padStart(digits, "0");
 }
-function randomTicketCode(random = Math.random) {
-  const letters = Array.from({ length: 3 }, () => TOTEM_TICKET_ALPHABET[Math.floor(random() * TOTEM_TICKET_ALPHABET.length)]).join("");
-  const numbers = Array.from({ length: 2 }, () => String(2 + Math.floor(random() * 8))).join("");
-  return `${letters}-${numbers}`;
+function ticketSettingsFrom(row) {
+  const type = cleanTicketType(row?.ticketType ?? TOTEM_DEFAULTS.ticketType);
+  return {
+    type,
+    format: cleanTicketFormat(type, row?.ticketFormat ?? TOTEM_DEFAULTS.ticketFormat),
+    digits: cleanTicketDigits(row?.ticketDigits ?? TOTEM_DEFAULTS.ticketDigits),
+    separator: cleanTicketSeparator(row?.ticketSeparator),
+    letters: ticketLetters(row?.ticketLetters),
+    prefixes: ticketPrefixes(row?.ticketPrefixes)
+  };
+}
+function joinWith(separator, autoValue, a, b) {
+  const sep = separator === "auto" ? autoValue : separator === "dash" ? "-" : separator === "space" ? " " : "";
+  return `${a}${sep}${b}`;
+}
+function ticketSeries(settings, reason) {
+  switch (settings.format) {
+    case "sequential":
+      return "#";
+    case "random-number":
+      return "#?";
+    case "reason-letter":
+      return settings.letters[reason];
+    case "reason-two-letters":
+      return settings.prefixes[reason];
+    case "rotating-letter":
+      return "@";
+    case "reason-letter-random":
+      return `${settings.letters[reason]}?`;
+    case "random":
+      return "*";
+    case "random-mixed":
+      return "*m";
+  }
+}
+function buildTicketCode(settings, reason, order2, random = Math.random) {
+  const pick = (chars) => chars[Math.floor(random() * chars.length)];
+  const { digits, separator } = settings;
+  switch (settings.format) {
+    case "sequential":
+      return padTicket(order2, digits);
+    case "random-number":
+      return pick("123456789") + Array.from({ length: digits - 1 }, () => pick("0123456789")).join("");
+    case "reason-letter":
+      return joinWith(separator, "", settings.letters[reason], padTicket(order2, digits));
+    case "reason-two-letters":
+      return joinWith(separator, "", settings.prefixes[reason], padTicket(order2, digits));
+    case "rotating-letter": {
+      const capacity = 10 ** digits - 1;
+      const letter = TOTEM_TICKET_ALPHABET[Math.floor((order2 - 1) / capacity) % TOTEM_TICKET_ALPHABET.length];
+      return joinWith(separator, "", letter, padTicket((order2 - 1) % capacity + 1, digits));
+    }
+    case "reason-letter-random":
+      return joinWith(separator, "-", settings.letters[reason], pick("123456789") + Array.from({ length: digits - 1 }, () => pick("0123456789")).join(""));
+    case "random": {
+      const letters = Array.from({ length: 3 }, () => pick(TOTEM_TICKET_ALPHABET)).join("");
+      return joinWith(separator, "-", letters, Array.from({ length: 2 }, () => pick(SAFE_DIGITS)).join(""));
+    }
+    case "random-mixed": {
+      const chars = [pick(TOTEM_TICKET_ALPHABET), pick(SAFE_DIGITS), pick(TOTEM_TICKET_ALPHABET + SAFE_DIGITS), pick(TOTEM_TICKET_ALPHABET + SAFE_DIGITS)];
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      return joinWith(separator, "", chars.slice(0, 2).join(""), chars.slice(2).join(""));
+    }
+  }
 }
 
 // features/keystone/models/TotemConfig.ts
@@ -4272,13 +4378,21 @@ var TotemConfig = (0, import_core22.list)({
       validation: { isRequired: true }
     }),
     ticketFormat: (0, import_fields26.select)({
-      label: "Formato de letra y n\xFAmero",
+      label: "Formato del c\xF3digo",
       type: "string",
-      options: TOTEM_TICKET_FORMATS.map((t) => ({ label: t.label, value: t.value })),
+      options: TOTEM_TICKET_FORMATS.map((t) => ({ label: `${t.type === "number" ? "N\xFAmero" : "Letra y n\xFAmero"}: ${t.label}`, value: t.value })),
       defaultValue: TOTEM_DEFAULTS.ticketFormat,
       validation: { isRequired: true }
     }),
     ticketDigits: (0, import_fields26.integer)({ label: "D\xEDgitos del n\xFAmero (2 a 4)", defaultValue: TOTEM_DEFAULTS.ticketDigits, validation: { min: 2, max: 4 } }),
+    ticketSeparator: (0, import_fields26.select)({
+      label: "Separador entre letras y n\xFAmeros",
+      type: "string",
+      options: TOTEM_TICKET_SEPARATORS.map((t) => ({ label: t.label, value: t.value })),
+      defaultValue: TOTEM_DEFAULTS.ticketSeparator,
+      validation: { isRequired: true }
+    }),
+    ticketPrefixes: (0, import_fields26.json)({ label: "Dos letras de cada motivo", defaultValue: { ...TOTEM_DEFAULT_PREFIXES } }),
     ticketLetters: (0, import_fields26.json)({ label: "Letra de cada motivo", defaultValue: Object.fromEntries(TOTEM_REASONS.map((r) => [r.key, r.letter])) }),
     ...reasonFields,
     idleSeconds: (0, import_fields26.integer)({ label: "Volver al inicio tras (segundos sin tocar)", defaultValue: TOTEM_DEFAULTS.idleSeconds, validation: { min: 15, max: 300 } })
@@ -9538,7 +9652,7 @@ async function submitPrecalification(_root, { data }, context) {
 
 // features/keystone/mutations/totem.ts
 var import_node_crypto4 = require("node:crypto");
-var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketLetters";
+var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes";
 async function loadTotemRow(context) {
   return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null);
 }
@@ -9546,23 +9660,22 @@ async function loadTotemConfig(context) {
   return toPublicTotemConfig(await loadTotemRow(context));
 }
 async function nextTicket(prisma, row, reason, since) {
-  const type = row?.ticketType === "number" ? "number" : "alphanumeric";
-  const format = row?.ticketFormat === "random" ? "random" : "reason-letter";
-  const digits = cleanTicketDigits(row?.ticketDigits ?? 3);
+  const settings = ticketSettingsFrom(row);
+  const series = ticketSeries(settings, reason);
   const today = { createdAt: { gte: since } };
-  if (type === "alphanumeric" && format === "random") {
-    const order3 = await prisma.totemVisit.count({ where: { ...today, ticketSeries: "*" } }) + 1;
-    for (let attempt = 0; attempt < 20; attempt++) {
-      const code2 = randomTicketCode(() => (0, import_node_crypto4.randomInt)(0, 1e6) / 1e6);
-      const taken = await prisma.totemVisit.count({ where: { ...today, ticketCode: code2 } });
-      if (!taken) return { series: "*", order: order3, code: code2 };
-    }
-    throw new Error("Could not allocate a unique totem ticket code");
-  }
-  const series = type === "number" ? "#" : ticketLetters(row?.ticketLetters)[reason];
   const order2 = await prisma.totemVisit.count({ where: { ...today, ticketSeries: series } }) + 1;
-  const code = type === "number" ? padTicket(order2, digits) : `${series}${padTicket(order2, digits)}`;
-  return { series, order: order2, code };
+  const secure = TOTEM_TICKET_FORMATS.find((f) => f.value === settings.format)?.secure;
+  const random = () => (0, import_node_crypto4.randomInt)(0, 1e6) / 1e6;
+  if (!secure) return { series, order: order2, code: buildTicketCode(settings, reason, order2, random) };
+  for (let extra = 0; extra <= 3; extra++) {
+    const widened = { ...settings, digits: settings.digits + extra };
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const code = buildTicketCode(widened, reason, order2, random);
+      const taken = await prisma.totemVisit.count({ where: { ...today, ticketCode: code } });
+      if (!taken) return { series, order: order2, code };
+    }
+  }
+  throw new Error("Could not allocate a unique totem ticket code");
 }
 async function publicTotemConfig(_root, _args, context) {
   return loadTotemConfig(context);

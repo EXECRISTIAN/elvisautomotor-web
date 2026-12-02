@@ -631,6 +631,8 @@ model TotemConfig {
   ticketType        String   @default("alphanumeric")
   ticketFormat      String   @default("reason-letter")
   ticketDigits      Int?     @default(3)
+  ticketSeparator   String   @default("auto")
+  ticketPrefixes    Json?    @default("{\"buy-new\":\"NK\",\"buy-used\":\"US\",\"sell-used\":\"VT\",\"plan-canje\":\"PC\",\"trade-new\":\"EN\",\"financing\":\"FN\",\"pickup\":\"RT\",\"appointment\":\"CT\",\"paperwork\":\"GS\",\"other\":\"OT\"}")
   ticketLetters     Json?    @default("{\"buy-new\":\"A\",\"buy-used\":\"B\",\"sell-used\":\"C\",\"plan-canje\":\"D\",\"trade-new\":\"E\",\"financing\":\"F\",\"pickup\":\"G\",\"appointment\":\"H\",\"paperwork\":\"J\",\"other\":\"K\"}")
   reasonBuyNew      Boolean  @default(true)
   reasonBuyUsed     Boolean  @default(true)

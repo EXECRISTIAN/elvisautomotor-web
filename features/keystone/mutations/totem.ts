@@ -1,8 +1,8 @@
 import { randomInt } from 'node:crypto'
 
 import {
-  cleanCellphone, cleanDni, cleanTicketDigits, padTicket, randomTicketCode, ticketLetters,
-  TOTEM_REASONS, toPublicTotemConfig, type TotemReasonKey,
+  buildTicketCode, cleanCellphone, cleanDni, ticketSeries, ticketSettingsFrom,
+  TOTEM_REASONS, TOTEM_TICKET_FORMATS, toPublicTotemConfig, type TotemReasonKey,
 } from '../../totem/options'
 import { runPublicSubmission } from './publicSubmissionPolicy'
 import { SubmissionError } from './submissionErrors'
@@ -14,7 +14,7 @@ import { optionalText } from './submissionUtils'
 
 const CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(' ') +
   ' active welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds' +
-  ' ticketType ticketFormat ticketDigits ticketLetters'
+  ' ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes'
 
 async function loadTotemRow(context: any) {
   return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null)
@@ -26,26 +26,25 @@ export async function loadTotemConfig(context: any) {
 
 /** Arma el código de turno según lo elegido en el panel. Corre dentro del bloqueo de turnos. */
 async function nextTicket(prisma: any, row: any, reason: TotemReasonKey, since: Date) {
-  const type = row?.ticketType === 'number' ? 'number' : 'alphanumeric'
-  const format = row?.ticketFormat === 'random' ? 'random' : 'reason-letter'
-  const digits = cleanTicketDigits(row?.ticketDigits ?? 3)
+  const settings = ticketSettingsFrom(row)
+  const series = ticketSeries(settings, reason)
   const today = { createdAt: { gte: since } }
-
-  if (type === 'alphanumeric' && format === 'random') {
-    const order = (await prisma.totemVisit.count({ where: { ...today, ticketSeries: '*' } })) + 1
-    // Aleatorio con crypto: no se puede predecir el siguiente. Se evita repetir uno del día.
-    for (let attempt = 0; attempt < 20; attempt++) {
-      const code = randomTicketCode(() => randomInt(0, 1_000_000) / 1_000_000)
-      const taken = await prisma.totemVisit.count({ where: { ...today, ticketCode: code } })
-      if (!taken) return { series: '*', order, code }
-    }
-    throw new Error('Could not allocate a unique totem ticket code')
-  }
-
-  const series = type === 'number' ? '#' : ticketLetters(row?.ticketLetters)[reason]
   const order = (await prisma.totemVisit.count({ where: { ...today, ticketSeries: series } })) + 1
-  const code = type === 'number' ? padTicket(order, digits) : `${series}${padTicket(order, digits)}`
-  return { series, order, code }
+  const secure = TOTEM_TICKET_FORMATS.find((f) => f.value === settings.format)?.secure
+  // Aleatorio con crypto: no se puede predecir el siguiente.
+  const random = () => randomInt(0, 1_000_000) / 1_000_000
+  if (!secure) return { series, order, code: buildTicketCode(settings, reason, order, random) }
+
+  // Los aleatorios no se repiten en el día; si un formato corto se llena, se agrega un dígito.
+  for (let extra = 0; extra <= 3; extra++) {
+    const widened = { ...settings, digits: settings.digits + extra }
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const code = buildTicketCode(widened, reason, order, random)
+      const taken = await prisma.totemVisit.count({ where: { ...today, ticketCode: code } })
+      if (!taken) return { series, order, code }
+    }
+  }
+  throw new Error('Could not allocate a unique totem ticket code')
 }
 
 export async function publicTotemConfig(_root: unknown, _args: unknown, context: any) {

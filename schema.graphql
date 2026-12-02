@@ -3400,6 +3400,8 @@ type TotemConfig {
   ticketType: String
   ticketFormat: String
   ticketDigits: Int
+  ticketSeparator: String
+  ticketPrefixes: JSON
   ticketLetters: JSON
   reasonBuyNew: Boolean
   reasonBuyUsed: Boolean
@@ -3438,6 +3440,7 @@ input TotemConfigWhereInput {
   ticketType: StringFilter
   ticketFormat: StringFilter
   ticketDigits: IntNullableFilter
+  ticketSeparator: StringFilter
   reasonBuyNew: BooleanFilter
   reasonBuyUsed: BooleanFilter
   reasonSellUsed: BooleanFilter
@@ -3468,6 +3471,7 @@ input TotemConfigOrderByInput {
   ticketType: OrderDirection
   ticketFormat: OrderDirection
   ticketDigits: OrderDirection
+  ticketSeparator: OrderDirection
   reasonBuyNew: OrderDirection
   reasonBuyUsed: OrderDirection
   reasonSellUsed: OrderDirection
@@ -3497,6 +3501,8 @@ input TotemConfigUpdateInput {
   ticketType: String
   ticketFormat: String
   ticketDigits: Int
+  ticketSeparator: String
+  ticketPrefixes: JSON
   ticketLetters: JSON
   reasonBuyNew: Boolean
   reasonBuyUsed: Boolean
@@ -3532,6 +3538,8 @@ input TotemConfigCreateInput {
   ticketType: String
   ticketFormat: String
   ticketDigits: Int
+  ticketSeparator: String
+  ticketPrefixes: JSON
   ticketLetters: JSON
   reasonBuyNew: Boolean
   reasonBuyUsed: Boolean

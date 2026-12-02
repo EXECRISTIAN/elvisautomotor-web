@@ -248,9 +248,10 @@ Quedan: 17 (pasar a la base real lo que vive en la muestra; incluye 28), 22 (res
 - Panel → Ventas → **Tótem → Fila de espera**: quién llegó, hace cuánto espera, motivo, DNI/celular, si ya vino antes, enlace a WhatsApp y a la ficha del cliente (si el celular coincide). Botones Atender / Atendido / Se fue. Se actualiza solo cada 20 s.
 - **A confirmar con Elvis:** qué motivos quiere mostrar (¿acepta 0 km como parte de pago? ¿vende usados?), qué tablet o pantalla va a usar y dónde va en el salón.
 - Siguiente paso posible: que una visita con celular cree automáticamente una consulta en el CRM.
-- **Código de turno estilo banco (03/12/2026)**: al terminar, el cliente ve un código en lugar de un número correlativo. Se elige en Panel → Tótem → Opciones → *Código de turno*:
-  - **Solo número**: 001, 002… (una sola fila).
-  - **Letra y número, letra según el motivo**: A001 (Comprar 0 km), B001 (usado), C (vender), D (plan canje), E (0 km como parte de pago), F (financiación), G (retirar unidad), H (cita), J (gestoría), K (otro). Cada letra lleva su propio orden y la letra de cada motivo se puede cambiar.
-  - **Letra y número, código aleatorio**: KXP-47. El más seguro: no sigue un orden y no se puede adivinar.
-  - Se elige también la cantidad de dígitos (2, 3 o 4). Todo vuelve a empezar cada día. En la fila de espera del panel se ve el código para llamar al cliente.
-- Capturas: `docs/elvis/totem/` (7 = código en pantalla, 8 = fila de espera, 10 = opciones del código).
+- **Código de turno estilo banco (03/12/2026)**: al terminar, el cliente ve un código en lugar de un número correlativo. Se elige en Panel → Tótem → Opciones → *Código de turno* (con vista previa):
+  - Solo número: **Correlativo** (001, 002…) o **Número aleatorio** (4827).
+  - Letra y número: **Letra según el motivo** (A001; cada letra con su orden), **Dos letras según el motivo** (PC001 = Plan canje), **Letra rotativa** (A001…A999, después B001), **Letra del motivo + número aleatorio** (A-583), **Código aleatorio** (KXP-47) y **Código aleatorio corto** (3U2K).
+  - Los aleatorios no se pueden adivinar ni dejan ver cuánta gente vino (el panel los marca "No se puede adivinar"); no se repiten en el día.
+  - Se eligen también la cantidad de dígitos (2, 3 o 4), el separador (automático, sin separador, guion o espacio) y las letras de cada motivo. Todo vuelve a empezar cada día. En la fila de espera del panel se ve el código para llamar al cliente.
+  - **A decidir con Elvis:** qué formato prefiere.
+- Capturas: `docs/elvis/totem/` (7 = código en pantalla, 8 = fila de espera, 10 y 11 = formatos del código).

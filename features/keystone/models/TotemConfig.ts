@@ -2,7 +2,7 @@ import { list } from '@keystone-6/core'
 import { checkbox, integer, json, select, text } from '@keystone-6/core/fields'
 
 import { permissions } from '../access'
-import { TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS, TOTEM_TICKET_FORMATS, TOTEM_TICKET_TYPES } from '../../totem/options'
+import { TOTEM_DEFAULT_PREFIXES, TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS, TOTEM_TICKET_FORMATS, TOTEM_TICKET_SEPARATORS, TOTEM_TICKET_TYPES } from '../../totem/options'
 import { trackingFields } from './trackingFields'
 
 // Configuración del tótem de bienvenida (pantalla táctil del salón, /totem).
@@ -51,13 +51,21 @@ export const TotemConfig = list({
       validation: { isRequired: true },
     }),
     ticketFormat: select({
-      label: 'Formato de letra y número',
+      label: 'Formato del código',
       type: 'string',
-      options: TOTEM_TICKET_FORMATS.map((t) => ({ label: t.label, value: t.value })),
+      options: TOTEM_TICKET_FORMATS.map((t) => ({ label: `${t.type === 'number' ? 'Número' : 'Letra y número'}: ${t.label}`, value: t.value })),
       defaultValue: TOTEM_DEFAULTS.ticketFormat,
       validation: { isRequired: true },
     }),
     ticketDigits: integer({ label: 'Dígitos del número (2 a 4)', defaultValue: TOTEM_DEFAULTS.ticketDigits, validation: { min: 2, max: 4 } }),
+    ticketSeparator: select({
+      label: 'Separador entre letras y números',
+      type: 'string',
+      options: TOTEM_TICKET_SEPARATORS.map((t) => ({ label: t.label, value: t.value })),
+      defaultValue: TOTEM_DEFAULTS.ticketSeparator,
+      validation: { isRequired: true },
+    }),
+    ticketPrefixes: json({ label: 'Dos letras de cada motivo', defaultValue: { ...TOTEM_DEFAULT_PREFIXES } }),
     ticketLetters: json({ label: 'Letra de cada motivo', defaultValue: Object.fromEntries(TOTEM_REASONS.map((r) => [r.key, r.letter])) }),
     ...reasonFields,
     idleSeconds: integer({ label: 'Volver al inicio tras (segundos sin tocar)', defaultValue: TOTEM_DEFAULTS.idleSeconds, validation: { min: 15, max: 300 } }),

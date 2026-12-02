@@ -13,7 +13,7 @@ import { basePath } from '@/features/dashboard/lib/config'
 import { DeskHeader, DeskSection, DeskTable, Notice, Pill, Segmented, Status, Td, Th, Tr, type DeskTone } from '@/features/platform/components/desk'
 import {
   TOTEM_ID_LABELS, TOTEM_ID_OPTIONS, TOTEM_REASON_LABELS, TOTEM_REASONS, TOTEM_STATUS_LABELS,
-  TOTEM_TICKET_FORMATS, TOTEM_TICKET_TYPES, ticketExample, type TotemTicketFormat, type TotemTicketType,
+  TOTEM_TICKET_FORMATS, TOTEM_TICKET_SEPARATORS, TOTEM_TICKET_TYPES, ticketExample, ticketSettingsFrom, type TotemTicketFormat, type TotemTicketType,
 } from '@/features/totem/options'
 import { getTotemDesk, saveTotemSettings, setTotemVisitStatus, type TotemSettings, type TotemVisitRow } from '../actions'
 
@@ -124,17 +124,27 @@ export function TotemDeskPageClient({
   }
 
   const set = (field: string, value: boolean | string | number) => setSettings((s) => ({ ...s, [field]: value }))
-  const letters = (settings.ticketLetters ?? {}) as Record<string, string>
+  // Vista previa: misma lógica que usa el tótem para armar el código.
+  const ticket = ticketSettingsFrom(settings as Record<string, any>)
+  const ticketType = ticket.type
+  const formatInfo = TOTEM_TICKET_FORMATS.find((f) => f.value === ticket.format)!
+  const letterMode = formatInfo.usesLetters
+  const letterField = letterMode === 'two' ? 'ticketPrefixes' : 'ticketLetters'
+  const letterValues = ((settings[letterField] ?? {}) as Record<string, string>)
   const setLetter = (key: string, value: string) => {
-    const letter = value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1)
-    setSettings((s) => ({ ...s, ticketLetters: { ...((s.ticketLetters ?? {}) as Record<string, string>), [key]: letter } }))
+    const size = letterMode === 'two' ? 2 : 1
+    const clean = value.toUpperCase().replace(/[^A-Z]/g, '').slice(-size)
+    setSettings((s) => ({ ...s, [letterField]: { ...((s[letterField] ?? {}) as Record<string, string>), [key]: clean } }))
   }
-  const ticketType = (settings.ticketType === 'number' ? 'number' : 'alphanumeric') as TotemTicketType
-  const ticketFormat = (settings.ticketFormat === 'random' ? 'random' : 'reason-letter') as TotemTicketFormat
-  const ticketDigits = Number(settings.ticketDigits) || 3
-  const usedLetters = TOTEM_REASONS.filter((r) => settings[r.field]).map((r) => letters[r.key])
-  const repeatedLetters = [...new Set(usedLetters.filter((l, i) => l && usedLetters.indexOf(l) !== i))]
-  const missingLetter = TOTEM_REASONS.some((r) => settings[r.field] && !letters[r.key])
+  const setType = (type: TotemTicketType) => setSettings((s) => ({
+    ...s,
+    ticketType: type,
+    ticketFormat: TOTEM_TICKET_FORMATS.find((f) => f.type === type)!.value,
+  }))
+  const usedLetters = TOTEM_REASONS.filter((r) => settings[r.field]).map((r) => ticket[letterMode === 'two' ? 'prefixes' : 'letters'][r.key])
+  const repeatedLetters = [...new Set(usedLetters.filter((l, i) => usedLetters.indexOf(l) !== i))]
+  const incompleteLetter = TOTEM_REASONS.some((r) => settings[r.field] && (letterValues[r.key] ?? '').length !== (letterMode === 'two' ? 2 : 1))
+  const usesSeparator = ticket.type === 'alphanumeric'
 
   const activeIds = TOTEM_ID_OPTIONS.filter((o) => settings[o.field]).length
   const activeReasons = TOTEM_REASONS.filter((r) => settings[r.field]).length
@@ -272,48 +282,67 @@ export function TotemDeskPageClient({
               </div>
             </DeskSection>
 
-            <DeskSection title="Código de turno" actions={<span className="text-[13px] text-muted-foreground">Así se ve: <span className="font-mono text-[15px] font-semibold text-foreground">{settings.showTurnNumber ? ticketExample(ticketType, ticketFormat, ticketDigits, letters[TOTEM_REASONS[0].key] || 'A') : 'no se muestra'}</span></span>}>
-              <div className="space-y-4">
+            <DeskSection title="Código de turno" actions={<span className="text-[13px] text-muted-foreground">Así se ve: <span className="font-mono text-[15px] font-semibold text-foreground">{settings.showTurnNumber ? ticketExample(ticket) : 'no se muestra'}</span></span>}>
+              <div className="space-y-5">
                 <div className="divide-y rounded-md border bg-card">
                   <ToggleRow label="Mostrar código de turno" hint="El cliente lo ve al terminar y el vendedor lo llama por ese código. La numeración empieza de cero cada día." checked={Boolean(settings.showTurnNumber)} onChange={(v) => set('showTurnNumber', v)} disabled={!canEdit} />
                 </div>
 
-                <ChoiceGroup
-                  label="Tipo de turno"
-                  value={ticketType}
-                  options={TOTEM_TICKET_TYPES}
-                  onChange={(v) => set('ticketType', v)}
-                  disabled={!canEdit}
-                />
+                <ChoiceGroup label="Tipo de turno" value={ticketType} options={TOTEM_TICKET_TYPES} onChange={setType} disabled={!canEdit} />
 
-                {ticketType === 'alphanumeric' && (
-                  <ChoiceGroup
-                    label="Formato"
-                    value={ticketFormat}
-                    options={TOTEM_TICKET_FORMATS}
-                    onChange={(v) => set('ticketFormat', v)}
-                    disabled={!canEdit}
-                  />
-                )}
+                <fieldset className="grid gap-2" disabled={!canEdit}>
+                  <legend className="mb-2 text-sm font-medium">Formato</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {TOTEM_TICKET_FORMATS.filter((f) => f.type === ticketType).map((f) => {
+                      const selected = ticket.format === f.value
+                      return (
+                        <label key={f.value} className={`flex cursor-pointer items-start gap-3 rounded-md border bg-card px-4 py-3 ${selected ? 'border-foreground ring-1 ring-foreground' : ''}`}>
+                          <input type="radio" className="mt-1.5 accent-current" checked={selected} onChange={() => set('ticketFormat', f.value)} />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                              <span className="text-[14px] font-medium">{f.label}</span>
+                              <span className="font-mono text-[15px] font-semibold">{ticketExample({ ...ticket, format: f.value as TotemTicketFormat })}</span>
+                            </span>
+                            <span className="block text-[12px] text-muted-foreground">{f.hint}</span>
+                            {f.secure && <span className="mt-1 inline-block rounded-[3px] bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">No se puede adivinar</span>}
+                          </span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                </fieldset>
 
-                {!(ticketType === 'alphanumeric' && ticketFormat === 'random') && (
+                {formatInfo.usesDigits && (
                   <div className="grid gap-1.5">
-                    <Label>Cantidad de dígitos del número</Label>
-                    <div className="flex gap-2">
+                    <Label>Cantidad de dígitos</Label>
+                    <div className="flex flex-wrap gap-2">
                       {[2, 3, 4].map((d) => (
-                        <Pill key={d} variant={ticketDigits === d ? 'primary' : 'raised'} disabled={!canEdit} onClick={() => set('ticketDigits', d)}>
-                          {d} dígitos · {ticketType === 'number' ? '' : 'A'}{String(7).padStart(d, '0')}
+                        <Pill key={d} variant={ticket.digits === d ? 'primary' : 'raised'} disabled={!canEdit} onClick={() => set('ticketDigits', d)}>
+                          {d} dígitos · <span className="font-mono">{ticketExample({ ...ticket, digits: d })}</span>
                         </Pill>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {ticketType === 'alphanumeric' && ticketFormat === 'reason-letter' && (
+                {usesSeparator && (
+                  <div className="grid gap-1.5">
+                    <Label>Separador entre letras y números</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {TOTEM_TICKET_SEPARATORS.map((sep) => (
+                        <Pill key={sep.value} variant={ticket.separator === sep.value ? 'primary' : 'raised'} disabled={!canEdit} onClick={() => set('ticketSeparator', sep.value)}>
+                          {sep.label} · <span className="font-mono">{ticketExample({ ...ticket, separator: sep.value })}</span>
+                        </Pill>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {letterMode && (
                   <div className="grid gap-2">
-                    <Label>Letra de cada motivo (cada letra lleva su propio orden: A001, A002… B001…)</Label>
-                    {repeatedLetters.length > 0 && <Notice tone="warn">La letra {repeatedLetters.join(', ')} está en más de un motivo activo: esos motivos comparten la misma fila.</Notice>}
-                    {missingLetter && <Notice tone="warn">Hay motivos sin letra: se usará su letra de fábrica.</Notice>}
+                    <Label>{letterMode === 'two' ? 'Dos letras de cada motivo' : 'Letra de cada motivo'}{formatInfo.secure ? '' : ' (cada una lleva su propio orden)'}</Label>
+                    {repeatedLetters.length > 0 && <Notice tone="warn">{repeatedLetters.join(', ')} está en más de un motivo activo: esos motivos comparten la misma fila.</Notice>}
+                    {incompleteLetter && <Notice tone="warn">Hay motivos con letras incompletas: se usarán las de fábrica.</Notice>}
                     <div className="divide-y rounded-md border bg-card">
                       {TOTEM_REASONS.map((r) => (
                         <div key={r.key} className={`flex items-center justify-between gap-4 px-4 py-2.5 ${settings[r.field] ? '' : 'opacity-50'}`}>
@@ -322,12 +351,12 @@ export function TotemDeskPageClient({
                             {!settings[r.field] && <span className="ml-2 text-[12px] text-muted-foreground">(motivo inactivo)</span>}
                           </span>
                           <span className="flex shrink-0 items-center gap-3">
-                            <span className="w-16 text-right font-mono text-[13px] text-muted-foreground">{(letters[r.key] || r.letter)}{'1'.padStart(ticketDigits, '0')}</span>
+                            <span className="w-20 text-right font-mono text-[13px] text-muted-foreground">{ticketExample(ticket, r.key, 1)}</span>
                             <Input
                               aria-label={`Letra para ${r.label}`}
-                              className="h-9 w-14 text-center font-mono text-[15px] font-semibold uppercase"
-                              value={letters[r.key] ?? ''}
-                              maxLength={2}
+                              className="h-9 w-16 text-center font-mono text-[15px] font-semibold uppercase"
+                              value={letterValues[r.key] ?? ''}
+                              maxLength={letterMode === 'two' ? 3 : 2}
                               onChange={(e) => setLetter(r.key, e.target.value)}
                               disabled={!canEdit}
                             />

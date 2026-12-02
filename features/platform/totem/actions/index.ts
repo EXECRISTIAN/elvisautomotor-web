@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
-import { cleanTicketDigits, TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS, ticketLetters } from '@/features/totem/options'
+import { cleanTicketDigits, cleanTicketFormat, cleanTicketSeparator, cleanTicketType, TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS, ticketLetters, ticketPrefixes } from '@/features/totem/options'
 
 export type TotemSettings = Record<string, boolean | string | number | Record<string, string>>
 
@@ -31,7 +31,7 @@ const BOOL_FIELDS = [
   ...TOTEM_REASONS.map((r) => r.field),
 ]
 const TEXT_FIELDS: Record<string, number> = { welcomeTitle: 120, welcomeSubtitle: 160, thankYouMessage: 200 }
-const SETTINGS_QUERY = `${BOOL_FIELDS.join(' ')} ${Object.keys(TEXT_FIELDS).join(' ')} idleSeconds ticketType ticketFormat ticketDigits ticketLetters`
+const SETTINGS_QUERY = `${BOOL_FIELDS.join(' ')} ${Object.keys(TEXT_FIELDS).join(' ')} idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes`
 const VISIT_FIELDS = 'id createdAt ticketCode turnNumber identification dni phone name reason vehicleDetail previousVisits status attendedAt attendedBy { id name } customer { id firstName lastName }'
 
 function defaultTotemSettings(): TotemSettings {
@@ -44,7 +44,9 @@ function defaultTotemSettings(): TotemSettings {
     ticketType: TOTEM_DEFAULTS.ticketType,
     ticketFormat: TOTEM_DEFAULTS.ticketFormat,
     ticketDigits: TOTEM_DEFAULTS.ticketDigits,
+    ticketSeparator: TOTEM_DEFAULTS.ticketSeparator,
     ticketLetters: ticketLetters(null),
+    ticketPrefixes: ticketPrefixes(null),
   }
 }
 
@@ -53,6 +55,9 @@ function withDefaults(row: Record<string, any> | null | undefined): TotemSetting
   const merged: Record<string, any> = { ...defaultTotemSettings() }
   for (const [key, value] of Object.entries(row ?? {})) if (value !== null && value !== undefined) merged[key] = value
   merged.ticketLetters = ticketLetters(row?.ticketLetters)
+  merged.ticketPrefixes = ticketPrefixes(row?.ticketPrefixes)
+  merged.ticketType = cleanTicketType(merged.ticketType)
+  merged.ticketFormat = cleanTicketFormat(merged.ticketType, merged.ticketFormat)
   return merged as TotemSettings
 }
 
@@ -91,10 +96,13 @@ export async function saveTotemSettings(input: TotemSettings) {
   for (const [field, max] of Object.entries(TEXT_FIELDS)) data[field] = String(input[field] ?? '').trim().slice(0, max)
   const idle = Math.round(Number(input.idleSeconds))
   data.idleSeconds = Number.isFinite(idle) ? Math.min(300, Math.max(15, idle)) : TOTEM_DEFAULTS.idleSeconds
-  data.ticketType = input.ticketType === 'number' ? 'number' : 'alphanumeric'
-  data.ticketFormat = input.ticketFormat === 'random' ? 'random' : 'reason-letter'
+  const ticketType = cleanTicketType(input.ticketType)
+  data.ticketType = ticketType
+  data.ticketFormat = cleanTicketFormat(ticketType, input.ticketFormat)
   data.ticketDigits = cleanTicketDigits(input.ticketDigits)
+  data.ticketSeparator = cleanTicketSeparator(input.ticketSeparator)
   data.ticketLetters = ticketLetters(input.ticketLetters)
+  data.ticketPrefixes = ticketPrefixes(input.ticketPrefixes)
   // Registro único: la primera vez se crea; después se actualiza.
   const current = await keystoneClient<{ totemConfig: { id: string } | null }>(`query { totemConfig { id } }`, {}, { cache: 'no-store' })
   if (!current.success) return { success: false as const, error: current.error }
