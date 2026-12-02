@@ -7,6 +7,11 @@
   - `elvis-ae-monograma.svg` / `elvis-ae-monograma.png` (solo AE, fondo transparente)
   - `elvis-texto.svg` / `elvis-texto-fondo-negro.png` / `elvis-texto-transparente.png` (solo "ELVIS AUTOMOTORES" con la línea divisoria)
   - `elementos/`: cada pieza por separado (monograma AE, línea divisoria, "ELVIS", "AUTOMOTORES") en SVG y PNG (fondo negro y transparente)
+- **Mockup de la fachada con el logo instalado** (sobre la foto real del frente, con su perspectiva y su luz): `docs/elvis/mockups/`
+  - `fachada-logo.jpg` (foto completa), `fachada-logo-detalle.jpg` (recorte del cartel) y `fachada-original.webp` (la foto sin tocar).
+  - El AE va en **neón LED** encendido; "ELVIS" en letras corpóreas blancas, "AUTOMOTORES" en chapa calada dorada.
+  - `neon-ae-de-cerca.jpg`: cómo se vería el neón de cerca (tubo con curvas, tapas en los extremos, cruces, perfil de aluminio).
+  - Medidas estimadas desde la foto (confirmar en el lugar): panel de ~4,5 m de alto, AE de ~2,2 m, tubo de ~7 cm (neón LED de formato grande).
 - Capturas de cada etapa: `docs/elvis/etapa*.png`, `docs/elvis/demo-nosotros.png`
 - Demo con contraseña: ver `docs/elvis/DEMO.md`
 
@@ -18,7 +23,15 @@
   - Su formulario de precalificación: https://formularioatenciononline.netlify.app/ (no se pudo leer: dominio bloqueado en esta sesión).
 - Tasas y condiciones reales de Banco Nación y Banco Provincia (los bancos ya están creados, sin planes).
 - Fotos reales de autos y del salón (la foto del hero es de demostración).
+- Foto del frente en alta resolución (la actual es de 680×510 y limita la nitidez del mockup de la fachada).
 - Publicar la URL temporal (Railway) — ver `docs/elvis/DEMO.md`.
+
+## Versión premium "El Rey" (`/rey`)
+- Etapa 1 hecha: portada, El Salón y El Club (beneficios bloqueados, precio de ejemplo $ 1.500/mes, "Quiero entrar" → "Muy pronto").
+- Etapa 2: registro de socios + suscripción mensual con Mercado Pago (modo prueba); alta y suspensión automáticas por webhook (pago rechazado, cancelación, reembolso, contracargo).
+- Etapa 3: área de socios con sorteos, subastas y beneficios. Los sorteos solo para suscriptos pagos necesitan autorización de Lotería de la Provincia (IPLyC): quedan apagados hasta tenerla.
+- Etapa 4: facturación automática (hace falta CUIT, condición fiscal y punto de venta de Elvis).
+- Etapa 5: publicarla online (cuenta del dueño en el hosting).
 
 ## Hecho recientemente (sitio público)
 - Precios en pesos sin límite práctico (antes el máximo era $21.474.836).

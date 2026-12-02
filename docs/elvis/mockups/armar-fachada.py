@@ -8,9 +8,13 @@
 #    1,9 altos de panel por debajo del borde superior y a 3,1 altos de distancia, inclinada ~10° hacia arriba.
 #    Por eso de cada letra se ve un canto finito abajo y a la derecha.
 # Luz: el sol está detrás del edificio; el frente está a la sombra (luz de cielo, fría y pareja).
+import os
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import neon  # noqa: E402
 
 foto, capas, salida = sys.argv[1:4]
 photo = Image.open(foto).convert('RGB')
@@ -63,7 +67,7 @@ for k, im in raw.items():
     M[k] = canvas
 
 # Profundidad de cada pieza (en altos de panel; panel ≈ 4,5 m): letras corpóreas 8 cm, chapa calada 2,5 cm,
-# tubo de neón LED montado con separadores 5 cm.
+# neón LED (perfil de aluminio + tubo) con el frente a 5 cm de la chapa.
 DEPTH = {'elvis': .018, 'auto': .0055, 'linea': .0055, 'ae': .011}
 
 def back_vector(u, d):
@@ -114,24 +118,24 @@ ret = {k: np.clip(extrude(M[k], DEPTH[k]) - M[k], 0, 1) for k in ('elvis', 'auto
 over(WHITE_RET, ret['elvis']); over(GOLD_RET, ret['auto']); over(WHITE_RET, ret['linea'])
 over(LINE, M['linea']); over(GOLD, M['auto']); over(WHITE, M['elvis'])
 
-# Neón LED del AE: tubo amarillo con núcleo casi blanco (encendido, de día).
-ae = M['ae']
-core = np.clip((blur(ae, 5) - .55) / .35, 0, 1) * ae
-tube = np.array([250, 220, 105]) / 255; hot = np.array([255, 250, 212]) / 255
-emis = (tube * (1 - core[..., None]) + hot * core[..., None]) * ae[..., None]
-bloom = blur(ae, 14)
-halo = blur(ae, 45)
+# AE en neón LED flexible: tramos de tubo con curvas, cortes rectos con tapa y cruces (ver neon.py).
+SPX = 1.25 * 14 * scale  # px del plano por unidad del SVG del AE
+
+def svg_to_flat(x, y):
+    return ((((x - 50) * 1.25 + 2) * 14 - x0) * scale + ox, (((y - 41) * 1.25 + 2) * 14 - y0) * scale + oy)
+
+n_alpha, n_light, n_cap = neon.render(svg_to_flat, SPX, (PH, PW))
+M['ae'] = ae = n_alpha
 
 # Sombras sobre el panel (luz de cielo desde arriba): oclusión pegada + sombra blanda corrida hacia abajo.
 foot = np.maximum.reduce([footprint(M[k], DEPTH[k]) * (.55 if k == 'ae' else 1) for k in M])
 sh_soft = blur(shift(foot, 0, 9), 10)
 sh_ao = blur(foot, 3.5)
-spill = blur(footprint(ae, DEPTH['ae']), 40)
 
 # --- A la perspectiva de la foto ------------------------------------------------------------
 Lp, La = warp_down(letters), warp_down(la)
-Ep, Ea = warp_down(emis), warp_down(ae)
-Bl, Ha, Ssoft, Sao, Sp = warp_down(bloom), warp_down(halo), warp_down(sh_soft), warp_down(sh_ao), warp_down(spill)
+Na, Nl, Nc = warp_down(n_alpha), warp_down(n_light), warp_down(n_cap)
+Ssoft, Sao = warp_down(sh_soft), warp_down(sh_ao)
 
 bg = np.asarray(photo).astype(np.float32) / 255
 # Mapa de luz del panel (mediana: ignora los agujeros) para que las letras reciban la misma luz.
@@ -151,19 +155,31 @@ flare = np.clip(fine - lmap, 0, None) * flare_zone
 lum = lambda a: a @ np.array([.3, .59, .11], np.float32)
 sky_holes = np.clip((lum(bg) - lum(lmap) - .06) / .10, 0, 1)
 solid = (1 - sky_holes)[..., None]
+def gblur(a, r):
+    return np.asarray(to_img(a).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+
 out = bg * (1 - (.36 * Ssoft + .24 * Sao)[..., None] * solid)
-out = out + (Sp * .14 + Ha * .10)[..., None] * np.array([1, .62, .26]) * solid
+# La luz del neón ilumina el panel alrededor del tubo (tiñe la chapa, no los agujeros).
+spill = gblur(Nl, 2.2) * .6 + gblur(Nl, 6) * .4
+out = out * (1 + 2.6 * spill[..., None] * np.array([1, .70, .26]) * solid)
 Lp = Lp * factor ** .85
 Lp = Lp * .93 + .07 * lmap * La[..., None]          # velo de la lente / aire
 Lp = Lp + .9 * flare * La[..., None]
 out = Lp + out * (1 - La[..., None])
-out = Ep * factor ** .15 + out * (1 - Ea[..., None])
-out = out + Bl[..., None] * np.array([1, .82, .38]) * .42
-out = out + flare * .35 * Ea[..., None]
+# Tubo encendido: centro casi blanco (la cámara lo satura) y bordes amarillos; tapas de silicona lechosa
+# (a la sombra, con un poco de la luz del tubo que se filtra).
+I = Nl / np.maximum(Na, 1e-3)
+tube = 1 - np.exp(-4.6 * I[..., None] * np.array([1, .80, .24]))
+lit_a = np.clip(Na - Nc, 0, 1)[..., None]
+out = out * (1 - Na[..., None]) + tube * lit_a + np.array([172, 168, 150]) / 255 * Nc[..., None]
+# Resplandor (en la lente): cerca, amarillo; más lejos, ámbar.
+glow = gblur(Nl, 1.2)[..., None] * np.array([1, .88, .42]) * 1.1 + gblur(Nl, 4)[..., None] * np.array([1, .58, .15]) * 1.5
+out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(glow, 0, 1))
+out = out + flare * .35 * Na[..., None]
 
 # Grano y compresión iguales a los de la foto.
 rng = np.random.default_rng(7)
-grain = np.asarray(Image.fromarray((np.clip(La + Ea, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32) / 255
+grain = np.asarray(Image.fromarray((np.clip(La + Na, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32) / 255
 out = out + rng.normal(0, 1.4 / 255, out.shape) * grain[..., None]
 res = to_img(np.clip(out, 0, 1))
 tmp = salida.rsplit('.', 1)[0] + '-nativo.jpg'
