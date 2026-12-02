@@ -1,0 +1,63 @@
+import { list } from '@keystone-6/core'
+import { integer, relationship, select, text, timestamp } from '@keystone-6/core/fields'
+
+import { permissions } from '../access'
+import { TOTEM_ID_LABELS, TOTEM_REASONS, TOTEM_STATUS_LABELS } from '../../totem/options'
+import { trackingFields } from './trackingFields'
+
+// Cada ingreso registrado en el tótem de bienvenida. Lo crea solo la mutación pública
+// submitTotemVisit; el personal lo ve y lo marca como atendido en Panel → Tótem.
+export const TotemVisit = list({
+  access: {
+    operation: {
+      query: permissions.canAccessLeads,
+      create: () => false,
+      update: permissions.canAccessLeads,
+      delete: permissions.canManageSettings,
+    },
+  },
+  ui: {
+    label: 'Visitas del tótem',
+    singular: 'Visita del tótem',
+    plural: 'Visitas del tótem',
+    hideCreate: true,
+    listView: {
+      initialColumns: ['createdAt', 'turnNumber', 'name', 'identification', 'reason', 'status'],
+      initialSort: { field: 'createdAt', direction: 'DESC' },
+    },
+  },
+  fields: {
+    ...trackingFields,
+    turnNumber: integer({ label: 'Turno del día', access: { update: () => false } }),
+    identification: select({
+      label: 'Se identificó con',
+      type: 'string',
+      options: Object.entries(TOTEM_ID_LABELS).map(([value, label]) => ({ label, value })),
+      defaultValue: 'anonymous',
+      validation: { isRequired: true },
+      access: { update: () => false },
+    }),
+    dni: text({ label: 'DNI', access: { update: () => false }, isIndexed: true }),
+    phone: text({ label: 'Celular', access: { update: () => false }, isIndexed: true }),
+    name: text({ label: 'Nombre' }),
+    reason: select({
+      label: 'Motivo',
+      type: 'string',
+      options: TOTEM_REASONS.map((r) => ({ label: r.label, value: r.key })),
+      validation: { isRequired: true },
+    }),
+    vehicleDetail: text({ label: 'Auto que trae' }),
+    customer: relationship({ ref: 'Customer', label: 'Cliente (si ya existe)', ui: { displayMode: 'select', labelField: 'firstName' } }),
+    previousVisits: integer({ label: 'Visitas anteriores', defaultValue: 0, access: { update: () => false } }),
+    status: select({
+      label: 'Estado',
+      type: 'string',
+      options: Object.entries(TOTEM_STATUS_LABELS).map(([value, label]) => ({ label, value })),
+      defaultValue: 'waiting',
+      validation: { isRequired: true },
+    }),
+    attendedBy: relationship({ ref: 'User', label: 'Atendido por', ui: { displayMode: 'select', labelField: 'name' } }),
+    attendedAt: timestamp({ label: 'Atendido a las' }),
+    notes: text({ label: 'Notas', ui: { displayMode: 'textarea' } }),
+  },
+})

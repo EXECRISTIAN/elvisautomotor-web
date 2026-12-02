@@ -1,0 +1,328 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { ExternalLink, RefreshCw, Save } from 'lucide-react'
+import { toast } from 'sonner'
+
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { PageContainer } from '@/features/dashboard/components/PageContainer'
+import { basePath } from '@/features/dashboard/lib/config'
+import { DeskHeader, DeskSection, DeskTable, Notice, Pill, Segmented, Status, Td, Th, Tr, type DeskTone } from '@/features/platform/components/desk'
+import {
+  TOTEM_ID_LABELS, TOTEM_ID_OPTIONS, TOTEM_REASON_LABELS, TOTEM_REASONS, TOTEM_STATUS_LABELS,
+} from '@/features/totem/options'
+import { getTotemDesk, saveTotemSettings, setTotemVisitStatus, type TotemSettings, type TotemVisitRow } from '../actions'
+
+const STATUS_TONE: Record<string, DeskTone> = { waiting: 'warn', attending: 'info', done: 'ok', left: 'idle' }
+const REFRESH_MS = 20_000
+
+function hour(value: string) {
+  return new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date(value))
+}
+function day(value: string) {
+  return new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date(value))
+}
+function minutesSince(value: string) {
+  return Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 60000))
+}
+function waitLabel(minutes: number) {
+  if (minutes < 1) return 'recién'
+  if (minutes < 60) return `hace ${minutes} min`
+  return `hace ${Math.floor(minutes / 60)} h ${minutes % 60} min`
+}
+function phoneLabel(digits: string) {
+  return digits.length === 10 ? `${digits.slice(0, 2)} ${digits.slice(2, 6)}-${digits.slice(6)}` : digits
+}
+function dniLabel(digits: string) {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+}
+
+type Tab = 'queue' | 'settings'
+type Range = '1' | '7' | '30'
+
+export function TotemDeskPageClient({
+  initialSettings,
+  initialVisits,
+  canEdit,
+  initialError,
+}: {
+  initialSettings: TotemSettings
+  initialVisits: TotemVisitRow[]
+  canEdit: boolean
+  initialError: string | null
+}) {
+  const [tab, setTab] = useState<Tab>('queue')
+  const [range, setRange] = useState<Range>('1')
+  const [visits, setVisits] = useState(initialVisits)
+  const [settings, setSettings] = useState(initialSettings)
+  const [saved, setSaved] = useState(initialSettings)
+  const [error, setError] = useState(initialError)
+  const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false)
+  const [, setTick] = useState(0)
+
+  useEffect(() => { const id = requestAnimationFrame(() => setMounted(true)); return () => cancelAnimationFrame(id) }, [])
+
+  const load = useCallback(async (nextRange: Range = range) => {
+    setLoading(true)
+    const response = await getTotemDesk(Number(nextRange))
+    setLoading(false)
+    if (!response.success) { setError(response.error); return }
+    setError(null)
+    setVisits(response.data.visits)
+  }, [range])
+
+  // La fila de espera se actualiza sola mientras el panel está abierto.
+  useEffect(() => {
+    if (tab !== 'queue') return
+    const timer = setInterval(() => { void load(); setTick((t) => t + 1) }, REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [tab, load])
+
+  const counts = useMemo(() => ({
+    waiting: visits.filter((v) => v.status === 'waiting').length,
+    attending: visits.filter((v) => v.status === 'attending').length,
+    done: visits.filter((v) => v.status === 'done').length,
+  }), [visits])
+
+  const byReason = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const v of visits) map.set(v.reason, (map.get(v.reason) ?? 0) + 1)
+    return [...map.entries()].sort((a, b) => b[1] - a[1])
+  }, [visits])
+
+  const ordered = useMemo(() => {
+    const rank: Record<string, number> = { waiting: 0, attending: 1, done: 2, left: 3 }
+    return [...visits].sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9) ||
+      (a.status === 'waiting' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt)))
+  }, [visits])
+
+  async function changeStatus(visit: TotemVisitRow, status: string) {
+    setBusyId(visit.id)
+    const response = await setTotemVisitStatus(visit.id, status)
+    setBusyId(null)
+    if (!response.success) { toast.error(response.error); return }
+    setVisits((list) => list.map((v) => (v.id === visit.id ? response.data : v)))
+  }
+
+  const dirty = JSON.stringify(settings) !== JSON.stringify(saved)
+
+  async function save() {
+    setSaving(true)
+    const response = await saveTotemSettings(settings)
+    setSaving(false)
+    if (!response.success) { toast.error(response.error || 'No se pudo guardar.'); return }
+    setSettings(response.data)
+    setSaved(response.data)
+    toast.success('Configuración del tótem guardada. La pantalla la toma en menos de un minuto.')
+  }
+
+  const set = (field: string, value: boolean | string | number) => setSettings((s) => ({ ...s, [field]: value }))
+
+  const activeIds = TOTEM_ID_OPTIONS.filter((o) => settings[o.field]).length
+  const activeReasons = TOTEM_REASONS.filter((r) => settings[r.field]).length
+
+  const breadcrumbs = [
+    { type: 'link' as const, label: 'Inicio', href: basePath },
+    { type: 'page' as const, label: 'Ventas' },
+    { type: 'page' as const, label: 'Tótem' },
+  ]
+
+  const header = (
+    <DeskHeader
+      title="Tótem de bienvenida"
+      meta={
+        saved.active
+          ? `${counts.waiting} esperando · ${counts.attending} en atención · ${counts.done} atendidos${range === '1' ? ' hoy' : ''}`
+          : 'Tótem apagado: la pantalla solo muestra el saludo'
+      }
+      actions={
+        <>
+          <Pill variant="plain" onClick={() => void load()} disabled={loading}><RefreshCw className={loading ? 'animate-spin' : ''} /> Actualizar</Pill>
+          <Pill asChild><Link href="/totem" target="_blank"><ExternalLink /> Abrir pantalla del tótem</Link></Pill>
+        </>
+      }
+    />
+  )
+
+  return (
+    <PageContainer title="Tótem" header={header} breadcrumbs={breadcrumbs}>
+      <div className="min-w-0 max-w-full space-y-6 px-4 pb-24 md:px-6">
+        <Segmented
+          label="Sección"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'queue', label: 'Fila de espera', count: counts.waiting, tone: counts.waiting ? 'warn' : undefined },
+            { value: 'settings', label: 'Opciones del tótem' },
+          ]}
+        />
+
+        {error && <Notice tone="bad">{error}</Notice>}
+
+        {tab === 'queue' && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Segmented
+                label="Período"
+                size="sm"
+                value={range}
+                onChange={(value) => { setRange(value); void load(value) }}
+                options={[{ value: '1', label: 'Hoy' }, { value: '7', label: '7 días' }, { value: '30', label: '30 días' }]}
+              />
+              {byReason.length > 0 && (
+                <p className="text-[13px] text-muted-foreground">
+                  {byReason.map(([key, n]) => `${TOTEM_REASON_LABELS[key] ?? key}: ${n}`).join(' · ')}
+                </p>
+              )}
+            </div>
+
+            <DeskSection title="Visitas registradas en el tótem" count={visits.length}>
+              {ordered.length === 0 ? (
+                <Notice>Todavía no hay visitas {range === '1' ? 'hoy' : 'en este período'}. Cuando alguien se registre en el tótem aparece acá.</Notice>
+              ) : (
+                <DeskTable>
+                  <thead>
+                    <tr>
+                      <Th>N.º</Th>
+                      <Th>Llegó</Th>
+                      <Th>Cliente</Th>
+                      <Th>Motivo</Th>
+                      <Th priority={2}>Atendió</Th>
+                      <Th>Estado</Th>
+                      <Th align="right">Acciones</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ordered.map((v) => {
+                      const contact = v.identification === 'dni' ? `DNI ${dniLabel(v.dni)}` : v.identification === 'phone' ? `Cel. ${phoneLabel(v.phone)}` : 'Sin datos'
+                      const waited = minutesSince(v.createdAt)
+                      return (
+                        <Tr key={v.id}>
+                          <Td className="font-semibold tabular-nums">{v.turnNumber ?? '—'}</Td>
+                          <Td className="whitespace-nowrap">
+                            <div>{range === '1' ? hour(v.createdAt) : `${day(v.createdAt)} ${hour(v.createdAt)}`}</div>
+                            {mounted && v.status === 'waiting' && <div className={waited >= 10 ? 'text-[12px] font-medium text-amber-700 dark:text-amber-300' : 'text-[12px] text-muted-foreground'}>{waitLabel(waited)}</div>}
+                          </Td>
+                          <Td>
+                            <div className="font-medium">{v.name || (v.customer ? `${v.customer.firstName} ${v.customer.lastName}`.trim() : 'Sin nombre')}</div>
+                            <div className="text-[12px] text-muted-foreground">
+                              {contact}
+                              {(v.previousVisits ?? 0) > 0 && ` · vino ${v.previousVisits} ${v.previousVisits === 1 ? 'vez' : 'veces'} antes`}
+                              {v.customer && <> · <Link className="underline underline-offset-2" href={`${basePath}/platform/customers/${v.customer.id}`}>ficha de cliente</Link></>}
+                            </div>
+                            {v.identification === 'phone' && (
+                              <a className="text-[12px] text-emerald-700 underline underline-offset-2 dark:text-emerald-300" href={`https://wa.me/549${v.phone}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                            )}
+                          </Td>
+                          <Td>
+                            <div>{TOTEM_REASON_LABELS[v.reason] ?? v.reason}</div>
+                            {v.vehicleDetail && <div className="text-[12px] text-muted-foreground">Trae: {v.vehicleDetail}</div>}
+                          </Td>
+                          <Td priority={2} className="text-muted-foreground">
+                            {v.attendedBy?.name ?? '—'}{v.attendedAt && v.attendedBy ? ` · ${hour(v.attendedAt)}` : ''}
+                          </Td>
+                          <Td><Status tone={STATUS_TONE[v.status] ?? 'idle'}>{TOTEM_STATUS_LABELS[v.status] ?? v.status}</Status></Td>
+                          <Td align="right">
+                            <div className="flex flex-wrap justify-end gap-2">
+                              {v.status === 'waiting' && <Pill size="sm" variant="primary" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'attending')}>Atender</Pill>}
+                              {(v.status === 'waiting' || v.status === 'attending') && <Pill size="sm" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'done')}>Atendido</Pill>}
+                              {v.status === 'waiting' && <Pill size="sm" variant="plain" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'left')}>Se fue</Pill>}
+                              {(v.status === 'done' || v.status === 'left' || v.status === 'attending') && <Pill size="sm" variant="plain" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'waiting')}>Volver a la fila</Pill>}
+                            </div>
+                          </Td>
+                        </Tr>
+                      )
+                    })}
+                  </tbody>
+                </DeskTable>
+              )}
+            </DeskSection>
+          </>
+        )}
+
+        {tab === 'settings' && (
+          <div className="max-w-3xl space-y-8">
+            {!canEdit && <Notice tone="warn">Solo un administrador puede cambiar las opciones del tótem. Las ves en modo lectura.</Notice>}
+            {canEdit && activeIds === 0 && <Notice tone="warn">No hay ninguna forma de registrarse activa: el tótem mostrará solo el saludo.</Notice>}
+            {canEdit && activeReasons === 0 && <Notice tone="warn">No hay ningún motivo de visita activo: el tótem mostrará solo el saludo.</Notice>}
+
+            <DeskSection title="General">
+              <div className="divide-y rounded-md border bg-card">
+                <ToggleRow label="Tótem encendido" hint="Apagado, la pantalla muestra el saludo y pide acercarse a recepción." checked={Boolean(settings.active)} onChange={(v) => set('active', v)} disabled={!canEdit} />
+                <ToggleRow label="Pedir el nombre" hint="El cliente puede saltarlo." checked={Boolean(settings.askName)} onChange={(v) => set('askName', v)} disabled={!canEdit} />
+                <ToggleRow label="Preguntar qué auto trae" hint="Solo en Vender mi auto, Plan canje y Entregar mi 0 km. El cliente puede saltarlo." checked={Boolean(settings.askVehicle)} onChange={(v) => set('askVehicle', v)} disabled={!canEdit} />
+                <ToggleRow label="Mostrar número de turno" hint="Numeración que empieza en 1 cada día." checked={Boolean(settings.showTurnNumber)} onChange={(v) => set('showTurnNumber', v)} disabled={!canEdit} />
+              </div>
+            </DeskSection>
+
+            <DeskSection title="Formas de registrarse" count={activeIds}>
+              <div className="divide-y rounded-md border bg-card">
+                {TOTEM_ID_OPTIONS.map((o) => (
+                  <ToggleRow key={o.key} label={o.label} hint={o.key === 'anonymous' ? 'Entra sin dejar datos personales.' : o.key === 'dni' ? 'Teclado numérico, 7 u 8 números.' : 'Código de área y número, sin 0 ni 15. Si coincide con un cliente se vincula a su ficha.'} checked={Boolean(settings[o.field])} onChange={(v) => set(o.field, v)} disabled={!canEdit} />
+                ))}
+              </div>
+            </DeskSection>
+
+            <DeskSection title="Motivos de visita" count={activeReasons}>
+              <div className="divide-y rounded-md border bg-card">
+                {TOTEM_REASONS.map((r) => (
+                  <ToggleRow key={r.key} label={r.label} hint={r.hint} checked={Boolean(settings[r.field])} onChange={(v) => set(r.field, v)} disabled={!canEdit} />
+                ))}
+              </div>
+            </DeskSection>
+
+            <DeskSection title="Textos de la pantalla">
+              <div className="grid gap-4">
+                <TextRow label="Título de bienvenida" value={String(settings.welcomeTitle ?? '')} max={120} onChange={(v) => set('welcomeTitle', v)} disabled={!canEdit} />
+                <TextRow label="Subtítulo" value={String(settings.welcomeSubtitle ?? '')} max={160} onChange={(v) => set('welcomeSubtitle', v)} disabled={!canEdit} />
+                <TextRow label="Mensaje final" value={String(settings.thankYouMessage ?? '')} max={200} onChange={(v) => set('thankYouMessage', v)} disabled={!canEdit} />
+                <div className="grid gap-1.5">
+                  <Label htmlFor="totem-idle">Volver al inicio si nadie toca la pantalla (segundos)</Label>
+                  <Input id="totem-idle" type="number" min={15} max={300} className="w-32" value={String(settings.idleSeconds ?? 45)} onChange={(e) => set('idleSeconds', Number(e.target.value))} disabled={!canEdit} />
+                </div>
+              </div>
+            </DeskSection>
+
+            {canEdit && (
+              <div className="sticky bottom-4 flex flex-wrap items-center justify-end gap-3 rounded-md border bg-background/95 p-3 backdrop-blur">
+                <span className="mr-auto text-[13px] text-muted-foreground">{dirty ? 'Hay cambios sin guardar.' : 'Sin cambios.'}</span>
+                <Pill variant="plain" disabled={!dirty || saving} onClick={() => setSettings(saved)}>Descartar</Pill>
+                <Pill variant="primary" disabled={!dirty || saving} onClick={save}><Save /> {saving ? 'Guardando…' : 'Guardar'}</Pill>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </PageContainer>
+  )
+}
+
+function ToggleRow({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
+      <span className="min-w-0">
+        <span className="block text-[14px] font-medium">{label}</span>
+        {hint && <span className="block text-[12px] text-muted-foreground">{hint}</span>}
+      </span>
+      <span className="flex shrink-0 items-center gap-2 text-[12px] text-muted-foreground">
+        {checked ? 'Activo' : 'Inactivo'}
+        <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} />
+      </span>
+    </label>
+  )
+}
+
+function TextRow({ label, value, max, onChange, disabled }: { label: string; value: string; max: number; onChange: (v: string) => void; disabled?: boolean }) {
+  return (
+    <div className="grid gap-1.5">
+      <Label>{label}</Label>
+      <Input value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
+    </div>
+  )
+}

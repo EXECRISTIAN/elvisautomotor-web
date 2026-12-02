@@ -8,6 +8,7 @@ import { confirmCustomerEmailVerification, customerEmailLinkStatus, requestCusto
 import updateActiveUser from "./updateActiveUser";
 import { submitInquiry } from './submitInquiry';
 import { submitPrecalification } from './submitPrecalification';
+import { publicTotemConfig, submitTotemVisit } from './totem';
 import { reserveVehicle } from './reserveVehicle';
 import { payServiceInvoice } from './payServiceInvoice';
 import { submitTestDrive } from './submitTestDrive';
@@ -201,6 +202,29 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         idempotencyKey: String!
         website: String
       }
+      type PublicTotemConfig {
+        active: Boolean!
+        welcomeTitle: String!
+        welcomeSubtitle: String!
+        thankYouMessage: String!
+        askName: Boolean!
+        askVehicle: Boolean!
+        showTurnNumber: Boolean!
+        idleSeconds: Int!
+        idOptions: [String!]!
+        reasons: [String!]!
+      }
+      input SubmitTotemVisitInput {
+        identification: String!
+        dni: String
+        phone: String
+        name: String
+        reason: String!
+        vehicleDetail: String
+        rooftopSlug: String
+        idempotencyKey: String!
+      }
+      type SubmitTotemVisitPayload { ok: Boolean!, errorCode: String, errorMessage: String, visitId: ID, turnNumber: Int, greetingName: String, reused: Boolean }
       type SubmitPrecalificationPayload { ok: Boolean!, errorCode: String, errorMessage: String, leadId: ID, reused: Boolean }
 
       type SubmitInquiryPayload {
@@ -726,6 +750,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         publicInventoryCount(where: JSON): Int!
         publicFinancingPlans: [PublicFinancingPlan!]!
         publicProgressiveOffers: [PublicProgressiveOffer!]!
+        publicTotemConfig: PublicTotemConfig!
         publicInventoryFeed(rooftop: String, condition: String, createdSince: String, updatedSince: String, take: Int, skip: Int): JSON!
         storefrontProfile(rooftopSlug: String): StorefrontProfilePayload!
         paymentReturnStatus(reference: String!): PaymentReturnStatus
@@ -754,6 +779,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         updateActiveUser(data: UserUpdateProfileInput!): ActiveUserProfile
         submitInquiry(data: SubmitInquiryInput!): SubmitInquiryPayload!
         submitPrecalification(data: SubmitPrecalificationInput!): SubmitPrecalificationPayload!
+        submitTotemVisit(data: SubmitTotemVisitInput!): SubmitTotemVisitPayload!
         reserveVehicle(data: ReserveVehicleInput!): ReserveVehiclePayload!
         submitTestDrive(data: SubmitTestDriveInput!): SubmitTestDrivePayload!
         submitTradeIn(data: SubmitTradeInInput!): SubmitTradeInPayload!
@@ -880,6 +906,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         publicInventoryCount,
         publicFinancingPlans,
         publicProgressiveOffers,
+        publicTotemConfig,
         publicInventoryFeed,
         storefrontProfile,
         paymentReturnStatus,
@@ -907,6 +934,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         updateActiveUser,
         submitInquiry: publicSubmissionResolver(submitInquiry),
         submitPrecalification: publicSubmissionResolver(submitPrecalification),
+        submitTotemVisit: publicSubmissionResolver(submitTotemVisit),
         reserveVehicle: publicSubmissionResolver(reserveVehicle),
         submitTestDrive: publicSubmissionResolver(submitTestDrive),
         submitTradeIn: publicSubmissionResolver(submitTradeIn),

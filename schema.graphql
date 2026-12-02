@@ -3383,6 +3383,254 @@ input ProgressiveOfferCreateInput {
   noAppointment: String
 }
 
+type TotemConfig {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  welcomeTitle: String
+  welcomeSubtitle: String
+  thankYouMessage: String
+  allowDni: Boolean
+  allowPhone: Boolean
+  allowAnonymous: Boolean
+  askName: Boolean
+  askVehicle: Boolean
+  showTurnNumber: Boolean
+  reasonBuyNew: Boolean
+  reasonBuyUsed: Boolean
+  reasonSellUsed: Boolean
+  reasonPlanCanje: Boolean
+  reasonTradeNew: Boolean
+  reasonFinancing: Boolean
+  reasonPickup: Boolean
+  reasonAppointment: Boolean
+  reasonPaperwork: Boolean
+  reasonOther: Boolean
+  idleSeconds: Int
+}
+
+input TotemConfigWhereUniqueInput {
+  id: ID
+}
+
+input TotemConfigWhereInput {
+  AND: [TotemConfigWhereInput!]
+  OR: [TotemConfigWhereInput!]
+  NOT: [TotemConfigWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  active: BooleanFilter
+  welcomeTitle: StringFilter
+  welcomeSubtitle: StringFilter
+  thankYouMessage: StringFilter
+  allowDni: BooleanFilter
+  allowPhone: BooleanFilter
+  allowAnonymous: BooleanFilter
+  askName: BooleanFilter
+  askVehicle: BooleanFilter
+  showTurnNumber: BooleanFilter
+  reasonBuyNew: BooleanFilter
+  reasonBuyUsed: BooleanFilter
+  reasonSellUsed: BooleanFilter
+  reasonPlanCanje: BooleanFilter
+  reasonTradeNew: BooleanFilter
+  reasonFinancing: BooleanFilter
+  reasonPickup: BooleanFilter
+  reasonAppointment: BooleanFilter
+  reasonPaperwork: BooleanFilter
+  reasonOther: BooleanFilter
+  idleSeconds: IntNullableFilter
+}
+
+input TotemConfigOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  active: OrderDirection
+  welcomeTitle: OrderDirection
+  welcomeSubtitle: OrderDirection
+  thankYouMessage: OrderDirection
+  allowDni: OrderDirection
+  allowPhone: OrderDirection
+  allowAnonymous: OrderDirection
+  askName: OrderDirection
+  askVehicle: OrderDirection
+  showTurnNumber: OrderDirection
+  reasonBuyNew: OrderDirection
+  reasonBuyUsed: OrderDirection
+  reasonSellUsed: OrderDirection
+  reasonPlanCanje: OrderDirection
+  reasonTradeNew: OrderDirection
+  reasonFinancing: OrderDirection
+  reasonPickup: OrderDirection
+  reasonAppointment: OrderDirection
+  reasonPaperwork: OrderDirection
+  reasonOther: OrderDirection
+  idleSeconds: OrderDirection
+}
+
+input TotemConfigUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  welcomeTitle: String
+  welcomeSubtitle: String
+  thankYouMessage: String
+  allowDni: Boolean
+  allowPhone: Boolean
+  allowAnonymous: Boolean
+  askName: Boolean
+  askVehicle: Boolean
+  showTurnNumber: Boolean
+  reasonBuyNew: Boolean
+  reasonBuyUsed: Boolean
+  reasonSellUsed: Boolean
+  reasonPlanCanje: Boolean
+  reasonTradeNew: Boolean
+  reasonFinancing: Boolean
+  reasonPickup: Boolean
+  reasonAppointment: Boolean
+  reasonPaperwork: Boolean
+  reasonOther: Boolean
+  idleSeconds: Int
+}
+
+input TotemConfigUpdateArgs {
+  where: TotemConfigWhereUniqueInput! = {id: 1}
+  data: TotemConfigUpdateInput!
+}
+
+input TotemConfigCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  welcomeTitle: String
+  welcomeSubtitle: String
+  thankYouMessage: String
+  allowDni: Boolean
+  allowPhone: Boolean
+  allowAnonymous: Boolean
+  askName: Boolean
+  askVehicle: Boolean
+  showTurnNumber: Boolean
+  reasonBuyNew: Boolean
+  reasonBuyUsed: Boolean
+  reasonSellUsed: Boolean
+  reasonPlanCanje: Boolean
+  reasonTradeNew: Boolean
+  reasonFinancing: Boolean
+  reasonPickup: Boolean
+  reasonAppointment: Boolean
+  reasonPaperwork: Boolean
+  reasonOther: Boolean
+  idleSeconds: Int
+}
+
+type TotemVisit {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  turnNumber: Int
+  identification: String
+  dni: String
+  phone: String
+  name: String
+  reason: String
+  vehicleDetail: String
+  customer: Customer
+  previousVisits: Int
+  status: String
+  attendedBy: User
+  attendedAt: DateTime
+  notes: String
+}
+
+input TotemVisitWhereUniqueInput {
+  id: ID
+}
+
+input TotemVisitWhereInput {
+  AND: [TotemVisitWhereInput!]
+  OR: [TotemVisitWhereInput!]
+  NOT: [TotemVisitWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  turnNumber: IntNullableFilter
+  identification: StringFilter
+  dni: StringFilter
+  phone: StringFilter
+  name: StringFilter
+  reason: StringFilter
+  vehicleDetail: StringFilter
+  customer: CustomerWhereInput
+  previousVisits: IntNullableFilter
+  status: StringFilter
+  attendedBy: UserWhereInput
+  attendedAt: DateTimeNullableFilter
+  notes: StringFilter
+}
+
+input TotemVisitOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  turnNumber: OrderDirection
+  identification: OrderDirection
+  dni: OrderDirection
+  phone: OrderDirection
+  name: OrderDirection
+  reason: OrderDirection
+  vehicleDetail: OrderDirection
+  previousVisits: OrderDirection
+  status: OrderDirection
+  attendedAt: OrderDirection
+  notes: OrderDirection
+}
+
+input TotemVisitUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  turnNumber: Int
+  identification: String
+  dni: String
+  phone: String
+  name: String
+  reason: String
+  vehicleDetail: String
+  customer: CustomerRelateToOneForUpdateInput
+  previousVisits: Int
+  status: String
+  attendedBy: UserRelateToOneForUpdateInput
+  attendedAt: DateTime
+  notes: String
+}
+
+input TotemVisitUpdateArgs {
+  where: TotemVisitWhereUniqueInput!
+  data: TotemVisitUpdateInput!
+}
+
+input TotemVisitCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  turnNumber: Int
+  identification: String
+  dni: String
+  phone: String
+  name: String
+  reason: String
+  vehicleDetail: String
+  customer: CustomerRelateToOneForCreateInput
+  previousVisits: Int
+  status: String
+  attendedBy: UserRelateToOneForCreateInput
+  attendedAt: DateTime
+  notes: String
+}
+
 type ServiceAppointment {
   id: ID!
   createdAt: DateTime
@@ -9026,6 +9274,18 @@ type Mutation {
   updateProgressiveOffers(data: [ProgressiveOfferUpdateArgs!]!): [ProgressiveOffer]
   deleteProgressiveOffer(where: ProgressiveOfferWhereUniqueInput!): ProgressiveOffer
   deleteProgressiveOffers(where: [ProgressiveOfferWhereUniqueInput!]!): [ProgressiveOffer]
+  createTotemConfig(data: TotemConfigCreateInput!): TotemConfig
+  createTotemConfigs(data: [TotemConfigCreateInput!]!): [TotemConfig]
+  updateTotemConfig(where: TotemConfigWhereUniqueInput! = {id: 1}, data: TotemConfigUpdateInput!): TotemConfig
+  updateTotemConfigs(data: [TotemConfigUpdateArgs!]!): [TotemConfig]
+  deleteTotemConfig(where: TotemConfigWhereUniqueInput! = {id: 1}): TotemConfig
+  deleteTotemConfigs(where: [TotemConfigWhereUniqueInput!]!): [TotemConfig]
+  createTotemVisit(data: TotemVisitCreateInput!): TotemVisit
+  createTotemVisits(data: [TotemVisitCreateInput!]!): [TotemVisit]
+  updateTotemVisit(where: TotemVisitWhereUniqueInput!, data: TotemVisitUpdateInput!): TotemVisit
+  updateTotemVisits(data: [TotemVisitUpdateArgs!]!): [TotemVisit]
+  deleteTotemVisit(where: TotemVisitWhereUniqueInput!): TotemVisit
+  deleteTotemVisits(where: [TotemVisitWhereUniqueInput!]!): [TotemVisit]
   createServiceAppointment(data: ServiceAppointmentCreateInput!): ServiceAppointment
   createServiceAppointments(data: [ServiceAppointmentCreateInput!]!): [ServiceAppointment]
   updateServiceAppointment(where: ServiceAppointmentWhereUniqueInput!, data: ServiceAppointmentUpdateInput!): ServiceAppointment
@@ -9358,6 +9618,7 @@ type Mutation {
   updateActiveUser(data: UserUpdateProfileInput!): ActiveUserProfile
   submitInquiry(data: SubmitInquiryInput!): SubmitInquiryPayload!
   submitPrecalification(data: SubmitPrecalificationInput!): SubmitPrecalificationPayload!
+  submitTotemVisit(data: SubmitTotemVisitInput!): SubmitTotemVisitPayload!
   reserveVehicle(data: ReserveVehicleInput!): ReserveVehiclePayload!
   submitTestDrive(data: SubmitTestDriveInput!): SubmitTestDrivePayload!
   submitTradeIn(data: SubmitTradeInInput!): SubmitTradeInPayload!
@@ -9544,6 +9805,12 @@ type Query {
   progressiveOffer(where: ProgressiveOfferWhereUniqueInput!): ProgressiveOffer
   progressiveOffers(where: ProgressiveOfferWhereInput! = {}, orderBy: [ProgressiveOfferOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ProgressiveOfferWhereUniqueInput): [ProgressiveOffer!]
   progressiveOffersCount(where: ProgressiveOfferWhereInput! = {}): Int
+  totemConfig(where: TotemConfigWhereUniqueInput! = {id: 1}): TotemConfig
+  totemConfigs(where: TotemConfigWhereInput! = {id: {equals: 1}}, orderBy: [TotemConfigOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemConfigWhereUniqueInput): [TotemConfig!]
+  totemConfigsCount(where: TotemConfigWhereInput! = {id: {equals: 1}}): Int
+  totemVisit(where: TotemVisitWhereUniqueInput!): TotemVisit
+  totemVisits(where: TotemVisitWhereInput! = {}, orderBy: [TotemVisitOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemVisitWhereUniqueInput): [TotemVisit!]
+  totemVisitsCount(where: TotemVisitWhereInput! = {}): Int
   serviceAppointment(where: ServiceAppointmentWhereUniqueInput!): ServiceAppointment
   serviceAppointments(where: ServiceAppointmentWhereInput! = {}, orderBy: [ServiceAppointmentOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ServiceAppointmentWhereUniqueInput): [ServiceAppointment!]
   serviceAppointmentsCount(where: ServiceAppointmentWhereInput! = {}): Int
@@ -9720,6 +9987,7 @@ type Query {
   publicInventoryCount(where: JSON): Int!
   publicFinancingPlans: [PublicFinancingPlan!]!
   publicProgressiveOffers: [PublicProgressiveOffer!]!
+  publicTotemConfig: PublicTotemConfig!
   publicInventoryFeed(rooftop: String, condition: String, createdSince: String, updatedSince: String, take: Int, skip: Int): JSON!
   storefrontProfile(rooftopSlug: String): StorefrontProfilePayload!
   paymentReturnStatus(reference: String!): PaymentReturnStatus
@@ -9998,6 +10266,40 @@ input SubmitPrecalificationInput {
   rooftopSlug: String
   idempotencyKey: String!
   website: String
+}
+
+type PublicTotemConfig {
+  active: Boolean!
+  welcomeTitle: String!
+  welcomeSubtitle: String!
+  thankYouMessage: String!
+  askName: Boolean!
+  askVehicle: Boolean!
+  showTurnNumber: Boolean!
+  idleSeconds: Int!
+  idOptions: [String!]!
+  reasons: [String!]!
+}
+
+input SubmitTotemVisitInput {
+  identification: String!
+  dni: String
+  phone: String
+  name: String
+  reason: String!
+  vehicleDetail: String
+  rooftopSlug: String
+  idempotencyKey: String!
+}
+
+type SubmitTotemVisitPayload {
+  ok: Boolean!
+  errorCode: String
+  errorMessage: String
+  visitId: ID
+  turnNumber: Int
+  greetingName: String
+  reused: Boolean
 }
 
 type SubmitPrecalificationPayload {

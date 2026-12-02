@@ -9,6 +9,7 @@ export type PublicSubmissionWorkflow =
   | 'financing'
   | 'service'
   | 'reservation'
+  | 'totem'
 
 type SubmissionContext = {
   rooftopId: string

@@ -1,0 +1,349 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  ArrowLeftRight, BadgeDollarSign, CalendarCheck, Car, CarFront, Check, ChevronLeft, Delete, FileText,
+  IdCard, KeyRound, Landmark, MessageCircle, Repeat, Smartphone, Sparkles, UserRound, X,
+  type LucideIcon,
+} from 'lucide-react'
+
+import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
+import { getTotemConfig, submitTotemVisitAction } from './actions'
+import {
+  cleanCellphone, cleanDni, TOTEM_ID_OPTIONS, TOTEM_REASONS,
+  type PublicTotemConfig, type TotemIdKey, type TotemReasonKey,
+} from './options'
+
+type Step = 'welcome' | 'identify' | 'keypad' | 'name' | 'reason' | 'vehicle' | 'sending' | 'done'
+
+const REASON_ICONS: Record<TotemReasonKey, LucideIcon> = {
+  'buy-new': Sparkles,
+  'buy-used': CarFront,
+  'sell-used': BadgeDollarSign,
+  'plan-canje': Repeat,
+  'trade-new': ArrowLeftRight,
+  financing: Landmark,
+  pickup: KeyRound,
+  appointment: CalendarCheck,
+  paperwork: FileText,
+  other: MessageCircle,
+}
+const ID_ICONS: Record<TotemIdKey, LucideIcon> = { dni: IdCard, phone: Smartphone, anonymous: UserRound }
+
+const DONE_SECONDS = 10
+const CONFIG_REFRESH_MS = 60_000
+
+function newKey() {
+  const random = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  return `totem-${random}`
+}
+
+function formatDni(digits: string) {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+}
+
+function formatPhone(digits: string) {
+  // 11 2345 6789 (AMBA) — para el resto se muestra en bloques igual de legibles.
+  if (digits.length <= 2) return digits
+  if (digits.length <= 6) return `${digits.slice(0, 2)} ${digits.slice(2)}`
+  return `${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6)}`
+}
+
+export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: PublicTotemConfig; rooftopSlug: string }) {
+  const [config, setConfig] = useState(initialConfig)
+  const [step, setStep] = useState<Step>('welcome')
+  const [history, setHistory] = useState<Step[]>([])
+  const [idMode, setIdMode] = useState<TotemIdKey>('anonymous')
+  const [digits, setDigits] = useState('')
+  const [name, setName] = useState('')
+  const [reason, setReason] = useState<TotemReasonKey | null>(null)
+  const [vehicle, setVehicle] = useState('')
+  const [error, setError] = useState('')
+  const [result, setResult] = useState<{ turnNumber: number | null; greetingName: string } | null>(null)
+  const [doneLeft, setDoneLeft] = useState(DONE_SECONDS)
+  const idempotencyKey = useRef(newKey())
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const reset = useCallback(() => {
+    setStep('welcome')
+    setHistory([])
+    setIdMode('anonymous')
+    setDigits('')
+    setName('')
+    setReason(null)
+    setVehicle('')
+    setError('')
+    setResult(null)
+    idempotencyKey.current = newKey()
+  }, [])
+
+  // Vuelve solo al inicio si nadie toca la pantalla (no en el saludo ni en el agradecimiento).
+  const armIdle = useCallback(() => {
+    if (idleTimer.current) clearTimeout(idleTimer.current)
+    if (step === 'welcome' || step === 'done' || step === 'sending') return
+    idleTimer.current = setTimeout(reset, config.idleSeconds * 1000)
+  }, [step, config.idleSeconds, reset])
+
+  useEffect(() => {
+    armIdle()
+    return () => { if (idleTimer.current) clearTimeout(idleTimer.current) }
+  }, [armIdle])
+
+  // La configuración se puede cambiar desde el panel: se vuelve a leer mientras la pantalla espera.
+  useEffect(() => {
+    if (step !== 'welcome') return
+    const timer = setInterval(() => { getTotemConfig().then(setConfig).catch(() => {}) }, CONFIG_REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [step])
+
+  // Cuenta regresiva del agradecimiento; al llegar a cero vuelve al saludo.
+  useEffect(() => {
+    if (step !== 'done') return
+    const timer = setTimeout(() => (doneLeft <= 1 ? reset() : setDoneLeft(doneLeft - 1)), 1000)
+    return () => clearTimeout(timer)
+  }, [step, doneLeft, reset])
+
+  const reasons = TOTEM_REASONS.filter((r) => config.reasons.includes(r.key))
+  const idOptions = TOTEM_ID_OPTIONS.filter((o) => config.idOptions.includes(o.key))
+  const ready = config.active && reasons.length > 0 && idOptions.length > 0
+
+  function go(next: Step) {
+    setError('')
+    setHistory((h) => [...h, step])
+    setStep(next)
+  }
+
+  function back() {
+    setError('')
+    const prev = history[history.length - 1]
+    if (!prev || prev === 'welcome') { reset(); return }
+    setHistory(history.slice(0, -1))
+    setStep(prev)
+  }
+
+  function afterIdentify(mode: TotemIdKey) {
+    setIdMode(mode)
+    setDigits('')
+    if (mode === 'anonymous') go(config.askName ? 'name' : 'reason')
+    else go('keypad')
+  }
+
+  function start() {
+    if (!ready) return
+    if (idOptions.length === 1) {
+      const only = idOptions[0].key
+      setIdMode(only)
+      setHistory(['welcome'])
+      setStep(only === 'anonymous' ? (config.askName ? 'name' : 'reason') : 'keypad')
+      return
+    }
+    go('identify')
+  }
+
+  function confirmDigits() {
+    const ok = idMode === 'dni' ? cleanDni(digits) : cleanCellphone(digits)
+    if (!ok) {
+      setError(idMode === 'dni' ? 'El DNI tiene 7 u 8 números.' : 'Ingresá código de área y número, sin 0 ni 15 (10 números).')
+      return
+    }
+    go(config.askName ? 'name' : 'reason')
+  }
+
+  function chooseReason(key: TotemReasonKey) {
+    setReason(key)
+    const r = TOTEM_REASONS.find((x) => x.key === key)
+    if (config.askVehicle && r?.asksVehicle) go('vehicle')
+    else void send(key, '')
+  }
+
+  async function send(reasonKey: TotemReasonKey, vehicleDetail: string) {
+    setHistory((h) => [...h, step])
+    setStep('sending')
+    setError('')
+    const response = await submitTotemVisitAction({
+      identification: idMode,
+      dni: idMode === 'dni' ? digits : undefined,
+      phone: idMode === 'phone' ? digits : undefined,
+      name: name.trim() || undefined,
+      reason: reasonKey,
+      vehicleDetail: vehicleDetail.trim() || undefined,
+      rooftopSlug: rooftopSlug || undefined,
+      idempotencyKey: idempotencyKey.current,
+    })
+    if (response.success) {
+      setResult({ turnNumber: response.turnNumber, greetingName: response.greetingName })
+      setDoneLeft(DONE_SECONDS)
+      setStep('done')
+    } else {
+      setError(response.error)
+      setStep(config.askVehicle && TOTEM_REASONS.find((x) => x.key === reasonKey)?.asksVehicle ? 'vehicle' : 'reason')
+      setHistory((h) => h.slice(0, -1))
+    }
+  }
+
+  return (
+    <div className="totem-screen" onPointerDown={armIdle}>
+      {step !== 'welcome' && step !== 'done' && step !== 'sending' && (
+        <header className="totem-bar">
+          <button type="button" className="totem-nav" onClick={back}><ChevronLeft aria-hidden /> Volver</button>
+          <ElvisLogo className="totem-bar-logo" />
+          <button type="button" className="totem-nav" onClick={reset}><X aria-hidden /> Cancelar</button>
+        </header>
+      )}
+
+      {step === 'welcome' && (
+        <button type="button" className="totem-welcome" onClick={start} disabled={!ready}>
+          <ElvisLogo className="totem-logo" />
+          <h1>{config.welcomeTitle}</h1>
+          {ready ? (
+            <>
+              <p className="totem-sub">{config.welcomeSubtitle}</p>
+              <span className="totem-tap">Tocá para comenzar</span>
+            </>
+          ) : (
+            <p className="totem-sub">Acercate a recepción y te atendemos enseguida.</p>
+          )}
+        </button>
+      )}
+
+      {step === 'identify' && (
+        <section className="totem-step">
+          <h2>¿Cómo querés registrarte?</h2>
+          <p className="totem-help">Elegí una opción. Tus datos solo los usa el equipo de Elvis para atenderte.</p>
+          <div className={`totem-grid totem-grid-${idOptions.length}`}>
+            {idOptions.map((o) => {
+              const Icon = ID_ICONS[o.key]
+              return (
+                <button key={o.key} type="button" className="totem-card" onClick={() => afterIdentify(o.key)}>
+                  <Icon className="totem-card-icon" aria-hidden />
+                  <strong>{o.label}</strong>
+                  <span>{o.hint}</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {step === 'keypad' && (
+        <section className="totem-step">
+          <h2>{idMode === 'dni' ? 'Ingresá tu DNI' : 'Ingresá tu celular'}</h2>
+          <p className="totem-help">{idMode === 'dni' ? 'Solo números, sin puntos.' : 'Con código de área, sin 0 ni 15. Ej.: 11 2345 6789'}</p>
+          <output className={`totem-display${digits ? '' : ' is-empty'}`} aria-live="polite">
+            {digits ? (idMode === 'dni' ? formatDni(digits) : formatPhone(digits)) : idMode === 'dni' ? '__.___.___' : '__ ____ ____'}
+          </output>
+          {error && <p className="totem-error" role="alert">{error}</p>}
+          <Keypad
+            onDigit={(d) => { setError(''); setDigits((v) => (v.length < (idMode === 'dni' ? 8 : 10) ? v + d : v)) }}
+            onDelete={() => setDigits((v) => v.slice(0, -1))}
+            onOk={confirmDigits}
+            okDisabled={idMode === 'dni' ? digits.length < 7 : digits.length < 10}
+          />
+        </section>
+      )}
+
+      {step === 'name' && (
+        <section className="totem-step">
+          <h2>¿Cómo te llamás?</h2>
+          <p className="totem-help">Opcional. Así te llamamos por tu nombre.</p>
+          <output className={`totem-display totem-display-text${name ? '' : ' is-empty'}`}>{name || 'Tu nombre'}</output>
+          <TextKeyboard value={name} onChange={(v) => setName(v.slice(0, 40))} />
+          <div className="totem-actions">
+            <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go('reason') }}>Prefiero no decirlo</button>
+            <button type="button" className="totem-btn" onClick={() => go('reason')} disabled={!name.trim()}>Continuar <Check aria-hidden /></button>
+          </div>
+        </section>
+      )}
+
+      {step === 'reason' && (
+        <section className="totem-step">
+          <h2>{name.trim() ? `${name.trim().split(' ')[0]}, ¿en qué te ayudamos?` : '¿En qué te podemos ayudar?'}</h2>
+          {error && <p className="totem-error" role="alert">{error}</p>}
+          <div className="totem-grid totem-grid-reasons">
+            {reasons.map((r) => {
+              const Icon = REASON_ICONS[r.key]
+              return (
+                <button key={r.key} type="button" className={`totem-card${reason === r.key ? ' is-selected' : ''}`} onClick={() => chooseReason(r.key)}>
+                  <Icon className="totem-card-icon" aria-hidden />
+                  <strong>{r.label}</strong>
+                  <span>{r.hint}</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {step === 'vehicle' && reason && (
+        <section className="totem-step">
+          <h2>¿Qué auto traés?</h2>
+          <p className="totem-help">Opcional. Marca, modelo y año. Ej.: Fiat Cronos 2021</p>
+          <output className={`totem-display totem-display-text${vehicle ? '' : ' is-empty'}`}><Car aria-hidden className="totem-inline-icon" />{vehicle || 'Marca, modelo y año'}</output>
+          {error && <p className="totem-error" role="alert">{error}</p>}
+          <TextKeyboard value={vehicle} onChange={(v) => setVehicle(v.slice(0, 60))} withNumbers />
+          <div className="totem-actions">
+            <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setVehicle(''); void send(reason, '') }}>Saltar</button>
+            <button type="button" className="totem-btn" onClick={() => void send(reason, vehicle)} disabled={!vehicle.trim()}>Listo <Check aria-hidden /></button>
+          </div>
+        </section>
+      )}
+
+      {step === 'sending' && (
+        <section className="totem-center">
+          <span className="totem-spinner" aria-hidden />
+          <p className="totem-sub">Registrando tu llegada…</p>
+        </section>
+      )}
+
+      {step === 'done' && result && (
+        <button type="button" className="totem-center totem-done" onClick={reset}>
+          <span className="totem-check"><Check aria-hidden /></span>
+          <h1>{result.greetingName ? `¡Gracias, ${result.greetingName}!` : '¡Gracias!'}</h1>
+          {config.showTurnNumber && result.turnNumber != null && (
+            <p className="totem-turn"><span>Tu número</span><strong>{result.turnNumber}</strong></p>
+          )}
+          <p className="totem-sub">{config.thankYouMessage}</p>
+          <span className="totem-small">Esta pantalla vuelve al inicio en {doneLeft} s</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+function Keypad({ onDigit, onDelete, onOk, okDisabled }: { onDigit: (d: string) => void; onDelete: () => void; onOk: () => void; okDisabled: boolean }) {
+  return (
+    <div className="totem-keypad">
+      {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+        <button key={d} type="button" className="totem-key" onClick={() => onDigit(d)}>{d}</button>
+      ))}
+      <button type="button" className="totem-key totem-key-muted" onClick={onDelete} aria-label="Borrar"><Delete aria-hidden /></button>
+      <button type="button" className="totem-key" onClick={() => onDigit('0')}>0</button>
+      <button type="button" className="totem-key totem-key-ok" onClick={onOk} disabled={okDisabled} aria-label="Continuar"><Check aria-hidden /></button>
+    </div>
+  )
+}
+
+const LETTER_ROWS = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM']
+
+function TextKeyboard({ value, onChange, withNumbers = false }: { value: string; onChange: (v: string) => void; withNumbers?: boolean }) {
+  const add = (ch: string) => {
+    const atWordStart = value === '' || value.endsWith(' ')
+    onChange(value + (atWordStart || withNumbers ? ch : ch.toLowerCase()))
+  }
+  const rows = withNumbers ? ['1234567890', ...LETTER_ROWS] : LETTER_ROWS
+  return (
+    <div className="totem-keyboard">
+      {rows.map((row) => (
+        <div key={row} className="totem-kb-row">
+          {row.split('').map((ch) => (
+            <button key={ch} type="button" className="totem-kb-key" onClick={() => add(ch)}>{ch}</button>
+          ))}
+        </div>
+      ))}
+      <div className="totem-kb-row">
+        <button type="button" className="totem-kb-key totem-kb-space" onClick={() => onChange(value && !value.endsWith(' ') ? value + ' ' : value)}>Espacio</button>
+        <button type="button" className="totem-kb-key totem-kb-del" onClick={() => onChange(value.slice(0, -1))} aria-label="Borrar"><Delete aria-hidden /></button>
+      </div>
+    </div>
+  )
+}

@@ -55,6 +55,7 @@ model User {
   from_TestDrive_requestedBy                     TestDrive[]                      @relation("TestDrive_requestedBy")
   from_TestDrive_salesperson                     TestDrive[]                      @relation("TestDrive_salesperson")
   from_TradeIn_appraisedBy                       TradeIn[]                        @relation("TradeIn_appraisedBy")
+  from_TotemVisit_attendedBy                     TotemVisit[]                     @relation("TotemVisit_attendedBy")
   from_ServiceAppointment_requestedBy            ServiceAppointment[]             @relation("ServiceAppointment_requestedBy")
   from_LenderDecision_recordedBy                 LenderDecision[]                 @relation("LenderDecision_recordedBy")
   from_DealerGroupMembership_invitedBy           DealerGroupMembership[]          @relation("DealerGroupMembership_invitedBy")
@@ -611,6 +612,59 @@ model ProgressiveOffer {
   noAppointment    String?   @default("walk-in")
 
   @@index([vehicleId])
+}
+
+model TotemConfig {
+  id                Int      @id
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now()) @updatedAt
+  active            Boolean  @default(true)
+  welcomeTitle      String   @default("Bienvenido a Elvis Automotores")
+  welcomeSubtitle   String   @default("Tocá la pantalla para avisarnos que llegaste")
+  thankYouMessage   String   @default("En breve un asesor te atiende. ¡Gracias por venir!")
+  allowDni          Boolean  @default(true)
+  allowPhone        Boolean  @default(true)
+  allowAnonymous    Boolean  @default(true)
+  askName           Boolean  @default(true)
+  askVehicle        Boolean  @default(true)
+  showTurnNumber    Boolean  @default(true)
+  reasonBuyNew      Boolean  @default(true)
+  reasonBuyUsed     Boolean  @default(true)
+  reasonSellUsed    Boolean  @default(true)
+  reasonPlanCanje   Boolean  @default(true)
+  reasonTradeNew    Boolean  @default(false)
+  reasonFinancing   Boolean  @default(true)
+  reasonPickup      Boolean  @default(true)
+  reasonAppointment Boolean  @default(true)
+  reasonPaperwork   Boolean  @default(false)
+  reasonOther       Boolean  @default(true)
+  idleSeconds       Int?     @default(45)
+}
+
+model TotemVisit {
+  id             String    @id @default(cuid())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+  turnNumber     Int?
+  identification String    @default("anonymous")
+  dni            String    @default("")
+  phone          String    @default("")
+  name           String    @default("")
+  reason         String
+  vehicleDetail  String    @default("")
+  customer       Customer? @relation("TotemVisit_customer", fields: [customerId], references: [id])
+  customerId     String?   @map("customer")
+  previousVisits Int?      @default(0)
+  status         String    @default("waiting")
+  attendedBy     User?     @relation("TotemVisit_attendedBy", fields: [attendedById], references: [id])
+  attendedById   String?   @map("attendedBy")
+  attendedAt     DateTime?
+  notes          String    @default("")
+
+  @@index([dni])
+  @@index([phone])
+  @@index([customerId])
+  @@index([attendedById])
 }
 
 model ServiceAppointment {
@@ -1297,6 +1351,7 @@ model Customer {
   leads                      Lead[]                           @relation("Lead_customer")
   mergeEventsAsSurvivor      CustomerMergeEvent[]             @relation("CustomerMergeEvent_survivor")
   mergeEventsAsDuplicate     CustomerMergeEvent[]             @relation("CustomerMergeEvent_duplicate")
+  from_TotemVisit_customer   TotemVisit[]                     @relation("TotemVisit_customer")
 
   @@index([rooftopId])
   @@index([normalizedEmail])

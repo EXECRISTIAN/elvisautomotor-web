@@ -239,3 +239,13 @@ Quedan: 17 (pasar a la base real lo que vive en la muestra; incluye 28), 22 (res
 
 - 0 km con fotos oficiales enlazadas (sin descargar): Fiat 600, Titano y Toro 2026 (unidades de ejemplo en la muestra). Sin internet se ve "Foto próximamente". Faltan los HTML de Cronos, Amarok, Tracker, Tiggo 4, C3, 208, Kardian, Hilux.
 - Código depurado: sin menciones a la plantilla base; fotos de demo de la plantilla reemplazadas por "Foto próximamente". LICENSE solo en el repositorio (no se publica en la web ni en las muestras).
+
+## Tótem de bienvenida para el salón (02/12/2026)
+- Pantalla táctil en **`/totem`** (abrir en el navegador de la tablet o monitor táctil, a pantalla completa / modo quiosco). Fondo negro con el isotipo AE.
+- Recorrido: saludo → cómo registrarse (**DNI**, **celular** o **sin datos**) → nombre (opcional, teclado en pantalla) → **motivo de visita** → qué auto trae (opcional, solo en venta / plan canje / 0 km como parte de pago) → "¡Gracias!" con **número de turno** del día. Vuelve solo al inicio si nadie toca la pantalla.
+- Motivos: Comprar un 0 km, Comprar un usado, Vender mi auto, Plan canje, Entregar mi 0 km (desactivado de entrada: "quizás"), Financiación, Retirar mi unidad, Tengo una cita, Gestoría y papeles (desactivado), Otro motivo.
+- **Todo se activa y desactiva** desde Panel → Ventas → **Tótem → Opciones del tótem** (formas de registrarse, cada motivo, pedir nombre, preguntar el auto, número de turno, textos y tiempo de espera). La pantalla toma los cambios en menos de un minuto. Solo el Administrador puede cambiar opciones.
+- Panel → Ventas → **Tótem → Fila de espera**: quién llegó, hace cuánto espera, motivo, DNI/celular, si ya vino antes, enlace a WhatsApp y a la ficha del cliente (si el celular coincide). Botones Atender / Atendido / Se fue. Se actualiza solo cada 20 s.
+- **A confirmar con Elvis:** qué motivos quiere mostrar (¿acepta 0 km como parte de pago? ¿vende usados?), qué tablet o pantalla va a usar y dónde va en el salón.
+- Siguiente paso posible: que una visita con celular cree automáticamente una consulta en el CRM.
+- Capturas: `docs/elvis/totem/`.

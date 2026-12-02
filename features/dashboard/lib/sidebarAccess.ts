@@ -33,6 +33,7 @@ export const PLATFORM_PAGE_LIST: Record<string, string> = {
   service: 'service-orders',
   parts: 'parts-inventories',
   reports: 'saved-reports',
+  totem: 'totem-visits',
 }
 
 /**

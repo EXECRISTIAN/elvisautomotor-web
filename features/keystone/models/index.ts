@@ -18,6 +18,8 @@ import { TradeInPhoto } from './TradeInPhoto';
 import { Bank } from './Bank';
 import { FinancingPlan } from './FinancingPlan';
 import { ProgressiveOffer } from './ProgressiveOffer';
+import { TotemConfig } from './TotemConfig';
+import { TotemVisit } from './TotemVisit';
 import { ServiceAppointment } from './ServiceAppointment';
 import { ServiceOrder } from './ServiceOrder';
 import { RepairOrderLineItem } from './RepairOrderLineItem';
@@ -94,6 +96,8 @@ const rawModels = {
   Bank,
   FinancingPlan,
   ProgressiveOffer,
+  TotemConfig,
+  TotemVisit,
   ServiceAppointment,
   ServiceOrder,
   RepairOrderLineItem,
