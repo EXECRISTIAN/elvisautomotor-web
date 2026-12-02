@@ -1,63 +1,172 @@
-# Mockup del logo en la fachada, respetando la perspectiva de la foto.
-# Uso: python3 armar-fachada.py <foto fachada> <logo transparente> <salida.jpg>
+# Mockup del logo instalado en el frente del salón, con la geometría y la luz de la foto.
+# Uso: python3 armar-fachada.py <foto fachada> <carpeta de capas (render-capas.js)> <salida.jpg>
+#
+# Geometría medida en la foto (680x510):
+#  - Esquinas del panel perforado (sup-izq, sup-der, inf-der, inf-izq).
+#  - Proporción real del panel (ancho/alto) = 2,835, calculada rectificando la perspectiva.
+#  - Cámara: a la altura de la vereda de enfrente, al 68 % del ancho del panel (a la derecha del centro),
+#    1,9 altos de panel por debajo del borde superior y a 3,1 altos de distancia, inclinada ~10° hacia arriba.
+#    Por eso de cada letra se ve un canto finito abajo y a la derecha.
+# Luz: el sol está detrás del edificio; el frente está a la sombra (luz de cielo, fría y pareja).
 import sys
 import numpy as np
-from PIL import Image, ImageChops, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
-foto, logo_path, out = sys.argv[1:4]
-SCALE = 2
-im = Image.open(foto).convert('RGB').resize((680 * SCALE, 510 * SCALE), Image.LANCZOS)
+foto, capas, salida = sys.argv[1:4]
+photo = Image.open(foto).convert('RGB')
+NW, NH = photo.size
+SS = 4  # sobremuestreo del lienzo antes de bajar a la resolución de la foto
 
-# Esquinas del panel perforado medidas en la foto (x2): la cámara está abajo y a la derecha,
-# mirando hacia arriba (las verticales convergen arriba y el borde superior sube hacia la derecha).
-QUAD = [(257, 198), (1072, 158), (1101, 452), (234, 466)]  # sup-izq, sup-der, inf-der, inf-izq
-
-# Espacio "plano" del panel (frente visto de frente).
-PW, PH = 2400, 820
+QUAD = np.array([(130, 99.3), (533.3, 79.3), (548.3, 225), (118.3, 231.7)])
+ASPECT = 2.835
+PH = 1200
+PW = round(PH * ASPECT)
+CAM, CAMZ = np.array([1.94, 1.88]), 3.07
 
 def homography(src, dst):
-    a = []
+    a, b = [], []
     for (x, y), (u, v) in zip(src, dst):
-        a.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); a.append([0, 0, 0, x, y, 1, -v * x, -v * y])
-    b = [c for p in dst for c in p]
+        a += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]; b += [u, v]
     return np.linalg.solve(np.array(a, float), np.array(b, float))
 
-flat_corners = [(0, 0), (PW, 0), (PW, PH), (0, PH)]
-coef = homography(QUAD, flat_corners)  # foto -> plano (lo que pide Image.transform)
+COEF = tuple(homography(QUAD * SS, [(0, 0), (PW, 0), (PW, PH), (0, PH)]))
 
-# Letras corpóreas: cara, laterales (profundidad) y sombra suave sobre el panel.
-logo = Image.open(logo_path).convert('RGBA')
-logo = logo.crop(logo.getbbox())
-w = int(PW * 0.70)
-logo = logo.resize((w, int(logo.height * w / logo.width)), Image.LANCZOS)
-x0, y0 = (PW - w) // 2, (PH - logo.height) // 2 + 10
-alpha = logo.split()[3]
+def to_img(a):
+    return Image.fromarray(np.clip(a * 255 + .5, 0, 255).astype(np.uint8))
 
-flat = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
-# Sombra de contacto (fachada a la sombra: difusa, corrida hacia abajo).
-sh = Image.new('L', (PW, PH), 0); sh.paste(alpha, (x0 + 6, y0 + 16))
-sh = sh.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * .55))
-flat.alpha_composite(Image.merge('RGBA', (*[Image.new('L', (PW, PH), 0)] * 3, sh)))
-# Laterales: chapa oscura, se ven abajo y a la izquierda porque la cámara mira desde abajo a la derecha.
-side = Image.new('RGBA', logo.size, (38, 36, 34, 255)); side.putalpha(alpha)
-for d in range(1, 15):
-    flat.alpha_composite(side, (x0 - d // 3, y0 + d))
-# Cara frontal, apenas apagada por estar a la sombra.
-face = ImageEnhance.Brightness(ImageEnhance.Color(logo).enhance(.85)).enhance(.92)
-flat.alpha_composite(face, (x0, y0))
-# Canto de luz finito arriba de cada letra (borde de acrílico).
-edge = ImageChops.subtract(alpha, ImageChops.offset(alpha, 0, 2)).point(lambda v: int(v * .35))
-hl = Image.new('L', (PW, PH), 0); hl.paste(edge, (x0, y0))
-flat.alpha_composite(Image.merge('RGBA', (*[Image.new('L', (PW, PH), 255)] * 3, hl)))
-# Brillo tenue del neón LED del AE (de día casi no se nota).
-glow = logo.copy(); glow.putalpha(alpha.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * .18)))
-flat.alpha_composite(glow, (x0, y0))
+def warp_down(a):
+    """Capa plana (0..1, 2D o RGB) -> perspectiva de la foto, a la resolución de la foto."""
+    img = to_img(a).transform((NW * SS, NH * SS), Image.PERSPECTIVE, COEF, Image.BICUBIC)
+    return np.asarray(img.resize((NW, NH), Image.BOX)).astype(np.float32) / 255
 
-warped = flat.transform(im.size, Image.PERSPECTIVE, tuple(coef), Image.BICUBIC)
-# Igualar a la foto: un poco de desenfoque y grano.
-warped = warped.filter(ImageFilter.GaussianBlur(.7))
-res = im.convert('RGBA'); res.alpha_composite(warped)
-noise = Image.effect_noise(res.size, 6).convert('RGBA'); noise.putalpha(10)
-res.alpha_composite(noise)
-res.convert('RGB').save(out, quality=93)
-print('ok', out)
+def blur(a, r):
+    return np.asarray(to_img(a).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+
+def shift(a, dx, dy):
+    dx, dy = int(round(dx)), int(round(dy))
+    out = np.zeros_like(a)
+    h, w = a.shape[:2]
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = a[max(-dy, 0):h - max(dy, 0), max(-dx, 0):w - max(dx, 0)]
+    return out
+
+# --- Máscaras del logo en el plano del panel -------------------------------------------------
+raw = {k: Image.open(f'{capas}/{k}.png').split()[3] for k in ('ae', 'linea', 'elvis', 'auto')}
+box = np.array([raw[k].getbbox() for k in raw])
+x0, y0, x1, y1 = box[:, 0].min(), box[:, 1].min(), box[:, 2].max(), box[:, 3].max()
+scale = 0.64 * PW / (x1 - x0)
+w, h = round((x1 - x0) * scale), round((y1 - y0) * scale)
+ox, oy = (PW - w) // 2, (PH - h) // 2 - round(0.02 * PH)
+M = {}
+for k, im in raw.items():
+    canvas = np.zeros((PH, PW), np.float32)
+    canvas[oy:oy + h, ox:ox + w] = np.asarray(im.crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+    M[k] = canvas
+
+# Profundidad de cada pieza (en altos de panel; panel ≈ 4,5 m): letras corpóreas 8 cm, chapa calada 2,5 cm,
+# tubo de neón LED montado con separadores 5 cm.
+DEPTH = {'elvis': .018, 'auto': .0055, 'linea': .0055, 'ae': .011}
+
+def back_vector(u, d):
+    """Desplazamiento en el plano desde la cara de la letra hasta donde toca la pared (visto desde la cámara)."""
+    p = np.array([u / PH, .5])
+    return (CAM - p) * d / CAMZ * PH
+
+def extrude(mask, d, steps=10, strip=170):
+    """Canto visible de la letra: la cara 'barrida' hacia la pared, por franjas (el ángulo cambia a lo ancho)."""
+    out = np.zeros_like(mask)
+    for s in range(0, PW, strip):
+        part = np.zeros_like(mask); part[:, s:s + strip] = mask[:, s:s + strip]
+        if not part.any():
+            continue
+        vx, vy = back_vector(s + strip / 2, d)
+        for t in np.linspace(0, 1, steps):
+            out = np.maximum(out, shift(part, vx * t, vy * t))
+    return out
+
+def footprint(mask, d):
+    out = np.zeros_like(mask)
+    for s in range(0, PW, 170):
+        part = np.zeros_like(mask); part[:, s:s + 170] = mask[:, s:s + 170]
+        if part.any():
+            vx, vy = back_vector(s + 85, d); out = np.maximum(out, shift(part, vx, vy))
+    return out
+
+# --- Capas planas ----------------------------------------------------------------------------
+H3 = (PH, PW, 3)
+letters = np.zeros(H3, np.float32); la = np.zeros((PH, PW), np.float32)
+
+def over(color, alpha):
+    global letters, la
+    c = np.broadcast_to(np.asarray(color, np.float32), H3)
+    letters = c * alpha[..., None] + letters * (1 - alpha[..., None]); la = alpha + la * (1 - alpha)
+
+# Colores ya "a la sombra" (luz de cielo fría, exposición de la foto).
+WHITE = np.array([184, 189, 204]) / 255     # cara de acrílico blanco
+WHITE_RET = np.array([38, 40, 46]) / 255    # cantos negros
+LINE = np.array([128, 133, 146]) / 255      # varilla de aluminio
+xs = np.linspace(0, 1, PW, dtype=np.float32)[None, :, None]
+GOLD = np.where(xs < .5, (1 - xs * 2) * np.array([196, 168, 100]) + xs * 2 * np.array([168, 134, 66]),
+                (2 - xs * 2) * np.array([168, 134, 66]) + (xs * 2 - 1) * np.array([190, 158, 90])) / 255
+GOLD = np.broadcast_to(GOLD, H3).astype(np.float32)
+GOLD_RET = np.array([92, 72, 38]) / 255
+
+ret = {k: np.clip(extrude(M[k], DEPTH[k]) - M[k], 0, 1) for k in ('elvis', 'auto', 'linea')}
+over(WHITE_RET, ret['elvis']); over(GOLD_RET, ret['auto']); over(WHITE_RET, ret['linea'])
+over(LINE, M['linea']); over(GOLD, M['auto']); over(WHITE, M['elvis'])
+
+# Neón LED del AE: tubo amarillo con núcleo casi blanco (encendido, de día).
+ae = M['ae']
+core = np.clip((blur(ae, 5) - .55) / .35, 0, 1) * ae
+tube = np.array([250, 220, 105]) / 255; hot = np.array([255, 250, 212]) / 255
+emis = (tube * (1 - core[..., None]) + hot * core[..., None]) * ae[..., None]
+bloom = blur(ae, 14)
+halo = blur(ae, 45)
+
+# Sombras sobre el panel (luz de cielo desde arriba): oclusión pegada + sombra blanda corrida hacia abajo.
+foot = np.maximum.reduce([footprint(M[k], DEPTH[k]) * (.55 if k == 'ae' else 1) for k in M])
+sh_soft = blur(shift(foot, 0, 9), 10)
+sh_ao = blur(foot, 3.5)
+spill = blur(footprint(ae, DEPTH['ae']), 40)
+
+# --- A la perspectiva de la foto ------------------------------------------------------------
+Lp, La = warp_down(letters), warp_down(la)
+Ep, Ea = warp_down(emis), warp_down(ae)
+Bl, Ha, Ssoft, Sao, Sp = warp_down(bloom), warp_down(halo), warp_down(sh_soft), warp_down(sh_ao), warp_down(spill)
+
+bg = np.asarray(photo).astype(np.float32) / 255
+# Mapa de luz del panel (mediana: ignora los agujeros) para que las letras reciban la misma luz.
+lmap = np.asarray(photo.filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32) / 255
+pmask = Image.new('L', (NW, NH), 0); ImageDraw.Draw(pmask).polygon([tuple(p) for p in QUAD], fill=255)
+inside = np.asarray(pmask) > 0
+base = np.median(lmap[inside], axis=0)
+factor = np.clip(lmap / base, .8, 1.35)
+
+# Reflejo del sol en la lente (franjas de colores): está en la cámara, así que pasa por encima de las letras.
+fl = Image.new('L', (NW, NH), 0); ImageDraw.Draw(fl).ellipse((235, 133, 355, 237), fill=255)
+flare_zone = np.asarray(fl.filter(ImageFilter.GaussianBlur(14))).astype(np.float32)[..., None] / 255
+fine = np.asarray(photo.filter(ImageFilter.GaussianBlur(.7))).astype(np.float32) / 255
+flare = np.clip(fine - lmap, 0, None) * flare_zone
+
+# Los agujeros por donde se ve el cielo no se oscurecen con la sombra ni se tiñen con el neón.
+lum = lambda a: a @ np.array([.3, .59, .11], np.float32)
+sky_holes = np.clip((lum(bg) - lum(lmap) - .06) / .10, 0, 1)
+solid = (1 - sky_holes)[..., None]
+out = bg * (1 - (.36 * Ssoft + .24 * Sao)[..., None] * solid)
+out = out + (Sp * .14 + Ha * .10)[..., None] * np.array([1, .62, .26]) * solid
+Lp = Lp * factor ** .85
+Lp = Lp * .93 + .07 * lmap * La[..., None]          # velo de la lente / aire
+Lp = Lp + .9 * flare * La[..., None]
+out = Lp + out * (1 - La[..., None])
+out = Ep * factor ** .15 + out * (1 - Ea[..., None])
+out = out + Bl[..., None] * np.array([1, .82, .38]) * .42
+out = out + flare * .35 * Ea[..., None]
+
+# Grano y compresión iguales a los de la foto.
+rng = np.random.default_rng(7)
+grain = np.asarray(Image.fromarray((np.clip(La + Ea, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32) / 255
+out = out + rng.normal(0, 1.4 / 255, out.shape) * grain[..., None]
+res = to_img(np.clip(out, 0, 1))
+tmp = salida.rsplit('.', 1)[0] + '-nativo.jpg'
+res.save(tmp, quality=86)
+Image.open(tmp).resize((NW * 2, NH * 2), Image.LANCZOS).save(salida, quality=92)
+print('ok', salida)
