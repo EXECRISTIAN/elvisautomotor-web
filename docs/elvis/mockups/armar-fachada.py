@@ -8,7 +8,8 @@
 #    1,9 altos de panel por debajo del borde superior y a 3,1 altos de distancia, inclinada ~10° hacia arriba.
 #    Por eso de cada letra se ve un canto finito abajo y a la derecha.
 # Luz: el sol está detrás del edificio; el frente está a la sombra (luz de cielo, fría y pareja).
-# El destello del sol en la lente se saca de la foto antes de armar (destello.py).
+# Antes de armar se sacan de la foto el destello del sol en la lente (destello.py) y el cable que
+# cruza el letrero de punta a punta (cables.py).
 import os
 import sys
 import numpy as np
@@ -17,9 +18,10 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import neon  # noqa: E402
 from destello import quitar_destello  # noqa: E402
+from cables import quitar_cable  # noqa: E402
 
 foto, capas, salida = sys.argv[1:4]
-photo = quitar_destello(Image.open(foto).convert('RGB'))
+photo = quitar_cable(quitar_destello(Image.open(foto).convert('RGB')))
 NW, NH = photo.size
 SS = 4  # sobremuestreo del lienzo antes de bajar a la resolución de la foto
 
