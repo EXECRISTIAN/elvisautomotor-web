@@ -11,6 +11,7 @@ import {
   DollarSign,
   FileBarChart,
   KeyRound,
+  Plug,
   Building2,
   Boxes,
   Tags,
@@ -44,7 +45,7 @@ export interface PlatformNavGroup {
 }
 
 // Menú del panel para Elvis Automotores. Los módulos que Elvis no usa (taller, repuestos, pagos con
-// tarjeta, contabilidad, entregas, API) quedan fuera del menú pero NO se borran: sus rutas siguen
+// tarjeta, contabilidad, entregas) quedan fuera del menú pero NO se borran: sus rutas siguen
 // existiendo y se pueden volver a mostrar quitándolos de HIDDEN_FOR_ELVIS.
 const allPlatformNavItems: PlatformNavItem[] = [
   // Principal
@@ -79,12 +80,13 @@ const allPlatformNavItems: PlatformNavItem[] = [
   { title: 'Organización',   href: '/platform/organization',   color: 'slate',   description: 'Sucursales, accesos, roles y retención de datos.',              icon: Building2,     group: 'operations' },
   { title: 'Catálogo',       href: '/platform/catalog',        color: 'lime',    description: 'Marcas, modelos y reglas de asignación de consultas.',          icon: Tags,          group: 'operations' },
   { title: 'Reportes',       href: '/platform/reports',        color: 'violet',  description: 'Reportes guardados y auditoría.',                               icon: FileBarChart,  group: 'operations' },
+  { title: 'Integraciones',  href: '/platform/integrations',   color: 'zinc',    description: 'Google, Microsoft, API para servicios propios e inteligencia artificial.', icon: Plug, group: 'operations' },
   { title: 'Claves de API',  href: '/platform/api-keys',       color: 'zinc',    description: 'Claves de acceso para integraciones.',                          icon: KeyRound,      group: 'operations' },
 ]
 
 export const HIDDEN_FOR_ELVIS = new Set([
   '/platform/delivery', '/platform/payments', '/platform/accounting',
-  '/platform/service', '/platform/parts', '/platform/api-keys',
+  '/platform/service', '/platform/parts',
 ])
 
 export const platformNavItems = allPlatformNavItems.filter((item) => !HIDDEN_FOR_ELVIS.has(item.href))

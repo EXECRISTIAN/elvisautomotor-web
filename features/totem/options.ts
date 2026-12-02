@@ -74,6 +74,7 @@ export const TOTEM_DEFAULTS = {
   askName: true,
   askVehicle: true,
   showTurnNumber: true,
+  createLead: true,
   idleSeconds: 45,
   ticketType: 'alphanumeric' as TotemTicketType,
   ticketFormat: 'reason-letter' as TotemTicketFormat,

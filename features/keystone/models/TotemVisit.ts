@@ -3,6 +3,7 @@ import { integer, relationship, select, text, timestamp } from '@keystone-6/core
 
 import { permissions } from '../access'
 import { TOTEM_ID_LABELS, TOTEM_REASONS, TOTEM_STATUS_LABELS } from '../../totem/options'
+import { emitTotemVisitUpdated } from '../../webhooks/events'
 import { trackingFields } from './trackingFields'
 
 // Cada ingreso registrado en el tótem de bienvenida. Lo crea solo la mutación pública
@@ -14,6 +15,13 @@ export const TotemVisit = list({
       create: () => false,
       update: permissions.canAccessLeads,
       delete: permissions.canManageSettings,
+    },
+  },
+  hooks: {
+    // Aviso a las conexiones salientes cuando el personal cambia el estado de la visita.
+    afterOperation: async ({ operation, item, originalItem, context }: any) => {
+      if (operation !== 'update' || !item || item.status === originalItem?.status) return
+      await emitTotemVisitUpdated(context, String(item.id)).catch(() => {})
     },
   },
   ui: {
@@ -51,6 +59,7 @@ export const TotemVisit = list({
     }),
     vehicleDetail: text({ label: 'Auto que trae' }),
     customer: relationship({ ref: 'Customer', label: 'Cliente (si ya existe)', ui: { displayMode: 'select', labelField: 'firstName' } }),
+    lead: relationship({ ref: 'Lead', label: 'Consulta en el CRM', ui: { displayMode: 'select', labelField: 'firstName' }, access: { update: () => false } }),
     previousVisits: integer({ label: 'Visitas anteriores', defaultValue: 0, access: { update: () => false } }),
     status: select({
       label: 'Estado',

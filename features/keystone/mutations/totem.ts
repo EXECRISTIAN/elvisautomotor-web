@@ -4,6 +4,7 @@ import {
   buildTicketCode, cleanCellphone, cleanDni, ticketSeries, ticketSettingsFrom,
   TOTEM_REASONS, TOTEM_TICKET_FORMATS, toPublicTotemConfig, type TotemReasonKey,
 } from '../../totem/options'
+import { resolveCustomerInTransaction } from './customerIdentity'
 import { runPublicSubmission } from './publicSubmissionPolicy'
 import { SubmissionError } from './submissionErrors'
 import { optionalText } from './submissionUtils'
@@ -13,7 +14,7 @@ import { optionalText } from './submissionUtils'
 // programadas: el personal ve la fila de espera en Panel → Tótem.
 
 const CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(' ') +
-  ' active welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds' +
+  ' active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds' +
   ' ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes'
 
 async function loadTotemRow(context: any) {
@@ -122,9 +123,50 @@ export async function submitTotemVisit(_root: unknown, { data }: { data: any }, 
         },
         select: { id: true, ticketCode: true },
       })
+      // Con celular, la visita queda como consulta en el CRM para que el vendedor la siga.
+      const leadId = phone && row?.createLead !== false
+        ? await createTotemLead(tx, { rooftopId, visitId: visit.id, customerId: customer?.id || null, phone, name: knownName, reasonKey: reason.key, reasonLabel: reason.label, vehicleDetail, ticketCode: visit.ticketCode, previousVisits })
+        : null
       // Solo se saluda con lo que la persona escribió ahora: la pantalla es pública y no debe
       // revelar datos guardados de otro visitante a partir de un DNI o celular tipeado.
-      return { visitId: visit.id, ticketCode: visit.ticketCode, greetingName: name.split(' ')[0] }
+      return { visitId: visit.id, leadId, ticketCode: visit.ticketCode, greetingName: name.split(' ')[0] }
     },
   })
+}
+
+const LEAD_TIMEFRAME: Partial<Record<TotemReasonKey, string>> = { 'buy-new': 'immediately', 'buy-used': 'immediately', 'plan-canje': 'immediately', financing: 'this-week' }
+
+async function createTotemLead(tx: any, input: {
+  rooftopId: string; visitId: string; customerId: string | null; phone: string; name: string
+  reasonKey: TotemReasonKey; reasonLabel: string; vehicleDetail: string; ticketCode: string; previousVisits: number
+}) {
+  const [first, ...rest] = input.name.split(' ').filter(Boolean)
+  const firstName = first || 'Visitante'
+  const lastName = rest.join(' ') || '(tótem)'
+  const customerId = input.customerId || (await resolveCustomerInTransaction(tx, {
+    rooftopId: input.rooftopId, firstName, lastName, email: '', phone: input.phone,
+  })).customer.id
+  const reasonKey = input.reasonKey
+  const lead = await tx.sudo().query.Lead.createOne({
+    data: {
+      rooftop: { connect: { id: input.rooftopId } },
+      customer: { connect: { id: customerId } },
+      firstName,
+      lastName,
+      email: '',
+      phone: input.phone,
+      source: 'walk-in',
+      status: 'new',
+      ...(LEAD_TIMEFRAME[reasonKey] ? { timeframe: LEAD_TIMEFRAME[reasonKey] } : {}),
+      notes: [
+        `Llegó al salón y se registró en el tótem (código ${input.ticketCode}).`,
+        `Motivo: ${input.reasonLabel.replace(/\u00a0/g, ' ')}.`,
+        input.vehicleDetail ? `Auto que trae: ${input.vehicleDetail}.` : '',
+        input.previousVisits ? `Visitas anteriores por el tótem: ${input.previousVisits}.` : 'Primera visita por el tótem.',
+      ].filter(Boolean).join('\n'),
+    },
+    query: 'id',
+  })
+  await tx.sudo().prisma.totemVisit.update({ where: { id: input.visitId }, data: { lead: { connect: { id: lead.id } } } })
+  return String(lead.id)
 }

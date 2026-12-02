@@ -247,7 +247,7 @@ Quedan: 17 (pasar a la base real lo que vive en la muestra; incluye 28), 22 (res
 - **Todo se activa y desactiva** desde Panel → Ventas → **Tótem → Opciones del tótem** (formas de registrarse, cada motivo, pedir nombre, preguntar el auto, número de turno, textos y tiempo de espera). La pantalla toma los cambios en menos de un minuto. Solo el Administrador puede cambiar opciones.
 - Panel → Ventas → **Tótem → Fila de espera**: quién llegó, hace cuánto espera, motivo, DNI/celular, si ya vino antes, enlace a WhatsApp y a la ficha del cliente (si el celular coincide). Botones Atender / Atendido / Se fue. Se actualiza solo cada 20 s.
 - **A confirmar con Elvis:** qué motivos quiere mostrar (¿acepta 0 km como parte de pago? ¿vende usados?), qué tablet o pantalla va a usar y dónde va en el salón.
-- Siguiente paso posible: que una visita con celular cree automáticamente una consulta en el CRM.
+- ~~Siguiente paso posible: que una visita con celular cree automáticamente una consulta en el CRM.~~ Hecho (02/12/2026), ver abajo.
 - **Código de turno estilo banco (03/12/2026)**: al terminar, el cliente ve un código en lugar de un número correlativo. Se elige en Panel → Tótem → Opciones → *Código de turno* (con vista previa):
   - Solo número: **Correlativo** (001, 002…) o **Número aleatorio** (4827).
   - Letra y número: **Letra según el motivo** (A001; cada letra con su orden), **Dos letras según el motivo** (PC001 = Plan canje), **Letra rotativa** (A001…A999, después B001), **Letra del motivo + número aleatorio** (A-583), **Código aleatorio** (KXP-47) y **Código aleatorio corto** (3U2K).
@@ -255,3 +255,15 @@ Quedan: 17 (pasar a la base real lo que vive en la muestra; incluye 28), 22 (res
   - Se eligen también la cantidad de dígitos (2, 3 o 4), el separador (automático, sin separador, guion o espacio) y las letras de cada motivo. Todo vuelve a empezar cada día. En la fila de espera del panel se ve el código para llamar al cliente.
   - **A decidir con Elvis:** qué formato prefiere.
 - Capturas: `docs/elvis/totem/` (7 = código en pantalla, 8 = fila de espera, 10 y 11 = formatos del código).
+- **Visita con celular → consulta en el CRM (02/12/2026)**: si el cliente deja su celular, la visita queda como consulta en Panel → Ventas → **Consultas** (origen "Visitó la agencia", con motivo, código de turno y auto que trae en las notas), vinculada a su ficha de cliente (se crea si no existía). En la fila de espera aparece el enlace "consulta en el CRM". Se apaga en Opciones del tótem → *Crear consulta en el CRM*. Capturas `docs/elvis/totem/12` a `14`.
+
+## Integraciones: Google, Microsoft, API propia e inteligencia artificial (02/12/2026)
+Panel → Administración → **Integraciones** (solo Administrador). Capturas: `docs/elvis/integraciones/`.
+- **Avisos a otros servicios** (webhooks): cuando entra una consulta (web, financiación, permuta, turnos, tótem o API), llega alguien al salón o cambia el estado de una visita, el sistema avisa en el momento a:
+  - **Google**: Google Chat (mensaje en un espacio) y Google Sheets (una fila por aviso, con el Apps Script que muestra la pantalla).
+  - **Microsoft**: Teams (tarjeta en un canal) y Power Automate (desde ahí Excel, Outlook o Dynamics 365).
+  - **Otros**: Slack, Zapier, Make, n8n o un sistema propio (JSON firmado con `X-Elvis-Signature`, HMAC-SHA256).
+  - Botón "Enviar prueba" y estado de cada conexión (último envío, respuesta, error). Cada aviso sale una sola vez, en el momento: no hay colas ni reintentos.
+- **API para servicios propios**: `/api/v1` con documentación OpenAPI en `/api/v1/openapi.json` (sirve para Postman, Power Automate, n8n, Make y para darle acceso a una IA como ChatGPT, Gemini o Claude). Autos (`/vehicles`), consultas (`/leads`, leer y cargar) y visitas del tótem (`/totem/visits`). Se usa con las **Claves de API** (ahora visibles en el menú), cada una solo con los permisos que necesita.
+- **Inteligencia artificial, cualquier proveedor**: el asistente del panel puede usar OpenAI (ChatGPT), Anthropic (Claude), Google Gemini, Microsoft Azure OpenAI, Mistral, Groq, DeepSeek, xAI (Grok), OpenRouter, un modelo propio con Ollama/LM Studio, o cualquier otro compatible con OpenAI ("Personalizado"). La clave se guarda cifrada; botón "Probar conexión". Si no se configura nada, sigue usando OpenRouter con las variables del servidor como antes.
+- **A definir con Elvis:** qué usan en la agencia (¿Google Workspace o Microsoft 365?) para conectar el canal donde los vendedores reciben los avisos, y qué proveedor de IA quiere pagar (hace falta su clave).

@@ -1,6 +1,6 @@
 import { permissions } from '../access'
 import { commandDate } from '../lifecycle/commandDate'
-import { recordDomainEventInTransaction } from '../lifecycle/domainEvents'
+import { recordDomainEventInTransaction, stableJson } from '../lifecycle/domainEvents'
 import { assertSessionRooftopPermission } from '../tenantRecords'
 import { customerIdentityKey, normalizeCustomerEmail, normalizeCustomerPhone, resolveMergedCustomer } from './customerIdentity'
 
@@ -68,7 +68,7 @@ export async function updateCustomerContact(_root: unknown, { data }: any, conte
     const replay = await lockAndReplay(tx, eventKey)
     if (replay) {
       const prior = (replay.afterSnapshot || {}) as any
-      if (JSON.stringify(prior.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error('Customer edit idempotency key was reused with different details')
+      if (stableJson(prior.requestEvidence) !== stableJson(requestEvidence)) throw new Error('Customer edit idempotency key was reused with different details')
       return { id: customerId, status: 'active', updatedAt: new Date(), reused: true }
     }
     const before = await tx.prisma.customer.findFirst({
@@ -124,7 +124,7 @@ export async function unlinkCustomerHousehold(_root: unknown, { data }: any, con
     const replay = await lockAndReplay(tx, eventKey)
     if (replay) {
       const prior = (replay.afterSnapshot || {}) as any
-      if (JSON.stringify(prior.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error('Household unlink idempotency key was reused with different details')
+      if (stableJson(prior.requestEvidence) !== stableJson(requestEvidence)) throw new Error('Household unlink idempotency key was reused with different details')
       return { id: customerId, status: 'unlinked', updatedAt: new Date(), reused: true }
     }
     const current = await tx.prisma.customer.findFirst({ where: { id: customerId, rooftopId, status: 'active', updatedAt: expectedUpdatedAt }, select: { householdId: true } })

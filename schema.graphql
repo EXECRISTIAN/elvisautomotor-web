@@ -3396,6 +3396,7 @@ type TotemConfig {
   allowAnonymous: Boolean
   askName: Boolean
   askVehicle: Boolean
+  createLead: Boolean
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3436,6 +3437,7 @@ input TotemConfigWhereInput {
   allowAnonymous: BooleanFilter
   askName: BooleanFilter
   askVehicle: BooleanFilter
+  createLead: BooleanFilter
   showTurnNumber: BooleanFilter
   ticketType: StringFilter
   ticketFormat: StringFilter
@@ -3467,6 +3469,7 @@ input TotemConfigOrderByInput {
   allowAnonymous: OrderDirection
   askName: OrderDirection
   askVehicle: OrderDirection
+  createLead: OrderDirection
   showTurnNumber: OrderDirection
   ticketType: OrderDirection
   ticketFormat: OrderDirection
@@ -3497,6 +3500,7 @@ input TotemConfigUpdateInput {
   allowAnonymous: Boolean
   askName: Boolean
   askVehicle: Boolean
+  createLead: Boolean
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3534,6 +3538,7 @@ input TotemConfigCreateInput {
   allowAnonymous: Boolean
   askName: Boolean
   askVehicle: Boolean
+  createLead: Boolean
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3568,6 +3573,7 @@ type TotemVisit {
   reason: String
   vehicleDetail: String
   customer: Customer
+  lead: Lead
   previousVisits: Int
   status: String
   attendedBy: User
@@ -3596,6 +3602,7 @@ input TotemVisitWhereInput {
   reason: StringFilter
   vehicleDetail: StringFilter
   customer: CustomerWhereInput
+  lead: LeadWhereInput
   previousVisits: IntNullableFilter
   status: StringFilter
   attendedBy: UserWhereInput
@@ -3635,6 +3642,7 @@ input TotemVisitUpdateInput {
   reason: String
   vehicleDetail: String
   customer: CustomerRelateToOneForUpdateInput
+  lead: LeadRelateToOneForUpdateInput
   previousVisits: Int
   status: String
   attendedBy: UserRelateToOneForUpdateInput
@@ -3660,11 +3668,175 @@ input TotemVisitCreateInput {
   reason: String
   vehicleDetail: String
   customer: CustomerRelateToOneForCreateInput
+  lead: LeadRelateToOneForCreateInput
   previousVisits: Int
   status: String
   attendedBy: UserRelateToOneForCreateInput
   attendedAt: DateTime
   notes: String
+}
+
+type WebhookEndpoint {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  preset: String
+  url: String
+  events: JSON
+  secret: String
+  active: Boolean
+  lastEvent: String
+  lastStatus: Int
+  lastError: String
+  lastDeliveredAt: DateTime
+}
+
+input WebhookEndpointWhereUniqueInput {
+  id: ID
+}
+
+input WebhookEndpointWhereInput {
+  AND: [WebhookEndpointWhereInput!]
+  OR: [WebhookEndpointWhereInput!]
+  NOT: [WebhookEndpointWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  name: StringFilter
+  preset: StringFilter
+  url: StringFilter
+  secret: StringFilter
+  active: BooleanFilter
+  lastEvent: StringFilter
+  lastStatus: IntNullableFilter
+  lastError: StringFilter
+  lastDeliveredAt: DateTimeNullableFilter
+}
+
+input WebhookEndpointOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  name: OrderDirection
+  preset: OrderDirection
+  url: OrderDirection
+  secret: OrderDirection
+  active: OrderDirection
+  lastEvent: OrderDirection
+  lastStatus: OrderDirection
+  lastError: OrderDirection
+  lastDeliveredAt: OrderDirection
+}
+
+input WebhookEndpointUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  preset: String
+  url: String
+  events: JSON
+  secret: String
+  active: Boolean
+  lastEvent: String
+  lastStatus: Int
+  lastError: String
+  lastDeliveredAt: DateTime
+}
+
+input WebhookEndpointUpdateArgs {
+  where: WebhookEndpointWhereUniqueInput!
+  data: WebhookEndpointUpdateInput!
+}
+
+input WebhookEndpointCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  preset: String
+  url: String
+  events: JSON
+  secret: String
+  active: Boolean
+  lastEvent: String
+  lastStatus: Int
+  lastError: String
+  lastDeliveredAt: DateTime
+}
+
+type AiProviderConfig {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  provider: String
+  baseURL: String
+  model: String
+  maxTokens: Int
+  apiKeySealed: String
+  apiKeyPreview: String
+}
+
+input AiProviderConfigWhereUniqueInput {
+  id: ID
+}
+
+input AiProviderConfigWhereInput {
+  AND: [AiProviderConfigWhereInput!]
+  OR: [AiProviderConfigWhereInput!]
+  NOT: [AiProviderConfigWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  active: BooleanFilter
+  provider: StringNullableFilter
+  baseURL: StringFilter
+  model: StringFilter
+  maxTokens: IntNullableFilter
+  apiKeySealed: StringFilter
+  apiKeyPreview: StringFilter
+}
+
+input AiProviderConfigOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  active: OrderDirection
+  provider: OrderDirection
+  baseURL: OrderDirection
+  model: OrderDirection
+  maxTokens: OrderDirection
+  apiKeySealed: OrderDirection
+  apiKeyPreview: OrderDirection
+}
+
+input AiProviderConfigUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  provider: String
+  baseURL: String
+  model: String
+  maxTokens: Int
+  apiKeySealed: String
+  apiKeyPreview: String
+}
+
+input AiProviderConfigUpdateArgs {
+  where: AiProviderConfigWhereUniqueInput! = {id: 1}
+  data: AiProviderConfigUpdateInput!
+}
+
+input AiProviderConfigCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  provider: String
+  baseURL: String
+  model: String
+  maxTokens: Int
+  apiKeySealed: String
+  apiKeyPreview: String
 }
 
 type ServiceAppointment {
@@ -9322,6 +9494,18 @@ type Mutation {
   updateTotemVisits(data: [TotemVisitUpdateArgs!]!): [TotemVisit]
   deleteTotemVisit(where: TotemVisitWhereUniqueInput!): TotemVisit
   deleteTotemVisits(where: [TotemVisitWhereUniqueInput!]!): [TotemVisit]
+  createWebhookEndpoint(data: WebhookEndpointCreateInput!): WebhookEndpoint
+  createWebhookEndpoints(data: [WebhookEndpointCreateInput!]!): [WebhookEndpoint]
+  updateWebhookEndpoint(where: WebhookEndpointWhereUniqueInput!, data: WebhookEndpointUpdateInput!): WebhookEndpoint
+  updateWebhookEndpoints(data: [WebhookEndpointUpdateArgs!]!): [WebhookEndpoint]
+  deleteWebhookEndpoint(where: WebhookEndpointWhereUniqueInput!): WebhookEndpoint
+  deleteWebhookEndpoints(where: [WebhookEndpointWhereUniqueInput!]!): [WebhookEndpoint]
+  createAiProviderConfig(data: AiProviderConfigCreateInput!): AiProviderConfig
+  createAiProviderConfigs(data: [AiProviderConfigCreateInput!]!): [AiProviderConfig]
+  updateAiProviderConfig(where: AiProviderConfigWhereUniqueInput! = {id: 1}, data: AiProviderConfigUpdateInput!): AiProviderConfig
+  updateAiProviderConfigs(data: [AiProviderConfigUpdateArgs!]!): [AiProviderConfig]
+  deleteAiProviderConfig(where: AiProviderConfigWhereUniqueInput! = {id: 1}): AiProviderConfig
+  deleteAiProviderConfigs(where: [AiProviderConfigWhereUniqueInput!]!): [AiProviderConfig]
   createServiceAppointment(data: ServiceAppointmentCreateInput!): ServiceAppointment
   createServiceAppointments(data: [ServiceAppointmentCreateInput!]!): [ServiceAppointment]
   updateServiceAppointment(where: ServiceAppointmentWhereUniqueInput!, data: ServiceAppointmentUpdateInput!): ServiceAppointment
@@ -9847,6 +10031,12 @@ type Query {
   totemVisit(where: TotemVisitWhereUniqueInput!): TotemVisit
   totemVisits(where: TotemVisitWhereInput! = {}, orderBy: [TotemVisitOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemVisitWhereUniqueInput): [TotemVisit!]
   totemVisitsCount(where: TotemVisitWhereInput! = {}): Int
+  webhookEndpoint(where: WebhookEndpointWhereUniqueInput!): WebhookEndpoint
+  webhookEndpoints(where: WebhookEndpointWhereInput! = {}, orderBy: [WebhookEndpointOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: WebhookEndpointWhereUniqueInput): [WebhookEndpoint!]
+  webhookEndpointsCount(where: WebhookEndpointWhereInput! = {}): Int
+  aiProviderConfig(where: AiProviderConfigWhereUniqueInput! = {id: 1}): AiProviderConfig
+  aiProviderConfigs(where: AiProviderConfigWhereInput! = {id: {equals: 1}}, orderBy: [AiProviderConfigOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: AiProviderConfigWhereUniqueInput): [AiProviderConfig!]
+  aiProviderConfigsCount(where: AiProviderConfigWhereInput! = {id: {equals: 1}}): Int
   serviceAppointment(where: ServiceAppointmentWhereUniqueInput!): ServiceAppointment
   serviceAppointments(where: ServiceAppointmentWhereInput! = {}, orderBy: [ServiceAppointmentOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ServiceAppointmentWhereUniqueInput): [ServiceAppointment!]
   serviceAppointmentsCount(where: ServiceAppointmentWhereInput! = {}): Int

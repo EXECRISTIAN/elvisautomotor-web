@@ -42,6 +42,7 @@ export const TotemConfig = list({
     ...idFields,
     askName: checkbox({ label: 'Pedir el nombre (opcional para el cliente)', defaultValue: TOTEM_DEFAULTS.askName }),
     askVehicle: checkbox({ label: 'Preguntar qué auto trae (venta, plan canje, 0 km)', defaultValue: TOTEM_DEFAULTS.askVehicle }),
+    createLead: checkbox({ label: 'Crear una consulta en el CRM cuando el cliente deja su celular', defaultValue: TOTEM_DEFAULTS.createLead }),
     showTurnNumber: checkbox({ label: 'Mostrar código de turno', defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
     ticketType: select({
       label: 'Tipo de turno',

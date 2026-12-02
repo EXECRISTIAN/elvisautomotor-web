@@ -1,3 +1,4 @@
+import { emitSubmissionWebhooks } from '../../webhooks/events'
 import { domainEventRequestHash, recordDomainEventInTransaction } from '../lifecycle/domainEvents'
 import { assertStorefrontRooftopSlug, resolvePublicRooftopId } from '../tenantRecords'
 import { SubmissionError } from './submissionErrors'
@@ -101,6 +102,7 @@ export async function runPublicSubmission<T extends Record<string, unknown>>(
     requestingAccountId: options.context.session?.listKey === 'User' ? options.context.session.itemId : null,
   })
 
+  const startedAt = new Date(Date.now() - 1000)
   const outcome = await options.context.transaction(async (transactionContext: any) => {
     await transactionContext.prisma.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${eventKey}, 0))`
     const existing = await transactionContext.prisma.domainAuditEvent.findUnique({
@@ -145,6 +147,12 @@ export async function runPublicSubmission<T extends Record<string, unknown>>(
     } catch (error) {
       console.error('Post-submission step failed:', error instanceof Error ? error.message : 'Unknown error')
     }
+  }
+  if (!outcome.reused) {
+    // Conexiones salientes (Google, Microsoft, servicios propios): ver features/webhooks.
+    await emitSubmissionWebhooks(options.context, options.workflow, outcome, startedAt).catch((error) => {
+      console.error('Webhook event failed:', error instanceof Error ? error.message : 'Unknown error')
+    })
   }
   return outcome
 }

@@ -237,6 +237,7 @@ export function TotemDeskPageClient({
                               {contact}
                               {(v.previousVisits ?? 0) > 0 && ` · vino ${v.previousVisits} ${v.previousVisits === 1 ? 'vez' : 'veces'} antes`}
                               {v.customer && <> · <Link className="underline underline-offset-2" href={`${basePath}/platform/customers/${v.customer.id}`}>ficha de cliente</Link></>}
+                              {v.lead && <> · <Link className="underline underline-offset-2" href={`${basePath}/platform/crm/${v.lead.id}`}>consulta en el CRM</Link></>}
                             </div>
                             {v.identification === 'phone' && (
                               <a className="text-[12px] text-emerald-700 underline underline-offset-2 dark:text-emerald-300" href={`https://wa.me/549${v.phone}`} target="_blank" rel="noreferrer">WhatsApp</a>
@@ -279,6 +280,7 @@ export function TotemDeskPageClient({
                 <ToggleRow label="Tótem encendido" hint="Apagado, la pantalla muestra el saludo y pide acercarse a recepción." checked={Boolean(settings.active)} onChange={(v) => set('active', v)} disabled={!canEdit} />
                 <ToggleRow label="Pedir el nombre" hint="El cliente puede saltarlo." checked={Boolean(settings.askName)} onChange={(v) => set('askName', v)} disabled={!canEdit} />
                 <ToggleRow label="Preguntar qué auto trae" hint="Solo en Vender mi auto, Plan canje y Entregar mi 0 km. El cliente puede saltarlo." checked={Boolean(settings.askVehicle)} onChange={(v) => set('askVehicle', v)} disabled={!canEdit} />
+                <ToggleRow label="Crear consulta en el CRM" hint="Si deja su celular, la visita queda como consulta (origen: salón) en Consultas, vinculada a la ficha del cliente." checked={Boolean(settings.createLead)} onChange={(v) => set('createLead', v)} disabled={!canEdit} />
               </div>
             </DeskSection>
 

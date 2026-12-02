@@ -23,16 +23,17 @@ export type TotemVisitRow = {
   attendedAt: string | null
   attendedBy: { id: string; name: string } | null
   customer: { id: string; firstName: string; lastName: string } | null
+  lead: { id: string; status: string } | null
 }
 
 const BOOL_FIELDS = [
-  'active', 'askName', 'askVehicle', 'showTurnNumber',
+  'active', 'askName', 'askVehicle', 'showTurnNumber', 'createLead',
   ...TOTEM_ID_OPTIONS.map((o) => o.field),
   ...TOTEM_REASONS.map((r) => r.field),
 ]
 const TEXT_FIELDS: Record<string, number> = { welcomeTitle: 120, welcomeSubtitle: 160, thankYouMessage: 200 }
 const SETTINGS_QUERY = `${BOOL_FIELDS.join(' ')} ${Object.keys(TEXT_FIELDS).join(' ')} idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes`
-const VISIT_FIELDS = 'id createdAt ticketCode turnNumber identification dni phone name reason vehicleDetail previousVisits status attendedAt attendedBy { id name } customer { id firstName lastName }'
+const VISIT_FIELDS = 'id createdAt ticketCode turnNumber identification dni phone name reason vehicleDetail previousVisits status attendedAt attendedBy { id name } customer { id firstName lastName } lead { id status }'
 
 function defaultTotemSettings(): TotemSettings {
   return {

@@ -1,21 +1,26 @@
 'use server';
 
-// Configuration metadata only. Shared credentials are resolved inside /api/completion.
+import { resolveSharedAiProvider } from '@/features/ai/resolveProvider';
+import { keystoneContext } from '@/features/keystone/context';
+
+// Configuration metadata only. Shared credentials are resolved inside /api/completion
+// (Panel → Integraciones first, then the OPENROUTER_* environment variables).
 export async function checkSharedKeysAvailable() {
+  const resolved = await resolveSharedAiProvider(keystoneContext).catch(() => null);
   return {
-    available: !!(process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_MODEL),
+    available: !!resolved,
     missing: {
-      apiKey: !process.env.OPENROUTER_API_KEY,
-      model: !process.env.OPENROUTER_MODEL,
-      maxTokens: !process.env.OPENROUTER_MAX_TOKENS,
+      apiKey: !resolved,
+      model: !resolved?.model,
+      maxTokens: !resolved?.maxTokens,
     }
   };
 }
 
 export async function getSharedKeys() {
-  const available = !!(process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_MODEL);
+  const resolved = await resolveSharedAiProvider(keystoneContext).catch(() => null);
   return {
-    available,
-    model: available ? process.env.OPENROUTER_MODEL : undefined,
+    available: !!resolved,
+    model: resolved ? resolved.model : undefined,
   };
 }

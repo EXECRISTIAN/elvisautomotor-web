@@ -34,6 +34,7 @@ export const PLATFORM_PAGE_LIST: Record<string, string> = {
   parts: 'parts-inventories',
   reports: 'saved-reports',
   totem: 'totem-visits',
+  integrations: 'webhook-endpoints',
 }
 
 /**

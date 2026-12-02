@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@ai-sdk/mcp": "^1.0.13",
+    "@ai-sdk/openai-compatible": "^2.0.28",
     "@ai-sdk/react": "^3.0.51",
     "@graphql-tools/schema": "^10.0.23",
     "@keystone-6/auth": "^8.1.0",

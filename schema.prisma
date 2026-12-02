@@ -329,6 +329,7 @@ model Lead {
   salesVisits           SalesVisit[]           @relation("SalesVisit_lead")
   financingApplications FinancingApplication[] @relation("FinancingApplication_lead")
   paymentTransactions   PaymentTransaction[]   @relation("PaymentTransaction_lead")
+  from_TotemVisit_lead  TotemVisit[]           @relation("TotemVisit_lead")
 
   @@index([rooftopId])
   @@index([customerId])
@@ -627,6 +628,7 @@ model TotemConfig {
   allowAnonymous    Boolean  @default(true)
   askName           Boolean  @default(true)
   askVehicle        Boolean  @default(true)
+  createLead        Boolean  @default(true)
   showTurnNumber    Boolean  @default(true)
   ticketType        String   @default("alphanumeric")
   ticketFormat      String   @default("reason-letter")
@@ -662,6 +664,8 @@ model TotemVisit {
   vehicleDetail  String    @default("")
   customer       Customer? @relation("TotemVisit_customer", fields: [customerId], references: [id])
   customerId     String?   @map("customer")
+  lead           Lead?     @relation("TotemVisit_lead", fields: [leadId], references: [id])
+  leadId         String?   @map("lead")
   previousVisits Int?      @default(0)
   status         String    @default("waiting")
   attendedBy     User?     @relation("TotemVisit_attendedBy", fields: [attendedById], references: [id])
@@ -672,7 +676,37 @@ model TotemVisit {
   @@index([dni])
   @@index([phone])
   @@index([customerId])
+  @@index([leadId])
   @@index([attendedById])
+}
+
+model WebhookEndpoint {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
+  name            String    @default("")
+  preset          String    @default("generic")
+  url             String    @default("")
+  events          Json?     @default("[\"lead.created\",\"totem.visit.created\"]")
+  secret          String    @default("")
+  active          Boolean   @default(true)
+  lastEvent       String    @default("")
+  lastStatus      Int?
+  lastError       String    @default("")
+  lastDeliveredAt DateTime?
+}
+
+model AiProviderConfig {
+  id            Int      @id
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+  active        Boolean  @default(false)
+  provider      String?  @default("openai")
+  baseURL       String   @default("")
+  model         String   @default("")
+  maxTokens     Int?     @default(4000)
+  apiKeySealed  String   @default("")
+  apiKeyPreview String   @default("")
 }
 
 model ServiceAppointment {
