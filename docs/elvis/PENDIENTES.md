@@ -81,6 +81,7 @@ Fuentes públicas: anuncios de los bancos difundidos por Infobae, La Nación, iP
 - Es de Elvis: www.elvisautomotores.com muestra un sitio de Google Sites con su texto institucional, "Elvis Automotores SRL", elvisautomotores@gmail.com y 4259-1365. Secciones: Sobre Nosotros, Vendelo en Elvis, Contacto y Redes.
 - Registrado el 09/06/2024 en Squarespace Domains (ex Google Domains); vence el 09/06/2027. DNS en Google Cloud DNS.
 - Solo funciona con "www": elvisautomotores.com (sin www) no abre.
+- Última publicación del Google Sites: 15/08/2024, 23:28 (hora Argentina), según el sello de Google en la página (revisado 02/12/2026). No se tocó desde entonces.
 - Para publicar el sitio nuevo ahí hace falta que Elvis dé acceso a la cuenta de Squarespace/Google donde está el dominio (o que cambie él los DNS). El sitio viejo de Google Sites se reemplaza.
 
 ## Fotos reales de Elvis (20/11/2026)
