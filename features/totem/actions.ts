@@ -5,7 +5,7 @@ import { DEMO_SUBMISSION_MESSAGE, isDemoMode } from '@/features/lib/demoMode'
 import { toPublicTotemConfig, type PublicTotemConfig } from './options'
 
 const CONFIG_QUERY = `query PublicTotemConfig {
-  publicTotemConfig { active welcomeTitle welcomeSubtitle thankYouMessage askName askVehicle showTurnNumber idleSeconds idOptions reasons }
+  publicTotemConfig { active welcomeTitle welcomeSubtitle thankYouMessage askName askVehicle showTurnNumber idleSeconds ticketType idOptions reasons }
 }`
 
 /** Configuración vigente del tótem. Si el servidor no responde, usa la configuración por defecto. */
@@ -30,7 +30,7 @@ export type TotemVisitInput = {
 }
 
 export type TotemVisitResult =
-  | { success: true; turnNumber: number | null; greetingName: string }
+  | { success: true; ticketCode: string; greetingName: string }
   | { success: false; error: string }
 
 const FAILED = 'No pudimos registrar tu llegada. Probá de nuevo o acercate a recepción.'
@@ -38,15 +38,15 @@ const FAILED = 'No pudimos registrar tu llegada. Probá de nuevo o acercate a re
 export async function submitTotemVisitAction(input: TotemVisitInput): Promise<TotemVisitResult> {
   if (isDemoMode()) return { success: false, error: DEMO_SUBMISSION_MESSAGE }
   try {
-    const data = await apiClient.request<{ submitTotemVisit: { ok: boolean; errorMessage?: string | null; turnNumber?: number | null; greetingName?: string | null } }>(
+    const data = await apiClient.request<{ submitTotemVisit: { ok: boolean; errorMessage?: string | null; ticketCode?: string | null; greetingName?: string | null } }>(
       `mutation SubmitTotemVisit($data: SubmitTotemVisitInput!) {
-        submitTotemVisit(data: $data) { ok errorCode errorMessage visitId turnNumber greetingName reused }
+        submitTotemVisit(data: $data) { ok errorCode errorMessage visitId ticketCode greetingName reused }
       }`,
       { data: input }
     )
     const payload = data.submitTotemVisit
     if (!payload?.ok) return { success: false, error: payload?.errorMessage || FAILED }
-    return { success: true, turnNumber: payload.turnNumber ?? null, greetingName: payload.greetingName || '' }
+    return { success: true, ticketCode: payload.ticketCode || '', greetingName: payload.greetingName || '' }
   } catch {
     return { success: false, error: FAILED }
   }

@@ -22,13 +22,16 @@ export const TotemVisit = list({
     plural: 'Visitas del tótem',
     hideCreate: true,
     listView: {
-      initialColumns: ['createdAt', 'turnNumber', 'name', 'identification', 'reason', 'status'],
+      initialColumns: ['createdAt', 'ticketCode', 'name', 'identification', 'reason', 'status'],
       initialSort: { field: 'createdAt', direction: 'DESC' },
     },
   },
   fields: {
     ...trackingFields,
-    turnNumber: integer({ label: 'Turno del día', access: { update: () => false } }),
+    ticketCode: text({ label: 'Código de turno', access: { update: () => false } }),
+    // Fila a la que pertenece el código ('#' solo número, una letra, o '*' aleatorio): cada fila numera aparte.
+    ticketSeries: text({ label: 'Fila del turno', access: { update: () => false }, ui: { itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
+    turnNumber: integer({ label: 'Orden en su fila', access: { update: () => false } }),
     identification: select({
       label: 'Se identificó con',
       type: 'string',

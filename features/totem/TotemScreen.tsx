@@ -59,7 +59,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
   const [reason, setReason] = useState<TotemReasonKey | null>(null)
   const [vehicle, setVehicle] = useState('')
   const [error, setError] = useState('')
-  const [result, setResult] = useState<{ turnNumber: number | null; greetingName: string } | null>(null)
+  const [result, setResult] = useState<{ ticketCode: string; greetingName: string } | null>(null)
   const [doneLeft, setDoneLeft] = useState(DONE_SECONDS)
   const idempotencyKey = useRef(newKey())
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -171,7 +171,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
       idempotencyKey: idempotencyKey.current,
     })
     if (response.success) {
-      setResult({ turnNumber: response.turnNumber, greetingName: response.greetingName })
+      setResult({ ticketCode: response.ticketCode, greetingName: response.greetingName })
       setDoneLeft(DONE_SECONDS)
       setStep('done')
     } else {
@@ -299,8 +299,12 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
         <button type="button" className="totem-center totem-done" onClick={reset}>
           <span className="totem-check"><Check aria-hidden /></span>
           <h1>{result.greetingName ? `¡Gracias, ${result.greetingName}!` : '¡Gracias!'}</h1>
-          {config.showTurnNumber && result.turnNumber != null && (
-            <p className="totem-turn"><span>Tu número</span><strong>{result.turnNumber}</strong></p>
+          {config.showTurnNumber && result.ticketCode && (
+            <p className="totem-turn">
+              <span>{config.ticketType === 'number' ? 'Tu número' : 'Tu código'}</span>
+              <strong>{result.ticketCode}</strong>
+              <small>Te llamamos por este {config.ticketType === 'number' ? 'número' : 'código'}</small>
+            </p>
           )}
           <p className="totem-sub">{config.thankYouMessage}</p>
           <span className="totem-small">Esta pantalla vuelve al inicio en {doneLeft} s</span>

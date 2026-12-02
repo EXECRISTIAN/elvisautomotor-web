@@ -211,6 +211,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         askVehicle: Boolean!
         showTurnNumber: Boolean!
         idleSeconds: Int!
+        ticketType: String!
         idOptions: [String!]!
         reasons: [String!]!
       }
@@ -224,7 +225,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         rooftopSlug: String
         idempotencyKey: String!
       }
-      type SubmitTotemVisitPayload { ok: Boolean!, errorCode: String, errorMessage: String, visitId: ID, turnNumber: Int, greetingName: String, reused: Boolean }
+      type SubmitTotemVisitPayload { ok: Boolean!, errorCode: String, errorMessage: String, visitId: ID, ticketCode: String, greetingName: String, reused: Boolean }
       type SubmitPrecalificationPayload { ok: Boolean!, errorCode: String, errorMessage: String, leadId: ID, reused: Boolean }
 
       type SubmitInquiryPayload {

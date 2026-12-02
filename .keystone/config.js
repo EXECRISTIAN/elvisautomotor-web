@@ -4132,16 +4132,16 @@ var import_fields26 = require("@keystone-6/core/fields");
 
 // features/totem/options.ts
 var TOTEM_REASONS = [
-  { key: "buy-new", field: "reasonBuyNew", label: "Comprar un 0\xA0km", hint: "Quiero un auto nuevo", asksVehicle: false, defaultOn: true },
-  { key: "buy-used", field: "reasonBuyUsed", label: "Comprar un usado", hint: "Busco un usado seleccionado", asksVehicle: false, defaultOn: true },
-  { key: "sell-used", field: "reasonSellUsed", label: "Vender mi auto", hint: "Quiero que me coticen mi usado", asksVehicle: true, defaultOn: true },
-  { key: "plan-canje", field: "reasonPlanCanje", label: "Plan canje", hint: "Entrego mi usado y me llevo un 0\xA0km", asksVehicle: true, defaultOn: true },
-  { key: "trade-new", field: "reasonTradeNew", label: "Entregar mi 0\xA0km", hint: "Mi 0\xA0km como parte de pago", asksVehicle: true, defaultOn: false },
-  { key: "financing", field: "reasonFinancing", label: "Financiaci\xF3n", hint: "Cr\xE9ditos, cuotas y bancos", asksVehicle: false, defaultOn: true },
-  { key: "pickup", field: "reasonPickup", label: "Retirar mi unidad", hint: "Entrega de una compra", asksVehicle: false, defaultOn: true },
-  { key: "appointment", field: "reasonAppointment", label: "Tengo una cita", hint: "Vengo con turno asignado", asksVehicle: false, defaultOn: true },
-  { key: "paperwork", field: "reasonPaperwork", label: "Gestor\xEDa y papeles", hint: "Transferencias y documentaci\xF3n", asksVehicle: false, defaultOn: false },
-  { key: "other", field: "reasonOther", label: "Otro motivo", hint: "Consulta general", asksVehicle: false, defaultOn: true }
+  { key: "buy-new", letter: "A", field: "reasonBuyNew", label: "Comprar un 0\xA0km", hint: "Quiero un auto nuevo", asksVehicle: false, defaultOn: true },
+  { key: "buy-used", letter: "B", field: "reasonBuyUsed", label: "Comprar un usado", hint: "Busco un usado seleccionado", asksVehicle: false, defaultOn: true },
+  { key: "sell-used", letter: "C", field: "reasonSellUsed", label: "Vender mi auto", hint: "Quiero que me coticen mi usado", asksVehicle: true, defaultOn: true },
+  { key: "plan-canje", letter: "D", field: "reasonPlanCanje", label: "Plan canje", hint: "Entrego mi usado y me llevo un 0\xA0km", asksVehicle: true, defaultOn: true },
+  { key: "trade-new", letter: "E", field: "reasonTradeNew", label: "Entregar mi 0\xA0km", hint: "Mi 0\xA0km como parte de pago", asksVehicle: true, defaultOn: false },
+  { key: "financing", letter: "F", field: "reasonFinancing", label: "Financiaci\xF3n", hint: "Cr\xE9ditos, cuotas y bancos", asksVehicle: false, defaultOn: true },
+  { key: "pickup", letter: "G", field: "reasonPickup", label: "Retirar mi unidad", hint: "Entrega de una compra", asksVehicle: false, defaultOn: true },
+  { key: "appointment", letter: "H", field: "reasonAppointment", label: "Tengo una cita", hint: "Vengo con turno asignado", asksVehicle: false, defaultOn: true },
+  { key: "paperwork", letter: "J", field: "reasonPaperwork", label: "Gestor\xEDa y papeles", hint: "Transferencias y documentaci\xF3n", asksVehicle: false, defaultOn: false },
+  { key: "other", letter: "K", field: "reasonOther", label: "Otro motivo", hint: "Consulta general", asksVehicle: false, defaultOn: true }
 ];
 var TOTEM_REASON_LABELS = Object.fromEntries(TOTEM_REASONS.map((r) => [r.key, r.label]));
 var TOTEM_ID_OPTIONS = [
@@ -4165,6 +4165,9 @@ var TOTEM_DEFAULTS = {
   askVehicle: true,
   showTurnNumber: true,
   idleSeconds: 45,
+  ticketType: "alphanumeric",
+  ticketFormat: "reason-letter",
+  ticketDigits: 3,
   allowDni: true,
   allowPhone: true,
   allowAnonymous: true
@@ -4180,6 +4183,7 @@ function toPublicTotemConfig(row) {
     askName: Boolean(pick("askName", TOTEM_DEFAULTS.askName)),
     askVehicle: Boolean(pick("askVehicle", TOTEM_DEFAULTS.askVehicle)),
     showTurnNumber: Boolean(pick("showTurnNumber", TOTEM_DEFAULTS.showTurnNumber)),
+    ticketType: pick("ticketType", TOTEM_DEFAULTS.ticketType) === "number" ? "number" : "alphanumeric",
     idleSeconds: Number.isFinite(idle) ? Math.min(300, Math.max(15, idle)) : TOTEM_DEFAULTS.idleSeconds,
     idOptions: TOTEM_ID_OPTIONS.filter((o) => Boolean(pick(o.field, TOTEM_DEFAULTS[o.field]))).map((o) => o.key),
     reasons: TOTEM_REASONS.filter((r) => Boolean(pick(r.field, r.defaultOn))).map((r) => r.key)
@@ -4195,6 +4199,34 @@ function cleanCellphone(value) {
   else if (digits.startsWith("54")) digits = digits.slice(2);
   if (digits.startsWith("0")) digits = digits.slice(1);
   return digits.length === 10 ? digits : "";
+}
+var TOTEM_TICKET_TYPES = [
+  { value: "number", label: "Solo n\xFAmero", hint: "Ej.: 007. Una sola fila para todos los motivos." },
+  { value: "alphanumeric", label: "Letra y n\xFAmero", hint: "Como en los bancos. No se ve cu\xE1nta gente vino en el d\xEDa." }
+];
+var TOTEM_TICKET_FORMATS = [
+  { value: "reason-letter", label: "Letra seg\xFAn el motivo + n\xFAmero", hint: "Ej.: A007 = Comprar un 0 km, turno 7. Cada letra lleva su propio orden." },
+  { value: "random", label: "C\xF3digo aleatorio", hint: "Ej.: KXP-47. El m\xE1s seguro: no sigue ning\xFAn orden y no se puede adivinar." }
+];
+var TOTEM_TICKET_ALPHABET = "ABCDEFGHJKLMNPRSTUVWXYZ";
+function cleanTicketDigits(value) {
+  const n = Math.round(Number(value));
+  return Number.isFinite(n) ? Math.min(4, Math.max(2, n)) : TOTEM_DEFAULTS.ticketDigits;
+}
+function ticketLetters(saved) {
+  const map = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  return Object.fromEntries(TOTEM_REASONS.map((r) => {
+    const letter = String(map[r.key] ?? "").trim().toUpperCase();
+    return [r.key, /^[A-Z]$/.test(letter) ? letter : r.letter];
+  }));
+}
+function padTicket(n, digits) {
+  return String(n).padStart(digits, "0");
+}
+function randomTicketCode(random = Math.random) {
+  const letters = Array.from({ length: 3 }, () => TOTEM_TICKET_ALPHABET[Math.floor(random() * TOTEM_TICKET_ALPHABET.length)]).join("");
+  const numbers = Array.from({ length: 2 }, () => String(2 + Math.floor(random() * 8))).join("");
+  return `${letters}-${numbers}`;
 }
 
 // features/keystone/models/TotemConfig.ts
@@ -4231,7 +4263,23 @@ var TotemConfig = (0, import_core22.list)({
     ...idFields,
     askName: (0, import_fields26.checkbox)({ label: "Pedir el nombre (opcional para el cliente)", defaultValue: TOTEM_DEFAULTS.askName }),
     askVehicle: (0, import_fields26.checkbox)({ label: "Preguntar qu\xE9 auto trae (venta, plan canje, 0 km)", defaultValue: TOTEM_DEFAULTS.askVehicle }),
-    showTurnNumber: (0, import_fields26.checkbox)({ label: "Mostrar n\xFAmero de turno", defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
+    showTurnNumber: (0, import_fields26.checkbox)({ label: "Mostrar c\xF3digo de turno", defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
+    ticketType: (0, import_fields26.select)({
+      label: "Tipo de turno",
+      type: "string",
+      options: TOTEM_TICKET_TYPES.map((t) => ({ label: t.label, value: t.value })),
+      defaultValue: TOTEM_DEFAULTS.ticketType,
+      validation: { isRequired: true }
+    }),
+    ticketFormat: (0, import_fields26.select)({
+      label: "Formato de letra y n\xFAmero",
+      type: "string",
+      options: TOTEM_TICKET_FORMATS.map((t) => ({ label: t.label, value: t.value })),
+      defaultValue: TOTEM_DEFAULTS.ticketFormat,
+      validation: { isRequired: true }
+    }),
+    ticketDigits: (0, import_fields26.integer)({ label: "D\xEDgitos del n\xFAmero (2 a 4)", defaultValue: TOTEM_DEFAULTS.ticketDigits, validation: { min: 2, max: 4 } }),
+    ticketLetters: (0, import_fields26.json)({ label: "Letra de cada motivo", defaultValue: Object.fromEntries(TOTEM_REASONS.map((r) => [r.key, r.letter])) }),
     ...reasonFields,
     idleSeconds: (0, import_fields26.integer)({ label: "Volver al inicio tras (segundos sin tocar)", defaultValue: TOTEM_DEFAULTS.idleSeconds, validation: { min: 15, max: 300 } })
   }
@@ -4255,13 +4303,16 @@ var TotemVisit = (0, import_core23.list)({
     plural: "Visitas del t\xF3tem",
     hideCreate: true,
     listView: {
-      initialColumns: ["createdAt", "turnNumber", "name", "identification", "reason", "status"],
+      initialColumns: ["createdAt", "ticketCode", "name", "identification", "reason", "status"],
       initialSort: { field: "createdAt", direction: "DESC" }
     }
   },
   fields: {
     ...trackingFields,
-    turnNumber: (0, import_fields27.integer)({ label: "Turno del d\xEDa", access: { update: () => false } }),
+    ticketCode: (0, import_fields27.text)({ label: "C\xF3digo de turno", access: { update: () => false } }),
+    // Fila a la que pertenece el código ('#' solo número, una letra, o '*' aleatorio): cada fila numera aparte.
+    ticketSeries: (0, import_fields27.text)({ label: "Fila del turno", access: { update: () => false }, ui: { itemView: { fieldMode: "hidden" }, listView: { fieldMode: "hidden" } } }),
+    turnNumber: (0, import_fields27.integer)({ label: "Orden en su fila", access: { update: () => false } }),
     identification: (0, import_fields27.select)({
       label: "Se identific\xF3 con",
       type: "string",
@@ -9486,10 +9537,32 @@ async function submitPrecalification(_root, { data }, context) {
 }
 
 // features/keystone/mutations/totem.ts
-var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds";
+var import_node_crypto4 = require("node:crypto");
+var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketLetters";
+async function loadTotemRow(context) {
+  return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null);
+}
 async function loadTotemConfig(context) {
-  const row = await context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null);
-  return toPublicTotemConfig(row);
+  return toPublicTotemConfig(await loadTotemRow(context));
+}
+async function nextTicket(prisma, row, reason, since) {
+  const type = row?.ticketType === "number" ? "number" : "alphanumeric";
+  const format = row?.ticketFormat === "random" ? "random" : "reason-letter";
+  const digits = cleanTicketDigits(row?.ticketDigits ?? 3);
+  const today = { createdAt: { gte: since } };
+  if (type === "alphanumeric" && format === "random") {
+    const order3 = await prisma.totemVisit.count({ where: { ...today, ticketSeries: "*" } }) + 1;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const code2 = randomTicketCode(() => (0, import_node_crypto4.randomInt)(0, 1e6) / 1e6);
+      const taken = await prisma.totemVisit.count({ where: { ...today, ticketCode: code2 } });
+      if (!taken) return { series: "*", order: order3, code: code2 };
+    }
+    throw new Error("Could not allocate a unique totem ticket code");
+  }
+  const series = type === "number" ? "#" : ticketLetters(row?.ticketLetters)[reason];
+  const order2 = await prisma.totemVisit.count({ where: { ...today, ticketSeries: series } }) + 1;
+  const code = type === "number" ? padTicket(order2, digits) : `${series}${padTicket(order2, digits)}`;
+  return { series, order: order2, code };
 }
 async function publicTotemConfig(_root, _args, context) {
   return loadTotemConfig(context);
@@ -9499,7 +9572,8 @@ function startOfBuenosAiresDay(now = /* @__PURE__ */ new Date()) {
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), 3, 0, 0));
 }
 async function submitTotemVisit(_root, { data }, context) {
-  const config2 = await loadTotemConfig(context);
+  const row = await loadTotemRow(context);
+  const config2 = toPublicTotemConfig(row);
   if (!config2.active) throw new SubmissionError("El t\xF3tem est\xE1 apagado. Acercate a recepci\xF3n.", 409, "TOTEM_OFF");
   const identification = String(data.identification || "");
   if (!config2.idOptions.includes(identification)) throw new SubmissionError("Esa forma de ingreso no est\xE1 disponible.", 400, "INVALID_ID");
@@ -9523,8 +9597,7 @@ async function submitTotemVisit(_root, { data }, context) {
     handler: async (tx, { rooftopId }) => {
       const prisma = tx.sudo().prisma;
       await prisma.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('totem-turn', 0))`;
-      const since = startOfBuenosAiresDay();
-      const today = await prisma.totemVisit.count({ where: { createdAt: { gte: since } } });
+      const ticket = await nextTicket(prisma, row, reason.key, startOfBuenosAiresDay());
       const sameVisitor = dni ? { dni } : phone ? { phone } : null;
       const previousVisits = sameVisitor ? await prisma.totemVisit.count({ where: sameVisitor }) : 0;
       const lastVisit = sameVisitor ? await prisma.totemVisit.findFirst({ where: { ...sameVisitor, NOT: { name: "" } }, orderBy: { createdAt: "desc" }, select: { name: true, customerId: true } }) : null;
@@ -9537,7 +9610,9 @@ async function submitTotemVisit(_root, { data }, context) {
       const knownName = name || lastVisit?.name || "";
       const visit = await prisma.totemVisit.create({
         data: {
-          turnNumber: today + 1,
+          ticketCode: ticket.code,
+          ticketSeries: ticket.series,
+          turnNumber: ticket.order,
           identification,
           dni,
           phone,
@@ -9548,9 +9623,9 @@ async function submitTotemVisit(_root, { data }, context) {
           status: "waiting",
           ...customerId ? { customer: { connect: { id: customerId } } } : {}
         },
-        select: { id: true, turnNumber: true }
+        select: { id: true, ticketCode: true }
       });
-      return { visitId: visit.id, turnNumber: visit.turnNumber, greetingName: name.split(" ")[0] };
+      return { visitId: visit.id, ticketCode: visit.ticketCode, greetingName: name.split(" ")[0] };
     }
   });
 }
@@ -9640,11 +9715,11 @@ function canMove(map, from, to) {
 }
 
 // features/keystone/lib/paymentReturn.ts
-var import_node_crypto4 = require("node:crypto");
+var import_node_crypto5 = require("node:crypto");
 var PURPOSE2 = "payment-return";
 var PAYMENT_RETURN_PATHS = { success: "/payment/received", cancel: "/payment/not-completed" };
 function sign2(transactionId, secret2) {
-  return (0, import_node_crypto4.createHmac)("sha256", secret2).update(`${PURPOSE2}:${transactionId}`).digest("base64url").slice(0, 32);
+  return (0, import_node_crypto5.createHmac)("sha256", secret2).update(`${PURPOSE2}:${transactionId}`).digest("base64url").slice(0, 32);
 }
 function paymentReturnReference(transactionId, secret2) {
   if (!transactionId || !secret2 || secret2.length < 32) throw new Error("Payment return reference is unavailable");
@@ -9662,7 +9737,7 @@ function readPaymentReturnReference(reference2, secret2) {
   if (!/^[a-z0-9]{10,64}$/i.test(transactionId)) return null;
   const expected = Buffer.from(sign2(transactionId, secret2));
   const actual = Buffer.from(signature);
-  if (expected.length !== actual.length || !(0, import_node_crypto4.timingSafeEqual)(expected, actual)) return null;
+  if (expected.length !== actual.length || !(0, import_node_crypto5.timingSafeEqual)(expected, actual)) return null;
   return transactionId;
 }
 function paymentReturnUrls(origin, transactionId, secret2) {
@@ -10067,17 +10142,17 @@ async function submitTestDrive(_root, { data }, context) {
 }
 
 // features/keystone/mutations/tradeInPhotos.ts
-var import_node_crypto5 = require("node:crypto");
+var import_node_crypto6 = require("node:crypto");
 var PHOTO_STORAGE = "my_images";
 var MAX_TRADE_IN_PHOTOS = 8;
 var TOKEN_TTL_MS2 = 60 * 60 * 1e3;
 var MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 var ALLOWED_EXTENSIONS = /* @__PURE__ */ new Set(["jpg", "jpeg", "png", "webp"]);
 function hashToken(token) {
-  return (0, import_node_crypto5.createHash)("sha256").update(token).digest("hex");
+  return (0, import_node_crypto6.createHash)("sha256").update(token).digest("hex");
 }
 async function issueTradeInPhotoToken(context, tradeInId) {
-  const token = (0, import_node_crypto5.randomBytes)(24).toString("base64url");
+  const token = (0, import_node_crypto6.randomBytes)(24).toString("base64url");
   await context.sudo().prisma.tradeIn.update({
     where: { id: tradeInId },
     data: { photoTokenHash: hashToken(token), photoTokenExpiresAt: new Date(Date.now() + TOKEN_TTL_MS2) }
@@ -10095,7 +10170,7 @@ async function attachTradeInPhoto(_root, { tradeInId, photoToken, photo }, conte
   });
   const expected = Buffer.from(tradeIn?.photoTokenHash || "", "hex");
   const actual = Buffer.from(hashToken(token), "hex");
-  const valid = Boolean(tradeIn) && expected.length === actual.length && (0, import_node_crypto5.timingSafeEqual)(expected, actual);
+  const valid = Boolean(tradeIn) && expected.length === actual.length && (0, import_node_crypto6.timingSafeEqual)(expected, actual);
   if (!valid || !tradeIn?.photoTokenExpiresAt || tradeIn.photoTokenExpiresAt.getTime() < Date.now()) {
     throw new SubmissionError("El plazo para adjuntar fotos venci\xF3. Env\xEDalas por WhatsApp.", 403, "PHOTO_TOKEN_INVALID");
   }
@@ -10968,8 +11043,8 @@ function prerequisitePolicy(deal) {
   };
 }
 function revision(row) {
-  const json35 = stableJson(row);
-  if (!json35 || json35.length > 128e3) throw new Error("Prerequisite evidence exceeds bounded review projection");
+  const json36 = stableJson(row);
+  if (!json36 || json36.length > 128e3) throw new Error("Prerequisite evidence exceeds bounded review projection");
   return { id: row.id, status: row.status, updatedAt: row.updatedAt.toISOString(), revisionHash: domainEventRequestHash(row), ...row.providerKey ? { providerKey: row.providerKey } : {} };
 }
 function rawStatus(value) {
@@ -11854,7 +11929,7 @@ async function manageAccountingBatch(_r, { data }, c) {
 }
 
 // features/keystone/mutations/crmIdentityWorkflows.ts
-var import_node_crypto6 = require("node:crypto");
+var import_node_crypto7 = require("node:crypto");
 
 // features/keystone/mutations/operatorProjections.ts
 function date2(value) {
@@ -12223,7 +12298,7 @@ async function configureLeadRoutingRule(_root, { data }, context) {
   const eventKey = `lead-route-rule:${commandKey(data.idempotencyKey)}`;
   const active = data.active !== false;
   const existingRuleId = data.ruleId ? String(data.ruleId) : null;
-  const ruleId = existingRuleId || (0, import_node_crypto6.randomUUID)();
+  const ruleId = existingRuleId || (0, import_node_crypto7.randomUUID)();
   return context.transaction(async (tx) => {
     await tx.prisma.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${`command:${eventKey}`}, 0))`;
     const replay = await tx.prisma.domainAuditEvent.findUnique({ where: { eventKey }, select: { metadata: true, afterSnapshot: true } });
@@ -15971,7 +16046,7 @@ async function inventoryWorkspace(_root, args, context) {
 }
 
 // features/keystone/mutations/inventoryStockCommands.ts
-var import_node_crypto7 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 
 // features/keystone/mutations/inventoryActiveStatus.ts
 var INACTIVE_INVENTORY_MESSAGES = {
@@ -16069,7 +16144,7 @@ async function establishInventoryStockCommand(_root, { data }, context) {
     }
     const existing = await tx.prisma.inventoryStock.findFirst({ where: { OR: [{ stockKey }, { vehicleId }] }, select: { id: true } });
     if (existing) throw new Error("Vehicle or rooftop stock number already has an inventory stock record");
-    const id = (0, import_node_crypto7.randomUUID)();
+    const id = (0, import_node_crypto8.randomUUID)();
     const stockedAt = vehicle.acquisition?.arrivedAt ? new Date(vehicle.acquisition.arrivedAt) : /* @__PURE__ */ new Date();
     await tx.prisma.inventoryStock.create({ data: { id, rooftopId, vehicleId, stockNumber, stockKey, locationCode, locationLabel, stockedAt, frontlineAt: vehicle.acquisition?.frontlineAt ? new Date(vehicle.acquisition.frontlineAt) : null, purchaseCostCents, totalCostCents: purchaseCostCents } });
     await tx.prisma.vehicle.update({ where: { id: vehicleId }, data: { stockNumber } });
@@ -16143,7 +16218,7 @@ async function receiveAcquisitionIntoStock(data, context) {
       },
       select: { id: true }
     });
-    const id = (0, import_node_crypto7.randomUUID)();
+    const id = (0, import_node_crypto8.randomUUID)();
     const stockedAt = current.arrivedAt ? new Date(current.arrivedAt) : /* @__PURE__ */ new Date();
     await tx.prisma.inventoryStock.create({ data: { id, rooftopId, vehicleId: vehicle.id, stockNumber, stockKey, locationCode, locationLabel, stockedAt, purchaseCostCents, totalCostCents: purchaseCostCents } });
     const attached = await tx.prisma.inventoryAcquisition.updateMany({ where: { id: acquisitionId, rooftopId, vehicleId: null, stockId: null }, data: { vehicleId: vehicle.id, stockId: id } });
@@ -16212,7 +16287,7 @@ async function openInventoryReconWorkItemCommand(_root, { data }, context) {
   if (dueAt && Number.isNaN(dueAt.getTime())) throw new Error("dueAt is invalid");
   const idempotencyKey6 = commandKey3(data.idempotencyKey);
   const eventKey = `inventory-recon-create:${idempotencyKey6}`;
-  const itemId = (0, import_node_crypto7.randomUUID)();
+  const itemId = (0, import_node_crypto8.randomUUID)();
   const reason = text79(data.reason, "Audit reason");
   const evidence = { stockId: stock.id, title, category, estimatedCostCents, vendorName, assignedToId, dueAt: dueAt?.toISOString() ?? null, reason };
   const resolvedId = await context.transaction(async (tx) => {
@@ -16268,7 +16343,7 @@ var openInventoryReconWorkItem = inventoryCommand(openInventoryReconWorkItemComm
 var transitionInventoryReconWorkItem = inventoryCommand(transitionInventoryReconWorkItemCommand);
 
 // features/keystone/mutations/inventoryPublishingCommands.ts
-var import_node_crypto8 = require("node:crypto");
+var import_node_crypto9 = require("node:crypto");
 
 // features/keystone/lifecycle/inventoryPriceHistory.ts
 async function appendInventoryPriceHistory(tx, input2) {
@@ -16397,7 +16472,7 @@ async function submitInventoryMerchandisingCommand(_root, { data }, context) {
     const snapshot2 = assertMerchandisingContent(current);
     const eventEvidence2 = { snapshot: snapshot2, reason };
     const version = (current.merchandisingVersions[0]?.version ?? 0) + 1;
-    const versionId = (0, import_node_crypto8.randomUUID)();
+    const versionId = (0, import_node_crypto9.randomUUID)();
     await tx.prisma.inventoryMerchandisingVersion.create({ data: { id: versionId, rooftopId: stock.rooftop.id, stockId: stock.id, version, versionKey: `${stock.id}:${version}`, status: "submitted", snapshot: snapshot2, submittedById: context.session.itemId, submittedAt: /* @__PURE__ */ new Date() } });
     await tx.prisma.inventoryStock.update({ where: { id: stock.id }, data: { merchandisingStatus: "submitted", approvedRevisionHash: "", feedStatus: "not-published" } });
     const event2 = { eventKey, rooftopId: stock.rooftop.id, aggregateType: "InventoryStock", aggregateId: stock.id, action: "merchandising-submitted", actorId: context.session.itemId, afterSnapshot: eventEvidence2, metadata: { versionId, version } };
@@ -16519,7 +16594,7 @@ async function recordInventoryFeedRunCommand(_root, { data }, context) {
       if (current.rooftopId !== rooftopId) throw new Error("Inventory rooftop changed");
       if (channel.key === "public-inventory-feed") revisions.push({ stockId, ...assertPublishableInventory(current) });
     }
-    const runId = (0, import_node_crypto8.randomUUID)();
+    const runId = (0, import_node_crypto9.randomUUID)();
     await tx.prisma.inventoryFeedRun.create({ data: { id: runId, rooftopId, runKey: eventKey, channelKey: channel.key, status, attemptedCount: stockIds.length, succeededCount, failedCount, requestSnapshot: { stockIds, revisions }, responseSummary: { mode: channel.mode, externalRequestSent: channel.externalRequestSent }, startedAt, completedAt, recordedById: context.session.itemId } });
     if (errors.length) await tx.prisma.inventoryFeedError.createMany({ data: errors.map((error) => ({ rooftopId, runId, stockId: error.stockId, errorCode: error.errorCode, message: error.message, rowReference: error.rowReference, evidence: { source: "operator-recorded" } })) });
     const failedIds = [...failedStockIds];
@@ -17020,7 +17095,7 @@ async function fixedOpsWorkspace(_root, args, context) {
 }
 
 // features/keystone/mutations/operatorCommands.ts
-var import_node_crypto9 = require("node:crypto");
+var import_node_crypto10 = require("node:crypto");
 
 // features/keystone/lifecycle/leadClosure.ts
 var DELIVERY_CLOSE_WON_FROM = ["new", "contacted", "test-drive-scheduled", "negotiating", "closed-lost"];
@@ -17371,7 +17446,7 @@ async function openFinanceFollowUp(_root, { data }, context) {
   await assertSessionRooftopPermission(context, lead.rooftop.id, "canManageFinancing");
   const eventKey = `finance-follow-up:${idempotencyKey3(data.idempotencyKey)}`;
   const evidence = { leadId: lead.id, priority: "high", reason: required8(data.reason, "Follow-up reason") };
-  const taskId = (0, import_node_crypto9.randomUUID)();
+  const taskId = (0, import_node_crypto10.randomUUID)();
   const resolved = await context.transaction(async (tx) => {
     await tx.prisma.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${`command:${eventKey}`}, 0))`;
     const replay = await tx.prisma.domainAuditEvent.findUnique({ where: { eventKey }, select: { metadata: true } });
@@ -17409,7 +17484,7 @@ async function addServiceOrderLineItem(_root, { data }, context) {
   const expectedUpdatedAt = commandDate(data.expectedUpdatedAt);
   const eventKey = `service-line-add:${idempotencyKey3(data.idempotencyKey)}`;
   const evidence = { serviceOrderId: order2.id, itemType, description, partNumber: String(data.partNumber || "").trim().slice(0, 100), quantity, unitPriceCents, priceCents, costCents, expectedUpdatedAt: expectedUpdatedAt.toISOString() };
-  const lineId = (0, import_node_crypto9.randomUUID)();
+  const lineId = (0, import_node_crypto10.randomUUID)();
   const resolved = await context.transaction(async (tx) => {
     await tx.prisma.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${`command:${eventKey}`}, 0))`;
     const replay = await tx.prisma.domainAuditEvent.findUnique({ where: { eventKey }, select: { metadata: true } });
@@ -17432,7 +17507,7 @@ async function addServiceOrderLineItem(_root, { data }, context) {
 }
 
 // features/keystone/mutations/crmEngagementWorkflows.ts
-var import_node_crypto10 = require("node:crypto");
+var import_node_crypto11 = require("node:crypto");
 var CADENCES = {
   "internet-lead-first-response": [
     { step: "initial-response", channel: "email", delayMinutes: 0, taskTitle: "Respond to internet lead" },
@@ -17704,7 +17779,7 @@ async function linkCustomerHousehold(_root, { data }, context) {
     if (rows.length !== 2 || rows.some((row, index) => row.updatedAt.getTime() !== expected[customerIds.indexOf(row.id)].getTime())) throw new Error("Customer changed concurrently; reload and retry");
     const existingHouseholds = [...new Set(rows.map((row) => row.householdId).filter(Boolean))];
     if (existingHouseholds.length > 1) throw new Error("Customers already belong to different households");
-    const household = existingHouseholds.length === 1 ? await tx.prisma.customerHousehold.update({ where: { id: existingHouseholds[0] }, data: { displayName } }) : await tx.prisma.customerHousehold.create({ data: { id: (0, import_node_crypto10.randomUUID)(), rooftopId, householdKey, displayName } });
+    const household = existingHouseholds.length === 1 ? await tx.prisma.customerHousehold.update({ where: { id: existingHouseholds[0] }, data: { displayName } }) : await tx.prisma.customerHousehold.create({ data: { id: (0, import_node_crypto11.randomUUID)(), rooftopId, householdKey, displayName } });
     await tx.prisma.customer.updateMany({ where: { id: { in: customerIds }, rooftopId }, data: { householdId: household.id } });
     await recordDomainEventInTransaction(tx, {
       eventKey,
@@ -17783,7 +17858,7 @@ async function manageSalesVisit(_root, { data }, context) {
       if (!["appointment", "showroom"].includes(kind)) throw new Error("Sales visit kind is invalid");
       const scheduledAt = date3(data.scheduledAt || now, "Scheduled time");
       visit = await tx.prisma.salesVisit.create({
-        data: { id: (0, import_node_crypto10.randomUUID)(), rooftopId, leadId, customerId: lead.customer.id, vehicleId: String(data.vehicleId || lead.interestedVehicle?.id || "") || null, assignedSalespersonId: lead.assignedSalesperson?.id || context.session.itemId, kind, status: kind === "showroom" ? "arrived" : "scheduled", scheduledAt, arrivedAt: kind === "showroom" ? now : null, notes: String(data.notes || "").trim().slice(0, 4e3) }
+        data: { id: (0, import_node_crypto11.randomUUID)(), rooftopId, leadId, customerId: lead.customer.id, vehicleId: String(data.vehicleId || lead.interestedVehicle?.id || "") || null, assignedSalespersonId: lead.assignedSalesperson?.id || context.session.itemId, kind, status: kind === "showroom" ? "arrived" : "scheduled", scheduledAt, arrivedAt: kind === "showroom" ? now : null, notes: String(data.notes || "").trim().slice(0, 4e3) }
       });
     } else {
       if (!visibleVisit || !expectedUpdatedAt) throw new Error("Sales visit is required");
@@ -18562,7 +18637,7 @@ async function processVerifiedPaymentWebhook(event2, context) {
 }
 
 // features/keystone/mutations/handlePaymentProviderWebhook.ts
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 function normalizedHeaders(headers) {
   return Object.fromEntries(
     Object.entries(headers || {}).map(([key7, value]) => [
@@ -18615,7 +18690,7 @@ async function handlePaymentProviderWebhook(root, { providerId, event: event2, h
     providerRefundId: resource.object === "refund" ? String(resource.id) : void 0,
     amountCents: Number(resource.amount_received ?? resource.amount_total ?? resource.amount ?? 0) || void 0,
     providerStatus: resource.payment_status ? String(resource.payment_status) : resource.status ? String(resource.status) : void 0,
-    rawDigest: (0, import_node_crypto11.createHash)("sha256").update(requestHeaders.__rawBody || JSON.stringify(event2)).digest("hex")
+    rawDigest: (0, import_node_crypto12.createHash)("sha256").update(requestHeaders.__rawBody || JSON.stringify(event2)).digest("hex")
   }, sudo);
   return {
     success: true,
@@ -18625,7 +18700,7 @@ async function handlePaymentProviderWebhook(root, { providerId, event: event2, h
 var handlePaymentProviderWebhook_default = handlePaymentProviderWebhook;
 
 // features/keystone/mutations/reportingOperations.ts
-var import_node_crypto12 = require("node:crypto");
+var import_node_crypto13 = require("node:crypto");
 var required10 = (value, name, max = 500) => {
   const text82 = String(value || "").trim();
   if (!text82 || text82.length > max) throw new Error(`${name} is required`);
@@ -18906,7 +18981,7 @@ async function buildReportRunSnapshot(saved, context) {
   const report = await savedReportPayload(saved, context);
   const exportPayload = saved.exportFormat === "csv" ? { contentType: "text/csv", content: reportCsv(report) } : report;
   const snapshot2 = { schema: "elvis.report.v1", reportType: saved.reportType, exportFormat: saved.exportFormat, filters: normalizeReportFilters(saved.reportType, saved.filters || {}), report: exportPayload };
-  const digest = (0, import_node_crypto12.createHash)("sha256").update(JSON.stringify(snapshot2)).digest("hex");
+  const digest = (0, import_node_crypto13.createHash)("sha256").update(JSON.stringify(snapshot2)).digest("hex");
   return { snapshot: snapshot2, digest, expiresAt: new Date(Date.now() + 30 * 864e5) };
 }
 async function runSavedReport(_root, { data }, context) {
@@ -20275,6 +20350,7 @@ function extendGraphqlSchema(baseSchema) {
         askVehicle: Boolean!
         showTurnNumber: Boolean!
         idleSeconds: Int!
+        ticketType: String!
         idOptions: [String!]!
         reasons: [String!]!
       }
@@ -20288,7 +20364,7 @@ function extendGraphqlSchema(baseSchema) {
         rooftopSlug: String
         idempotencyKey: String!
       }
-      type SubmitTotemVisitPayload { ok: Boolean!, errorCode: String, errorMessage: String, visitId: ID, turnNumber: Int, greetingName: String, reused: Boolean }
+      type SubmitTotemVisitPayload { ok: Boolean!, errorCode: String, errorMessage: String, visitId: ID, ticketCode: String, greetingName: String, reused: Boolean }
       type SubmitPrecalificationPayload { ok: Boolean!, errorCode: String, errorMessage: String, leadId: ID, reused: Boolean }
 
       type SubmitInquiryPayload {

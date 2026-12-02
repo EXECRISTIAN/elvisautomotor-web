@@ -86,7 +86,8 @@
 .totem-check svg{width:60px;height:60px;stroke-width:3}
 .totem-turn{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0;padding:14px 48px;border:2px solid var(--t-neon);border-radius:6px}
 .totem-turn span{font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--t-mute)}
-.totem-turn strong{font-size:clamp(72px,10vw,128px);line-height:1;color:var(--t-neon);font-variant-numeric:tabular-nums;text-shadow:0 0 28px rgba(232,48,0,.55)}
+.totem-turn strong{font-size:clamp(72px,10vw,128px);line-height:1;color:var(--t-neon);font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap;text-shadow:0 0 28px rgba(232,48,0,.55)}
+.totem-turn small{font-size:16px;color:var(--t-mute);margin-top:6px}
 .totem-small{color:var(--t-mute);font-size:16px}
 
 @media (max-width:720px){

@@ -13,6 +13,7 @@ import { basePath } from '@/features/dashboard/lib/config'
 import { DeskHeader, DeskSection, DeskTable, Notice, Pill, Segmented, Status, Td, Th, Tr, type DeskTone } from '@/features/platform/components/desk'
 import {
   TOTEM_ID_LABELS, TOTEM_ID_OPTIONS, TOTEM_REASON_LABELS, TOTEM_REASONS, TOTEM_STATUS_LABELS,
+  TOTEM_TICKET_FORMATS, TOTEM_TICKET_TYPES, ticketExample, type TotemTicketFormat, type TotemTicketType,
 } from '@/features/totem/options'
 import { getTotemDesk, saveTotemSettings, setTotemVisitStatus, type TotemSettings, type TotemVisitRow } from '../actions'
 
@@ -123,6 +124,17 @@ export function TotemDeskPageClient({
   }
 
   const set = (field: string, value: boolean | string | number) => setSettings((s) => ({ ...s, [field]: value }))
+  const letters = (settings.ticketLetters ?? {}) as Record<string, string>
+  const setLetter = (key: string, value: string) => {
+    const letter = value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1)
+    setSettings((s) => ({ ...s, ticketLetters: { ...((s.ticketLetters ?? {}) as Record<string, string>), [key]: letter } }))
+  }
+  const ticketType = (settings.ticketType === 'number' ? 'number' : 'alphanumeric') as TotemTicketType
+  const ticketFormat = (settings.ticketFormat === 'random' ? 'random' : 'reason-letter') as TotemTicketFormat
+  const ticketDigits = Number(settings.ticketDigits) || 3
+  const usedLetters = TOTEM_REASONS.filter((r) => settings[r.field]).map((r) => letters[r.key])
+  const repeatedLetters = [...new Set(usedLetters.filter((l, i) => l && usedLetters.indexOf(l) !== i))]
+  const missingLetter = TOTEM_REASONS.some((r) => settings[r.field] && !letters[r.key])
 
   const activeIds = TOTEM_ID_OPTIONS.filter((o) => settings[o.field]).length
   const activeReasons = TOTEM_REASONS.filter((r) => settings[r.field]).length
@@ -189,7 +201,7 @@ export function TotemDeskPageClient({
                 <DeskTable>
                   <thead>
                     <tr>
-                      <Th>N.º</Th>
+                      <Th>Turno</Th>
                       <Th>Llegó</Th>
                       <Th>Cliente</Th>
                       <Th>Motivo</Th>
@@ -204,7 +216,7 @@ export function TotemDeskPageClient({
                       const waited = minutesSince(v.createdAt)
                       return (
                         <Tr key={v.id}>
-                          <Td className="font-semibold tabular-nums">{v.turnNumber ?? '—'}</Td>
+                          <Td className="whitespace-nowrap font-mono text-[14px] font-semibold tabular-nums">{v.ticketCode || v.turnNumber || '—'}</Td>
                           <Td className="whitespace-nowrap">
                             <div>{range === '1' ? hour(v.createdAt) : `${day(v.createdAt)} ${hour(v.createdAt)}`}</div>
                             {mounted && v.status === 'waiting' && <div className={waited >= 10 ? 'text-[12px] font-medium text-amber-700 dark:text-amber-300' : 'text-[12px] text-muted-foreground'}>{waitLabel(waited)}</div>}
@@ -257,7 +269,74 @@ export function TotemDeskPageClient({
                 <ToggleRow label="Tótem encendido" hint="Apagado, la pantalla muestra el saludo y pide acercarse a recepción." checked={Boolean(settings.active)} onChange={(v) => set('active', v)} disabled={!canEdit} />
                 <ToggleRow label="Pedir el nombre" hint="El cliente puede saltarlo." checked={Boolean(settings.askName)} onChange={(v) => set('askName', v)} disabled={!canEdit} />
                 <ToggleRow label="Preguntar qué auto trae" hint="Solo en Vender mi auto, Plan canje y Entregar mi 0 km. El cliente puede saltarlo." checked={Boolean(settings.askVehicle)} onChange={(v) => set('askVehicle', v)} disabled={!canEdit} />
-                <ToggleRow label="Mostrar número de turno" hint="Numeración que empieza en 1 cada día." checked={Boolean(settings.showTurnNumber)} onChange={(v) => set('showTurnNumber', v)} disabled={!canEdit} />
+              </div>
+            </DeskSection>
+
+            <DeskSection title="Código de turno" actions={<span className="text-[13px] text-muted-foreground">Así se ve: <span className="font-mono text-[15px] font-semibold text-foreground">{settings.showTurnNumber ? ticketExample(ticketType, ticketFormat, ticketDigits, letters[TOTEM_REASONS[0].key] || 'A') : 'no se muestra'}</span></span>}>
+              <div className="space-y-4">
+                <div className="divide-y rounded-md border bg-card">
+                  <ToggleRow label="Mostrar código de turno" hint="El cliente lo ve al terminar y el vendedor lo llama por ese código. La numeración empieza de cero cada día." checked={Boolean(settings.showTurnNumber)} onChange={(v) => set('showTurnNumber', v)} disabled={!canEdit} />
+                </div>
+
+                <ChoiceGroup
+                  label="Tipo de turno"
+                  value={ticketType}
+                  options={TOTEM_TICKET_TYPES}
+                  onChange={(v) => set('ticketType', v)}
+                  disabled={!canEdit}
+                />
+
+                {ticketType === 'alphanumeric' && (
+                  <ChoiceGroup
+                    label="Formato"
+                    value={ticketFormat}
+                    options={TOTEM_TICKET_FORMATS}
+                    onChange={(v) => set('ticketFormat', v)}
+                    disabled={!canEdit}
+                  />
+                )}
+
+                {!(ticketType === 'alphanumeric' && ticketFormat === 'random') && (
+                  <div className="grid gap-1.5">
+                    <Label>Cantidad de dígitos del número</Label>
+                    <div className="flex gap-2">
+                      {[2, 3, 4].map((d) => (
+                        <Pill key={d} variant={ticketDigits === d ? 'primary' : 'raised'} disabled={!canEdit} onClick={() => set('ticketDigits', d)}>
+                          {d} dígitos · {ticketType === 'number' ? '' : 'A'}{String(7).padStart(d, '0')}
+                        </Pill>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {ticketType === 'alphanumeric' && ticketFormat === 'reason-letter' && (
+                  <div className="grid gap-2">
+                    <Label>Letra de cada motivo (cada letra lleva su propio orden: A001, A002… B001…)</Label>
+                    {repeatedLetters.length > 0 && <Notice tone="warn">La letra {repeatedLetters.join(', ')} está en más de un motivo activo: esos motivos comparten la misma fila.</Notice>}
+                    {missingLetter && <Notice tone="warn">Hay motivos sin letra: se usará su letra de fábrica.</Notice>}
+                    <div className="divide-y rounded-md border bg-card">
+                      {TOTEM_REASONS.map((r) => (
+                        <div key={r.key} className={`flex items-center justify-between gap-4 px-4 py-2.5 ${settings[r.field] ? '' : 'opacity-50'}`}>
+                          <span className="min-w-0 text-[14px]">
+                            {r.label}
+                            {!settings[r.field] && <span className="ml-2 text-[12px] text-muted-foreground">(motivo inactivo)</span>}
+                          </span>
+                          <span className="flex shrink-0 items-center gap-3">
+                            <span className="w-16 text-right font-mono text-[13px] text-muted-foreground">{(letters[r.key] || r.letter)}{'1'.padStart(ticketDigits, '0')}</span>
+                            <Input
+                              aria-label={`Letra para ${r.label}`}
+                              className="h-9 w-14 text-center font-mono text-[15px] font-semibold uppercase"
+                              value={letters[r.key] ?? ''}
+                              maxLength={2}
+                              onChange={(e) => setLetter(r.key, e.target.value)}
+                              disabled={!canEdit}
+                            />
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </DeskSection>
 
@@ -324,5 +403,30 @@ function TextRow({ label, value, max, onChange, disabled }: { label: string; val
       <Label>{label}</Label>
       <Input value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
     </div>
+  )
+}
+
+function ChoiceGroup<T extends string>({ label, value, options, onChange, disabled }: {
+  label: string
+  value: T
+  options: ReadonlyArray<{ value: T; label: string; hint: string }>
+  onChange: (v: T) => void
+  disabled?: boolean
+}) {
+  return (
+    <fieldset className="grid gap-2" disabled={disabled}>
+      <legend className="mb-2 text-sm font-medium">{label}</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {options.map((o) => (
+          <label key={o.value} className={`flex cursor-pointer gap-3 rounded-md border bg-card px-4 py-3 ${value === o.value ? 'border-foreground ring-1 ring-foreground' : ''}`}>
+            <input type="radio" className="mt-1 accent-current" checked={value === o.value} onChange={() => onChange(o.value)} />
+            <span>
+              <span className="block text-[14px] font-medium">{o.label}</span>
+              <span className="block text-[12px] text-muted-foreground">{o.hint}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }

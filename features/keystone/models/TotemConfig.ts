@@ -1,8 +1,8 @@
 import { list } from '@keystone-6/core'
-import { checkbox, integer, text } from '@keystone-6/core/fields'
+import { checkbox, integer, json, select, text } from '@keystone-6/core/fields'
 
 import { permissions } from '../access'
-import { TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS } from '../../totem/options'
+import { TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS, TOTEM_TICKET_FORMATS, TOTEM_TICKET_TYPES } from '../../totem/options'
 import { trackingFields } from './trackingFields'
 
 // Configuración del tótem de bienvenida (pantalla táctil del salón, /totem).
@@ -42,7 +42,23 @@ export const TotemConfig = list({
     ...idFields,
     askName: checkbox({ label: 'Pedir el nombre (opcional para el cliente)', defaultValue: TOTEM_DEFAULTS.askName }),
     askVehicle: checkbox({ label: 'Preguntar qué auto trae (venta, plan canje, 0 km)', defaultValue: TOTEM_DEFAULTS.askVehicle }),
-    showTurnNumber: checkbox({ label: 'Mostrar número de turno', defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
+    showTurnNumber: checkbox({ label: 'Mostrar código de turno', defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
+    ticketType: select({
+      label: 'Tipo de turno',
+      type: 'string',
+      options: TOTEM_TICKET_TYPES.map((t) => ({ label: t.label, value: t.value })),
+      defaultValue: TOTEM_DEFAULTS.ticketType,
+      validation: { isRequired: true },
+    }),
+    ticketFormat: select({
+      label: 'Formato de letra y número',
+      type: 'string',
+      options: TOTEM_TICKET_FORMATS.map((t) => ({ label: t.label, value: t.value })),
+      defaultValue: TOTEM_DEFAULTS.ticketFormat,
+      validation: { isRequired: true },
+    }),
+    ticketDigits: integer({ label: 'Dígitos del número (2 a 4)', defaultValue: TOTEM_DEFAULTS.ticketDigits, validation: { min: 2, max: 4 } }),
+    ticketLetters: json({ label: 'Letra de cada motivo', defaultValue: Object.fromEntries(TOTEM_REASONS.map((r) => [r.key, r.letter])) }),
     ...reasonFields,
     idleSeconds: integer({ label: 'Volver al inicio tras (segundos sin tocar)', defaultValue: TOTEM_DEFAULTS.idleSeconds, validation: { min: 15, max: 300 } }),
   },

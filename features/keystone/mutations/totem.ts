@@ -1,4 +1,9 @@
-import { cleanCellphone, cleanDni, TOTEM_REASONS, toPublicTotemConfig } from '../../totem/options'
+import { randomInt } from 'node:crypto'
+
+import {
+  cleanCellphone, cleanDni, cleanTicketDigits, padTicket, randomTicketCode, ticketLetters,
+  TOTEM_REASONS, toPublicTotemConfig, type TotemReasonKey,
+} from '../../totem/options'
 import { runPublicSubmission } from './publicSubmissionPolicy'
 import { SubmissionError } from './submissionErrors'
 import { optionalText } from './submissionUtils'
@@ -8,11 +13,39 @@ import { optionalText } from './submissionUtils'
 // programadas: el personal ve la fila de espera en Panel → Tótem.
 
 const CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(' ') +
-  ' active welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds'
+  ' active welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds' +
+  ' ticketType ticketFormat ticketDigits ticketLetters'
+
+async function loadTotemRow(context: any) {
+  return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null)
+}
 
 export async function loadTotemConfig(context: any) {
-  const row = await context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null)
-  return toPublicTotemConfig(row)
+  return toPublicTotemConfig(await loadTotemRow(context))
+}
+
+/** Arma el código de turno según lo elegido en el panel. Corre dentro del bloqueo de turnos. */
+async function nextTicket(prisma: any, row: any, reason: TotemReasonKey, since: Date) {
+  const type = row?.ticketType === 'number' ? 'number' : 'alphanumeric'
+  const format = row?.ticketFormat === 'random' ? 'random' : 'reason-letter'
+  const digits = cleanTicketDigits(row?.ticketDigits ?? 3)
+  const today = { createdAt: { gte: since } }
+
+  if (type === 'alphanumeric' && format === 'random') {
+    const order = (await prisma.totemVisit.count({ where: { ...today, ticketSeries: '*' } })) + 1
+    // Aleatorio con crypto: no se puede predecir el siguiente. Se evita repetir uno del día.
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const code = randomTicketCode(() => randomInt(0, 1_000_000) / 1_000_000)
+      const taken = await prisma.totemVisit.count({ where: { ...today, ticketCode: code } })
+      if (!taken) return { series: '*', order, code }
+    }
+    throw new Error('Could not allocate a unique totem ticket code')
+  }
+
+  const series = type === 'number' ? '#' : ticketLetters(row?.ticketLetters)[reason]
+  const order = (await prisma.totemVisit.count({ where: { ...today, ticketSeries: series } })) + 1
+  const code = type === 'number' ? padTicket(order, digits) : `${series}${padTicket(order, digits)}`
+  return { series, order, code }
 }
 
 export async function publicTotemConfig(_root: unknown, _args: unknown, context: any) {
@@ -26,7 +59,8 @@ function startOfBuenosAiresDay(now = new Date()) {
 }
 
 export async function submitTotemVisit(_root: unknown, { data }: { data: any }, context: any) {
-  const config = await loadTotemConfig(context)
+  const row = await loadTotemRow(context)
+  const config = toPublicTotemConfig(row)
   if (!config.active) throw new SubmissionError('El tótem está apagado. Acercate a recepción.', 409, 'TOTEM_OFF')
 
   const identification = String(data.identification || '')
@@ -55,8 +89,7 @@ export async function submitTotemVisit(_root: unknown, { data }: { data: any }, 
       const prisma = tx.sudo().prisma
       // Un solo número de turno por ingreso aunque dos personas toquen a la vez.
       await prisma.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('totem-turn', 0))`
-      const since = startOfBuenosAiresDay()
-      const today = await prisma.totemVisit.count({ where: { createdAt: { gte: since } } })
+      const ticket = await nextTicket(prisma, row, reason.key, startOfBuenosAiresDay())
 
       const sameVisitor = dni ? { dni } : phone ? { phone } : null
       const previousVisits = sameVisitor ? await prisma.totemVisit.count({ where: sameVisitor }) : 0
@@ -75,7 +108,9 @@ export async function submitTotemVisit(_root: unknown, { data }: { data: any }, 
 
       const visit = await prisma.totemVisit.create({
         data: {
-          turnNumber: today + 1,
+          ticketCode: ticket.code,
+          ticketSeries: ticket.series,
+          turnNumber: ticket.order,
           identification,
           dni,
           phone,
@@ -86,11 +121,11 @@ export async function submitTotemVisit(_root: unknown, { data }: { data: any }, 
           status: 'waiting',
           ...(customerId ? { customer: { connect: { id: customerId } } } : {}),
         },
-        select: { id: true, turnNumber: true },
+        select: { id: true, ticketCode: true },
       })
       // Solo se saluda con lo que la persona escribió ahora: la pantalla es pública y no debe
       // revelar datos guardados de otro visitante a partir de un DNI o celular tipeado.
-      return { visitId: visit.id, turnNumber: visit.turnNumber, greetingName: name.split(' ')[0] }
+      return { visitId: visit.id, ticketCode: visit.ticketCode, greetingName: name.split(' ')[0] }
     },
   })
 }

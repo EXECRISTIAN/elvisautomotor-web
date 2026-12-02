@@ -628,6 +628,10 @@ model TotemConfig {
   askName           Boolean  @default(true)
   askVehicle        Boolean  @default(true)
   showTurnNumber    Boolean  @default(true)
+  ticketType        String   @default("alphanumeric")
+  ticketFormat      String   @default("reason-letter")
+  ticketDigits      Int?     @default(3)
+  ticketLetters     Json?    @default("{\"buy-new\":\"A\",\"buy-used\":\"B\",\"sell-used\":\"C\",\"plan-canje\":\"D\",\"trade-new\":\"E\",\"financing\":\"F\",\"pickup\":\"G\",\"appointment\":\"H\",\"paperwork\":\"J\",\"other\":\"K\"}")
   reasonBuyNew      Boolean  @default(true)
   reasonBuyUsed     Boolean  @default(true)
   reasonSellUsed    Boolean  @default(true)
@@ -645,6 +649,8 @@ model TotemVisit {
   id             String    @id @default(cuid())
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @default(now()) @updatedAt
+  ticketCode     String    @default("")
+  ticketSeries   String    @default("")
   turnNumber     Int?
   identification String    @default("anonymous")
   dni            String    @default("")

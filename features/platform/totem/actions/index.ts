@@ -3,13 +3,14 @@
 import { revalidatePath } from 'next/cache'
 
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
-import { TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS } from '@/features/totem/options'
+import { cleanTicketDigits, TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS, ticketLetters } from '@/features/totem/options'
 
-export type TotemSettings = Record<string, boolean | string | number>
+export type TotemSettings = Record<string, boolean | string | number | Record<string, string>>
 
 export type TotemVisitRow = {
   id: string
   createdAt: string
+  ticketCode: string
   turnNumber: number | null
   identification: string
   dni: string
@@ -30,8 +31,8 @@ const BOOL_FIELDS = [
   ...TOTEM_REASONS.map((r) => r.field),
 ]
 const TEXT_FIELDS: Record<string, number> = { welcomeTitle: 120, welcomeSubtitle: 160, thankYouMessage: 200 }
-const SETTINGS_QUERY = `${BOOL_FIELDS.join(' ')} ${Object.keys(TEXT_FIELDS).join(' ')} idleSeconds`
-const VISIT_FIELDS = 'id createdAt turnNumber identification dni phone name reason vehicleDetail previousVisits status attendedAt attendedBy { id name } customer { id firstName lastName }'
+const SETTINGS_QUERY = `${BOOL_FIELDS.join(' ')} ${Object.keys(TEXT_FIELDS).join(' ')} idleSeconds ticketType ticketFormat ticketDigits ticketLetters`
+const VISIT_FIELDS = 'id createdAt ticketCode turnNumber identification dni phone name reason vehicleDetail previousVisits status attendedAt attendedBy { id name } customer { id firstName lastName }'
 
 function defaultTotemSettings(): TotemSettings {
   return {
@@ -40,7 +41,19 @@ function defaultTotemSettings(): TotemSettings {
     welcomeSubtitle: TOTEM_DEFAULTS.welcomeSubtitle,
     thankYouMessage: TOTEM_DEFAULTS.thankYouMessage,
     idleSeconds: TOTEM_DEFAULTS.idleSeconds,
+    ticketType: TOTEM_DEFAULTS.ticketType,
+    ticketFormat: TOTEM_DEFAULTS.ticketFormat,
+    ticketDigits: TOTEM_DEFAULTS.ticketDigits,
+    ticketLetters: ticketLetters(null),
   }
+}
+
+/** Completa lo guardado con los valores por defecto (las letras vacías toman la de fábrica). */
+function withDefaults(row: Record<string, any> | null | undefined): TotemSettings {
+  const merged: Record<string, any> = { ...defaultTotemSettings() }
+  for (const [key, value] of Object.entries(row ?? {})) if (value !== null && value !== undefined) merged[key] = value
+  merged.ticketLetters = ticketLetters(row?.ticketLetters)
+  return merged as TotemSettings
 }
 
 export async function getTotemDesk(days = 1) {
@@ -65,7 +78,7 @@ export async function getTotemDesk(days = 1) {
   return {
     success: true as const,
     data: {
-      settings: { ...defaultTotemSettings(), ...(response.data.totemConfig ?? {}) } as TotemSettings,
+      settings: withDefaults(response.data.totemConfig),
       visits: response.data.totemVisits ?? [],
       canEdit: response.data.authenticatedItem?.role?.canManageSettings === true,
     },
@@ -78,6 +91,10 @@ export async function saveTotemSettings(input: TotemSettings) {
   for (const [field, max] of Object.entries(TEXT_FIELDS)) data[field] = String(input[field] ?? '').trim().slice(0, max)
   const idle = Math.round(Number(input.idleSeconds))
   data.idleSeconds = Number.isFinite(idle) ? Math.min(300, Math.max(15, idle)) : TOTEM_DEFAULTS.idleSeconds
+  data.ticketType = input.ticketType === 'number' ? 'number' : 'alphanumeric'
+  data.ticketFormat = input.ticketFormat === 'random' ? 'random' : 'reason-letter'
+  data.ticketDigits = cleanTicketDigits(input.ticketDigits)
+  data.ticketLetters = ticketLetters(input.ticketLetters)
   // Registro único: la primera vez se crea; después se actualiza.
   const current = await keystoneClient<{ totemConfig: { id: string } | null }>(`query { totemConfig { id } }`, {}, { cache: 'no-store' })
   if (!current.success) return { success: false as const, error: current.error }
@@ -94,7 +111,7 @@ export async function saveTotemSettings(input: TotemSettings) {
       `, { data })
   if (!response.success) return { success: false as const, error: response.error }
   revalidatePath('/totem')
-  return { success: true as const, data: { ...defaultTotemSettings(), ...(response.data.result ?? {}) } as TotemSettings }
+  return { success: true as const, data: withDefaults(response.data.result) }
 }
 
 const STATUSES = new Set(['waiting', 'attending', 'done', 'left'])

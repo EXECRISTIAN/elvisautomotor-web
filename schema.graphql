@@ -3397,6 +3397,10 @@ type TotemConfig {
   askName: Boolean
   askVehicle: Boolean
   showTurnNumber: Boolean
+  ticketType: String
+  ticketFormat: String
+  ticketDigits: Int
+  ticketLetters: JSON
   reasonBuyNew: Boolean
   reasonBuyUsed: Boolean
   reasonSellUsed: Boolean
@@ -3431,6 +3435,9 @@ input TotemConfigWhereInput {
   askName: BooleanFilter
   askVehicle: BooleanFilter
   showTurnNumber: BooleanFilter
+  ticketType: StringFilter
+  ticketFormat: StringFilter
+  ticketDigits: IntNullableFilter
   reasonBuyNew: BooleanFilter
   reasonBuyUsed: BooleanFilter
   reasonSellUsed: BooleanFilter
@@ -3458,6 +3465,9 @@ input TotemConfigOrderByInput {
   askName: OrderDirection
   askVehicle: OrderDirection
   showTurnNumber: OrderDirection
+  ticketType: OrderDirection
+  ticketFormat: OrderDirection
+  ticketDigits: OrderDirection
   reasonBuyNew: OrderDirection
   reasonBuyUsed: OrderDirection
   reasonSellUsed: OrderDirection
@@ -3484,6 +3494,10 @@ input TotemConfigUpdateInput {
   askName: Boolean
   askVehicle: Boolean
   showTurnNumber: Boolean
+  ticketType: String
+  ticketFormat: String
+  ticketDigits: Int
+  ticketLetters: JSON
   reasonBuyNew: Boolean
   reasonBuyUsed: Boolean
   reasonSellUsed: Boolean
@@ -3515,6 +3529,10 @@ input TotemConfigCreateInput {
   askName: Boolean
   askVehicle: Boolean
   showTurnNumber: Boolean
+  ticketType: String
+  ticketFormat: String
+  ticketDigits: Int
+  ticketLetters: JSON
   reasonBuyNew: Boolean
   reasonBuyUsed: Boolean
   reasonSellUsed: Boolean
@@ -3532,6 +3550,8 @@ type TotemVisit {
   id: ID!
   createdAt: DateTime
   updatedAt: DateTime
+  ticketCode: String
+  ticketSeries: String
   turnNumber: Int
   identification: String
   dni: String
@@ -3558,6 +3578,8 @@ input TotemVisitWhereInput {
   id: IDFilter
   createdAt: DateTimeFilter
   updatedAt: DateTimeFilter
+  ticketCode: StringFilter
+  ticketSeries: StringFilter
   turnNumber: IntNullableFilter
   identification: StringFilter
   dni: StringFilter
@@ -3577,6 +3599,8 @@ input TotemVisitOrderByInput {
   id: OrderDirection
   createdAt: OrderDirection
   updatedAt: OrderDirection
+  ticketCode: OrderDirection
+  ticketSeries: OrderDirection
   turnNumber: OrderDirection
   identification: OrderDirection
   dni: OrderDirection
@@ -3593,6 +3617,8 @@ input TotemVisitOrderByInput {
 input TotemVisitUpdateInput {
   createdAt: DateTime
   updatedAt: DateTime
+  ticketCode: String
+  ticketSeries: String
   turnNumber: Int
   identification: String
   dni: String
@@ -3616,6 +3642,8 @@ input TotemVisitUpdateArgs {
 input TotemVisitCreateInput {
   createdAt: DateTime
   updatedAt: DateTime
+  ticketCode: String
+  ticketSeries: String
   turnNumber: Int
   identification: String
   dni: String
@@ -10277,6 +10305,7 @@ type PublicTotemConfig {
   askVehicle: Boolean!
   showTurnNumber: Boolean!
   idleSeconds: Int!
+  ticketType: String!
   idOptions: [String!]!
   reasons: [String!]!
 }
@@ -10297,7 +10326,7 @@ type SubmitTotemVisitPayload {
   errorCode: String
   errorMessage: String
   visitId: ID
-  turnNumber: Int
+  ticketCode: String
   greetingName: String
   reused: Boolean
 }
