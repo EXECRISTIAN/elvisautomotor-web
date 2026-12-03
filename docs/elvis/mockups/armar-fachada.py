@@ -166,15 +166,21 @@ n_side = extrude(n_alpha, .0045); n_prof = extrude(n_alpha, DEPTH['ae'])
 over(np.array([118, 112, 104]) / 255, np.clip(n_prof - n_side, 0, 1))
 over(np.array([214, 172, 40]) / 255, np.clip(n_side - n_alpha, 0, 1))
 
-# Sombras sobre el panel (luz de cielo desde arriba): oclusión pegada + sombra blanda corrida hacia abajo.
-# La luz de cielo viene de arriba y un poco de la izquierda (algo rasante, ~40° con la pared): la sombra baja tanto como la pieza está despegada de la chapa,
-# y se abre más cuanto más lejos está.
+# Sombras sobre el panel. La luz de cielo viene de arriba y un poco de la izquierda (algo rasante, ~40° con
+# la pared). Cada pieza es un cuerpo que va desde los separadores (3 cm) hasta su frente: su sombra es la suma
+# de las sombras de cada capa de ese cuerpo, así que arranca casi pegada a la pieza y se alarga y se esfuma
+# hacia abajo (no queda una franja de luz entre la pieza y su sombra, que la haría ver flotando).
+# Además, la pared justo detrás de la pieza recibe menos cielo: oclusión pegada, suave.
+LIGHT = np.array([.35, 1.2])
 sh_soft = np.zeros((PH, PW), np.float32); sh_ao = np.zeros((PH, PW), np.float32)
 for k in M:
     tot = DEPTH[k] + STANDOFF
-    f = footprint(M[k], tot)
-    sh_soft = np.maximum(sh_soft, blur(shift(f, tot * PH * .35, tot * PH * 1.2), 2.5 + tot * PH * .22))
-    sh_ao = np.maximum(sh_ao, blur(shift(f, 0, tot * PH * .4), 2.5 + tot * PH * .2))
+    f = footprint(M[k], tot)                              # dónde cae la pieza sobre la pared, vista desde la cámara
+    body = np.zeros_like(f)
+    for h in np.linspace(STANDOFF, tot, 8):
+        body = np.maximum(body, shift(f, *(LIGHT * h * PH)) * (1 - .35 * (h - STANDOFF) / max(tot - STANDOFF, 1e-6)))
+    sh_soft = np.maximum(sh_soft, blur(body, 3 + tot * PH * .12))
+    sh_ao = np.maximum(sh_ao, blur(shift(f, *(LIGHT * STANDOFF * PH * .5)), 2 + STANDOFF * PH * .5))
 
 # --- A la perspectiva de la foto ------------------------------------------------------------
 Lp, La = warp_down(letters), warp_down(la)
@@ -196,7 +202,7 @@ solid = (1 - sky_holes)[..., None]
 def gblur(a, r):
     return np.asarray(to_img(a).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
 
-out = bg * (1 - (.58 * Ssoft + .12 * Sao)[..., None] * solid)
+out = bg * (1 - (.45 * Ssoft + .25 * Sao)[..., None] * solid)
 # La luz del neón ilumina el panel alrededor del tubo (tiñe la chapa, no los agujeros).
 spill = gblur(Nl, 2.2 * OUT) * .6 + gblur(Nl, 6 * OUT) * .4
 out = out * (1 + 1.3 * spill[..., None] * np.array([1, .70, .26]) * solid)

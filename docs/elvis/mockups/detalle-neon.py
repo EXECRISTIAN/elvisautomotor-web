@@ -98,11 +98,18 @@ elvis, linea = layer('elvis'), layer('linea')
 ys, xs = np.nonzero(linea > .5); LCX, LW, LY0, LY1 = (xs.min() + xs.max() + 1) / 2, 16, ys.min(), ys.max() + 1
 linea = np.zeros_like(linea)
 linea[LY0:LY1] = np.clip(LW / 2 + .5 - np.abs(np.arange(WD) + .5 - LCX), 0, 1)[None, :]
-# Todo va separado ~3 cm de la chapa: la sombra cae corrida hacia abajo y a la derecha.
+# Todo va separado ~3 cm de la chapa. La sombra de cada pieza es la de todo su cuerpo (desde los separadores
+# hasta el frente): arranca casi pegada y se alarga y esfuma hacia abajo a la derecha; más la oclusión pegada.
+def body_shadow(m, x0, y0, x1, y1, steps=8):
+    out = np.zeros_like(m)
+    for t in np.linspace(0, 1, steps):
+        out = np.maximum(out, roll(m, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) * (1 - .35 * t))
+    return out
 for m, dep in ((elvis, (5, 13)), (linea, (4, 9))):
-    bg = bg * (1 - .42 * blur(roll(m, dep[0] + 8, dep[1] + 16), 12)[..., None] * solid)
+    sh = blur(body_shadow(m, 4, 12, dep[0] + 8, dep[1] + 16), 9) * .42 + blur(roll(m, 2, 5), 5) * .22
+    bg = bg * (1 - sh[..., None] * solid)
 foot = np.maximum(prof_a, side_a)
-bg = bg * (1 - .5 * blur(roll(foot, 9, 20), 9)[..., None] * solid)
+bg = bg * (1 - (.45 * blur(body_shadow(foot, 3, 9, 9, 20), 7) + .2 * blur(roll(foot, 2, 4), 4))[..., None] * solid)
 # La luz del neón tiñe la chapa alrededor del tubo.
 bg = bg * (1 + 2.4 * spill[..., None] * np.array([1, .70, .26]) * solid)
 
