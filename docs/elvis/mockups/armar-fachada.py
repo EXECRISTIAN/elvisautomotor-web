@@ -1,5 +1,6 @@
 # Mockup del logo instalado en el frente del salón, con la geometría y la luz de la foto.
-# Uso: python3 armar-fachada.py <foto fachada> <carpeta de capas (render-capas.js)> <salida.jpg>
+# Uso: python3 armar-fachada.py <foto fachada> <carpeta de capas (render-capas.js)> <salida.jpg> [pesos Real-ESRGAN]
+# Con los pesos (ver superres.py) la foto se agranda con superresolución; sin ellos, con un filtro común.
 #
 # Geometría medida en la foto (680x510):
 #  - Esquinas del panel perforado (sup-izq, sup-der, inf-der, inf-izq).
@@ -20,16 +21,29 @@ import neon  # noqa: E402
 from destello import quitar_destello  # noqa: E402
 from cables import quitar_cables  # noqa: E402
 from bordes import suavizar_bordes  # noqa: E402
+from chapa import chapa_nitida  # noqa: E402
 
 foto, capas, salida = sys.argv[1:4]
-photo = quitar_cables(quitar_destello(Image.open(foto).convert('RGB')))
-# Se arma al doble de la resolución de la foto: el logo se dibuja con bordes suaves a esa escala (en vez de
-# agrandar después una imagen chica) y los bordes del panel contra el cielo se redibujan suavizados.
-OUT = 2
-QUAD = np.array([(130, 99.3), (533.3, 79.3), (548.3, 225), (118.3, 231.7)]) * OUT
-photo = suavizar_bordes(photo.resize((photo.width * OUT, photo.height * OUT), Image.LANCZOS), QUAD)
+pesos = sys.argv[4] if len(sys.argv) > 4 else None
+clean = quitar_cables(quitar_destello(Image.open(foto).convert('RGB')))
+# Se arma a 4 veces la resolución de la foto (2720 x 2040):
+#  - la foto se agranda con superresolución (superres.py), que reconstruye bordes y detalles;
+#  - la chapa perforada se rearma nítida, con cada agujero redondo en su lugar (chapa.py);
+#  - el logo se dibuja directamente a esa escala, con bordes suaves;
+#  - los bordes del panel contra el cielo se redibujan suavizados (bordes.py).
+OUT = 4
+QUAD0 = np.array([(130, 99.3), (533.3, 79.3), (548.3, 225), (118.3, 231.7)])
+QUAD = QUAD0 * OUT
+if pesos:
+    from superres import agrandar_x4
+    big = np.asarray(agrandar_x4(clean, pesos)).astype(np.float32)
+else:
+    big = np.asarray(clean.resize((clean.width * OUT, clean.height * OUT), Image.LANCZOS)).astype(np.float32)
+panel, pmask_soft = chapa_nitida(clean, QUAD0, OUT)
+big = big * (1 - pmask_soft[..., None]) + panel * pmask_soft[..., None]
+photo = suavizar_bordes(Image.fromarray(np.clip(big + .5, 0, 255).astype(np.uint8)), QUAD, band=3 * OUT)
 NW, NH = photo.size
-SS = 4  # sobremuestreo del lienzo antes de bajar a la resolución de salida
+SS = 2  # sobremuestreo del lienzo antes de bajar a la resolución de salida
 ASPECT = 2.835
 PH = 1200
 PW = round(PH * ASPECT)
@@ -189,7 +203,8 @@ Ssoft, Sao = warp_down(sh_soft), warp_down(sh_ao)
 
 bg = np.asarray(photo).astype(np.float32) / 255
 # Mapa de luz del panel (mediana: ignora los agujeros) para que las letras reciban la misma luz.
-lmap = np.asarray(photo.filter(ImageFilter.MedianFilter(17)).filter(ImageFilter.GaussianBlur(10))).astype(np.float32) / 255
+half = photo.resize((NW // 2, NH // 2), Image.BOX)   # (la mediana grande es lenta: se calcula a media escala)
+lmap = np.asarray(half.filter(ImageFilter.MedianFilter(17)).filter(ImageFilter.GaussianBlur(10)).resize((NW, NH), Image.BICUBIC)).astype(np.float32) / 255
 pmask = Image.new('L', (NW, NH), 0); ImageDraw.Draw(pmask).polygon([tuple(p) for p in QUAD], fill=255)
 inside = np.asarray(pmask) > 0
 base = np.median(lmap[inside], axis=0)
@@ -224,6 +239,6 @@ rng = np.random.default_rng(7)
 grain = np.asarray(Image.fromarray((np.clip(La + Na, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5 * OUT))).astype(np.float32) / 255
 out = out + rng.normal(0, 1.4 / 255, out.shape) * grain[..., None]
 res = to_img(np.clip(out, 0, 1))
-res.save(salida, quality=93)
+res.save(salida, quality=92)
 res.resize((NW // OUT, NH // OUT), Image.LANCZOS).save(salida.rsplit('.', 1)[0] + '-nativo.jpg', quality=90)
 print('ok', salida)

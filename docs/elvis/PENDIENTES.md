@@ -8,7 +8,7 @@
   - `elvis-texto.svg` / `elvis-texto-fondo-negro.png` / `elvis-texto-transparente.png` (solo "ELVIS AUTOMOTORES" con la línea divisoria)
   - `elementos/`: cada pieza por separado (monograma AE, línea divisoria, "ELVIS", "AUTOMOTORES") en SVG y PNG (fondo negro y transparente)
 - **Mockup de la fachada con el logo instalado** (sobre la foto real del frente, con su perspectiva y su luz): `docs/elvis/mockups/`
-  - `fachada-logo.jpg` (foto completa), `fachada-logo-detalle.jpg` (recorte del cartel) y `fachada-original.webp` (la foto sin tocar).
+  - `fachada-logo.jpg` (foto completa, 2720×2040), `fachada-logo-detalle.jpg` (recorte del cartel a resolución completa), `fachada-logo-nativo.jpg` (al tamaño de la foto original) y `fachada-original.webp` (la foto sin tocar).
   - El AE va en **neón LED** encendido; "ELVIS" en letras corpóreas blancas, "AUTOMOTORES" en chapa calada dorada; el separador "|" es un caño cuadrado de acero inoxidable pulido de 40 × 40 mm con las puntas tapadas.
   - Todas las piezas (incluidos el neón y el caño) van montadas con separadores, a ~3 cm de la chapa (los separadores quedan ocultos detrás de cada pieza; la sombra arranca casi pegada y se esfuma hacia abajo, sin que parezca flotando).
   - `neon-ae-de-cerca.jpg`: cómo se vería el neón de cerca (con la forma exacta del logo: A y E de un solo tramo, barras por delante, esquinas en escuadra; tapas en los extremos y perfil de aluminio).
@@ -24,7 +24,7 @@
   - Su formulario de precalificación: https://formularioatenciononline.netlify.app/ (no se pudo leer: dominio bloqueado en esta sesión).
 - Tasas y condiciones reales de Banco Nación y Banco Provincia (los bancos ya están creados, sin planes).
 - Fotos reales de autos y del salón (la foto del hero es de demostración).
-- Foto del frente en alta resolución (la actual es de 680×510 y limita la nitidez del mockup de la fachada).
+- Foto del frente en alta resolución: la actual es de 680×510. El mockup ya se agranda ×4 con superresolución (IA) y la chapa perforada se reconstruye nítida, pero con una foto original de más resolución el resultado sería más fiel.
 - Publicar la URL temporal (Railway) — ver `docs/elvis/DEMO.md`.
 
 ## Versión premium "El Rey" (`/rey`)

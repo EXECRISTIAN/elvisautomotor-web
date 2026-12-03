@@ -40,14 +40,14 @@ def _fit_edge(a, p0, p1, n, search=8):
 def suavizar_bordes(img, quad, band=6.0):
     """img: foto (PIL) en la escala de quad; quad: esquinas (sup-izq, sup-der, inf-der, inf-izq)."""
     a = np.asarray(img).astype(np.float32); out = a.copy(); H, W = a.shape[:2]
-    soft = np.asarray(img.filter(ImageFilter.GaussianBlur(3))).astype(np.float32)
-    blur2 = np.asarray(img.filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32)
+    soft = np.asarray(img.filter(ImageFilter.GaussianBlur(band / 2))).astype(np.float32)
+    blur2 = np.asarray(img.filter(ImageFilter.GaussianBlur(band / 5))).astype(np.float32)
     q = np.asarray(quad, float); c = q.mean(0)
     for i in (3, 0, 1):                       # izquierdo, superior, derecho (el de abajo da a la vidriera)
         p0, p1 = q[i], q[(i + 1) % 4]
         u = (p1 - p0) / np.linalg.norm(p1 - p0); n = np.array([-u[1], u[0]])
         if (c - p0) @ n < 0: n = -n           # normal hacia adentro del panel
-        p0, p1 = _fit_edge(a, p0, p1, n)
+        p0, p1 = _fit_edge(a, p0, p1, n, search=round(band * 4 / 3))
         x0, y0 = np.floor(np.minimum(p0, p1) - band - 2).astype(int); x1, y1 = np.ceil(np.maximum(p0, p1) + band + 2).astype(int)
         yy, xx = np.mgrid[max(y0, 0):min(y1, H), max(x0, 0):min(x1, W)]
         P = np.stack([xx + .5, yy + .5], -1)
@@ -71,7 +71,7 @@ def suavizar_bordes(img, quad, band=6.0):
             qx = np.clip(Q[..., 0].astype(int), 0, W - 1); qy = np.clip(Q[..., 1].astype(int), 0, H - 1)
             return a[qy, qx], _sky(blur2[qy, qx])
         bite = (d >= .5) & (d < 2 * band) & (t > 0) & (t < 1) & _sky(blur2[yy, xx])
-        for off in (-10, 10, -16, 16, -24, 24):
+        for off in np.array([-10, 10, -16, 16, -24, 24]) * band / 6:
             src, srcsky = along(off)
             fix = bite & ~srcsky
             reg[fix] = src[fix]; bite &= ~fix
