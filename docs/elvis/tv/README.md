@@ -75,8 +75,8 @@ El sistema lo vuelve a leer cada 5 minutos y lo reparte a los TV en `/api/tv/man
 - **Firma**: para que las actualizaciones automáticas funcionen todas las versiones deben firmarse con la misma clave.
   Cargarla como secretos del repositorio: `ELVIS_TV_KEYSTORE_B64` (el .jks en base64), `ELVIS_TV_KEYSTORE_PASSWORD`,
   `ELVIS_TV_KEY_ALIAS`, `ELVIS_TV_KEY_PASSWORD`. Sin ellos se firma con una clave de prueba.
-  La clave de Elvis ya está creada en la PC de la oficina (`C:\Users\…\ElvisFirmas`, con un LEEME): falta solo
-  ejecutar `subir-secretos-a-github.ps1` una vez (pide ingresar a GitHub) y hacer una copia de esa carpeta.
+  La clave de Elvis está creada y cargada en los secretos (huella SHA-256 `F6:EF:5C:DC:…:A9:C4:4C:9D`; el resumen de
+  cada compilación muestra la huella con que se firmó). Original y copias en la PC de la oficina (`ElvisFirmas`, con un LEEME).
 - **Instalar la primera vez**: copiar el APK a un pendrive o usar "Send files to TV", y permitir "orígenes desconocidos".
 
 ## Actualizaciones configurables (por pantalla)

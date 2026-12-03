@@ -332,4 +332,4 @@ Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
 
 - Celular/tablet (`/movil` → Ajustes) y TV (panel → Pantallas (TV) → Editar, o menú del TV): actualizar sola sí/no, cada cuánto buscar (1 h a 1 día) y a qué hora instalar (apenas esté o en un horario). En el celular también: sincronizar solo en un horario.
 - Tablet acostada / computadora: lista y ficha lado a lado. Probado de 320 px a 1920 px sin desplazamiento lateral.
-- **Falta (Elvis o vos, 2 minutos):** en la PC, carpeta `ElvisFirmas` → clic derecho en `subir-secretos-a-github.ps1` → *Ejecutar con PowerShell* (pide ingresar a GitHub). Después, **copiar esa carpeta a un pendrive**: sin esa firma los TV no aceptan actualizaciones.
+- Firma de la app del TV: **hecha y cargada en GitHub** (los APK salen firmados; huella `F6:EF:5C:…:4C:9D`). Copias en la PC: `C:\Users\…\ElvisFirmas`, `D:\Respaldos\ElvisFirmas` y `E:\Respaldos\ElvisFirmas`. Recomendado: una copia más en un pendrive fuera de la oficina.
