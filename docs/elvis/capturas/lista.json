@@ -1,0 +1,367 @@
+[
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/01-inicio.jpg",
+  "label": "Inicio"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/02-autos.jpg",
+  "label": "Autos disponibles"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/03-ficha.jpg",
+  "label": "Ficha de un auto"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/04-financiacion.jpg",
+  "label": "Financiación"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/05-precalificador.jpg",
+  "label": "Precalificador"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/06-ofertas.jpg",
+  "label": "Ofertas"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/07-vende-tu-auto.jpg",
+  "label": "Vendé tu auto"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/08-prueba-de-manejo.jpg",
+  "label": "Prueba de manejo"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/09-comparar.jpg",
+  "label": "Comparar autos"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/10-nosotros.jpg",
+  "label": "Nosotros"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/11-contacto.jpg",
+  "label": "Contacto"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/12-rey.jpg",
+  "label": "Versión premium \"El Rey\""
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/13-rey-club.jpg",
+  "label": "El Rey: club"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/14-rey-salon.jpg",
+  "label": "El Rey: salón"
+ },
+ {
+  "area": "1-sitio-computadora",
+  "file": "1-sitio-computadora/15-clientes-ingreso.jpg",
+  "label": "Área de clientes"
+ },
+ {
+  "area": "2-sitio-celular",
+  "file": "2-sitio-celular/01-inicio.jpg",
+  "label": "Inicio"
+ },
+ {
+  "area": "2-sitio-celular",
+  "file": "2-sitio-celular/02-autos.jpg",
+  "label": "Autos disponibles"
+ },
+ {
+  "area": "2-sitio-celular",
+  "file": "2-sitio-celular/03-ficha.jpg",
+  "label": "Ficha de un auto"
+ },
+ {
+  "area": "2-sitio-celular",
+  "file": "2-sitio-celular/04-financiacion.jpg",
+  "label": "Financiación"
+ },
+ {
+  "area": "2-sitio-celular",
+  "file": "2-sitio-celular/05-precalificador.jpg",
+  "label": "Precalificador"
+ },
+ {
+  "area": "2-sitio-celular",
+  "file": "2-sitio-celular/06-ofertas.jpg",
+  "label": "Ofertas"
+ },
+ {
+  "area": "2-sitio-celular",
+  "file": "2-sitio-celular/07-vende-tu-auto.jpg",
+  "label": "Vendé tu auto"
+ },
+ {
+  "area": "2-sitio-celular",
+  "file": "2-sitio-celular/08-prueba-de-manejo.jpg",
+  "label": "Prueba de manejo"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/01-resumen.jpg",
+  "label": "Resumen"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/02-inventario.jpg",
+  "label": "Inventario"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/03-auto.jpg",
+  "label": "Ficha de un auto"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/04-compras.jpg",
+  "label": "Compras de autos"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/05-consultas.jpg",
+  "label": "Consultas (CRM)"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/06-consulta.jpg",
+  "label": "Una consulta"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/07-tareas.jpg",
+  "label": "Tareas"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/08-clientes.jpg",
+  "label": "Clientes"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/09-cliente.jpg",
+  "label": "Ficha de cliente"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/10-ventas.jpg",
+  "label": "Ventas"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/11-pruebas-manejo.jpg",
+  "label": "Pruebas de manejo"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/12-usados-ofrecidos.jpg",
+  "label": "Usados ofrecidos"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/13-financiacion.jpg",
+  "label": "Financiación"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/14-taller.jpg",
+  "label": "Servicio / taller"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/15-repuestos.jpg",
+  "label": "Repuestos"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/16-entregas.jpg",
+  "label": "Entregas"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/17-pagos.jpg",
+  "label": "Pagos"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/18-contabilidad.jpg",
+  "label": "Contabilidad"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/19-estadisticas.jpg",
+  "label": "Estadísticas"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/20-reportes.jpg",
+  "label": "Reportes"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/21-catalogo.jpg",
+  "label": "Catálogo"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/22-integraciones.jpg",
+  "label": "Integraciones (Google, Microsoft, IA)"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/23-api.jpg",
+  "label": "Claves de API"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/24-configuracion-tienda.jpg",
+  "label": "Configuración del sitio"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/25-usuarios.jpg",
+  "label": "Usuarios"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/26-organizacion.jpg",
+  "label": "Organización"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/27-totem-fila.jpg",
+  "label": "Tótem: fila de espera"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/28-totem-lugares.jpg",
+  "label": "Tótem: lugares y recorridos"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/29-totem-pantallas.jpg",
+  "label": "Tótem: pantallas de TV"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/30-totem-ajustes.jpg",
+  "label": "Tótem: opciones"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/31-celular-resumen.jpg",
+  "label": "Panel en el celular: resumen"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/32-celular-consultas.jpg",
+  "label": "Panel en el celular: consultas"
+ },
+ {
+  "area": "3-panel",
+  "file": "3-panel/33-celular-inventario.jpg",
+  "label": "Panel en el celular: inventario"
+ },
+ {
+  "area": "4-totem",
+  "file": "4-totem/01-registro.jpg",
+  "label": "Tótem de registro (vertical)"
+ },
+ {
+  "area": "4-totem",
+  "file": "4-totem/02-pantalla-turnos.jpg",
+  "label": "Pantalla de turnos"
+ },
+ {
+  "area": "5-tv",
+  "file": "5-tv/01-pantalla.jpg",
+  "label": "Pantalla del TV (turnos)"
+ },
+ {
+  "area": "5-tv",
+  "file": "5-tv/02-asistente-inicio.jpg",
+  "label": "Asistente del TV: bienvenida"
+ },
+ {
+  "area": "5-tv",
+  "file": "5-tv/03-asistente-menu.jpg",
+  "label": "Asistente del TV: menú"
+ },
+ {
+  "area": "5-tv",
+  "file": "5-tv/04-asistente-orientacion.jpg",
+  "label": "Asistente del TV: orientación"
+ },
+ {
+  "area": "5-tv",
+  "file": "5-tv/05-asistente-apariencia.jpg",
+  "label": "Asistente del TV: apariencia"
+ },
+ {
+  "area": "5-tv",
+  "file": "5-tv/06-asistente-actualizaciones.jpg",
+  "label": "Asistente del TV: actualizaciones"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/01-ingreso.jpg",
+  "label": "App del celular: ingreso"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/02-clientes.jpg",
+  "label": "App: lista de clientes"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/03-ficha.jpg",
+  "label": "App: ficha del cliente"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/04-registrar-contacto.jpg",
+  "label": "App: registrar contacto"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/05-para-hacer.jpg",
+  "label": "App: para hacer"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/06-nuevo-cliente.jpg",
+  "label": "App: cliente nuevo"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/07-ajustes.jpg",
+  "label": "App: ajustes"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/08-ajustes-actualizaciones.jpg",
+  "label": "App: actualizaciones y datos"
+ },
+ {
+  "area": "6-app-celular",
+  "file": "6-app-celular/09-tablet.jpg",
+  "label": "App en tablet (lista y ficha)"
+ }
+]
