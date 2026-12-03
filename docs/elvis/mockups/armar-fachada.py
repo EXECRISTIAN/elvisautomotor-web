@@ -77,6 +77,9 @@ for k, im in raw.items():
 # Profundidad de cada pieza (en altos de panel; panel ≈ 4,5 m): letras corpóreas 8 cm, chapa calada 2,5 cm,
 # neón LED (perfil de aluminio + tubo) con el frente a 5 cm de la chapa.
 DEPTH = {'elvis': .018, 'auto': .0055, 'linea': .0055, 'ae': .011}
+# Todo va montado con separadores: la cara de atrás de cada pieza queda a ~3 cm de la chapa. Por eso la
+# sombra cae corrida y difusa, con una franja de chapa iluminada entre la pieza y su sombra.
+STANDOFF = .0067
 
 def back_vector(u, d):
     """Desplazamiento en el plano desde la cara de la letra hasta donde toca la pared (visto desde la cámara)."""
@@ -136,9 +139,14 @@ n_alpha, n_light, n_cap = neon.render(svg_to_flat, SPX, (PH, PW))
 M['ae'] = ae = n_alpha
 
 # Sombras sobre el panel (luz de cielo desde arriba): oclusión pegada + sombra blanda corrida hacia abajo.
-foot = np.maximum.reduce([footprint(M[k], DEPTH[k]) * (.55 if k == 'ae' else 1) for k in M])
-sh_soft = blur(shift(foot, 0, 9), 10)
-sh_ao = blur(foot, 3.5)
+# La luz de cielo viene de arriba (~45°): la sombra baja tanto como la pieza está despegada de la chapa,
+# y se abre más cuanto más lejos está.
+sh_soft = np.zeros((PH, PW), np.float32); sh_ao = np.zeros((PH, PW), np.float32)
+for k in M:
+    tot = DEPTH[k] + (0 if k == 'ae' else STANDOFF)     # el neón ya mide 5 cm hasta el frente del tubo
+    f = footprint(M[k], tot) * (.55 if k == 'ae' else 1)
+    sh_soft = np.maximum(sh_soft, blur(shift(f, 0, tot * PH * .8), 3 + tot * PH * .3))
+    sh_ao = np.maximum(sh_ao, blur(shift(f, 0, tot * PH * .4), 2.5 + tot * PH * .2))
 
 # --- A la perspectiva de la foto ------------------------------------------------------------
 Lp, La = warp_down(letters), warp_down(la)
@@ -160,7 +168,7 @@ solid = (1 - sky_holes)[..., None]
 def gblur(a, r):
     return np.asarray(to_img(a).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
 
-out = bg * (1 - (.36 * Ssoft + .24 * Sao)[..., None] * solid)
+out = bg * (1 - (.58 * Ssoft + .12 * Sao)[..., None] * solid)
 # La luz del neón ilumina el panel alrededor del tubo (tiñe la chapa, no los agujeros).
 spill = gblur(Nl, 2.2 * OUT) * .6 + gblur(Nl, 6 * OUT) * .4
 out = out * (1 + 2.6 * spill[..., None] * np.array([1, .70, .26]) * solid)
