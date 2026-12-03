@@ -19,7 +19,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest ya trae el SDK de Android (ANDROID_HOME); Gradle baja solo la plataforma que falte.
+      - name: SDK de Android
+        run: echo "sdk.dir=$ANDROID_HOME" > apps/tv-android/local.properties && ls "$ANDROID_HOME"
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - name: Firma (si hay clave cargada en los secretos)
