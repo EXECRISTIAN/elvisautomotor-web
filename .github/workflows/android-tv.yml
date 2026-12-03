@@ -51,6 +51,12 @@ jobs:
           mv app-release.apk elvis-tv.apk
           sha256sum elvis-tv.apk | tee elvis-tv.apk.sha256
           echo "### SHA-256: \`$(cut -d' ' -f1 elvis-tv.apk.sha256)\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Certificado de firma (debe coincidir con la clave de Elvis)
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs apps/tv-android/app/build/outputs/apk/release/elvis-tv.apk | tee certs.txt
+          echo "### Firma: $(grep -m1 'SHA-256' certs.txt | sed 's/.*: //')" >> "$GITHUB_STEP_SUMMARY"
+          if grep -q 'CN=Android Debug' certs.txt; then echo "### ⚠️ Firmado con la clave de prueba (faltan los secretos)" >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: elvis-tv-apk
