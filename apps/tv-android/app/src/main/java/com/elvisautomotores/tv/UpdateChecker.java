@@ -22,14 +22,16 @@ import java.security.MessageDigest;
 import java.util.Locale;
 
 /**
- * Busca versiones nuevas de la app en el punto de configuración, las descarga, verifica la huella
- * SHA-256 y las instala. Si la app es "propietaria del dispositivo" (modo kiosco) instala sin preguntar;
- * si no, Android muestra un cartel para confirmar con el control.
+ * Busca versiones nuevas de la app en el punto de configuración (cada N horas, según la política), las
+ * descarga y verifica la huella SHA-256 apenas aparecen, y las instala apenas están listas o dentro del
+ * horario elegido. Si la app es "propietaria del dispositivo" (modo kiosco) instala sin preguntar; si no,
+ * Android muestra un cartel para confirmar con el control.
  */
 final class UpdateChecker {
     interface Listener { void status(String text); }
 
-    static final long EVERY_MS = 6L * 60 * 60 * 1000;
+    /** Cada cuánto se revisa si toca buscar o instalar (la frecuencia real la define la política). */
+    static final long TICK_MS = 10L * 60 * 1000;
     private static volatile Listener listener;
     private static volatile boolean running;
 
@@ -55,7 +57,7 @@ final class UpdateChecker {
 
     static void checkInBackground(final Context context, final String explicitUrl, final boolean manual) {
         if (running) { if (manual) report("Ya se está buscando una actualización."); return; }
-        if (!manual && (!Prefs.autoUpdates(context) || System.currentTimeMillis() - Prefs.lastUpdateCheck(context) < EVERY_MS)) return;
+        if (!manual && !Prefs.policy(context).checkDue(Prefs.lastUpdateCheck(context), System.currentTimeMillis())) return;
         running = true;
         new Thread(new Runnable() {
             @Override public void run() {
@@ -87,19 +89,51 @@ final class UpdateChecker {
         int code = app.optInt("versionCode", 0);
         PackageInfo me = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
         int current = me.versionCode;
-        if (code <= current) { if (manual) report("La app está al día (versión " + me.versionName + ")."); return; }
+        if (code <= current) { Prefs.setPending(c, 0, ""); if (manual) report("La app está al día (versión " + me.versionName + ")."); return; }
+        if (code == Prefs.pendingCode(c) && pendingFile(c).exists()) { maybeInstallPending(c, manual); return; }
 
         String apkUrl = app.optString("apkUrl", "");
         String sha = app.optString("sha256", "").toLowerCase(Locale.ROOT);
         if (!apkUrl.startsWith("https://") || sha.length() != 64) { report("La versión nueva no tiene dirección https o huella SHA-256: no se instala."); return; }
 
-        report("Descargando la versión " + app.optString("versionName", String.valueOf(code)) + "…");
-        File apk = new File(c.getCacheDir(), "update.apk");
+        String name = app.optString("versionName", String.valueOf(code));
+        report("Descargando la versión " + name + "…");
+        File apk = pendingFile(c);
         download(apkUrl, apk);
-        if (!sha.equals(sha256(apk))) { apk.delete(); report("La descarga no coincide con la huella: no se instala."); return; }
+        if (!sha.equals(sha256(apk))) { apk.delete(); Prefs.setPending(c, 0, ""); report("La descarga no coincide con la huella: no se instala."); return; }
+        Prefs.setPending(c, code, name);
+        maybeInstallPending(c, manual);
+    }
 
-        report("Instalando…");
-        install(c, apk);
+    static File pendingFile(Context c) { return new File(c.getFilesDir(), "pending-update.apk"); }
+
+    /** Instala la versión descargada si la política lo permite ahora (o si se pidió a mano). */
+    static void maybeInstallPending(Context c, boolean manual) {
+        try {
+            int code = Prefs.pendingCode(c);
+            File apk = pendingFile(c);
+            if (code <= 0 || !apk.exists()) return;
+            int current = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
+            if (code <= current) { apk.delete(); Prefs.setPending(c, 0, ""); return; }
+            UpdatePolicy p = Prefs.policy(c);
+            if (!manual && !(p.automatic() && p.installAllowed(java.util.Calendar.getInstance()))) {
+                report("Versión " + Prefs.pendingName(c) + " descargada. " + ("ready".equals(p.when) || !p.automatic() ? "Se instala con el botón." : "Se instala sola entre las " + p.from + " y las " + p.to + "."));
+                return;
+            }
+            report("Instalando la versión " + Prefs.pendingName(c) + "…");
+            install(c, apk);
+        } catch (Exception e) {
+            report("No se pudo instalar: " + e.getMessage());
+        }
+    }
+
+    /** Ciclo periódico (con la app abierta): instala lo pendiente si llegó su horario y busca si toca. */
+    static void tick(final Context context) {
+        if (running) return;
+        new Thread(new Runnable() {
+            @Override public void run() { maybeInstallPending(context.getApplicationContext(), false); }
+        }, "elvis-update-tick").start();
+        checkInBackground(context, null, false);
     }
 
     private static byte[] get(String url, int max) throws Exception {

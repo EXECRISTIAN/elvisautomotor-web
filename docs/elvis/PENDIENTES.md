@@ -327,3 +327,9 @@ Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
 - Lista: `/movil`. Se instala desde el navegador en Android, iPhone y iPad (sin tienda), se actualiza sola, funciona sin internet y sincroniza con el panel. Guía y capturas: `docs/elvis/movil/README.md`.
 - Para mostrar al dueño: abrir `/movil` en un celular, instalarla, cargar un cliente con el modo avión activado y ver cómo aparece en el panel al volver la conexión.
 - Opcional (depende de Elvis): publicarla también en Google Play / App Store. Requiere cuenta de Google Play Console (pago único) y Apple Developer (anual). No hace falta para usarla.
+
+## Actualizaciones automáticas configurables y firma de la app (03/12/2026)
+
+- Celular/tablet (`/movil` → Ajustes) y TV (panel → Pantallas (TV) → Editar, o menú del TV): actualizar sola sí/no, cada cuánto buscar (1 h a 1 día) y a qué hora instalar (apenas esté o en un horario). En el celular también: sincronizar solo en un horario.
+- Tablet acostada / computadora: lista y ficha lado a lado. Probado de 320 px a 1920 px sin desplazamiento lateral.
+- **Falta (Elvis o vos, 2 minutos):** en la PC, carpeta `ElvisFirmas` → clic derecho en `subir-secretos-a-github.ps1` → *Ejecutar con PowerShell* (pide ingresar a GitHub). Después, **copiar esa carpeta a un pendrive**: sin esa firma los TV no aceptan actualizaciones.

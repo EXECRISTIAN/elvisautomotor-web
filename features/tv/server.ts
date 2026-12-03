@@ -140,6 +140,7 @@ export function screenSettings(screen: any): TvSettings {
     backgroundDim: screen.backgroundDim,
     overscan: screen.overscan,
     followAuto: screen.followAuto,
+    updates: { auto: screen.updAuto, everyHours: screen.updEveryHours, when: screen.updWhen, from: screen.updFrom, to: screen.updTo },
   })
 }
 
@@ -158,6 +159,11 @@ export function settingsToRow(settings: TvSettings) {
     backgroundDim: settings.backgroundDim,
     overscan: settings.overscan,
     followAuto: settings.followAuto,
+    updAuto: settings.updates.auto,
+    updEveryHours: settings.updates.everyHours,
+    updWhen: settings.updates.when,
+    updFrom: settings.updates.from,
+    updTo: settings.updates.to,
   }
 }
 
@@ -174,7 +180,9 @@ export async function devicePayload(screen: any, origin: string) {
   return {
     apiVersion: TV_API_VERSION,
     screen: { id: screen.id, configVersion: screen.configVersion, ...settings, hasUpload: Boolean(screen.backgroundData), backgroundImage: backgroundUrlFor(screen, origin) },
-    updates: { enabled: config?.tvAppUpdates !== false, manifestUrl: `${origin}/api/tv/manifest` },
+    // enabled: interruptor general del panel. policy: cuándo se actualiza esta pantalla. webBuild: versión
+    // publicada de la pantalla web (si cambia, el TV se recarga según la política).
+    updates: { enabled: config?.tvAppUpdates !== false, manifestUrl: `${origin}/api/tv/manifest`, policy: settings.updates, webBuild: process.env.ELVIS_APP_BUILD || 'dev' },
     serverTime: new Date().toISOString(),
   }
 }

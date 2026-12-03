@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
                 js("window.ElvisTvSetup && window.ElvisTvSetup.onUpdateStatus(" + JSONObject.quote(text) + ")");
             }
         });
-        UpdateChecker.checkInBackground(this, null, false);
+        UpdateChecker.tick(this);
         scheduleUpdateChecks();
 
         String display = Prefs.displayUrl(this);
@@ -98,10 +98,10 @@ public class MainActivity extends Activity {
     private void scheduleUpdateChecks() {
         ui.postDelayed(new Runnable() {
             @Override public void run() {
-                UpdateChecker.checkInBackground(MainActivity.this, null, false);
-                ui.postDelayed(this, UpdateChecker.EVERY_MS);
+                UpdateChecker.tick(MainActivity.this);
+                ui.postDelayed(this, UpdateChecker.TICK_MS);
             }
-        }, UpdateChecker.EVERY_MS);
+        }, UpdateChecker.TICK_MS);
     }
 
     @Override protected void onResume() { super.onResume(); immersive(); if (web != null) web.onResume(); }
@@ -271,6 +271,27 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void checkUpdates(String manifestUrl) { UpdateChecker.checkInBackground(MainActivity.this, manifestUrl, true); }
+
+        /** Política que manda el sistema para esta pantalla (la pantalla web la pasa en cada consulta). */
+        @JavascriptInterface public void setUpdatePolicy(String json) { Prefs.setPolicyJson(MainActivity.this, json); }
+
+        @JavascriptInterface
+        public String updateInfo() {
+            try {
+                UpdatePolicy p = Prefs.policy(MainActivity.this);
+                JSONObject o = p.toJson();
+                o.put("describe", p.describe());
+                o.put("pendingCode", Prefs.pendingCode(MainActivity.this));
+                o.put("pendingName", Prefs.pendingName(MainActivity.this));
+                o.put("lastCheck", Prefs.lastUpdateCheck(MainActivity.this));
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void installPendingNow() {
+            new Thread(new Runnable() { @Override public void run() { UpdateChecker.maybeInstallPending(getApplicationContext(), true); } }, "elvis-update-now").start();
+        }
 
         @JavascriptInterface
         public void setUpdatePrefs(String json) {

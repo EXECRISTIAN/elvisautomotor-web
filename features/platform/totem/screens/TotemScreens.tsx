@@ -12,6 +12,8 @@ import {
   approveTvCode, checkTvManifest, deleteTvScreen, getTvScreens, saveTvScreen, saveTvSystem, setTvScreenStatus,
   type TvBackgroundUpload, type TvScreenRow, type TvSystemSettings,
 } from '../actions/tv'
+import { CHECK_EVERY_OPTIONS, describePolicy } from '@/features/updates/policy'
+
 import { ToggleRow } from './deskFields'
 
 const ONLINE_MS = 90_000
@@ -21,6 +23,7 @@ function rowSettings(s: TvScreenRow): TvSettings {
     name: s.name, view: s.view, orientation: s.orientation, theme: s.theme,
     colors: { bg: s.colorBg, panel: s.colorPanel, text: s.colorText, accent: s.colorAccent },
     backgroundMode: s.backgroundMode, backgroundUrl: s.backgroundUrl, backgroundDim: s.backgroundDim, overscan: s.overscan, followAuto: s.followAuto,
+    updates: { auto: s.updAuto, everyHours: s.updEveryHours, when: s.updWhen as 'ready' | 'window', from: s.updFrom, to: s.updTo },
   })
 }
 
@@ -181,6 +184,7 @@ export function TotemScreens({ canEdit }: { canEdit: boolean }) {
                     <div className="text-[12px] text-muted-foreground">
                       {[s.platform === 'android-tv' ? `App ${s.appVersion || ''}`.trim() : 'Navegador', s.model, s.lastIp].filter(Boolean).join(' · ')}
                       {s.followAuto && s.autoConfigVersion && ` · configuración automática ${s.autoConfigVersion}`}
+                      {` · ${describePolicy(rowSettings(s).updates)}`}
                     </div>
                   </div>
                   {canEdit && (
@@ -200,7 +204,7 @@ export function TotemScreens({ canEdit }: { canEdit: boolean }) {
       <DeskSection title="Conexión y configuración automática">
         <div className="divide-y rounded-md border bg-card">
           <ToggleRow label="Vincular solos los TV de la red local" hint="Un TV conectado a la misma red del local queda vinculado sin ingresar el código. Desde internet siempre pide el código." checked={system.tvAutoApprove} onChange={(v) => editSystem({ ...system, tvAutoApprove: v })} disabled={!canEdit} />
-          <ToggleRow label="Actualizar sola la app de los TV" hint="Cuando el punto de configuración publica una versión nueva de la app, los TV la descargan, verifican e instalan solos." checked={system.tvAppUpdates} onChange={(v) => editSystem({ ...system, tvAppUpdates: v })} disabled={!canEdit} />
+          <ToggleRow label="Actualizar sola la app de los TV" hint="Interruptor general. Encendido: cada pantalla se actualiza según su horario (en Editar). Apagado: ninguna se actualiza sola." checked={system.tvAppUpdates} onChange={(v) => editSystem({ ...system, tvAppUpdates: v })} disabled={!canEdit} />
         </div>
         <ManifestField value={system.tvManifestUrl} onChange={(v) => editSystem({ ...system, tvManifestUrl: v })} disabled={!canEdit} />
         {canEdit && (
@@ -335,6 +339,38 @@ function ScreenEditor({ screen, onCancel, onSaved }: { screen: TvScreenRow; onCa
         </label>
         <div className="rounded-md border">
           <ToggleRow label="Seguir la configuración automática" hint="Si el punto de configuración publica una configuración nueva, esta pantalla la aplica sola." checked={form.followAuto} onChange={(v) => set('followAuto', v)} />
+        </div>
+        <div className="grid gap-2 rounded-md border p-3">
+          <span className="text-[13px] font-medium">Actualizaciones de esta pantalla</span>
+          <div className="-mx-3 -mt-1 border-b">
+            <ToggleRow label="Actualizar sola" hint={describePolicy(form.updates)} checked={form.updates.auto} onChange={(v) => set('updates', { ...form.updates, auto: v })} />
+          </div>
+          {form.updates.auto && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="grid gap-1 text-[13px]">Buscar versiones nuevas
+                <select className="h-9 rounded-md border bg-background px-2" value={form.updates.everyHours} onChange={(e) => set('updates', { ...form.updates, everyHours: Number(e.target.value) })}>
+                  {CHECK_EVERY_OPTIONS.map((h) => <option key={h} value={h}>{h === 1 ? 'Cada hora' : h === 24 ? 'Una vez por día' : `Cada ${h} horas`}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-[13px]">Instalar
+                <select className="h-9 rounded-md border bg-background px-2" value={form.updates.when} onChange={(e) => set('updates', { ...form.updates, when: e.target.value as 'ready' | 'window' })}>
+                  <option value="ready">Apenas estén listas</option>
+                  <option value="window">En un horario (recomendado)</option>
+                </select>
+              </label>
+              {form.updates.when === 'window' && (
+                <>
+                  <label className="grid gap-1 text-[13px]">Desde las
+                    <input type="time" className="h-9 rounded-md border bg-background px-2" value={form.updates.from} onChange={(e) => e.target.value && set('updates', { ...form.updates, from: e.target.value })} />
+                  </label>
+                  <label className="grid gap-1 text-[13px]">Hasta las
+                    <input type="time" className="h-9 rounded-md border bg-background px-2" value={form.updates.to} onChange={(e) => e.target.value && set('updates', { ...form.updates, to: e.target.value })} />
+                  </label>
+                </>
+              )}
+            </div>
+          )}
+          <p className="text-[12px] text-muted-foreground">Vale para la pantalla y para la app del TV. Con un horario, la pantalla no se interrumpe mientras se atiende: se actualiza de madrugada (hora del TV).</p>
         </div>
         <div className="flex justify-end gap-2">
           <Pill variant="plain" onClick={onCancel} disabled={busy}>Cancelar</Pill>

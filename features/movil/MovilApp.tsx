@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { CalendarCheck, Settings, UserPlus, Users } from 'lucide-react'
 
+import { CHECK_EVERY_OPTIONS, describePolicy, type UpdatePolicy } from '@/features/updates/policy'
+
 import { ClientList, LeadEditor, Pendientes, PersonDetail } from './MovilClientes'
 import { buildPeople, when } from './people'
+import { checkForUpdate, installUpdate, setUpdatePolicy, startUpdates, updateStore, type UpdateState } from './updates'
 import { login, logout, movilStore, saveSettings, startMovil, syncNow, wipeLocal, type MovilSettings, type MovilState } from './sync'
 
 type Route = { tab: 'clientes' | 'pendientes' | 'nuevo' | 'ajustes'; person?: string }
@@ -24,12 +27,12 @@ export function MovilApp({ build }: { build: string }) {
   const s = useSyncExternalStore(movilStore.subscribe, movilStore.get, movilStore.get)
   const [route, setRoute] = useState<Route>({ tab: 'clientes' })
   const [systemDark, setSystemDark] = useState(false)
+  const [wide, setWide] = useState(false)
   const [toast, setToast] = useState('')
-  const [updateReady, setUpdateReady] = useState(false)
+  const up = useSyncExternalStore(updateStore.subscribe, updateStore.get, updateStore.get)
   const [install, setInstall] = useState<InstallPrompt | null>(null)
   const [standalone, setStandalone] = useState(false)
   const sheetOpen = useRef(false)
-  const reg = useRef<ServiceWorkerRegistration | null>(null)
 
   const say = useCallback((text: string) => { setToast(text); window.setTimeout(() => setToast(''), 2600) }, [])
 
@@ -43,6 +46,11 @@ export function MovilApp({ build }: { build: string }) {
     const onMq = () => setSystemDark(mq.matches)
     onMq()
     mq.addEventListener('change', onMq)
+    // Tablet acostada o pantalla ancha: lista y ficha una al lado de la otra.
+    const mw = window.matchMedia('(min-width: 980px)')
+    const onMw = () => setWide(mw.matches)
+    onMw()
+    mw.addEventListener('change', onMw)
     setStandalone(window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true)
     const onInstall = (e: Event) => { e.preventDefault(); setInstall(e as InstallPrompt) }
     window.addEventListener('beforeinstallprompt', onInstall)
@@ -50,40 +58,16 @@ export function MovilApp({ build }: { build: string }) {
     return () => {
       window.removeEventListener('hashchange', onHash)
       mq.removeEventListener('change', onMq)
+      mw.removeEventListener('change', onMw)
       window.removeEventListener('beforeinstallprompt', onInstall)
     }
   }, [])
 
-  /* actualización automática: el service worker nuevo toma el control y la app se recarga sola */
+  /* actualizaciones de la app: según Ajustes (automáticas o manuales, cada cuánto y en qué horario) */
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return
-    let reloading = false
-    const onController = () => {
-      if (reloading) return
-      if (sheetOpen.current) { setUpdateReady(true); return }
-      reloading = true
-      window.location.reload()
-    }
-    navigator.serviceWorker.addEventListener('controllerchange', onController)
-    const hadController = Boolean(navigator.serviceWorker.controller)
-    navigator.serviceWorker.register('/movil/sw.js', { scope: '/movil' }).then((r) => {
-      reg.current = r
-      void navigator.serviceWorker.ready.then((ready) => {
-        const urls = [...performance.getEntriesByType('resource').map((e) => e.name), ...Array.from(document.scripts, (sc) => sc.src), ...Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]'), (l) => l.href)]
-        ready.active?.postMessage({ type: 'cache', urls: urls.filter(Boolean) })
-      })
-      // Primera instalación: no hace falta recargar.
-      if (!hadController) navigator.serviceWorker.removeEventListener('controllerchange', onController)
-    }).catch(() => null)
-    const check = () => { if (document.visibilityState === 'visible') void reg.current?.update().catch(() => null) }
-    document.addEventListener('visibilitychange', check)
-    const timer = window.setInterval(check, 30 * 60_000)
-    return () => {
-      navigator.serviceWorker.removeEventListener('controllerchange', onController)
-      document.removeEventListener('visibilitychange', check)
-      window.clearInterval(timer)
-    }
-  }, [])
+    if (s.ready) void startUpdates(build, s.settings.updates, () => sheetOpen.current)
+    setUpdatePolicy(s.settings.updates)
+  }, [s.ready, s.settings.updates, build])
 
   const theme = s.settings.theme === 'system' ? (systemDark ? 'dark' : 'light') : s.settings.theme
   useEffect(() => {
@@ -126,12 +110,12 @@ export function MovilApp({ build }: { build: string }) {
   }
 
   const person = route.person ? people.find((p) => p.key === route.person) : undefined
-  const title = route.person ? (person?.name || 'Cliente') : route.tab === 'pendientes' ? 'Para hacer' : route.tab === 'nuevo' ? 'Cliente nuevo' : route.tab === 'ajustes' ? 'Ajustes' : 'Clientes'
+  const title = route.person && !wide ? (person?.name || 'Cliente') : route.tab === 'pendientes' ? 'Para hacer' : route.tab === 'nuevo' ? 'Cliente nuevo' : route.tab === 'ajustes' ? 'Ajustes' : 'Clientes'
 
   return (
     <div className="mv" data-theme={theme} data-size={s.settings.textSize}>
       <header className="mv-top">
-        {route.person
+        {route.person && !wide
           ? <button type="button" className="mv-back" aria-label="Volver" onClick={() => (window.history.length > 1 ? window.history.back() : go('clientes'))}>‹</button>
           : <span className="mv-mark" aria-hidden>AE</span>}
         <div className="mv-title">{title}<small>{viewer?.name || 'Elvis Automotores'}</small></div>
@@ -141,8 +125,8 @@ export function MovilApp({ build }: { build: string }) {
       <main className="mv-main">
         <div className="mv-wrap">
           {s.needsLogin && <ExpiredBanner />}
-          {updateReady && (
-            <div className="mv-banner is-info"><div><b>Hay una versión nueva de la app</b>Se aplica al cerrar este formulario o ahora mismo.<div className="mv-btns"><button type="button" className="mv-btn is-small is-primary" onClick={() => window.location.reload()}>Actualizar ahora</button></div></div></div>
+          {up.next && route.tab !== 'ajustes' && (!s.settings.updates.auto || s.settings.updates.when === 'window') && (
+            <div className="mv-banner is-info"><div><b>Versión nueva lista para instalar</b>{s.settings.updates.auto ? `Se instala sola entre las ${s.settings.updates.from} y las ${s.settings.updates.to}.` : 'Las actualizaciones están en modo manual.'}<div className="mv-btns"><button type="button" className="mv-btn is-small is-primary" disabled={Boolean(up.busy)} onClick={() => void installUpdate()}>Instalar ahora</button></div></div></div>
           )}
           {!s.online && <div className="mv-banner"><div><b>Sin internet</b>Podés seguir trabajando. Todo se guarda en el teléfono y se envía solo cuando vuelva la conexión.</div></div>}
           {s.online && s.error && <div className="mv-banner is-warn"><div>{s.error}</div></div>}
@@ -151,9 +135,18 @@ export function MovilApp({ build }: { build: string }) {
           )}
         </div>
 
-        {route.person ? (
+        {wide && route.tab === 'clientes' ? (
+          <div className="mv-split">
+            <div className="mv-split-list"><ClientList people={people} viewer={viewer} settings={s.settings} pendingKeys={pendingKeys} selected={route.person} onOpen={(key) => go(`c/${key}`)} onScope={(scope) => void saveSettings({ scope })} /></div>
+            <div className="mv-split-detail">
+              {route.person ? (person
+            ? <PersonDetail key={person.key} person={person} viewer={viewer} reference={s.reference} changes={s.changes} onSheet={(open) => { sheetOpen.current = open }} />
+            : <div className="mv-wrap"><div className="mv-empty">Este cliente ya no está en el teléfono. <button type="button" className="mv-btn is-small" onClick={() => go('clientes')}>Volver a la lista</button></div></div>) : <div className="mv-wrap"><div className="mv-empty">Elegí un cliente de la lista para ver su ficha.</div></div>}
+            </div>
+          </div>
+        ) : route.person ? (
           person
-            ? <PersonDetail key={person.key} person={person} viewer={viewer} reference={s.reference} changes={s.changes} onSheet={(open) => { sheetOpen.current = open; if (!open && updateReady) window.location.reload() }} />
+            ? <PersonDetail key={person.key} person={person} viewer={viewer} reference={s.reference} changes={s.changes} onSheet={(open) => { sheetOpen.current = open }} />
             : <div className="mv-wrap"><div className="mv-empty">Este cliente ya no está en el teléfono. <button type="button" className="mv-btn is-small" onClick={() => go('clientes')}>Volver a la lista</button></div></div>
         ) : route.tab === 'pendientes' ? (
           <Pendientes people={settingsScope(people, s.settings, viewer)} onOpen={(key) => go(`c/${key}`)} />
@@ -164,13 +157,9 @@ export function MovilApp({ build }: { build: string }) {
             </section>
           </div>
         ) : route.tab === 'ajustes' ? (
-          <Ajustes s={s} build={build} install={install} standalone={standalone} onInstalled={() => setInstall(null)} say={say} checkUpdate={async () => {
-            if (!reg.current) { say('Las actualizaciones automáticas funcionan con la app instalada o abierta desde el navegador.'); return }
-            await reg.current.update().catch(() => null)
-            say(reg.current.installing || reg.current.waiting ? 'Descargando la versión nueva…' : 'Ya tenés la última versión.')
-          }} />
+          <Ajustes s={s} up={up} install={install} standalone={standalone} onInstalled={() => setInstall(null)} say={say} />
         ) : (
-          <ClientList people={people} viewer={viewer} settings={s.settings} pendingKeys={pendingKeys} onOpen={(key) => go(`c/${key}`)} onScope={(scope) => void saveSettings({ scope })} />
+          <ClientList people={people} viewer={viewer} settings={s.settings} pendingKeys={pendingKeys} selected={route.person} onOpen={(key) => go(`c/${key}`)} onScope={(scope) => void saveSettings({ scope })} />
         )}
       </main>
 
@@ -272,14 +261,13 @@ function Seg<T extends string | number>({ value, options, onChange, label }: { v
   )
 }
 
-function Ajustes({ s, build, install, standalone, onInstalled, say, checkUpdate }: {
+function Ajustes({ s, up, install, standalone, onInstalled, say }: {
   s: MovilState
-  build: string
+  up: UpdateState
   install: InstallPrompt | null
   standalone: boolean
   onInstalled: () => void
   say: (t: string) => void
-  checkUpdate: () => Promise<void>
 }) {
   const [storage, setStorage] = useState('')
   const [wipeOnLogout, setWipeOnLogout] = useState(true)
@@ -290,6 +278,8 @@ function Ajustes({ s, build, install, standalone, onInstalled, say, checkUpdate 
   }, [s.customers.length, s.leads.length])
   const st = s.settings
   const set = (patch: Partial<MovilSettings>) => void saveSettings(patch)
+  const upd = st.updates
+  const setUpd = (patch: Partial<UpdatePolicy>) => set({ updates: { ...upd, ...patch } })
   const viewer = s.reference?.viewer
 
   return (
@@ -308,6 +298,13 @@ function Ajustes({ s, build, install, standalone, onInstalled, say, checkUpdate 
           <button type="button" role="switch" aria-checked={st.autoSync} aria-label="Sincronizar sola" className={`mv-switch${st.autoSync ? ' is-on' : ''}`} onClick={() => set({ autoSync: !st.autoSync })} />
         </div>
         {st.autoSync && <div className="mv-set"><div>Cada</div><Seg label="Frecuencia" value={st.syncEveryMin} onChange={(syncEveryMin) => set({ syncEveryMin })} options={[[1, '1 min'], [2, '2 min'], [5, '5 min'], [15, '15 min']]} /></div>}
+        {st.autoSync && (
+          <div className="mv-set">
+            <div>Solo en un horario<small>Fuera del horario no sincroniza sola (lo que cargues se envía igual).</small></div>
+            <button type="button" role="switch" aria-checked={st.syncWindow} aria-label="Sincronizar solo en un horario" className={`mv-switch${st.syncWindow ? ' is-on' : ''}`} onClick={() => set({ syncWindow: !st.syncWindow })} />
+          </div>
+        )}
+        {st.autoSync && st.syncWindow && <TimeRange label="Horario de sincronización" from={st.syncFrom} to={st.syncTo} onChange={(syncFrom, syncTo) => set({ syncFrom, syncTo })} />}
         <div className="mv-set">
           <div>Última vez<small>{s.lastSyncAt ? when(s.lastSyncAt) : 'Nunca'}{s.changes.length ? ` · ${s.changes.length} cambio(s) sin enviar` : ' · todo enviado'}</small></div>
           <button type="button" className="mv-btn is-small is-primary" disabled={s.syncing} onClick={() => void syncNow(true).then(() => say(movilStore.get().error || 'Sincronizado'))}>{s.syncing ? 'Sincronizando…' : 'Sincronizar ahora'}</button>
@@ -319,16 +316,30 @@ function Ajustes({ s, build, install, standalone, onInstalled, say, checkUpdate 
         {!standalone && (
           <div className="mv-set">
             <div>Instalar en este {ios ? 'iPhone / iPad' : 'teléfono'}
-              <small>{install ? 'Queda con su ícono, se abre a pantalla completa y se actualiza sola.' : ios ? 'En Safari tocá Compartir (□↑) y después “Agregar a inicio”.' : 'Desde el menú ⋮ del navegador elegí “Instalar app” o “Agregar a pantalla principal”.'}</small>
+              <small>{install ? 'Queda con su ícono y se abre a pantalla completa.' : ios ? 'En Safari tocá Compartir (□↑) y después “Agregar a inicio”.' : 'Desde el menú ⋮ del navegador elegí “Instalar app” o “Agregar a pantalla principal”.'}</small>
             </div>
             {install && <button type="button" className="mv-btn is-small is-primary" onClick={() => { void install.prompt(); void install.userChoice.then((c) => { if (c.outcome === 'accepted') onInstalled() }) }}>Instalar</button>}
           </div>
         )}
-        {standalone && <div className="mv-set"><div>Instalada<small>Las actualizaciones se descargan e instalan solas.</small></div></div>}
+        {standalone && <div className="mv-set"><div>Instalada<small>Se abre desde su ícono, también sin internet.</small></div></div>}
+      </section>
+
+      <section className="mv-card">
+        <h2>Actualizaciones de la app</h2>
         <div className="mv-set">
-          <div>Versión<small>{build}</small></div>
-          <button type="button" className="mv-btn is-small" onClick={() => void checkUpdate()}>Buscar actualización</button>
+          <div>Actualizar sola<small>{describePolicy(upd)}</small></div>
+          <button type="button" role="switch" aria-checked={upd.auto} aria-label="Actualizar sola" className={`mv-switch${upd.auto ? ' is-on' : ''}`} onClick={() => setUpd({ auto: !upd.auto })} />
         </div>
+        {upd.auto && <div className="mv-set"><div>Buscar versiones nuevas</div><Seg label="Cada cuánto buscar" value={upd.everyHours} onChange={(everyHours) => setUpd({ everyHours })} options={CHECK_EVERY_OPTIONS.map((h) => [h, h === 24 ? '1 día' : `${h} h`] as [number, string])} /></div>}
+        {upd.auto && <div className="mv-set"><div>Instalar</div><Seg label="Cuándo instalar" value={upd.when} onChange={(when) => setUpd({ when })} options={[['ready', 'Apenas esté'], ['window', 'En un horario']]} /></div>}
+        {upd.auto && upd.when === 'window' && <TimeRange label="Horario de instalación" from={upd.from} to={upd.to} onChange={(from, to) => setUpd({ from, to })} />}
+        <div className="mv-set">
+          <div>Versión instalada<small>{up.running}{up.lastCheck ? ` · buscada ${when(new Date(up.lastCheck).toISOString())}` : ''}{up.next ? ` · nueva lista: ${up.next}` : ''}</small>{up.message && <small>{up.message}</small>}</div>
+          {up.next
+            ? <button type="button" className="mv-btn is-small is-primary" disabled={Boolean(up.busy)} onClick={() => void installUpdate()}>{up.busy === 'installing' ? 'Instalando…' : 'Instalar ahora'}</button>
+            : <button type="button" className="mv-btn is-small" disabled={!up.supported || Boolean(up.busy) || !s.online} onClick={() => void checkForUpdate(true)}>{up.busy === 'checking' ? 'Buscando…' : up.busy === 'downloading' ? 'Descargando…' : 'Buscar ahora'}</button>}
+        </div>
+        {!up.supported && <p className="mv-note" style={{ marginTop: 8 }}>Este navegador no permite guardar la app: se usa siempre la última versión del sistema.</p>}
       </section>
 
       <section className="mv-card">
@@ -357,6 +368,19 @@ function Ajustes({ s, build, install, standalone, onInstalled, say, checkUpdate 
           }}>Salir</button>
         </section>
       )}
+    </div>
+  )
+}
+
+function TimeRange({ label, from, to, onChange }: { label: string; from: string; to: string; onChange: (from: string, to: string) => void }) {
+  return (
+    <div className="mv-set" role="group" aria-label={label}>
+      <div>Desde las<small>Hora de este equipo. Puede pasar la medianoche.</small></div>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <input className="mv-time" type="time" aria-label="Desde" value={from} onChange={(e) => e.target.value && onChange(e.target.value, to)} />
+        <span>a</span>
+        <input className="mv-time" type="time" aria-label="Hasta" value={to} onChange={(e) => e.target.value && onChange(from, e.target.value)} />
+      </div>
     </div>
   )
 }

@@ -4105,6 +4105,11 @@ type TvScreen {
   backgroundDim: Int
   overscan: Int
   followAuto: Boolean
+  updAuto: Boolean
+  updEveryHours: Int
+  updWhen: String
+  updFrom: String
+  updTo: String
   autoConfigVersion: String
   configVersion: Int
   lastSeenAt: DateTime
@@ -4147,6 +4152,11 @@ input TvScreenWhereInput {
   backgroundDim: IntNullableFilter
   overscan: IntNullableFilter
   followAuto: BooleanFilter
+  updAuto: BooleanFilter
+  updEveryHours: IntNullableFilter
+  updWhen: StringNullableFilter
+  updFrom: StringFilter
+  updTo: StringFilter
   autoConfigVersion: StringFilter
   configVersion: IntNullableFilter
   lastSeenAt: DateTimeNullableFilter
@@ -4181,6 +4191,11 @@ input TvScreenOrderByInput {
   backgroundDim: OrderDirection
   overscan: OrderDirection
   followAuto: OrderDirection
+  updAuto: OrderDirection
+  updEveryHours: OrderDirection
+  updWhen: OrderDirection
+  updFrom: OrderDirection
+  updTo: OrderDirection
   autoConfigVersion: OrderDirection
   configVersion: OrderDirection
   lastSeenAt: OrderDirection
@@ -4214,6 +4229,11 @@ input TvScreenUpdateInput {
   backgroundDim: Int
   overscan: Int
   followAuto: Boolean
+  updAuto: Boolean
+  updEveryHours: Int
+  updWhen: String
+  updFrom: String
+  updTo: String
   autoConfigVersion: String
   configVersion: Int
   lastSeenAt: DateTime
@@ -4252,6 +4272,11 @@ input TvScreenCreateInput {
   backgroundDim: Int
   overscan: Int
   followAuto: Boolean
+  updAuto: Boolean
+  updEveryHours: Int
+  updWhen: String
+  updFrom: String
+  updTo: String
   autoConfigVersion: String
   configVersion: Int
   lastSeenAt: DateTime

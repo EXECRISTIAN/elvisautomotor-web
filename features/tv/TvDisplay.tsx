@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { checkDue, installAllowed, normalizePolicy } from '@/features/updates/policy'
+
 import { tvThemeCss, type TvSettings } from './options'
 
 type Screen = TvSettings & { id: string; configVersion: number; backgroundImage: string }
@@ -9,6 +11,30 @@ type KitWindow = Window & { ElvisTvKit?: { install: (win: Window, opts: Record<s
 
 const TOKEN_KEY = 'elvis-tv-display'
 const POLL_MS = 20_000
+const BUILD = process.env.ELVIS_APP_BUILD || 'dev'
+const UPD_KEY = 'elvis-tv-web-update'
+
+/**
+ * Versión nueva de la pantalla publicada en el sistema: se aplica (recargando) según la política de la
+ * pantalla: automática o manual, buscando cada N horas y, si se eligió, solo dentro del horario.
+ */
+function handleWebUpdate(updates: { enabled?: boolean; policy?: unknown; webBuild?: string } | undefined) {
+  if (!updates?.webBuild || BUILD === 'dev') return
+  const policy = normalizePolicy(updates.policy as never)
+  if (updates.enabled === false) policy.auto = false
+  let saved: { lastCheck: number; pending: string } = { lastCheck: 0, pending: '' }
+  try { saved = { ...saved, ...JSON.parse(localStorage.getItem(UPD_KEY) || '{}') } } catch { /* sin almacenamiento */ }
+  if (!saved.pending && checkDue(policy, saved.lastCheck)) {
+    saved = { lastCheck: Date.now(), pending: updates.webBuild !== BUILD ? updates.webBuild : '' }
+    try { localStorage.setItem(UPD_KEY, JSON.stringify(saved)) } catch { /* nada */ }
+  }
+  if (saved.pending && saved.pending !== BUILD && policy.auto && installAllowed(policy)) {
+    try { localStorage.setItem(UPD_KEY, JSON.stringify({ ...saved, pending: '' })) } catch { /* nada */ }
+    window.location.reload()
+  } else if (saved.pending === BUILD) {
+    try { localStorage.setItem(UPD_KEY, JSON.stringify({ ...saved, pending: '' })) } catch { /* nada */ }
+  }
+}
 
 function loadKit(): Promise<void> {
   const w = window as KitWindow
@@ -67,6 +93,7 @@ export function TvDisplay() {
     return () => window.clearTimeout(id)
   }, [])
 
+  const sentPolicy = useRef('')
   const poll = useCallback(async (k: string) => {
     try {
       const w = window as KitWindow
@@ -90,6 +117,10 @@ export function TvDisplay() {
         screenRef.current = body.screen
         setScreen(body.screen)
       }
+      // La app de Android usa la misma política para instalar sus propias versiones nuevas.
+      const policyJson = JSON.stringify({ ...normalizePolicy(body.updates?.policy), enabled: body.updates?.enabled !== false })
+      if (w.ElvisAndroid?.setUpdatePolicy && policyJson !== sentPolicy.current) { w.ElvisAndroid.setUpdatePolicy(policyJson); sentPolicy.current = policyJson }
+      handleWebUpdate(body.updates)
     } catch {
       failures.current += 1
       if (failures.current >= 2) setOffline(true)

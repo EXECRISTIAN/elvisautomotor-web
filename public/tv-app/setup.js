@@ -488,36 +488,84 @@
   }
   function hideSafe() { var el = document.getElementById('safe'); if (el) el.parentNode.removeChild(el) }
 
+  var EVERY = [1, 3, 6, 12, 24]
+  function hhmmShift(v, delta) {
+    var m = /^(\d\d):(\d\d)$/.exec(v || '')
+    var h = ((m ? Number(m[1]) : 4) + delta + 24) % 24
+    return (h < 10 ? '0' : '') + h + ':' + (m ? m[2] : '00')
+  }
+  function policyText(p) {
+    if (!p.auto) return 'Actualización manual: solo con el botón.'
+    var every = p.everyHours === 1 ? 'cada hora' : p.everyHours === 24 ? 'una vez por día' : 'cada ' + p.everyHours + ' horas'
+    return 'Busca ' + every + ' · instala ' + (p.when === 'ready' ? 'apenas está lista' : 'entre las ' + p.from + ' y las ' + p.to)
+  }
+
   function stepUpdates() {
     var canInstall = IN_APP && A.canInstallApps ? A.canInstallApps() : false
+    var d = state.device
+    var p = (d && d.updates) || { auto: prefs.autoUpdates !== false, everyHours: 6, when: 'window', from: '04:00', to: '06:00' }
+    var info = IN_APP && A.updateInfo ? JSON.parse(A.updateInfo() || '{}') : {}
+    function savePolicy(next, focusId) {
+      p = next
+      prefs.autoUpdates = next.auto; save()
+      if (A && A.setUpdatePolicy) A.setUpdatePolicy(JSON.stringify(next))
+      var done = function () { stepUpdates(); if (focusId && $('#' + focusId)) window.ElvisTvKit.focus($('#' + focusId)) }
+      if (d) saveDevice({ updates: next }).then(done, showError)
+      else { state.device = state.device || null; done() }
+    }
     paint(
       '<h1>Actualizaciones y configuración automática</h1>' +
       '<div class="list">' +
-      (IN_APP ? '<button class="row' + (prefs.autoUpdates ? ' is-on' : '') + '" id="auto" type="button"><span>Actualizar la app sola<small>Descarga e instala las versiones nuevas (verificadas) cuando aparecen.</small></span><span class="toggle"><i></i></span></button>' : '') +
-      '<button class="row' + (state.device && state.device.followAuto ? ' is-on' : '') + '" id="follow" type="button"><span>Tomar la configuración automática<small>Si el sistema publica una configuración nueva (tema, orientación, fondo…), esta pantalla la aplica sola.</small></span><span class="toggle"><i></i></span></button>' +
+      '<button class="row' + (p.auto ? ' is-on' : '') + '" id="auto" type="button"><span>Actualizar sola<small>' + esc(policyText(p)) + '</small></span><span class="toggle"><i></i></span></button>' +
+      (p.auto ?
+        '<div class="row"><span>Buscar versiones nuevas</span><span class="stepper"><button class="btn btn-ghost" type="button" id="every-less" aria-label="Más seguido">−</button><output>' + (p.everyHours === 24 ? '1 día' : p.everyHours + ' h') + '</output><button class="btn btn-ghost" type="button" id="every-more" aria-label="Menos seguido">+</button></span></div>' +
+        '<button class="row' + (p.when === 'window' ? ' is-on' : '') + '" id="when" type="button"><span>Instalar solo en un horario<small>' + (p.when === 'window' ? 'No interrumpe la pantalla mientras se atiende.' : 'Ahora: apenas está lista.') + '</small></span><span class="toggle"><i></i></span></button>' +
+        (p.when === 'window' ?
+          '<div class="row"><span>Desde las</span><span class="stepper"><button class="btn btn-ghost" type="button" id="from-less" aria-label="Más temprano">−</button><output>' + esc(p.from) + '</output><button class="btn btn-ghost" type="button" id="from-more" aria-label="Más tarde">+</button></span></div>' +
+          '<div class="row"><span>Hasta las</span><span class="stepper"><button class="btn btn-ghost" type="button" id="to-less" aria-label="Más temprano">−</button><output>' + esc(p.to) + '</output><button class="btn btn-ghost" type="button" id="to-more" aria-label="Más tarde">+</button></span></div>' : '')
+        : '') +
+      '<button class="row' + (d && d.followAuto ? ' is-on' : '') + '" id="follow" type="button"><span>Tomar la configuración automática<small>Si el sistema publica una configuración nueva (tema, orientación, fondo…), esta pantalla la aplica sola.</small></span><span class="toggle"><i></i></span></button>' +
       '</div>' +
+      '<p class="small">También se cambia desde el panel (Pantallas de TV). Vale para la pantalla y para la app.</p>' +
       '<div class="field"><label for="prov">Punto de configuración (opcional)</label><input id="prov" data-osk="url" maxlength="300" value="' + esc(prefs.provisioningUrl || '') + '" placeholder="' + esc(APP.provisioningUrl || 'https://…/elvis-tv.json  (se define más adelante)') + '">' +
       '<span class="small">Dirección de un archivo con la configuración y las versiones nuevas. Si lo dejás vacío se usa el que indica el sistema.</span></div>' +
       (IN_APP && !canInstall ? '<div class="btns"><button class="btn btn-ghost" id="perm" type="button">Permitir instalar actualizaciones</button></div><p class="small">Android pide autorizar una vez que esta app instale sus actualizaciones.</p>' : '') +
-      (IN_APP ? '<div class="btns"><button class="btn btn-ghost" id="check" type="button">Buscar actualización ahora</button></div><div id="upd-msg"></div>' : '<p class="small">En el navegador siempre se usa la última versión del sistema.</p>') +
+      (IN_APP ? '<div class="btns"><button class="btn btn-ghost" id="check" type="button">Buscar actualización ahora</button>' +
+        (info.pendingCode ? '<button class="btn" id="install-now" type="button">Instalar versión ' + esc(info.pendingName || '') + ' ahora</button>' : '') +
+        '</div><div id="upd-msg"></div>' : '<p class="small">En el navegador la pantalla se recarga con la versión nueva según este horario.</p>') +
       nav(!state.menu, true, state.menu ? 'Guardar' : 'Siguiente →')
     )
     bindNav()
-    if ($('#auto')) $('#auto').addEventListener('click', function () { prefs.autoUpdates = !prefs.autoUpdates; save(); stepUpdates(); window.ElvisTvKit.focus($('#auto')) })
+    function copy() { var n = {}; for (var k in p) n[k] = p[k]; return n }
+    function shift(key, delta) { var n = copy(); n[key] = key === 'everyHours' ? EVERY[Math.max(0, Math.min(EVERY.length - 1, (EVERY.indexOf(p.everyHours) < 0 ? 2 : EVERY.indexOf(p.everyHours)) + delta))] : hhmmShift(p[key], delta); return n }
+    $('#auto').addEventListener('click', function () { var n = copy(); n.auto = !p.auto; savePolicy(n, 'auto') })
+    if ($('#every-less')) {
+      $('#every-less').addEventListener('click', function () { savePolicy(shift('everyHours', -1), 'every-less') })
+      $('#every-more').addEventListener('click', function () { savePolicy(shift('everyHours', 1), 'every-more') })
+      $('#when').addEventListener('click', function () { var n = copy(); n.when = p.when === 'window' ? 'ready' : 'window'; savePolicy(n, 'when') })
+    }
+    if ($('#from-less')) {
+      $('#from-less').addEventListener('click', function () { savePolicy(shift('from', -1), 'from-less') })
+      $('#from-more').addEventListener('click', function () { savePolicy(shift('from', 1), 'from-more') })
+      $('#to-less').addEventListener('click', function () { savePolicy(shift('to', -1), 'to-less') })
+      $('#to-more').addEventListener('click', function () { savePolicy(shift('to', 1), 'to-more') })
+    }
     $('#follow').addEventListener('click', function () {
       if (!state.device) return
       saveDevice({ followAuto: !state.device.followAuto }).then(function () { stepUpdates(); window.ElvisTvKit.focus($('#follow')) }, showError)
     })
     $('#prov').addEventListener('change', function (e) { prefs.provisioningUrl = cleanServer(e.target.value); save() })
     if ($('#perm')) $('#perm').addEventListener('click', function () { A.openInstallPermission() })
+    window.ElvisTvSetup.onUpdateStatus = function (text) { if ($('#upd-msg')) $('#upd-msg').innerHTML = '<div class="status">' + esc(text) + '</div>' }
     if ($('#check')) $('#check').addEventListener('click', function () {
       $('#upd-msg').innerHTML = '<div class="status"><span class="spin"></span>Buscando…</div>'
-      window.ElvisTvSetup.onUpdateStatus = function (text) { $('#upd-msg').innerHTML = '<div class="status">' + esc(text) + '</div>' }
       A.checkUpdates(prefs.provisioningUrl || '')
     })
+    if ($('#install-now')) $('#install-now').addEventListener('click', function () { A.installPendingNow() })
     $('#next').addEventListener('click', function () {
       prefs.provisioningUrl = cleanServer($('#prov').value); save()
-      if (A && A.setUpdatePrefs) A.setUpdatePrefs(JSON.stringify({ autoUpdates: prefs.autoUpdates, manifestUrl: prefs.provisioningUrl || '' }))
+      if (A && A.setUpdatePrefs) A.setUpdatePrefs(JSON.stringify({ autoUpdates: p.auto, manifestUrl: prefs.provisioningUrl || '' }))
+      if (A && A.setUpdatePolicy) A.setUpdatePolicy(JSON.stringify(p))
       nextStep()
     })
   }

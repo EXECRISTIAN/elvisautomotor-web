@@ -5026,6 +5026,9 @@ var TotemVoiceClip = (0, import_core26.list)({
 var import_core27 = require("@keystone-6/core");
 var import_fields31 = require("@keystone-6/core/fields");
 
+// features/updates/policy.ts
+var DEFAULT_UPDATE_POLICY = { auto: true, everyHours: 6, when: "ready", from: "03:00", to: "06:00" };
+
 // features/tv/options.ts
 var TV_VIEWS = [
   { value: "board", label: "Pantalla de turnos", hint: "Qui\xE9n sigue y a qui\xE9n se llama. Se mira de lejos." },
@@ -5057,11 +5060,12 @@ var TV_DEFAULTS = {
   backgroundUrl: "",
   backgroundDim: 55,
   overscan: 0,
-  followAuto: true
+  followAuto: true,
+  updates: { ...DEFAULT_UPDATE_POLICY, when: "window", from: "04:00", to: "06:00" }
 };
 
 // features/keystone/models/TvScreen.ts
-var SETTINGS_FIELDS = ["name", "view", "orientation", "theme", "colorBg", "colorPanel", "colorText", "colorAccent", "backgroundMode", "backgroundUrl", "backgroundData", "backgroundDim", "overscan", "followAuto", "status"];
+var SETTINGS_FIELDS = ["name", "view", "orientation", "theme", "colorBg", "colorPanel", "colorText", "colorAccent", "backgroundMode", "backgroundUrl", "backgroundData", "backgroundDim", "overscan", "followAuto", "updAuto", "updEveryHours", "updWhen", "updFrom", "updTo", "status"];
 var TvScreen = (0, import_core27.list)({
   access: {
     operation: {
@@ -5124,6 +5128,16 @@ var TvScreen = (0, import_core27.list)({
     backgroundDim: (0, import_fields31.integer)({ label: "Oscurecer la imagen (%)", defaultValue: TV_DEFAULTS.backgroundDim, validation: { min: 0, max: 90 } }),
     overscan: (0, import_fields31.integer)({ label: "Margen para bordes recortados (%)", defaultValue: TV_DEFAULTS.overscan, validation: { min: 0, max: 6 } }),
     followAuto: (0, import_fields31.checkbox)({ label: "Seguir la configuraci\xF3n autom\xE1tica", defaultValue: TV_DEFAULTS.followAuto }),
+    updAuto: (0, import_fields31.checkbox)({ label: "Actualizar sola", defaultValue: TV_DEFAULTS.updates.auto }),
+    updEveryHours: (0, import_fields31.integer)({ label: "Buscar actualizaciones cada (horas)", defaultValue: TV_DEFAULTS.updates.everyHours, validation: { min: 1, max: 168 } }),
+    updWhen: (0, import_fields31.select)({
+      label: "Instalar actualizaciones",
+      type: "string",
+      options: [{ label: "Apenas est\xE9n listas", value: "ready" }, { label: "En un horario", value: "window" }],
+      defaultValue: TV_DEFAULTS.updates.when
+    }),
+    updFrom: (0, import_fields31.text)({ label: "Horario de actualizaci\xF3n: desde (HH:MM)", defaultValue: TV_DEFAULTS.updates.from, validation: { match: { regex: /^([01]\d|2[0-3]):[0-5]\d$/, explanation: "Formato HH:MM" } } }),
+    updTo: (0, import_fields31.text)({ label: "Horario de actualizaci\xF3n: hasta (HH:MM)", defaultValue: TV_DEFAULTS.updates.to, validation: { match: { regex: /^([01]\d|2[0-3]):[0-5]\d$/, explanation: "Formato HH:MM" } } }),
     autoConfigVersion: (0, import_fields31.text)({ label: "Configuraci\xF3n autom\xE1tica aplicada", access: { update: () => false } }),
     configVersion: (0, import_fields31.integer)({ label: "Versi\xF3n de la configuraci\xF3n", defaultValue: 1 }),
     lastSeenAt: (0, import_fields31.timestamp)({ label: "\xDAltima conexi\xF3n", access: { update: () => false } }),

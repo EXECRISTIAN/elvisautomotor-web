@@ -21,6 +21,11 @@ export type TvScreenRow = {
   backgroundDim: number
   overscan: number
   followAuto: boolean
+  updAuto: boolean
+  updEveryHours: number
+  updWhen: string
+  updFrom: string
+  updTo: string
   configVersion: number
   autoConfigVersion: string
   lastSeenAt: string | null
@@ -35,7 +40,7 @@ export type TvScreenRow = {
 
 export type TvSystemSettings = { tvAutoApprove: boolean; tvAppUpdates: boolean; tvManifestUrl: string }
 
-const FIELDS = 'id name status view orientation theme colorBg colorPanel colorText colorAccent backgroundMode backgroundUrl backgroundMime backgroundDim overscan followAuto configVersion autoConfigVersion lastSeenAt lastIp platform model appVersion pairCode pairExpiresAt createdAt'
+const FIELDS = 'id name status view orientation theme colorBg colorPanel colorText colorAccent backgroundMode backgroundUrl backgroundMime backgroundDim overscan followAuto updAuto updEveryHours updWhen updFrom updTo configVersion autoConfigVersion lastSeenAt lastIp platform model appVersion pairCode pairExpiresAt createdAt'
 
 async function canManage() {
   const me = await keystoneClient<{ authenticatedItem: { role: { canManageSettings: boolean | null } | null } | null }>(

@@ -75,4 +75,23 @@ El sistema lo vuelve a leer cada 5 minutos y lo reparte a los TV en `/api/tv/man
 - **Firma**: para que las actualizaciones automáticas funcionen todas las versiones deben firmarse con la misma clave.
   Cargarla como secretos del repositorio: `ELVIS_TV_KEYSTORE_B64` (el .jks en base64), `ELVIS_TV_KEYSTORE_PASSWORD`,
   `ELVIS_TV_KEY_ALIAS`, `ELVIS_TV_KEY_PASSWORD`. Sin ellos se firma con una clave de prueba.
+  La clave de Elvis ya está creada en la PC de la oficina (`C:\Users\…\ElvisFirmas`, con un LEEME): falta solo
+  ejecutar `subir-secretos-a-github.ps1` una vez (pide ingresar a GitHub) y hacer una copia de esa carpeta.
 - **Instalar la primera vez**: copiar el APK a un pendrive o usar "Send files to TV", y permitir "orígenes desconocidos".
+
+## Actualizaciones configurables (por pantalla)
+
+Se eligen en el panel (Tótem → Pantallas (TV) → Editar → *Actualizaciones de esta pantalla*) o en el TV
+(menú → Actualizaciones, con el control):
+
+- **Actualizar sola**: encendido / apagado (apagado = solo con “Buscar actualización” / “Instalar ahora”).
+- **Buscar versiones nuevas**: cada 1, 3, 6 o 12 horas, o una vez por día.
+- **Instalar**: apenas estén listas, o **en un horario** (de fábrica 04:00 a 06:00, hora del TV) para no
+  interrumpir la pantalla mientras se atiende.
+- Vale para las dos cosas: la **pantalla** (se recarga con la versión nueva del sistema) y la **app de Android**
+  (descarga y verifica la versión nueva apenas la encuentra, y la instala en el horario).
+- El interruptor general “Actualizar sola la app de los TV” (panel) apaga las actualizaciones automáticas de todas.
+- Corre dentro del TV mientras la app está abierta; no hay servicios en segundo plano en el sistema.
+
+![Panel](24-panel-actualizaciones.jpg)
+![Asistente](25-asistente-actualizaciones.jpg)

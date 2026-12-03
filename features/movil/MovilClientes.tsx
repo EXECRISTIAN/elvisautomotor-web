@@ -28,11 +28,12 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 
 type Filter = 'all' | 'open' | 'new' | 'pending'
 
-export function ClientList({ people, viewer, settings, pendingKeys, onOpen, onScope }: {
+export function ClientList({ people, viewer, settings, pendingKeys, selected, onOpen, onScope }: {
   people: Person[]
   viewer: MViewer | null
   settings: MovilSettings
   pendingKeys: Set<string>
+  selected?: string
   onOpen: (key: string) => void
   onScope: (scope: 'mine' | 'all') => void
 }) {
@@ -78,7 +79,7 @@ export function ClientList({ people, viewer, settings, pendingKeys, onOpen, onSc
           {shown.slice(0, limit).map((p) => {
             const lead = p.leads.find((l) => !CLOSED.includes(l.status)) || p.leads[0]
             return (
-              <button key={p.key} type="button" className="mv-row" onClick={() => onOpen(p.key)}>
+              <button key={p.key} type="button" className={`mv-row${selected === p.key ? ' is-sel' : ''}`} aria-current={selected === p.key ? 'true' : undefined} onClick={() => onOpen(p.key)}>
                 <span className="mv-avatar" aria-hidden>{initials(p.name)}</span>
                 <span className="mv-row-main">
                   <span className="mv-row-name">{p.name}</span>

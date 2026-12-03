@@ -790,6 +790,11 @@ model TvScreen {
   backgroundDim     Int?      @default(55)
   overscan          Int?      @default(0)
   followAuto        Boolean   @default(true)
+  updAuto           Boolean   @default(true)
+  updEveryHours     Int?      @default(6)
+  updWhen           String?   @default("window")
+  updFrom           String    @default("04:00")
+  updTo             String    @default("06:00")
   autoConfigVersion String    @default("")
   configVersion     Int?      @default(1)
   lastSeenAt        DateTime?

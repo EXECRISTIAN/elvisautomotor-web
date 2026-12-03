@@ -8,7 +8,7 @@ import { trackingFields } from './trackingFields'
 // Smart TV vinculados al sistema (app de Android TV o navegador del TV). Se vinculan con un código
 // que muestra el TV (o solos, si se permite en la red local). La configuración de cada pantalla se
 // cambia desde el panel o desde el mismo TV, y el TV la toma sola.
-const SETTINGS_FIELDS = ['name', 'view', 'orientation', 'theme', 'colorBg', 'colorPanel', 'colorText', 'colorAccent', 'backgroundMode', 'backgroundUrl', 'backgroundData', 'backgroundDim', 'overscan', 'followAuto', 'status']
+const SETTINGS_FIELDS = ['name', 'view', 'orientation', 'theme', 'colorBg', 'colorPanel', 'colorText', 'colorAccent', 'backgroundMode', 'backgroundUrl', 'backgroundData', 'backgroundDim', 'overscan', 'followAuto', 'updAuto', 'updEveryHours', 'updWhen', 'updFrom', 'updTo', 'status']
 
 export const TvScreen = list({
   access: {
@@ -72,6 +72,16 @@ export const TvScreen = list({
     backgroundDim: integer({ label: 'Oscurecer la imagen (%)', defaultValue: TV_DEFAULTS.backgroundDim, validation: { min: 0, max: 90 } }),
     overscan: integer({ label: 'Margen para bordes recortados (%)', defaultValue: TV_DEFAULTS.overscan, validation: { min: 0, max: 6 } }),
     followAuto: checkbox({ label: 'Seguir la configuración automática', defaultValue: TV_DEFAULTS.followAuto }),
+    updAuto: checkbox({ label: 'Actualizar sola', defaultValue: TV_DEFAULTS.updates.auto }),
+    updEveryHours: integer({ label: 'Buscar actualizaciones cada (horas)', defaultValue: TV_DEFAULTS.updates.everyHours, validation: { min: 1, max: 168 } }),
+    updWhen: select({
+      label: 'Instalar actualizaciones',
+      type: 'string',
+      options: [{ label: 'Apenas estén listas', value: 'ready' }, { label: 'En un horario', value: 'window' }],
+      defaultValue: TV_DEFAULTS.updates.when,
+    }),
+    updFrom: text({ label: 'Horario de actualización: desde (HH:MM)', defaultValue: TV_DEFAULTS.updates.from, validation: { match: { regex: /^([01]\d|2[0-3]):[0-5]\d$/, explanation: 'Formato HH:MM' } } }),
+    updTo: text({ label: 'Horario de actualización: hasta (HH:MM)', defaultValue: TV_DEFAULTS.updates.to, validation: { match: { regex: /^([01]\d|2[0-3]):[0-5]\d$/, explanation: 'Formato HH:MM' } } }),
     autoConfigVersion: text({ label: 'Configuración automática aplicada', access: { update: () => false } }),
     configVersion: integer({ label: 'Versión de la configuración', defaultValue: 1 }),
     lastSeenAt: timestamp({ label: 'Última conexión', access: { update: () => false } }),

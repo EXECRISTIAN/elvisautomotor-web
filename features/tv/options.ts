@@ -1,3 +1,5 @@
+import { DEFAULT_UPDATE_POLICY, normalizePolicy, type UpdatePolicy } from '../updates/policy'
+
 // Pantallas para Smart TV (Android TV o cualquier navegador). Módulo plano: lo usan el servidor,
 // el panel y la página /tv. La app de Android y el asistente de configuración (public/tv-app) usan
 // los mismos valores (copiados en JS, sin compilar).
@@ -43,6 +45,8 @@ export type TvSettings = {
   backgroundDim: number
   overscan: number
   followAuto: boolean
+  /** Cuándo se actualizan la pantalla y la app del TV (automático o manual, cada cuánto, en qué horario). */
+  updates: UpdatePolicy
 }
 
 export const TV_DEFAULTS: TvSettings = {
@@ -56,6 +60,7 @@ export const TV_DEFAULTS: TvSettings = {
   backgroundDim: 55,
   overscan: 0,
   followAuto: true,
+  updates: { ...DEFAULT_UPDATE_POLICY, when: 'window', from: '04:00', to: '06:00' },
 }
 
 const HEX = /^#[0-9a-f]{6}$/i
@@ -92,6 +97,7 @@ export function cleanTvSettings(input: Record<string, any>, base: TvSettings = T
     backgroundDim: has('backgroundDim') ? clampInt(input.backgroundDim, 0, 90, base.backgroundDim) : base.backgroundDim,
     overscan: has('overscan') ? clampInt(input.overscan, 0, 6, base.overscan) : base.overscan,
     followAuto: has('followAuto') ? Boolean(input.followAuto) : base.followAuto,
+    updates: input.updates && typeof input.updates === 'object' ? normalizePolicy({ ...base.updates, ...input.updates }) : base.updates,
   }
 }
 

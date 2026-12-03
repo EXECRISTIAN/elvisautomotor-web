@@ -45,7 +45,29 @@ final class Prefs {
     }
 
     static void setUpdatePrefs(Context c, boolean autoUpdates, String manifestUrl) {
-        sp(c).edit().putBoolean("autoUpdates", autoUpdates).putString("manifestUrl", manifestUrl == null ? "" : manifestUrl).apply();
+        UpdatePolicy p = policy(c);
+        p.auto = autoUpdates;
+        sp(c).edit().putBoolean("autoUpdates", autoUpdates).putString("updatePolicy", p.toJson().toString())
+            .putString("manifestUrl", manifestUrl == null ? "" : manifestUrl).apply();
+    }
+
+    /** Política de actualización (la manda el sistema por pantalla; el asistente cambia "auto"). */
+    static UpdatePolicy policy(Context c) {
+        UpdatePolicy p = UpdatePolicy.fromJson(sp(c).getString("updatePolicy", "{}"));
+        if (!sp(c).contains("updatePolicy")) p.auto = autoUpdates(c);
+        return p;
+    }
+
+    static void setPolicyJson(Context c, String json) {
+        UpdatePolicy p = UpdatePolicy.fromJson(json);
+        sp(c).edit().putString("updatePolicy", p.toJson().toString()).putBoolean("autoUpdates", p.auto).apply();
+    }
+
+    /** Versión ya descargada y verificada, esperando su horario. */
+    static int pendingCode(Context c) { return sp(c).getInt("pendingCode", 0); }
+    static String pendingName(Context c) { return sp(c).getString("pendingName", ""); }
+    static void setPending(Context c, int code, String name) {
+        sp(c).edit().putInt("pendingCode", code).putString("pendingName", name == null ? "" : name).apply();
     }
 
     static long lastUpdateCheck(Context c) {

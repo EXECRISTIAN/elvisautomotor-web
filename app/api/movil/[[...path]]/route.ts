@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import { movilApplyChanges, movilSync, movilViewer } from '@/features/movil/server'
-import type { MChange } from '@/features/movil/types'
+import { MOVIL_API_VERSION, type MChange } from '@/features/movil/types'
 
 // API de la app del celular (/movil):
 //   GET  /api/movil/version          → versión publicada (la app se actualiza sola cuando cambia)
@@ -23,7 +23,7 @@ async function route(req: NextRequest, path: string[]) {
   const name = path.join('/')
   if (req.method === 'POST' && req.headers.get('x-elvis-movil') !== '1') return fail(403, 'Pedido no permitido.')
 
-  if (name === 'version' && req.method === 'GET') return json({ build: BUILD })
+  if (name === 'version' && req.method === 'GET') return json({ build: BUILD, apiVersion: MOVIL_API_VERSION })
 
   if (name === 'ingresar' && req.method === 'POST') {
     const body = await req.json().catch(() => ({}))

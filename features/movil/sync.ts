@@ -5,6 +5,8 @@
  * 1. Envía en orden los cambios hechos en el teléfono (cada uno con su clave de idempotencia).
  * 2. Trae del sistema solo lo que cambió desde la última vez y borra lo que ya no existe.
  */
+import { DEFAULT_UPDATE_POLICY, inWindow, normalizePolicy, type UpdatePolicy } from '@/features/updates/policy'
+
 import * as db from './db'
 import type { ChangeResult, MChange, MCustomer, MLead, MReference, SyncResponse } from './types'
 
@@ -14,9 +16,23 @@ export type MovilSettings = {
   textSize: 'normal' | 'large'
   autoSync: boolean
   syncEveryMin: number
+  /** Sincronizar sola solo dentro de un horario (lo que se carga a mano se envía siempre). */
+  syncWindow: boolean
+  syncFrom: string
+  syncTo: string
+  /** Actualizaciones de la app. */
+  updates: UpdatePolicy
 }
 
-export const DEFAULT_SETTINGS: MovilSettings = { theme: 'system', scope: 'mine', textSize: 'normal', autoSync: true, syncEveryMin: 2 }
+export const DEFAULT_SETTINGS: MovilSettings = {
+  theme: 'system', scope: 'mine', textSize: 'normal', autoSync: true, syncEveryMin: 2,
+  syncWindow: false, syncFrom: '08:00', syncTo: '21:00', updates: DEFAULT_UPDATE_POLICY,
+}
+
+const fixSettings = (s: Partial<MovilSettings>): MovilSettings => ({ ...DEFAULT_SETTINGS, ...s, updates: normalizePolicy(s.updates) })
+
+/** ¿Puede sincronizar sola ahora? */
+export const autoSyncAllowed = (s: MovilSettings) => s.autoSync && (!s.syncWindow || inWindow(s.syncFrom, s.syncTo))
 
 export type MovilState = {
   ready: boolean
@@ -74,26 +90,28 @@ export async function startMovil() {
     db.getMeta<MReference | null>('reference', null),
     db.getMeta<string | null>('lastSyncAt', null),
   ])
-  set({ settings: { ...DEFAULT_SETTINGS, ...settings }, reference, lastSyncAt, online: navigator.onLine })
+  set({ settings: fixSettings(settings), reference, lastSyncAt, online: navigator.onLine })
   await reload()
   set({ ready: true })
   // Pedir al navegador que no borre los datos guardados si le falta espacio.
   try { await navigator.storage?.persist?.() } catch { /* opcional */ }
-  window.addEventListener('online', () => { set({ online: true }); void syncNow() })
+  window.addEventListener('online', () => { set({ online: true }); if (autoSyncAllowed(state.settings) || pendingCount()) void syncNow() })
   window.addEventListener('offline', () => set({ online: false }))
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void syncNow() })
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (autoSyncAllowed(state.settings) || pendingCount())) void syncNow() })
   schedule()
-  void syncNow()
+  if (autoSyncAllowed(state.settings) || pendingCount() || !state.lastSyncAt) void syncNow()
 }
+
+const pendingCount = () => state.changes.filter((c) => c.state === 'pending').length
 
 function schedule() {
   window.clearInterval(timer)
   const every = Math.max(1, state.settings.syncEveryMin) * 60_000
-  if (state.settings.autoSync) timer = window.setInterval(() => { if (document.visibilityState === 'visible') void syncNow() }, every)
+  if (state.settings.autoSync) timer = window.setInterval(() => { if (document.visibilityState === 'visible' && (autoSyncAllowed(state.settings) || pendingCount())) void syncNow() }, every)
 }
 
 export async function saveSettings(patch: Partial<MovilSettings>) {
-  const settings = { ...state.settings, ...patch }
+  const settings = fixSettings({ ...state.settings, ...patch })
   set({ settings })
   await db.setMeta('settings', settings)
   schedule()

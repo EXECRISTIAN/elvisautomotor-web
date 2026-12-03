@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Elvis Clientes', statusBarStyle: 'black-translucent' },
   icons: { apple: '/movil-icons/apple-touch-icon.png', icon: '/movil-icons/icon-192.png' },
   formatDetection: { telephone: false },
+  // La app guardada en el teléfono sabe qué versión es (el service worker la lee de acá).
+  other: { 'elvis-build': process.env.ELVIS_APP_BUILD || 'dev' },
 }
 
 export const viewport: Viewport = {
