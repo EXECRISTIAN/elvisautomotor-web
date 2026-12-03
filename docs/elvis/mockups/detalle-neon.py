@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import neon  # noqa: E402
+import luz  # noqa: E402
 
 capas, salida = sys.argv[1:3]
 WD, HT = 1800, 1100
@@ -80,7 +81,7 @@ DX, DY = 4, 10
 prof_a, _, _ = neon.render(lambda x, y: svg_to_px(x, y, DX, DY), SPX * 1.12, (HT, WD))
 side_a, side_l, side_c = neon.render(lambda x, y: svg_to_px(x, y, DX * .45, DY * .45), SPX, (HT, WD))
 tube_a, tube_l, cap_a = neon.render(svg_to_px, SPX, (HT, WD))
-spill = blur(tube_l, 22) * .55 + blur(tube_l, 70) * .45
+spill = blur(tube_l, 14) * .7 + blur(tube_l, 40) * .3
 
 # Por los agujeros se ve la pared de atrás, a la sombra; cerca del tubo le llega algo de su luz.
 cavity = np.array([22, 29, 41]) / 255 + (blur(tube_l, 60) * .22)[..., None] * np.array([1, .66, .25])
@@ -98,20 +99,19 @@ elvis, linea = layer('elvis'), layer('linea')
 ys, xs = np.nonzero(linea > .5); LCX, LW, LY0, LY1 = (xs.min() + xs.max() + 1) / 2, 16, ys.min(), ys.max() + 1
 linea = np.zeros_like(linea)
 linea[LY0:LY1] = np.clip(LW / 2 + .5 - np.abs(np.arange(WD) + .5 - LCX), 0, 1)[None, :]
-# Todo va separado ~3 cm de la chapa. La sombra de cada pieza es la de todo su cuerpo (desde los separadores
-# hasta el frente): arranca casi pegada y se alarga y esfuma hacia abajo a la derecha; más la oclusión pegada.
-def body_shadow(m, x0, y0, x1, y1, steps=8):
-    out = np.zeros_like(m)
-    for t in np.linspace(0, 1, steps):
-        out = np.maximum(out, roll(m, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) * (1 - .35 * t))
-    return out
-for m, dep in ((elvis, (5, 13)), (linea, (4, 9))):
-    sh = blur(body_shadow(m, 4, 12, dep[0] + 8, dep[1] + 16), 9) * .42 + blur(roll(m, 2, 5), 5) * .22
-    bg = bg * (1 - sh[..., None] * solid)
-foot = np.maximum(prof_a, side_a)
-bg = bg * (1 - (.45 * blur(body_shadow(foot, 3, 9, 9, 20), 7) + .2 * blur(roll(foot, 2, 4), 4))[..., None] * solid)
-# La luz del neón tiñe la chapa alrededor del tubo.
-bg = bg * (1 + 2.4 * spill[..., None] * np.array([1, .70, .26]) * solid)
+# Todo va separado ~3 cm de la chapa. Sombras con la luz del lugar (luz.py, igual que en la fachada): cada pieza
+# es un cuerpo desde los separadores (3 cm = 12 px) hasta su frente, y tapa parte del cielo y de la calle al sol
+# que iluminan la chapa. Queda una sombra blanda, casi centrada detrás de la pieza y algo más cargada abajo.
+# (Cada pieza se apoya sobre la chapa donde la ve la cámara: corrida abajo a la derecha, como sus cantos.)
+def small(a):
+    return f32(img8(a).resize((WD // 2, HT // 2), Image.BOX))
+bodies = [(small(roll(elvis, 7, 18)), np.linspace(12, 44, 5) / 2), (small(roll(linea, 7, 16)), np.linspace(12, 28, 5) / 2),
+          (small(roll(prof_a, 2, 6)) * .9, np.linspace(12, 32, 5) / 2)]
+occ = luz.occlusion(bodies)
+sh = f32(img8(occ).filter(ImageFilter.GaussianBlur(.8)).resize((WD, HT), Image.BICUBIC))
+bg = bg * (1 - sh * solid)
+# La luz del neón tiñe apenas la chapa pegada al tubo (de día la chapa ya recibe mucha luz).
+bg = bg * (1 + .9 * spill[..., None] * np.array([1, .70, .26]) * solid)
 
 out = bg
 prof_col = np.array([132, 138, 150]) / 255 * (1 + .25 * spill[..., None])
@@ -124,24 +124,32 @@ front = 1 - np.exp(-3.6 * (tube_l / np.maximum(tube_a, 1e-3))[..., None] * np.ar
 out = out * (1 - tube_a[..., None]) + front * np.clip(tube_a - cap_a, 0, 1)[..., None] + np.array([196, 193, 182]) / 255 * cap_a[..., None]
 
 # Letras de contexto encima (lejos del neón, no reciben su luz).
-WHITE, RET = np.array([196, 201, 214]) / 255, np.array([34, 36, 42]) / 255
-r = np.clip(sweep(elvis, 5, 13) - elvis, 0, 1)
-out = out * (1 - r[..., None]) + RET * r[..., None]
+# Colores con la luz del lugar (como en la fachada): el canto de la derecha recibe ~65 % de la luz del frente y
+# el de abajo ~45 % (luz.py).
+WHITE, RET = np.array([176, 186, 210]) / 255, np.array([34, 36, 42])
+r = np.clip(sweep(elvis, 5, 13) - elvis, 0, 1); rb = np.clip(np.clip(sweep(elvis, 0, 13) - elvis, 0, 1), 0, r)
+for a, rel in ((r - rb, luz.relative((1, 0, 0))), (rb, luz.relative((0, -1, 0)))):
+    out = out * (1 - a[..., None]) + luz.lin_srgb(luz.srgb_lin(RET) * rel) / 255 * a[..., None]
 top = np.clip(elvis - roll(elvis, 0, 2), 0, 1)[..., None] * .18
 out = out * (1 - elvis[..., None]) + WHITE * elvis[..., None] + top
-# Caño pulido: frente que refleja el cielo, con brillo en la arista izquierda y la derecha más oscura;
-# se ve el costado derecho (refleja la calle) y la tapa de abajo (oscura, con su filo brillante).
+# Caño pulido (luz.cano, como en la fachada): el frente refleja el cielo, aristas y costado derecho reflejan la
+# chapa, la tapa de abajo la chapa de abajo y el filo de abajo del frente la calle al sol; la arista izquierda
+# refleja de refilón el tubo vertical de la E.
+VIEW = [-np.sin(np.radians(13)), np.sin(np.radians(8)), -np.cos(np.radians(13))]
+ucol = np.clip((np.arange(WD) + .5 - (LCX - LW / 2)) / LW, 0, 1)
+C = luz.cano(VIEW, WHITE * 255, ucol)
 r = np.clip(sweep(linea, 4, 9) - linea, 0, 1); below = (yy >= LY1).astype(np.float32)
-for col, a in ((np.array([104, 110, 124]), r * (1 - below)), (np.array([58, 60, 68]), r * below),
-               (np.array([150, 156, 168]), r * np.clip(1 - np.abs(yy + .5 - LY1) / 1.5, 0, 1) * .8)):
+for col, a in ((C['costado'], r * (1 - below)), (C['tapa'], r * below)):
     out = out * (1 - a[..., None]) + col / 255 * a[..., None]
-u = np.clip((xx - (LCX - LW / 2)) / LW, 0, 1)[..., None]; v = np.clip((yy - LY0) / (LY1 - LY0), 0, 1)[..., None]
-front = (np.array([196, 205, 222]) * (1 - .10 * v) - np.array([60, 60, 58]) * np.clip((u - .72) / .28, 0, 1) ** 1.5
-         + np.array([50, 46, 34]) * np.exp(-((u - .14) / .07) ** 2)) / 255
+front = np.broadcast_to(C['frente'][None] / 255, out.shape)
 out = out * (1 - linea[..., None]) + front * linea[..., None]
+v = np.clip((yy - LY0) / (LY1 - LY0), 0, 1)
+for col, a in ((C['filo'], linea * np.clip(1 - np.abs(yy + .5 - (LY1 - 1.5)) / 1.5, 0, 1)),
+               (np.array([236, 216, 92]), linea * np.exp(-((ucol[None, :] - .07) / .05) ** 2) * (v > .08) * .55)):
+    out = out * (1 - a[..., None]) + col / 255 * a[..., None]
 
-# Resplandor del neón en la lente.
-glow = blur(tube_l, 7)[..., None] * np.array([1, .90, .50]) * .75 + blur(tube_l, 26)[..., None] * np.array([1, .60, .17]) * .55
+# Resplandor del neón en la lente: de día, apenas un velo fino pegado al tubo.
+glow = blur(tube_l, 7)[..., None] * np.array([1, .90, .50]) * .35 + blur(tube_l, 26)[..., None] * np.array([1, .60, .17]) * .15
 out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(glow, 0, 1))
 
 # Foto tomada desde la vereda, abajo a la derecha del cartel (de ahí los costados que se ven):

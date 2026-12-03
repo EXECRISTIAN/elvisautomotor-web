@@ -9,7 +9,8 @@
 #  - Cámara: a la altura de la vereda de enfrente, al 68 % del ancho del panel (a la derecha del centro),
 #    1,9 altos de panel por debajo del borde superior y a 3,1 altos de distancia, inclinada ~10° hacia arriba.
 #    Por eso de cada letra se ve un canto finito abajo y a la derecha.
-# Luz: el sol está detrás del edificio; el frente está a la sombra (luz de cielo, fría y pareja).
+# Luz (luz.py y analisis-luz.jpg): el sol está detrás del edificio, el frente está a la sombra y lo iluminan
+# el cielo (de arriba) y la calle al sol (de abajo). De ahí salen las sombras y la luz de cada cara.
 # Antes de armar se sacan de la foto el destello del sol en la lente (destello.py) y todos los
 # cables (cables.py); los postes quedan.
 import os
@@ -23,6 +24,7 @@ from destello import quitar_destello  # noqa: E402
 from cables import quitar_cables  # noqa: E402
 from bordes import suavizar_bordes  # noqa: E402
 from chapa import chapa_nitida  # noqa: E402
+import luz  # noqa: E402
 
 NOCHE = '--noche' in sys.argv
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -106,8 +108,7 @@ M['linea'][LY0:LY1] = np.clip(LW / 2 + .5 - np.abs(xx_ - LCX), 0, 1)[None, :]
 # Profundidad de cada pieza (en altos de panel; panel ≈ 4,5 m): letras corpóreas 8 cm, chapa calada 2,5 cm,
 # caño cuadrado 4 cm, neón LED (perfil de aluminio + tubo) 5 cm.
 DEPTH = {'elvis': .018, 'auto': .0055, 'linea': .0089, 'ae': .011}
-# Todo va montado con separadores: la cara de atrás de cada pieza queda a ~3 cm de la chapa. Por eso la
-# sombra cae corrida y difusa, con una franja de chapa iluminada entre la pieza y su sombra.
+# Todo va montado con separadores: la cara de atrás de cada pieza queda a ~3 cm de la chapa.
 STANDOFF = .0067
 
 def back_vector(u, d):
@@ -115,14 +116,16 @@ def back_vector(u, d):
     p = np.array([u / PH, .5])
     return (CAM - p) * d / CAMZ * PH
 
-def extrude(mask, d, steps=10, strip=170):
-    """Canto visible de la letra: la cara 'barrida' hacia la pared, por franjas (el ángulo cambia a lo ancho)."""
+def extrude(mask, d, steps=10, strip=170, only_down=False):
+    """Canto visible de la letra: la cara 'barrida' hacia la pared, por franjas (el ángulo cambia a lo ancho).
+    only_down: barrido solo vertical (da los cantos de abajo; el resto del canto visible es el de la derecha)."""
     out = np.zeros_like(mask)
     for s in range(0, PW, strip):
         part = np.zeros_like(mask); part[:, s:s + strip] = mask[:, s:s + strip]
         if not part.any():
             continue
         vx, vy = back_vector(s + strip / 2, d)
+        vx = 0 if only_down else vx
         for t in np.linspace(0, 1, steps):
             out = np.maximum(out, shift(part, vx * t, vy * t))
     return out
@@ -144,15 +147,17 @@ def over(color, alpha):
     c = np.broadcast_to(np.asarray(color, np.float32), H3)
     letters = c * alpha[..., None] + letters * (1 - alpha[..., None]); la = alpha + la * (1 - alpha)
 
-# Colores ya "a la sombra" (luz de cielo fría, exposición de la foto).
-WHITE = np.array([184, 189, 204]) / 255     # cara de acrílico blanco
-WHITE_RET = np.array([38, 40, 46]) / 255    # cantos negros
+# Colores de las caras de frente, ya con la luz del lugar y la exposición de la foto. El blanco del acrílico
+# toma el tinte de un blanco a la sombra de la misma foto (el portón de al lado), algo más claro porque el
+# logo, más alto, ve más cielo y más calle al sol.
+WHITE = np.array([172, 183, 208]) / 255     # cara de acrílico blanco
+WHITE_RET = np.array([38, 40, 46]) / 255    # cantos negros (vistos de frente)
 LINE = np.array([128, 133, 146]) / 255      # varilla de aluminio
 xs = np.linspace(0, 1, PW, dtype=np.float32)[None, :, None]
 GOLD = np.where(xs < .5, (1 - xs * 2) * np.array([196, 168, 100]) + xs * 2 * np.array([168, 134, 66]),
                 (2 - xs * 2) * np.array([168, 134, 66]) + (xs * 2 - 1) * np.array([190, 158, 90])) / 255
 GOLD = np.broadcast_to(GOLD, H3).astype(np.float32)
-GOLD_RET = np.array([92, 72, 38]) / 255
+GOLD_RET = np.array([150, 124, 70]) / 255   # canto de la chapa calada, pintado (visto de frente)
 # Caño pulido (frente, costado, tapa, filo) y costado del neón (silicona, perfil).
 CANO = dict(front=np.array([196, 205, 222]), dark=np.array([60, 60, 58]), shine=np.array([50, 46, 34]),
             side=np.array([104, 110, 124]), cap=np.array([58, 60, 68]), edge=np.array([150, 156, 168]))
@@ -168,22 +173,41 @@ if NOCHE:
     N_SIDE, N_PROF = np.array([240, 190, 50]) / 255, np.array([52, 44, 30]) / 255
 
 ret = {k: np.clip(extrude(M[k], DEPTH[k]) - M[k], 0, 1) for k in ('elvis', 'auto', 'linea')}
-over(WHITE_RET, ret['elvis']); over(GOLD_RET, ret['auto'])
+# Cada canto recibe la luz que le toca según hacia dónde mira (luz.py): el de la derecha ve media calle al sol y
+# medio cielo (~65 % de la luz del frente); el de abajo ve sobre todo la explanada a la sombra (~45 %).
+REL_R, REL_B = (np.ones(3), np.ones(3)) if NOCHE else (luz.relative((1, 0, 0)), luz.relative((0, -1, 0)))
+def bajo_luz(color, rel):
+    return luz.lin_srgb(luz.srgb_lin(np.asarray(color) * 255) * rel) / 255
+for k, col in (('elvis', WHITE_RET), ('auto', GOLD_RET)):
+    down = np.clip(np.clip(extrude(M[k], DEPTH[k], only_down=True) - M[k], 0, 1), 0, ret[k])
+    over(bajo_luz(col, REL_R), np.clip(ret[k] - down, 0, 1)); over(bajo_luz(col, REL_B), down)
 over(GOLD, M['auto']); over(WHITE, M['elvis'])
 
-# Caño pulido: el frente refleja el cielo (claro, más brillante arriba), con brillo fino en la arista
-# izquierda y la derecha más oscura (aristas apenas redondeadas). Se ve el costado derecho (refleja la calle,
-# más oscuro) y la tapa de abajo (refleja el piso, oscura, con su filo brillante).
+# Caño pulido. De día es casi un espejo (luz.cano): el frente refleja el cielo que está detrás de la cámara
+# (azul), las aristas y el costado derecho reflejan la chapa (oscuros), la tapa de abajo refleja la chapa de
+# abajo y el filo de abajo del frente, que mira un poco al suelo, refleja la calle al sol (línea clara y cálida).
 u = np.clip((xx_ - (LCX - LW / 2)) / LW, 0, 1)[None, :, None]
 v = np.clip((np.arange(PH)[:, None, None] + .5 - LY0) / (LY1 - LY0), 0, 1)
-front = (CANO['front'] * (1 - .10 * v) - CANO['dark'] * np.clip((u - .72) / .28, 0, 1) ** 1.5
-         + CANO['shine'] * np.exp(-((u - .14) / .07) ** 2)) / 255
 rl = ret['linea']; below = (np.arange(PH)[:, None] >= LY1).astype(np.float32)
-over(CANO['side'] / 255, rl * (1 - below))                   # costado derecho
-over(CANO['cap'] / 255, rl * below)                            # tapa de abajo
-edge = np.clip(1 - np.abs(np.arange(PH)[:, None] + .5 - LY1) / 1.5, 0, 1) * rl
-over(CANO['edge'] / 255, edge * .8)                          # filo de la tapa
+if NOCHE:
+    front = (CANO['front'] * (1 - .10 * v) - CANO['dark'] * np.clip((u - .72) / .28, 0, 1) ** 1.5
+             + CANO['shine'] * np.exp(-((u - .14) / .07) ** 2)) / 255
+    side, cap, filo = CANO['side'] / 255, CANO['cap'] / 255, None
+    edge = np.clip(1 - np.abs(np.arange(PH)[:, None] + .5 - LY1) / 1.5, 0, 1) * rl
+else:
+    C = luz.cano([LCX / PH - CAM[0], CAM[1] - (LY0 + LY1) / 2 / PH, -CAMZ], WHITE * 255, u[0, :, 0])
+    front = np.broadcast_to(C['frente'][None] / 255, H3) * np.ones_like(v)
+    side, cap, filo = C['costado'] / 255, C['tapa'] / 255, C['filo'] / 255
+over(side, rl * (1 - below))                                  # costado derecho
+over(cap, rl * below)                                         # tapa de abajo
+if NOCHE:
+    over(CANO['edge'] / 255, edge * .8)                       # filo de la tapa
 over(np.broadcast_to(front, H3).astype(np.float32), M['linea'])
+if filo is not None:                                          # filo de abajo del frente
+    over(filo, M['linea'] * np.clip(1 - np.abs(np.arange(PH)[:, None] + .5 - (LY1 - 1)) / 1.2, 0, 1))
+    # La arista izquierda refleja de refilón el tubo vertical de la E (a ~1 m, a la misma distancia de la chapa):
+    # línea amarilla fina; arriba no, porque el reflejo sube y pasa por encima de la E.
+    over(np.array([236, 216, 92]) / 255, M['linea'] * np.exp(-((u[..., 0] - .07) / .05) ** 2) * (v[..., 0] > .24) * .55)
 
 # AE en neón LED flexible, con la forma exacta del logo (ver neon.py).
 SPX = 1.25 * 14 * scale  # px del plano por unidad del SVG del AE
@@ -199,26 +223,25 @@ n_side = extrude(n_alpha, .0045); n_prof = extrude(n_alpha, DEPTH['ae'])
 over(N_PROF, np.clip(n_prof - n_side, 0, 1))
 over(N_SIDE, np.clip(n_side - n_alpha, 0, 1))
 
-# Sombras sobre el panel. La luz de cielo viene de arriba y un poco de la izquierda (algo rasante, ~40° con
-# la pared). Cada pieza es un cuerpo que va desde los separadores (3 cm) hasta su frente: su sombra es la suma
-# de las sombras de cada capa de ese cuerpo, así que arranca casi pegada a la pieza y se alarga y se esfuma
-# hacia abajo (no queda una franja de luz entre la pieza y su sombra, que la haría ver flotando).
-# Además, la pared justo detrás de la pieza recibe menos cielo: oclusión pegada, suave.
-LIGHT = np.array([.35, 1.2])
-sh_soft = np.zeros((PH, PW), np.float32); sh_ao = np.zeros((PH, PW), np.float32)
-for k in M:
-    tot = DEPTH[k] + STANDOFF
-    f = footprint(M[k], tot)                              # dónde cae la pieza sobre la pared, vista desde la cámara
-    body = np.zeros_like(f)
-    for h in np.linspace(STANDOFF, tot, 8):
-        body = np.maximum(body, shift(f, *(LIGHT * h * PH)) * (1 - .35 * (h - STANDOFF) / max(tot - STANDOFF, 1e-6)))
-    sh_soft = np.maximum(sh_soft, blur(body, 3 + tot * PH * .12))
-    sh_ao = np.maximum(sh_ao, blur(shift(f, *(LIGHT * STANDOFF * PH * .5)), 2 + STANDOFF * PH * .5))
+# Sombras sobre la chapa, con la luz del lugar (luz.py). Cada pieza es un cuerpo que va desde los separadores
+# hasta su frente; para cada dirección de donde llega luz (cielo arriba, calle al sol abajo) se ve qué puntos de
+# la chapa quedan tapados. Resultado: sombra blanda, casi centrada detrás de cada pieza y algo más cargada hacia
+# abajo, más oscura cerca de la pieza y que se esfuma; nada de una sombra con dirección marcada (no hay sol).
+# Se calcula a 1/3 de la resolución del plano (es una sombra blanda).
+if not NOCHE:
+    R = 3
+    bodies = []
+    for k in M:
+        tot = DEPTH[k] + STANDOFF
+        f = np.asarray(to_img(footprint(M[k], tot)).resize((PW // R, PH // R), Image.BOX)).astype(np.float32) / 255
+        bodies.append((f * (.9 if k == 'ae' else 1), np.linspace(STANDOFF, tot, 5) * PH / R))
+    occ = luz.occlusion(bodies)
+    sh = np.asarray(to_img(occ).filter(ImageFilter.GaussianBlur(.8)).resize((PW, PH), Image.BICUBIC)).astype(np.float32) / 255
 
 # --- A la perspectiva de la foto ------------------------------------------------------------
 Lp, La = warp_down(letters), warp_down(la)
 Na, Nl, Nc = warp_down(n_alpha), warp_down(n_light), warp_down(n_cap)
-Ssoft, Sao = warp_down(sh_soft), warp_down(sh_ao)
+Sh = None if NOCHE else warp_down(sh)
 
 bg = np.asarray(photo).astype(np.float32) / 255
 # Mapa de luz del panel (mediana: ignora los agujeros) para que las letras reciban la misma luz.
@@ -258,6 +281,10 @@ if NOCHE:
     Ef = warp_down(M['elvis'])
     light = light + (gblur(Ef, 8 * OUT) * .6 + gblur(Ef, 24 * OUT) * .4)[..., None] * np.array([.92, .96, 1]) * 1.1
     out = night + albedo * light * pm * (1 - sky_m[..., None])
+    # El cartel también ilumina la explanada y la calle (luz cálida del neón, blanca de ELVIS).
+    from noche import sin_sol, luz_del_cartel_en_el_piso
+    cols = (Nl.sum(0)[:, None] * np.array([1, .78, .30]) * 1.0 + Ef.sum(0)[:, None] * np.array([.92, .96, 1]) * .5) / (NH * .02)
+    out = out + luz_del_cartel_en_el_piso(sin_sol(bg, OUT)[0], OUT, np.clip(cols, 0, 1).astype(np.float32)) * (1 - pm)
     out = Lp + out * (1 - La[..., None])
     # El caño pulido refleja el neón que tiene al lado (sobre todo su arista izquierda) y un poco de ELVIS.
     Lf = warp_down(M['linea'])
@@ -273,10 +300,11 @@ if NOCHE:
     glow = glow + (gblur(Ef, 1.2 * OUT) * .45 + gblur(Ef, 5 * OUT) * .22)[..., None] * np.array([.95, .97, 1])
     out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(glow, 0, 1))
 else:
-    out = bg * (1 - (.45 * Ssoft + .25 * Sao)[..., None] * solid)
-    # La luz del neón ilumina el panel alrededor del tubo (tiñe la chapa, no los agujeros).
-    spill = gblur(Nl, 2.2 * OUT) * .6 + gblur(Nl, 6 * OUT) * .4
-    out = out * (1 + 1.3 * spill[..., None] * np.array([1, .70, .26]) * solid)
+    out = bg * (1 - Sh * solid)
+    # La luz del neón tiñe apenas la chapa pegada al tubo: de día, a la sombra, la chapa ya recibe mucha luz
+    # (unos 15.000 lux) y el neón le suma poco, solo a pocos centímetros.
+    spill = gblur(Nl, 2.2 * OUT) * .7 + gblur(Nl, 6 * OUT) * .3
+    out = out * (1 + .5 * spill[..., None] * np.array([1, .70, .26]) * solid)
     Lp = Lp * factor ** .85
     Lp = Lp * .93 + .07 * lmap * La[..., None]          # velo de la lente / aire
     out = Lp + out * (1 - La[..., None])
@@ -286,8 +314,9 @@ else:
     tube = 1 - np.exp(-3.6 * I[..., None] * np.array([1, .90, .13]))
     lit_a = np.clip(Na - Nc, 0, 1)[..., None]
     out = out * (1 - Na[..., None]) + tube * lit_a + np.array([172, 168, 150]) / 255 * Nc[..., None]
-    # Resplandor (en la lente): cerca, amarillo; más lejos, anaranjado como el halo del logo.
-    glow = gblur(Nl, 1.2 * OUT)[..., None] * np.array([1, .88, .42]) * 1.1 + gblur(Nl, 4 * OUT)[..., None] * np.array([1, .42, .08]) * .9
+    # Resplandor en la lente: de día casi no hay (el tubo brilla más o menos como las letras blancas al sol de
+    # sombra): solo un velo fino pegado al tubo. El halo fuerte es de noche (--noche).
+    glow = gblur(Nl, 1.2 * OUT)[..., None] * np.array([1, .88, .42]) * .5 + gblur(Nl, 4 * OUT)[..., None] * np.array([1, .52, .12]) * .2
     out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(glow, 0, 1))
 
 # Grano y compresión iguales a los de la foto.
