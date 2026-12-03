@@ -74,9 +74,18 @@ for k, im in raw.items():
     canvas[oy:oy + h, ox:ox + w] = np.asarray(im.crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
     M[k] = canvas
 
+# Separador "|": caño cuadrado de acero inoxidable pulido de 40 x 40 mm, con las dos puntas tapadas
+# (tapas soldadas y pulidas: cortes rectos y limpios). Se dibuja como rectángulo exacto en el lugar de la línea.
+ys, xs_ = np.nonzero(M['linea'] > .5)
+LX0, LX1, LY0, LY1 = xs_.min(), xs_.max() + 1, ys.min(), ys.max() + 1
+LCX, LW = (LX0 + LX1) / 2, .04 / 4.5 * PH                     # 4 cm en px del plano
+M['linea'] = np.zeros((PH, PW), np.float32)
+xx_ = np.arange(PW) + .5
+M['linea'][LY0:LY1] = np.clip(LW / 2 + .5 - np.abs(xx_ - LCX), 0, 1)[None, :]
+
 # Profundidad de cada pieza (en altos de panel; panel ≈ 4,5 m): letras corpóreas 8 cm, chapa calada 2,5 cm,
-# neón LED (perfil de aluminio + tubo) con el frente a 5 cm de la chapa.
-DEPTH = {'elvis': .018, 'auto': .0055, 'linea': .0055, 'ae': .011}
+# caño cuadrado 4 cm, neón LED (perfil de aluminio + tubo) 5 cm.
+DEPTH = {'elvis': .018, 'auto': .0055, 'linea': .0089, 'ae': .011}
 # Todo va montado con separadores: la cara de atrás de cada pieza queda a ~3 cm de la chapa. Por eso la
 # sombra cae corrida y difusa, con una franja de chapa iluminada entre la pieza y su sombra.
 STANDOFF = .0067
@@ -126,8 +135,22 @@ GOLD = np.broadcast_to(GOLD, H3).astype(np.float32)
 GOLD_RET = np.array([92, 72, 38]) / 255
 
 ret = {k: np.clip(extrude(M[k], DEPTH[k]) - M[k], 0, 1) for k in ('elvis', 'auto', 'linea')}
-over(WHITE_RET, ret['elvis']); over(GOLD_RET, ret['auto']); over(WHITE_RET, ret['linea'])
-over(LINE, M['linea']); over(GOLD, M['auto']); over(WHITE, M['elvis'])
+over(WHITE_RET, ret['elvis']); over(GOLD_RET, ret['auto'])
+over(GOLD, M['auto']); over(WHITE, M['elvis'])
+
+# Caño pulido: el frente refleja el cielo (claro, más brillante arriba), con brillo fino en la arista
+# izquierda y la derecha más oscura (aristas apenas redondeadas). Se ve el costado derecho (refleja la calle,
+# más oscuro) y la tapa de abajo (refleja el piso, oscura, con su filo brillante).
+u = np.clip((xx_ - (LCX - LW / 2)) / LW, 0, 1)[None, :, None]
+v = np.clip((np.arange(PH)[:, None, None] + .5 - LY0) / (LY1 - LY0), 0, 1)
+front = (np.array([196, 205, 222]) * (1 - .10 * v) - np.array([60, 60, 58]) * np.clip((u - .72) / .28, 0, 1) ** 1.5
+         + np.array([50, 46, 34]) * np.exp(-((u - .14) / .07) ** 2)) / 255
+rl = ret['linea']; below = (np.arange(PH)[:, None] >= LY1).astype(np.float32)
+over(np.array([104, 110, 124]) / 255, rl * (1 - below))                   # costado derecho
+over(np.array([58, 60, 68]) / 255, rl * below)                            # tapa de abajo
+edge = np.clip(1 - np.abs(np.arange(PH)[:, None] + .5 - LY1) / 1.5, 0, 1) * rl
+over(np.array([150, 156, 168]) / 255, edge * .8)                          # filo de la tapa
+over(np.broadcast_to(front, H3).astype(np.float32), M['linea'])
 
 # AE en neón LED flexible, con la forma exacta del logo (ver neon.py).
 SPX = 1.25 * 14 * scale  # px del plano por unidad del SVG del AE
@@ -137,15 +160,20 @@ def svg_to_flat(x, y):
 
 n_alpha, n_light, n_cap = neon.render(svg_to_flat, SPX, (PH, PW))
 M['ae'] = ae = n_alpha
+# Costado del neón: primero el tubo de silicona (2 cm, deja pasar la luz: amarillo más saturado y oscuro)
+# y detrás el perfil de aluminio, hasta la chapa (separado por los soportes).
+n_side = extrude(n_alpha, .0045); n_prof = extrude(n_alpha, DEPTH['ae'])
+over(np.array([118, 112, 104]) / 255, np.clip(n_prof - n_side, 0, 1))
+over(np.array([214, 172, 40]) / 255, np.clip(n_side - n_alpha, 0, 1))
 
 # Sombras sobre el panel (luz de cielo desde arriba): oclusión pegada + sombra blanda corrida hacia abajo.
-# La luz de cielo viene de arriba (~45°): la sombra baja tanto como la pieza está despegada de la chapa,
+# La luz de cielo viene de arriba y un poco de la izquierda (algo rasante, ~40° con la pared): la sombra baja tanto como la pieza está despegada de la chapa,
 # y se abre más cuanto más lejos está.
 sh_soft = np.zeros((PH, PW), np.float32); sh_ao = np.zeros((PH, PW), np.float32)
 for k in M:
-    tot = DEPTH[k] + (0 if k == 'ae' else STANDOFF)     # el neón ya mide 5 cm hasta el frente del tubo
-    f = footprint(M[k], tot) * (.55 if k == 'ae' else 1)
-    sh_soft = np.maximum(sh_soft, blur(shift(f, 0, tot * PH * .8), 3 + tot * PH * .3))
+    tot = DEPTH[k] + STANDOFF
+    f = footprint(M[k], tot)
+    sh_soft = np.maximum(sh_soft, blur(shift(f, tot * PH * .35, tot * PH * 1.2), 2.5 + tot * PH * .22))
     sh_ao = np.maximum(sh_ao, blur(shift(f, 0, tot * PH * .4), 2.5 + tot * PH * .2))
 
 # --- A la perspectiva de la foto ------------------------------------------------------------
@@ -171,7 +199,7 @@ def gblur(a, r):
 out = bg * (1 - (.58 * Ssoft + .12 * Sao)[..., None] * solid)
 # La luz del neón ilumina el panel alrededor del tubo (tiñe la chapa, no los agujeros).
 spill = gblur(Nl, 2.2 * OUT) * .6 + gblur(Nl, 6 * OUT) * .4
-out = out * (1 + 2.6 * spill[..., None] * np.array([1, .70, .26]) * solid)
+out = out * (1 + 1.3 * spill[..., None] * np.array([1, .70, .26]) * solid)
 Lp = Lp * factor ** .85
 Lp = Lp * .93 + .07 * lmap * La[..., None]          # velo de la lente / aire
 out = Lp + out * (1 - La[..., None])
@@ -182,7 +210,7 @@ tube = 1 - np.exp(-3.6 * I[..., None] * np.array([1, .90, .13]))
 lit_a = np.clip(Na - Nc, 0, 1)[..., None]
 out = out * (1 - Na[..., None]) + tube * lit_a + np.array([172, 168, 150]) / 255 * Nc[..., None]
 # Resplandor (en la lente): cerca, amarillo; más lejos, anaranjado como el halo del logo.
-glow = gblur(Nl, 1.2 * OUT)[..., None] * np.array([1, .88, .42]) * 1.1 + gblur(Nl, 4 * OUT)[..., None] * np.array([1, .42, .08]) * 1.5
+glow = gblur(Nl, 1.2 * OUT)[..., None] * np.array([1, .88, .42]) * 1.1 + gblur(Nl, 4 * OUT)[..., None] * np.array([1, .42, .08]) * .9
 out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(glow, 0, 1))
 
 # Grano y compresión iguales a los de la foto.

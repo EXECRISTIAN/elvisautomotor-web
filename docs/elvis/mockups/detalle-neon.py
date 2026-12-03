@@ -2,7 +2,7 @@
 # luz de día (a la sombra) del mockup de la fachada. Uso: python3 detalle-neon.py <carpeta de capas> <salida.jpg>
 #
 # Escala: con el panel de ~4,5 m de alto (estimado de la foto), el AE mide ~2,2 m y el tubo ~7 cm (4 px/cm).
-# Montaje: el tubo va encastrado en un perfil de aluminio atornillado a la chapa, separado ~2 cm.
+# Montaje: el tubo va encastrado en un perfil de aluminio sobre soportes, separado ~3 cm de la chapa.
 import os
 import sys
 import numpy as np
@@ -94,10 +94,15 @@ def sweep(mask, dx, dy, steps=10):
     return out
 
 elvis, linea = layer('elvis'), layer('linea')
-for m, dep in ((elvis, (5, 13)), (linea, (2, 5))):
-    bg = bg * (1 - .42 * blur(roll(m, dep[0] + 3, dep[1] + 8), 12)[..., None] * solid)
+# Separador: caño cuadrado de acero inoxidable pulido de 40 x 40 mm (16 px), con las puntas tapadas.
+ys, xs = np.nonzero(linea > .5); LCX, LW, LY0, LY1 = (xs.min() + xs.max() + 1) / 2, 16, ys.min(), ys.max() + 1
+linea = np.zeros_like(linea)
+linea[LY0:LY1] = np.clip(LW / 2 + .5 - np.abs(np.arange(WD) + .5 - LCX), 0, 1)[None, :]
+# Todo va separado ~3 cm de la chapa: la sombra cae corrida hacia abajo y a la derecha.
+for m, dep in ((elvis, (5, 13)), (linea, (4, 9))):
+    bg = bg * (1 - .42 * blur(roll(m, dep[0] + 8, dep[1] + 16), 12)[..., None] * solid)
 foot = np.maximum(prof_a, side_a)
-bg = bg * (1 - .5 * blur(roll(foot, 4, 10), 9)[..., None] * solid)
+bg = bg * (1 - .5 * blur(roll(foot, 9, 20), 9)[..., None] * solid)
 # La luz del neón tiñe la chapa alrededor del tubo.
 bg = bg * (1 + 2.4 * spill[..., None] * np.array([1, .70, .26]) * solid)
 
@@ -112,12 +117,21 @@ front = 1 - np.exp(-3.6 * (tube_l / np.maximum(tube_a, 1e-3))[..., None] * np.ar
 out = out * (1 - tube_a[..., None]) + front * np.clip(tube_a - cap_a, 0, 1)[..., None] + np.array([196, 193, 182]) / 255 * cap_a[..., None]
 
 # Letras de contexto encima (lejos del neón, no reciben su luz).
-WHITE, RET, LINE = np.array([196, 201, 214]) / 255, np.array([34, 36, 42]) / 255, np.array([146, 151, 162]) / 255
-for m, col, dep in ((linea, LINE, (2, 5)), (elvis, WHITE, (5, 13))):
-    r = np.clip(sweep(m, *dep) - m, 0, 1)
-    out = out * (1 - r[..., None]) + RET * r[..., None]
-    top = np.clip(m - roll(m, 0, 2), 0, 1)[..., None] * .18
-    out = out * (1 - m[..., None]) + col * m[..., None] + top
+WHITE, RET = np.array([196, 201, 214]) / 255, np.array([34, 36, 42]) / 255
+r = np.clip(sweep(elvis, 5, 13) - elvis, 0, 1)
+out = out * (1 - r[..., None]) + RET * r[..., None]
+top = np.clip(elvis - roll(elvis, 0, 2), 0, 1)[..., None] * .18
+out = out * (1 - elvis[..., None]) + WHITE * elvis[..., None] + top
+# Caño pulido: frente que refleja el cielo, con brillo en la arista izquierda y la derecha más oscura;
+# se ve el costado derecho (refleja la calle) y la tapa de abajo (oscura, con su filo brillante).
+r = np.clip(sweep(linea, 4, 9) - linea, 0, 1); below = (yy >= LY1).astype(np.float32)
+for col, a in ((np.array([104, 110, 124]), r * (1 - below)), (np.array([58, 60, 68]), r * below),
+               (np.array([150, 156, 168]), r * np.clip(1 - np.abs(yy + .5 - LY1) / 1.5, 0, 1) * .8)):
+    out = out * (1 - a[..., None]) + col / 255 * a[..., None]
+u = np.clip((xx - (LCX - LW / 2)) / LW, 0, 1)[..., None]; v = np.clip((yy - LY0) / (LY1 - LY0), 0, 1)[..., None]
+front = (np.array([196, 205, 222]) * (1 - .10 * v) - np.array([60, 60, 58]) * np.clip((u - .72) / .28, 0, 1) ** 1.5
+         + np.array([50, 46, 34]) * np.exp(-((u - .14) / .07) ** 2)) / 255
+out = out * (1 - linea[..., None]) + front * linea[..., None]
 
 # Resplandor del neón en la lente.
 glow = blur(tube_l, 7)[..., None] * np.array([1, .90, .50]) * .75 + blur(tube_l, 26)[..., None] * np.array([1, .60, .17]) * .55
