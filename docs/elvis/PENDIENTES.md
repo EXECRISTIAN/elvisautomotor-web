@@ -11,6 +11,7 @@
   - `fachada-logo.jpg` (foto completa, 2720×2040), `fachada-logo-detalle.jpg` (recorte del cartel a resolución completa), `fachada-logo-nativo.jpg` (al tamaño de la foto original) y `fachada-original.webp` (la foto sin tocar).
   - El AE va en **neón LED** encendido; "ELVIS" en letras corpóreas blancas, "AUTOMOTORES" en chapa calada dorada; el separador "|" es un caño cuadrado de acero inoxidable pulido de 40 × 40 mm con las puntas tapadas.
   - Todas las piezas (incluidos el neón y el caño) van montadas con separadores, a ~3 cm de la chapa (los separadores quedan ocultos detrás de cada pieza; la sombra arranca casi pegada y se esfuma hacia abajo, sin que parezca flotando).
+  - **Versión de noche**: `fachada-logo-noche.jpg`, `fachada-logo-noche-detalle.jpg` y `fachada-logo-noche-nativo.jpg`. Supone ELVIS con frente de acrílico iluminado por dentro y AUTOMOTORES en contraluz (LED detrás, halo cálido sobre la chapa); **confirmar con el dueño y el fabricante** qué letras llevan luz. El salón aparece encendido por dentro.
   - `neon-ae-de-cerca.jpg`: cómo se vería el neón de cerca (con la forma exacta del logo: A y E de un solo tramo, barras por delante, esquinas en escuadra; tapas en los extremos y perfil de aluminio).
   - Medidas estimadas desde la foto (confirmar en el lugar): panel de ~4,5 m de alto, AE de ~2,2 m, tubo de ~7 cm (neón LED de formato grande).
 - Capturas de cada etapa: `docs/elvis/etapa*.png`, `docs/elvis/demo-nosotros.png`
