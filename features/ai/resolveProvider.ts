@@ -88,3 +88,24 @@ export async function testAiProvider(resolved: ResolvedAiProvider) {
     return { ok: false as const, error: error instanceof Error ? (error.name === 'TimeoutError' ? 'El servicio tardó demasiado.' : error.message) : 'No se pudo conectar.' }
   }
 }
+
+/** Pide un texto corto al proveedor de IA (sin streaming). Lanza un error con el detalle del servicio. */
+export async function aiShortText(resolved: ResolvedAiProvider, messages: Array<{ role: 'system' | 'user'; content: string }>, maxTokens = 200) {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (resolved.authHeader === 'api-key') headers['api-key'] = resolved.apiKey
+  else if (resolved.apiKey) headers.Authorization = `Bearer ${resolved.apiKey}`
+  const response = await fetch(`${resolved.baseURL}/chat/completions`, {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(20_000),
+    headers,
+    body: JSON.stringify({ model: resolved.model, max_tokens: maxTokens, temperature: 0.3, messages }),
+  })
+  const text = await response.text()
+  if (!response.ok) {
+    let detail = ''
+    try { const body = JSON.parse(text); detail = body?.error?.message || body?.message || '' } catch {}
+    throw new Error(`La IA respondió ${response.status}${detail ? `: ${String(detail).slice(0, 200)}` : ''}`)
+  }
+  return String(JSON.parse(text)?.choices?.[0]?.message?.content ?? '').trim()
+}

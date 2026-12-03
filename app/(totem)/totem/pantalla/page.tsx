@@ -13,7 +13,7 @@ export default async function TotemBoardPage() {
   const board = await getTotemBoard()
   return (
     <TotemBoardScreen
-      initialBoard={board ?? { active: true, title: TOTEM_DEFAULTS.boardTitle, sound: TOTEM_DEFAULTS.boardSound, now: new Date().toISOString(), called: [], waiting: [], waitingCount: 0 }}
+      initialBoard={board ?? { active: true, title: TOTEM_DEFAULTS.boardTitle, sound: TOTEM_DEFAULTS.boardSound, callSound: TOTEM_DEFAULTS.callSound, callSoundUrl: '', callVolume: TOTEM_DEFAULTS.callVolume, callRepeat: TOTEM_DEFAULTS.callRepeat, voiceMode: TOTEM_DEFAULTS.voiceMode, now: new Date().toISOString(), called: [], waiting: [], waitingCount: 0 }}
     />
   )
 }

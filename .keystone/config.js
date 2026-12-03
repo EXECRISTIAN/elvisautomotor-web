@@ -466,7 +466,7 @@ module.exports = __toCommonJS(keystone_exports);
 
 // features/keystone/index.ts
 var import_auth = require("@keystone-6/auth");
-var import_core80 = require("@keystone-6/core");
+var import_core83 = require("@keystone-6/core");
 var import_config = require("dotenv/config");
 
 // features/keystone/models/User.ts
@@ -1540,18 +1540,18 @@ var BODY_BY_MODEL = [
   [/\b(coup[eé]|mustang|camaro|challenger|gr86|brz|supra|z4|tt|rcz|86|370z|gt-r|scirocco)\b/i, "Coup\xE9"]
 ];
 function inferBodyType(model = "", trim = "") {
-  const text84 = `${model} ${trim}`;
-  for (const [re, body] of BODY_BY_MODEL) if (re.test(text84)) return body;
+  const text87 = `${model} ${trim}`;
+  for (const [re, body] of BODY_BY_MODEL) if (re.test(text87)) return body;
   return "Hatchback";
 }
 function inferTraction(model = "", trim = "") {
-  const text84 = `${model} ${trim}`;
-  if (/\b(awd|quattro|4matic|xdrive|4motion|all4|4wd)\b/i.test(text84)) return { traccion: "4x4", tipo: "Integral (AWD)" };
-  if (/\b4x4\b/i.test(text84)) return { traccion: "4x4", tipo: "4x4 conectable" };
+  const text87 = `${model} ${trim}`;
+  if (/\b(awd|quattro|4matic|xdrive|4motion|all4|4wd)\b/i.test(text87)) return { traccion: "4x4", tipo: "Integral (AWD)" };
+  if (/\b4x4\b/i.test(text87)) return { traccion: "4x4", tipo: "4x4 conectable" };
   const body = inferBodyType(model, trim);
-  if (body === "Pickup" && /\b(f-?1[05]0|ram|1500|2500|silverado|tundra)\b/i.test(text84)) return { traccion: "4x2", tipo: "Trasera" };
+  if (body === "Pickup" && /\b(f-?1[05]0|ram|1500|2500|silverado|tundra)\b/i.test(text87)) return { traccion: "4x2", tipo: "Trasera" };
   if (body === "Pickup") return { traccion: "4x2", tipo: "Trasera" };
-  if (/\b(mustang|camaro|serie|clase c|clase e|gr86|brz|supra|z4)\b/i.test(text84)) return { traccion: "4x2", tipo: "Trasera" };
+  if (/\b(mustang|camaro|serie|clase c|clase e|gr86|brz|supra|z4)\b/i.test(text87)) return { traccion: "4x2", tipo: "Trasera" };
   return { traccion: "4x2", tipo: "Delantera" };
 }
 function vehicleKind(v) {
@@ -4130,6 +4130,33 @@ var ProgressiveOffer = (0, import_core21.list)({
 var import_core22 = require("@keystone-6/core");
 var import_fields26 = require("@keystone-6/core/fields");
 
+// features/totem/announce.ts
+var ANNOUNCE_VARIABLES = [
+  { key: "codigo", label: "C\xF3digo de turno", example: "PC-004" },
+  { key: "nombre", label: "Nombre (solo si se permite mostrar nombres)", example: "Marta G." },
+  { key: "asesor", label: "Asesor que llama", example: "Juan" },
+  { key: "lugar", label: "Lugar (box, escritorio, oficina\u2026)", example: "Box 3" },
+  { key: "indicaciones", label: "C\xF3mo llegar (si el lugar lo tiene activado)", example: "Al fondo, a la derecha del 0 km en exhibici\xF3n." },
+  { key: "motivo", label: "Motivo de la visita", example: "Plan canje" }
+];
+var DEFAULT_SCREEN_TEMPLATE = "[Acercate a {lugar}.][ Te atiende {asesor}.]";
+var DEFAULT_VOICE_TEMPLATE = "Turno {codigo}.[ {nombre},] [por favor, acercate a {lugar}.][ {indicaciones}]";
+var DEFAULT_SCREEN_FALLBACK = "Acercate, por favor";
+function fill(text87, vars) {
+  return text87.replace(/\{(\w+)\}/g, (_m, key8) => String(vars[key8] ?? "").trim());
+}
+function renderAnnouncement(template, vars) {
+  const withOptional = template.replace(/\[([^\]]*)\]/g, (_m, part) => {
+    const keys = [...part.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+    return keys.every((k) => String(vars[k] ?? "").trim()) ? part : "";
+  });
+  return fill(withOptional, vars).replace(/\s+([,.;:!?])/g, "$1").replace(/([,.;:])(?=[^\s\d,.;:!?])/g, "$1 ").replace(/\s{2,}/g, " ").replace(/^[\s,.;:]+/, "").trim().replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_m, pre, ch) => pre + ch.toUpperCase());
+}
+function spokenCode(code) {
+  return code.replace(/[^A-Z0-9]/gi, "").toUpperCase().split("").join(" ");
+}
+var SAMPLE_ANNOUNCE_VARS = Object.fromEntries(ANNOUNCE_VARIABLES.map((v) => [v.key, v.example]));
+
 // features/totem/options.ts
 var TOTEM_REASONS = [
   { key: "buy-new", letter: "A", field: "reasonBuyNew", label: "Comprar un 0\xA0km", hint: "Quiero un auto nuevo", asksVehicle: false, defaultOn: true },
@@ -4171,6 +4198,23 @@ var TOTEM_DEFAULTS = {
   boardSound: true,
   boardRecentMinutes: 20,
   boardTitle: "Turnos",
+  locationsEnabled: true,
+  learnRoutes: true,
+  showDirections: true,
+  screenTemplate: DEFAULT_SCREEN_TEMPLATE,
+  voiceTemplate: DEFAULT_VOICE_TEMPLATE,
+  callSound: "chime",
+  callSoundUrl: "",
+  callVolume: 80,
+  callRepeat: 1,
+  voiceMode: "browser",
+  voiceTextMode: "template",
+  voiceAiInstructions: "",
+  ttsProvider: "openai",
+  ttsBaseURL: "",
+  ttsModel: "",
+  ttsVoice: "",
+  ttsRegion: "",
   idleSeconds: 45,
   ticketType: "alphanumeric",
   ticketFormat: "reason-letter",
@@ -4341,9 +4385,103 @@ function buildTicketCode(settings, reason, order2, random = Math.random) {
     }
   }
 }
+var TOTEM_VOICE_MODES = [
+  { value: "off", label: "Sin voz", hint: "Solo el sonido de llamado." },
+  { value: "browser", label: "Voz del navegador", hint: "Gratis. La voz depende del TV o la computadora." },
+  { value: "ai", label: "Voz con IA", hint: "Audio natural creado por un servicio de voz. Cada frase nueva se crea una vez y despu\xE9s se repite igual." }
+];
+var TOTEM_VOICE_TEXT_MODES = [
+  { value: "template", label: "Frase fija (plantilla)", hint: "Siempre la frase de abajo, completada con los datos del llamado." },
+  { value: "ai", label: "Redactada por IA", hint: "La IA arma una frase natural explicando a d\xF3nde ir. La misma situaci\xF3n repite el mismo texto." }
+];
 function shortPublicName(name) {
   const [first = "", second = ""] = name.trim().split(/\s+/);
   return first ? `${first}${second ? ` ${second[0].toUpperCase()}.` : ""}` : "";
+}
+
+// features/totem/sounds.ts
+var CALL_SOUNDS = [
+  { value: "chime", label: "Campanita (dos tonos)" },
+  { value: "ding-dong", label: "Ding-dong" },
+  { value: "bell", label: "Campana de recepci\xF3n" },
+  { value: "airport", label: "Aeropuerto (cuatro notas)" },
+  { value: "soft", label: "Suave (una nota)" },
+  { value: "custom", label: "Sonido propio (direcci\xF3n de un MP3)" },
+  { value: "none", label: "Sin sonido (solo voz)" }
+];
+function cleanCallSound(value) {
+  return CALL_SOUNDS.find((s) => s.value === value)?.value ?? "chime";
+}
+
+// features/ai/ttsPresets.ts
+var TTS_PRESETS = [
+  { value: "openai", label: "OpenAI o compatible (Azure OpenAI, voces locales)", baseURL: "https://api.openai.com/v1", model: "gpt-4o-mini-tts", voice: "nova", region: "", hint: "API /audio/speech. Si dej\xE1s la clave vac\xEDa se usa la del proveedor de IA de Integraciones." },
+  { value: "google", label: "Google Cloud Text-to-Speech", baseURL: "", model: "", voice: "es-US-Neural2-A", region: "", hint: "Clave de API de Google Cloud con Text-to-Speech habilitado. Voz: por ejemplo es-US-Neural2-A o es-ES-Neural2-A." },
+  { value: "azure", label: "Microsoft Azure Speech", baseURL: "", model: "", voice: "es-AR-ElenaNeural", region: "eastus", hint: "Clave y regi\xF3n del recurso de Speech. Voces argentinas: es-AR-ElenaNeural, es-AR-TomasNeural." },
+  { value: "elevenlabs", label: "ElevenLabs", baseURL: "", model: "eleven_multilingual_v2", voice: "", region: "", hint: "Clave de ElevenLabs y el ID de la voz (Voice ID) que elijas en su biblioteca." }
+];
+function ttsPreset(value) {
+  return TTS_PRESETS.find((p2) => p2.value === value) ?? TTS_PRESETS[0];
+}
+
+// features/ai/secretBox.ts
+var import_node_crypto2 = require("node:crypto");
+function key() {
+  const secret2 = String(process.env.SESSION_SECRET || "");
+  if (secret2.length < 32) throw new Error("SESSION_SECRET is required to store provider keys");
+  return (0, import_node_crypto2.createHash)("sha256").update(`elvis-provider-keys:${secret2}`).digest();
+}
+function sealSecret(plain) {
+  const iv = (0, import_node_crypto2.randomBytes)(12);
+  const cipher = (0, import_node_crypto2.createCipheriv)("aes-256-gcm", key(), iv);
+  const data = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
+  return `v1.${iv.toString("base64url")}.${cipher.getAuthTag().toString("base64url")}.${data.toString("base64url")}`;
+}
+function openSecret(sealed) {
+  if (!sealed) return "";
+  const [version, iv, tag, data] = sealed.split(".");
+  if (version !== "v1" || !iv || !tag || !data) return "";
+  try {
+    const decipher = (0, import_node_crypto2.createDecipheriv)("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
+    decipher.setAuthTag(Buffer.from(tag, "base64url"));
+    return Buffer.concat([decipher.update(Buffer.from(data, "base64url")), decipher.final()]).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+function secretPreview(plain) {
+  return plain ? `\u2022\u2022\u2022\u2022${plain.slice(-4)}` : "";
+}
+
+// features/ai/providers.ts
+var AI_PROVIDER_PRESETS = [
+  { value: "openai", label: "OpenAI (ChatGPT)", baseURL: "https://api.openai.com/v1", model: "gpt-5-mini", needsKey: true, hint: "Clave en platform.openai.com \u2192 API keys." },
+  { value: "anthropic", label: "Anthropic (Claude)", baseURL: "https://api.anthropic.com/v1", model: "claude-sonnet-5-5", needsKey: true, hint: "Clave en console.anthropic.com \u2192 API keys." },
+  { value: "google", label: "Google Gemini", baseURL: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash", needsKey: true, hint: "Clave en aistudio.google.com \u2192 Get API key." },
+  { value: "azure", label: "Microsoft Azure OpenAI / Foundry", baseURL: "https://TU-RECURSO.openai.azure.com/openai/v1", model: "gpt-4.1-mini", authHeader: "api-key", needsKey: true, hint: "Reemplaz\xE1 TU-RECURSO por el nombre de tu recurso; el modelo es el nombre de tu implementaci\xF3n." },
+  { value: "mistral", label: "Mistral", baseURL: "https://api.mistral.ai/v1", model: "mistral-medium-latest", needsKey: true, hint: "Clave en console.mistral.ai." },
+  { value: "groq", label: "Groq", baseURL: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile", needsKey: true, hint: "Clave en console.groq.com." },
+  { value: "deepseek", label: "DeepSeek", baseURL: "https://api.deepseek.com/v1", model: "deepseek-chat", needsKey: true, hint: "Clave en platform.deepseek.com." },
+  { value: "xai", label: "xAI (Grok)", baseURL: "https://api.x.ai/v1", model: "grok-4", needsKey: true, hint: "Clave en console.x.ai." },
+  { value: "openrouter", label: "OpenRouter (cientos de modelos)", baseURL: "https://openrouter.ai/api/v1", model: "openai/gpt-5-mini", needsKey: true, hint: "Una sola clave para modelos de todos los proveedores: openrouter.ai/keys." },
+  { value: "ollama", label: "Ollama / LM Studio (en tu servidor)", baseURL: "http://localhost:11434/v1", model: "llama3.1", needsKey: false, hint: "Modelos propios corriendo en el mismo servidor. No necesita clave." },
+  { value: "custom", label: "Personalizado (compatible con OpenAI)", baseURL: "https://", model: "", needsKey: false, hint: "Cualquier servicio con API /chat/completions compatible con OpenAI." }
+];
+function aiPreset(value) {
+  return AI_PROVIDER_PRESETS.find((p2) => p2.value === value) ?? AI_PROVIDER_PRESETS[AI_PROVIDER_PRESETS.length - 1];
+}
+function aiBaseUrlProblem(raw) {
+  let url;
+  try {
+    url = new URL(String(raw || "").trim());
+  } catch {
+    return "La direcci\xF3n del servicio no es v\xE1lida.";
+  }
+  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) return "La direcci\xF3n tiene que empezar con https:// (o http://localhost para un modelo local).";
+  if (url.username || url.password) return "La direcci\xF3n no puede llevar usuario ni contrase\xF1a.";
+  if (url.hostname.includes("TU-RECURSO".toLowerCase())) return "Complet\xE1 el nombre de tu recurso de Azure en la direcci\xF3n.";
+  return null;
 }
 
 // features/keystone/models/TotemConfig.ts
@@ -4363,6 +4501,25 @@ var TotemConfig = (0, import_core22.list)({
       create: permissions.canManageSettings,
       update: permissions.canManageSettings,
       delete: () => false
+    }
+  },
+  hooks: {
+    // La clave del servicio de voz se guarda cifrada; nunca se devuelve, solo los últimos caracteres.
+    resolveInput: async ({ resolvedData }) => {
+      if (typeof resolvedData.ttsKeySealed === "string") {
+        const key8 = resolvedData.ttsKeySealed.trim();
+        resolvedData.ttsKeySealed = key8 ? sealSecret(key8) : "";
+        resolvedData.ttsKeyPreview = secretPreview(key8);
+      }
+      if (typeof resolvedData.ttsBaseURL === "string") resolvedData.ttsBaseURL = resolvedData.ttsBaseURL.trim().replace(/\/+$/, "");
+      return resolvedData;
+    },
+    validate: async ({ resolvedData, addValidationError }) => {
+      if (resolvedData.ttsBaseURL) {
+        const problem = aiBaseUrlProblem(resolvedData.ttsBaseURL);
+        if (problem) addValidationError(`Servicio de voz: ${problem}`);
+      }
+      if (resolvedData.callSoundUrl && !/^https:\/\/\S+$/i.test(resolvedData.callSoundUrl)) addValidationError("El sonido propio tiene que ser una direcci\xF3n https://");
     }
   },
   ui: {
@@ -4387,6 +4544,27 @@ var TotemConfig = (0, import_core22.list)({
     boardShowAdvisor: (0, import_fields26.checkbox)({ label: "Pantalla de turnos: mostrar qu\xE9 asesor llama", defaultValue: TOTEM_DEFAULTS.boardShowAdvisor }),
     boardSound: (0, import_fields26.checkbox)({ label: "Pantalla de turnos: sonido y voz al llamar", defaultValue: TOTEM_DEFAULTS.boardSound }),
     boardRecentMinutes: (0, import_fields26.integer)({ label: "Pantalla de turnos: minutos que se ven los ya llamados", defaultValue: TOTEM_DEFAULTS.boardRecentMinutes, validation: { min: 5, max: 120 } }),
+    // Lugares, recorridos y llamados.
+    locationsEnabled: (0, import_fields26.checkbox)({ label: "Llamar a un lugar (box, escritorio, caja\u2026)", defaultValue: TOTEM_DEFAULTS.locationsEnabled }),
+    showDirections: (0, import_fields26.checkbox)({ label: "Mostrar y decir c\xF3mo llegar (en los lugares que lo tengan)", defaultValue: TOTEM_DEFAULTS.showDirections }),
+    learnRoutes: (0, import_fields26.checkbox)({ label: "Aprender el recorrido de los clientes y sugerir el siguiente lugar", defaultValue: TOTEM_DEFAULTS.learnRoutes }),
+    screenTemplate: (0, import_fields26.text)({ label: "Frase en pantalla", defaultValue: TOTEM_DEFAULTS.screenTemplate, validation: { length: { max: 240 } } }),
+    voiceTemplate: (0, import_fields26.text)({ label: "Frase en voz alta", defaultValue: TOTEM_DEFAULTS.voiceTemplate, validation: { length: { max: 400 } } }),
+    callSound: (0, import_fields26.select)({ label: "Sonido de llamado", type: "string", options: CALL_SOUNDS.map((s) => ({ label: s.label, value: s.value })), defaultValue: TOTEM_DEFAULTS.callSound }),
+    callSoundUrl: (0, import_fields26.text)({ label: "Sonido propio (https://\u2026mp3)", defaultValue: "", validation: { length: { max: 500 } } }),
+    callVolume: (0, import_fields26.integer)({ label: "Volumen (%)", defaultValue: TOTEM_DEFAULTS.callVolume, validation: { min: 5, max: 100 } }),
+    callRepeat: (0, import_fields26.integer)({ label: "Veces que se repite el llamado", defaultValue: TOTEM_DEFAULTS.callRepeat, validation: { min: 1, max: 3 } }),
+    voiceMode: (0, import_fields26.select)({ label: "Voz del llamado", type: "string", options: TOTEM_VOICE_MODES.map((m) => ({ label: m.label, value: m.value })), defaultValue: TOTEM_DEFAULTS.voiceMode }),
+    voiceTextMode: (0, import_fields26.select)({ label: "Qu\xE9 dice la voz", type: "string", options: TOTEM_VOICE_TEXT_MODES.map((m) => ({ label: m.label, value: m.value })), defaultValue: TOTEM_DEFAULTS.voiceTextMode }),
+    voiceAiInstructions: (0, import_fields26.text)({ label: "Indicaciones para la IA", defaultValue: "", validation: { length: { max: 600 } }, ui: { displayMode: "textarea" } }),
+    ttsProvider: (0, import_fields26.select)({ label: "Servicio de voz", type: "string", options: TTS_PRESETS.map((p2) => ({ label: p2.label, value: p2.value })), defaultValue: TOTEM_DEFAULTS.ttsProvider }),
+    ttsBaseURL: (0, import_fields26.text)({ label: "Direcci\xF3n del servicio de voz", defaultValue: "", validation: { length: { max: 300 } } }),
+    ttsModel: (0, import_fields26.text)({ label: "Modelo de voz", defaultValue: "", validation: { length: { max: 80 } } }),
+    ttsVoice: (0, import_fields26.text)({ label: "Voz", defaultValue: "", validation: { length: { max: 80 } } }),
+    ttsRegion: (0, import_fields26.text)({ label: "Regi\xF3n (Azure)", defaultValue: "", validation: { length: { max: 40 } } }),
+    // Se escribe la clave en texto y el hook la guarda cifrada. Nunca se lee por la API.
+    ttsKeySealed: (0, import_fields26.text)({ label: "Clave del servicio de voz", defaultValue: "", access: { read: () => false }, ui: { itemView: { fieldMode: "edit" }, listView: { fieldMode: "hidden" } } }),
+    ttsKeyPreview: (0, import_fields26.text)({ label: "Clave del servicio de voz", defaultValue: "", access: { update: () => false, create: () => false }, ui: { itemView: { fieldMode: "read" } } }),
     showTurnNumber: (0, import_fields26.checkbox)({ label: "Mostrar c\xF3digo de turno", defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
     ticketType: (0, import_fields26.select)({
       label: "Tipo de turno",
@@ -4422,7 +4600,7 @@ var import_core23 = require("@keystone-6/core");
 var import_fields27 = require("@keystone-6/core/fields");
 
 // features/webhooks/deliver.ts
-var import_node_crypto2 = require("node:crypto");
+var import_node_crypto3 = require("node:crypto");
 
 // features/webhooks/catalog.ts
 var WEBHOOK_EVENTS = [
@@ -4442,8 +4620,8 @@ var WEBHOOK_PRESETS = [
   { value: "generic", label: "Servicio propio (JSON)", group: "Otros", format: "json", hint: "Recibe un POST JSON firmado con X-Elvis-Signature (HMAC-SHA256 del cuerpo con el secreto).", host: "" }
 ];
 function cleanWebhookEvents(value) {
-  const list79 = Array.isArray(value) ? value.map(String) : [];
-  return WEBHOOK_EVENTS.map((e) => e.value).filter((e) => list79.includes(e));
+  const list82 = Array.isArray(value) ? value.map(String) : [];
+  return WEBHOOK_EVENTS.map((e) => e.value).filter((e) => list82.includes(e));
 }
 
 // features/webhooks/format.ts
@@ -4530,14 +4708,14 @@ async function assertDeliverableUrl(raw) {
 // features/webhooks/deliver.ts
 var TIMEOUT_MS = 8e3;
 function newWebhookSecret() {
-  return `whsec_${(0, import_node_crypto2.randomBytes)(24).toString("base64url")}`;
+  return `whsec_${(0, import_node_crypto3.randomBytes)(24).toString("base64url")}`;
 }
-function signWebhook(secret2, timestamp58, body) {
-  return `t=${timestamp58},v1=${(0, import_node_crypto2.createHmac)("sha256", secret2).update(`${timestamp58}.${body}`).digest("hex")}`;
+function signWebhook(secret2, timestamp59, body) {
+  return `t=${timestamp59},v1=${(0, import_node_crypto3.createHmac)("sha256", secret2).update(`${timestamp59}.${body}`).digest("hex")}`;
 }
 async function deliverWebhook(context, endpoint2, envelope) {
   const body = JSON.stringify(webhookBody(endpoint2.preset, envelope));
-  const timestamp58 = String(Math.floor(Date.now() / 1e3));
+  const timestamp59 = String(Math.floor(Date.now() / 1e3));
   let status = 0;
   let error = "";
   try {
@@ -4551,7 +4729,7 @@ async function deliverWebhook(context, endpoint2, envelope) {
         "User-Agent": "ElvisAutomotores-Webhooks/1.0",
         "X-Elvis-Event": envelope.event,
         "X-Elvis-Delivery": envelope.id,
-        "X-Elvis-Signature": signWebhook(endpoint2.secret, timestamp58, body)
+        "X-Elvis-Signature": signWebhook(endpoint2.secret, timestamp59, body)
       },
       body
     });
@@ -4570,7 +4748,7 @@ async function deliverWebhook(context, endpoint2, envelope) {
   return { ok: !error, status, error };
 }
 function webhookEnvelope(event2, data) {
-  return { id: (0, import_node_crypto2.randomUUID)(), event: event2, createdAt: (/* @__PURE__ */ new Date()).toISOString(), summary: webhookSummary(event2, data), data };
+  return { id: (0, import_node_crypto3.randomUUID)(), event: event2, createdAt: (/* @__PURE__ */ new Date()).toISOString(), summary: webhookSummary(event2, data), data };
 }
 function emitWebhookEvent(context, event2, data) {
   void (async () => {
@@ -4729,14 +4907,121 @@ var TotemVisit = (0, import_core23.list)({
     // Hora del último llamado (lo que muestra la pantalla de turnos). "Volver a llamar" la renueva.
     calledAt: (0, import_fields27.timestamp)({ label: "Llamado a las" }),
     attendedAt: (0, import_fields27.timestamp)({ label: "Atendido a las" }),
+    // Lugar al que se lo llamó (o al que tiene que ir cuando lo llamen, si se lo pasó a otro punto).
+    location: (0, import_fields27.relationship)({ ref: "TotemLocation", label: "Lugar", ui: { displayMode: "select", labelField: "name" } }),
+    announcementText: (0, import_fields27.text)({ label: "Frase del \xFAltimo llamado", access: { update: () => false } }),
+    announcementAudioKey: (0, import_fields27.text)({ label: "Audio del \xFAltimo llamado", access: { update: () => false }, ui: { itemView: { fieldMode: "hidden" }, listView: { fieldMode: "hidden" } } }),
     notes: (0, import_fields27.text)({ label: "Notas", ui: { displayMode: "textarea" } })
   }
 });
 
-// features/keystone/models/WebhookEndpoint.ts
+// features/keystone/models/TotemLocation.ts
 var import_core24 = require("@keystone-6/core");
 var import_fields28 = require("@keystone-6/core/fields");
-var WebhookEndpoint = (0, import_core24.list)({
+var TotemLocation = (0, import_core24.list)({
+  access: {
+    operation: {
+      query: permissions.canAccessLeads,
+      create: permissions.canManageSettings,
+      update: permissions.canManageSettings,
+      delete: permissions.canManageSettings
+    }
+  },
+  ui: {
+    label: "Lugares de atenci\xF3n",
+    singular: "Lugar de atenci\xF3n",
+    plural: "Lugares de atenci\xF3n",
+    listView: { initialColumns: ["name", "active", "sortOrder"], initialSort: { field: "sortOrder", direction: "ASC" } }
+  },
+  fields: {
+    ...trackingFields,
+    name: (0, import_fields28.text)({ label: "Nombre o n\xFAmero", validation: { isRequired: true, length: { max: 60 } }, ui: { description: 'Lo que se ve y se dice: "Box 3", "Escritorio de Financiaci\xF3n", "Caja".' } }),
+    directions: (0, import_fields28.text)({ label: "C\xF3mo llegar", validation: { length: { max: 240 } }, ui: { displayMode: "textarea", description: 'Ej.: "Al fondo, a la derecha del 0 km en exhibici\xF3n".' } }),
+    showDirections: (0, import_fields28.checkbox)({ label: "Mostrar y decir c\xF3mo llegar", defaultValue: false }),
+    active: (0, import_fields28.checkbox)({ label: "Activo", defaultValue: true }),
+    sortOrder: (0, import_fields28.integer)({ label: "Orden", defaultValue: 0 }),
+    staff: (0, import_fields28.relationship)({ ref: "User", many: true, label: "Usuarios que atienden ac\xE1", ui: { displayMode: "select", labelField: "name" } })
+  }
+});
+
+// features/keystone/models/TotemVisitStep.ts
+var import_core25 = require("@keystone-6/core");
+var import_fields29 = require("@keystone-6/core/fields");
+var TotemVisitStep = (0, import_core25.list)({
+  access: {
+    operation: {
+      query: permissions.canAccessLeads,
+      create: () => false,
+      update: () => false,
+      delete: permissions.canManageSettings
+    }
+  },
+  ui: {
+    label: "Recorrido de visitas",
+    singular: "Paso de una visita",
+    plural: "Pasos de visitas",
+    hideCreate: true,
+    listView: { initialColumns: ["calledAt", "visit", "locationName", "reason", "outcome"], initialSort: { field: "calledAt", direction: "DESC" } }
+  },
+  fields: {
+    ...trackingFields,
+    visit: (0, import_fields29.relationship)({ ref: "TotemVisit", label: "Visita", ui: { displayMode: "select", labelField: "ticketCode" } }),
+    location: (0, import_fields29.relationship)({ ref: "TotemLocation", label: "Lugar", ui: { displayMode: "select", labelField: "name" } }),
+    locationName: (0, import_fields29.text)({ label: "Lugar (como se llamaba)" }),
+    reason: (0, import_fields29.text)({ label: "Motivo" }),
+    calledBy: (0, import_fields29.relationship)({ ref: "User", label: "Llam\xF3", ui: { displayMode: "select", labelField: "name" } }),
+    calledAt: (0, import_fields29.timestamp)({ label: "Llamado", db: { isNullable: true } }),
+    finishedAt: (0, import_fields29.timestamp)({ label: "Termin\xF3", db: { isNullable: true } }),
+    outcome: (0, import_fields29.select)({
+      label: "C\xF3mo termin\xF3",
+      type: "string",
+      options: [
+        { label: "En curso", value: "open" },
+        { label: "Pas\xF3 a otro lugar", value: "next" },
+        { label: "Atendido", value: "done" },
+        { label: "Se fue", value: "left" },
+        { label: "Volvi\xF3 a la fila", value: "requeue" }
+      ],
+      defaultValue: "open"
+    })
+  }
+});
+
+// features/keystone/models/TotemVoiceClip.ts
+var import_core26 = require("@keystone-6/core");
+var import_fields30 = require("@keystone-6/core/fields");
+var TotemVoiceClip = (0, import_core26.list)({
+  access: {
+    operation: {
+      query: permissions.canManageSettings,
+      create: () => false,
+      update: () => false,
+      delete: permissions.canManageSettings
+    }
+  },
+  ui: {
+    label: "Audios de llamado (IA)",
+    singular: "Audio de llamado",
+    plural: "Audios de llamado",
+    hideCreate: true,
+    listView: { initialColumns: ["createdAt", "kind", "text", "uses"] }
+  },
+  fields: {
+    ...trackingFields,
+    key: (0, import_fields30.text)({ label: "Clave", isIndexed: "unique", validation: { isRequired: true } }),
+    kind: (0, import_fields30.select)({ label: "Tipo", type: "string", options: [{ label: "Texto (IA)", value: "text" }, { label: "Audio", value: "audio" }], defaultValue: "audio" }),
+    text: (0, import_fields30.text)({ label: "Texto", ui: { displayMode: "textarea" } }),
+    provider: (0, import_fields30.text)({ label: "Servicio" }),
+    mime: (0, import_fields30.text)({ label: "Formato" }),
+    audioBase64: (0, import_fields30.text)({ label: "Audio", ui: { itemView: { fieldMode: "hidden" }, listView: { fieldMode: "hidden" } } }),
+    uses: (0, import_fields30.integer)({ label: "Veces usado", defaultValue: 0 })
+  }
+});
+
+// features/keystone/models/WebhookEndpoint.ts
+var import_core27 = require("@keystone-6/core");
+var import_fields31 = require("@keystone-6/core/fields");
+var WebhookEndpoint = (0, import_core27.list)({
   access: {
     operation: {
       query: permissions.canManageSettings,
@@ -4767,76 +5052,29 @@ var WebhookEndpoint = (0, import_core24.list)({
   },
   fields: {
     ...trackingFields,
-    name: (0, import_fields28.text)({ label: "Nombre", validation: { isRequired: true, length: { max: 80 } } }),
-    preset: (0, import_fields28.select)({
+    name: (0, import_fields31.text)({ label: "Nombre", validation: { isRequired: true, length: { max: 80 } } }),
+    preset: (0, import_fields31.select)({
       label: "Servicio",
       type: "string",
       options: WEBHOOK_PRESETS.map((p2) => ({ label: p2.label, value: p2.value })),
       defaultValue: "generic",
       validation: { isRequired: true }
     }),
-    url: (0, import_fields28.text)({ label: "Direcci\xF3n (https)", validation: { isRequired: true, length: { max: 2e3 } } }),
-    events: (0, import_fields28.json)({ label: "Eventos", defaultValue: ["lead.created", "totem.visit.created"] }),
-    secret: (0, import_fields28.text)({ label: "Secreto para verificar la firma", access: { update: () => false }, ui: { createView: { fieldMode: "hidden" }, itemView: { fieldMode: "read" }, listView: { fieldMode: "hidden" } } }),
-    active: (0, import_fields28.checkbox)({ label: "Activa", defaultValue: true }),
-    lastEvent: (0, import_fields28.text)({ label: "\xDAltimo evento", access: { create: () => false, update: () => false } }),
-    lastStatus: (0, import_fields28.integer)({ label: "\xDAltima respuesta", access: { create: () => false, update: () => false } }),
-    lastError: (0, import_fields28.text)({ label: "\xDAltimo error", access: { create: () => false, update: () => false } }),
-    lastDeliveredAt: (0, import_fields28.timestamp)({ label: "\xDAltimo env\xEDo", access: { create: () => false, update: () => false } })
+    url: (0, import_fields31.text)({ label: "Direcci\xF3n (https)", validation: { isRequired: true, length: { max: 2e3 } } }),
+    events: (0, import_fields31.json)({ label: "Eventos", defaultValue: ["lead.created", "totem.visit.created"] }),
+    secret: (0, import_fields31.text)({ label: "Secreto para verificar la firma", access: { update: () => false }, ui: { createView: { fieldMode: "hidden" }, itemView: { fieldMode: "read" }, listView: { fieldMode: "hidden" } } }),
+    active: (0, import_fields31.checkbox)({ label: "Activa", defaultValue: true }),
+    lastEvent: (0, import_fields31.text)({ label: "\xDAltimo evento", access: { create: () => false, update: () => false } }),
+    lastStatus: (0, import_fields31.integer)({ label: "\xDAltima respuesta", access: { create: () => false, update: () => false } }),
+    lastError: (0, import_fields31.text)({ label: "\xDAltimo error", access: { create: () => false, update: () => false } }),
+    lastDeliveredAt: (0, import_fields31.timestamp)({ label: "\xDAltimo env\xEDo", access: { create: () => false, update: () => false } })
   }
 });
 
 // features/keystone/models/AiProviderConfig.ts
-var import_core25 = require("@keystone-6/core");
-var import_fields29 = require("@keystone-6/core/fields");
-
-// features/ai/providers.ts
-var AI_PROVIDER_PRESETS = [
-  { value: "openai", label: "OpenAI (ChatGPT)", baseURL: "https://api.openai.com/v1", model: "gpt-5-mini", needsKey: true, hint: "Clave en platform.openai.com \u2192 API keys." },
-  { value: "anthropic", label: "Anthropic (Claude)", baseURL: "https://api.anthropic.com/v1", model: "claude-sonnet-5-5", needsKey: true, hint: "Clave en console.anthropic.com \u2192 API keys." },
-  { value: "google", label: "Google Gemini", baseURL: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash", needsKey: true, hint: "Clave en aistudio.google.com \u2192 Get API key." },
-  { value: "azure", label: "Microsoft Azure OpenAI / Foundry", baseURL: "https://TU-RECURSO.openai.azure.com/openai/v1", model: "gpt-4.1-mini", authHeader: "api-key", needsKey: true, hint: "Reemplaz\xE1 TU-RECURSO por el nombre de tu recurso; el modelo es el nombre de tu implementaci\xF3n." },
-  { value: "mistral", label: "Mistral", baseURL: "https://api.mistral.ai/v1", model: "mistral-medium-latest", needsKey: true, hint: "Clave en console.mistral.ai." },
-  { value: "groq", label: "Groq", baseURL: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile", needsKey: true, hint: "Clave en console.groq.com." },
-  { value: "deepseek", label: "DeepSeek", baseURL: "https://api.deepseek.com/v1", model: "deepseek-chat", needsKey: true, hint: "Clave en platform.deepseek.com." },
-  { value: "xai", label: "xAI (Grok)", baseURL: "https://api.x.ai/v1", model: "grok-4", needsKey: true, hint: "Clave en console.x.ai." },
-  { value: "openrouter", label: "OpenRouter (cientos de modelos)", baseURL: "https://openrouter.ai/api/v1", model: "openai/gpt-5-mini", needsKey: true, hint: "Una sola clave para modelos de todos los proveedores: openrouter.ai/keys." },
-  { value: "ollama", label: "Ollama / LM Studio (en tu servidor)", baseURL: "http://localhost:11434/v1", model: "llama3.1", needsKey: false, hint: "Modelos propios corriendo en el mismo servidor. No necesita clave." },
-  { value: "custom", label: "Personalizado (compatible con OpenAI)", baseURL: "https://", model: "", needsKey: false, hint: "Cualquier servicio con API /chat/completions compatible con OpenAI." }
-];
-function aiBaseUrlProblem(raw) {
-  let url;
-  try {
-    url = new URL(String(raw || "").trim());
-  } catch {
-    return "La direcci\xF3n del servicio no es v\xE1lida.";
-  }
-  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) return "La direcci\xF3n tiene que empezar con https:// (o http://localhost para un modelo local).";
-  if (url.username || url.password) return "La direcci\xF3n no puede llevar usuario ni contrase\xF1a.";
-  if (url.hostname.includes("TU-RECURSO".toLowerCase())) return "Complet\xE1 el nombre de tu recurso de Azure en la direcci\xF3n.";
-  return null;
-}
-
-// features/ai/secretBox.ts
-var import_node_crypto3 = require("node:crypto");
-function key() {
-  const secret2 = String(process.env.SESSION_SECRET || "");
-  if (secret2.length < 32) throw new Error("SESSION_SECRET is required to store provider keys");
-  return (0, import_node_crypto3.createHash)("sha256").update(`elvis-provider-keys:${secret2}`).digest();
-}
-function sealSecret(plain) {
-  const iv = (0, import_node_crypto3.randomBytes)(12);
-  const cipher = (0, import_node_crypto3.createCipheriv)("aes-256-gcm", key(), iv);
-  const data = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
-  return `v1.${iv.toString("base64url")}.${cipher.getAuthTag().toString("base64url")}.${data.toString("base64url")}`;
-}
-function secretPreview(plain) {
-  return plain ? `\u2022\u2022\u2022\u2022${plain.slice(-4)}` : "";
-}
-
-// features/keystone/models/AiProviderConfig.ts
-var AiProviderConfig = (0, import_core25.list)({
+var import_core28 = require("@keystone-6/core");
+var import_fields32 = require("@keystone-6/core/fields");
+var AiProviderConfig = (0, import_core28.list)({
   isSingleton: true,
   access: {
     operation: {
@@ -4866,31 +5104,31 @@ var AiProviderConfig = (0, import_core25.list)({
   ui: { label: "Inteligencia artificial", singular: "Inteligencia artificial", plural: "Inteligencia artificial", hideDelete: true },
   fields: {
     ...trackingFields,
-    active: (0, import_fields29.checkbox)({ label: "Usar este proveedor", defaultValue: false }),
-    provider: (0, import_fields29.select)({
+    active: (0, import_fields32.checkbox)({ label: "Usar este proveedor", defaultValue: false }),
+    provider: (0, import_fields32.select)({
       label: "Proveedor",
       type: "string",
       options: AI_PROVIDER_PRESETS.map((p2) => ({ label: p2.label, value: p2.value })),
       defaultValue: "openai"
     }),
-    baseURL: (0, import_fields29.text)({ label: "Direcci\xF3n de la API", validation: { length: { max: 500 } } }),
-    model: (0, import_fields29.text)({ label: "Modelo", validation: { length: { max: 200 } } }),
-    maxTokens: (0, import_fields29.integer)({ label: "M\xE1ximo de tokens por respuesta", defaultValue: 4e3, validation: { min: 100, max: 2e5 } }),
+    baseURL: (0, import_fields32.text)({ label: "Direcci\xF3n de la API", validation: { length: { max: 500 } } }),
+    model: (0, import_fields32.text)({ label: "Modelo", validation: { length: { max: 200 } } }),
+    maxTokens: (0, import_fields32.integer)({ label: "M\xE1ximo de tokens por respuesta", defaultValue: 4e3, validation: { min: 100, max: 2e5 } }),
     // Se escribe la clave en texto y el hook la guarda cifrada. Nunca se lee por la API.
-    apiKeySealed: (0, import_fields29.text)({
+    apiKeySealed: (0, import_fields32.text)({
       label: "Clave de la API",
       access: { read: () => false },
       ui: { itemView: { fieldMode: "edit" }, listView: { fieldMode: "hidden" } }
     }),
-    apiKeyPreview: (0, import_fields29.text)({ label: "Clave guardada", access: { create: () => false, update: () => false } })
+    apiKeyPreview: (0, import_fields32.text)({ label: "Clave guardada", access: { create: () => false, update: () => false } })
   }
 });
 
 // features/keystone/models/ServiceAppointment.ts
-var import_core26 = require("@keystone-6/core");
-var import_access34 = require("@keystone-6/core/access");
-var import_fields30 = require("@keystone-6/core/fields");
-var ServiceAppointment = (0, import_core26.list)({
+var import_core29 = require("@keystone-6/core");
+var import_access37 = require("@keystone-6/core/access");
+var import_fields33 = require("@keystone-6/core/fields");
+var ServiceAppointment = (0, import_core29.list)({
   access: {
     operation: {
       query: permissions.canManageService,
@@ -4922,10 +5160,10 @@ var ServiceAppointment = (0, import_core26.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    requestedBy: (0, import_fields30.relationship)({ ref: "User", access: { read: import_access34.denyAll, create: import_access34.denyAll, update: import_access34.denyAll } }),
+    requestedBy: (0, import_fields33.relationship)({ ref: "User", access: { read: import_access37.denyAll, create: import_access37.denyAll, update: import_access37.denyAll } }),
     // Customer and Vehicle
-    lead: (0, import_fields30.relationship)({
-      access: { create: import_access34.denyAll, update: import_access34.denyAll },
+    lead: (0, import_fields33.relationship)({
+      access: { create: import_access37.denyAll, update: import_access37.denyAll },
       ref: "Lead.serviceAppointments",
       ui: {
         displayMode: "select",
@@ -4933,7 +5171,7 @@ var ServiceAppointment = (0, import_core26.list)({
       },
       label: "Customer Lead"
     }),
-    customer: (0, import_fields30.relationship)({
+    customer: (0, import_fields33.relationship)({
       ref: "User.customerAppointments",
       ui: {
         displayMode: "select",
@@ -4941,29 +5179,29 @@ var ServiceAppointment = (0, import_core26.list)({
       },
       label: "Customer"
     }),
-    servicePackage: (0, import_fields30.relationship)({
+    servicePackage: (0, import_fields33.relationship)({
       ref: "ServicePackage",
       ui: { displayMode: "select", labelField: "name" },
       label: "Service Package"
     }),
-    vehicleVin: (0, import_fields30.text)(),
-    transportationNeed: (0, import_fields30.select)({ type: "string", options: ["none", "waiter", "shuttle", "loaner", "rental", "drop-off"].map((value) => ({ label: value, value })), defaultValue: "none" }),
+    vehicleVin: (0, import_fields33.text)(),
+    transportationNeed: (0, import_fields33.select)({ type: "string", options: ["none", "waiter", "shuttle", "loaner", "rental", "drop-off"].map((value) => ({ label: value, value })), defaultValue: "none" }),
     // Derived from appointmentDate by the booking and reschedule commands.
-    capacitySlot: (0, import_fields30.text)({ access: { create: import_access34.denyAll, update: import_access34.denyAll } }),
-    customerVehicleDescription: (0, import_fields30.text)({
+    capacitySlot: (0, import_fields33.text)({ access: { create: import_access37.denyAll, update: import_access37.denyAll } }),
+    customerVehicleDescription: (0, import_fields33.text)({
       label: "Customer Vehicle",
       ui: {
         description: "Description of customer vehicle (Year Make Model)"
       }
     }),
     // Appointment Details
-    appointmentDate: (0, import_fields30.timestamp)({
+    appointmentDate: (0, import_fields33.timestamp)({
       // Moves go through rescheduleServiceAppointment so the hourly slot capacity is enforced.
-      access: { update: import_access34.denyAll },
+      access: { update: import_access37.denyAll },
       label: "Appointment Date",
       validation: { isRequired: true }
     }),
-    serviceType: (0, import_fields30.select)({
+    serviceType: (0, import_fields33.select)({
       type: "string",
       options: [
         { label: "Maintenance", value: "maintenance" },
@@ -4975,14 +5213,14 @@ var ServiceAppointment = (0, import_core26.list)({
       ],
       label: "Service Type"
     }),
-    description: (0, import_fields30.text)({
+    description: (0, import_fields33.text)({
       ui: {
         displayMode: "textarea",
         description: "Customer complaint or service requested"
       },
       label: "Description"
     }),
-    estimatedDuration: (0, import_fields30.integer)({
+    estimatedDuration: (0, import_fields33.integer)({
       validation: { min: 0 },
       label: "Estimated Duration (Minutes)",
       ui: {
@@ -4990,7 +5228,7 @@ var ServiceAppointment = (0, import_core26.list)({
       }
     }),
     // Assignment
-    assignedTech: (0, import_fields30.relationship)({
+    assignedTech: (0, import_fields33.relationship)({
       ref: "User.techAppointments",
       ui: {
         displayMode: "select",
@@ -4999,7 +5237,7 @@ var ServiceAppointment = (0, import_core26.list)({
       label: "Assigned Technician"
     }),
     // Status
-    status: (0, import_fields30.select)({
+    status: (0, import_fields33.select)({
       access: { update: () => false },
       type: "string",
       options: [
@@ -5014,7 +5252,7 @@ var ServiceAppointment = (0, import_core26.list)({
       label: "Status"
     }),
     // Vehicle Info at Service
-    mileageIn: (0, import_fields30.integer)({
+    mileageIn: (0, import_fields33.integer)({
       validation: { min: 0 },
       label: "Mileage In",
       ui: {
@@ -5022,7 +5260,7 @@ var ServiceAppointment = (0, import_core26.list)({
       }
     }),
     // Notes
-    advisorNotes: (0, import_fields30.text)({
+    advisorNotes: (0, import_fields33.text)({
       ui: {
         displayMode: "textarea",
         description: "Service advisor notes"
@@ -5030,7 +5268,7 @@ var ServiceAppointment = (0, import_core26.list)({
       label: "Advisor Notes"
     }),
     // Relationship to Service Order
-    serviceOrder: (0, import_fields30.relationship)({
+    serviceOrder: (0, import_fields33.relationship)({
       access: { update: () => false },
       ref: "ServiceOrder.appointment",
       ui: {
@@ -5043,8 +5281,8 @@ var ServiceAppointment = (0, import_core26.list)({
 });
 
 // features/keystone/models/ServiceOrder.ts
-var import_core27 = require("@keystone-6/core");
-var import_fields31 = require("@keystone-6/core/fields");
+var import_core30 = require("@keystone-6/core");
+var import_fields34 = require("@keystone-6/core/fields");
 var import_schema5 = require("@graphql-ts/schema");
 
 // features/keystone/lifecycle/serviceOrderLifecycle.ts
@@ -5117,7 +5355,7 @@ function buildServiceOrderEvidenceSnapshot(order2) {
 }
 
 // features/keystone/models/ServiceOrder.ts
-var ServiceOrder = (0, import_core27.list)({
+var ServiceOrder = (0, import_core30.list)({
   access: {
     operation: {
       query: permissions.canManageService,
@@ -5174,7 +5412,7 @@ var ServiceOrder = (0, import_core27.list)({
     ...trackingFields,
     rooftop: rooftopField(),
     // Link to Appointment
-    appointment: (0, import_fields31.relationship)({
+    appointment: (0, import_fields34.relationship)({
       ref: "ServiceAppointment.serviceOrder",
       ui: {
         displayMode: "select"
@@ -5182,30 +5420,30 @@ var ServiceOrder = (0, import_core27.list)({
       label: "Appointment"
     }),
     // Work Description
-    concern: (0, import_fields31.text)({ label: "Customer Concern", ui: { displayMode: "textarea" } }),
-    cause: (0, import_fields31.text)({ label: "Verified Cause", ui: { displayMode: "textarea" } }),
-    correction: (0, import_fields31.text)({ label: "Correction", ui: { displayMode: "textarea" } }),
-    payType: (0, import_fields31.select)({ type: "string", options: ["customer", "warranty", "internal"].map((value) => ({ label: value, value })), defaultValue: "customer" }),
-    authorizationStatus: (0, import_fields31.select)({ type: "string", options: ["pending", "authorized", "declined"].map((value) => ({ label: value, value })), defaultValue: "pending" }),
-    authorizationEvidence: (0, import_fields31.json)({ defaultValue: {} }),
-    inspectionEvidence: (0, import_fields31.json)({ defaultValue: [] }),
-    declinedWork: (0, import_fields31.json)({ defaultValue: [] }),
-    invoiceNumber: (0, import_fields31.text)(),
-    diagnosis: (0, import_fields31.text)({
+    concern: (0, import_fields34.text)({ label: "Customer Concern", ui: { displayMode: "textarea" } }),
+    cause: (0, import_fields34.text)({ label: "Verified Cause", ui: { displayMode: "textarea" } }),
+    correction: (0, import_fields34.text)({ label: "Correction", ui: { displayMode: "textarea" } }),
+    payType: (0, import_fields34.select)({ type: "string", options: ["customer", "warranty", "internal"].map((value) => ({ label: value, value })), defaultValue: "customer" }),
+    authorizationStatus: (0, import_fields34.select)({ type: "string", options: ["pending", "authorized", "declined"].map((value) => ({ label: value, value })), defaultValue: "pending" }),
+    authorizationEvidence: (0, import_fields34.json)({ defaultValue: {} }),
+    inspectionEvidence: (0, import_fields34.json)({ defaultValue: [] }),
+    declinedWork: (0, import_fields34.json)({ defaultValue: [] }),
+    invoiceNumber: (0, import_fields34.text)(),
+    diagnosis: (0, import_fields34.text)({
       ui: {
         displayMode: "textarea",
         description: "Initial diagnosis and findings"
       },
       label: "Diagnosis"
     }),
-    workPerformed: (0, import_fields31.text)({
+    workPerformed: (0, import_fields34.text)({
       ui: {
         displayMode: "textarea",
         description: "Detailed description of work completed"
       },
       label: "Work Performed"
     }),
-    recommendations: (0, import_fields31.text)({
+    recommendations: (0, import_fields34.text)({
       ui: {
         displayMode: "textarea",
         description: "Recommended future service"
@@ -5213,10 +5451,10 @@ var ServiceOrder = (0, import_core27.list)({
       label: "Recommendations"
     }),
     // Line Items
-    laborOperations: (0, import_fields31.relationship)({ ref: "ServiceLaborOperation.serviceOrder", many: true }),
-    partsMovements: (0, import_fields31.relationship)({ ref: "PartsMovement.serviceOrder", many: true }),
-    paymentTransactions: (0, import_fields31.relationship)({ ref: "PaymentTransaction.serviceOrder", many: true, access: { read: permissions.canViewReports, create: () => false, update: () => false } }),
-    lineItems: (0, import_fields31.relationship)({
+    laborOperations: (0, import_fields34.relationship)({ ref: "ServiceLaborOperation.serviceOrder", many: true }),
+    partsMovements: (0, import_fields34.relationship)({ ref: "PartsMovement.serviceOrder", many: true }),
+    paymentTransactions: (0, import_fields34.relationship)({ ref: "PaymentTransaction.serviceOrder", many: true, access: { read: permissions.canViewReports, create: () => false, update: () => false } }),
+    lineItems: (0, import_fields34.relationship)({
       ref: "RepairOrderLineItem.serviceOrder",
       many: true,
       ui: {
@@ -5228,21 +5466,21 @@ var ServiceOrder = (0, import_core27.list)({
       label: "Line Items"
     }),
     // Totals (can be calculated from line items or entered manually)
-    laborTotalCents: (0, import_fields31.float)({ label: "Labor Total (cents)", ui: { description: "Total labor charges in integer USD cents" } }),
-    partsTotalCents: (0, import_fields31.float)({ label: "Parts Total (cents)", ui: { description: "Total parts charges in integer USD cents" } }),
-    laborTotal: (0, import_fields31.virtual)({
+    laborTotalCents: (0, import_fields34.float)({ label: "Labor Total (cents)", ui: { description: "Total labor charges in integer USD cents" } }),
+    partsTotalCents: (0, import_fields34.float)({ label: "Parts Total (cents)", ui: { description: "Total parts charges in integer USD cents" } }),
+    laborTotal: (0, import_fields34.virtual)({
       field: import_schema5.graphql.field({ type: import_schema5.graphql.Float, resolve(item) {
         return item.laborTotalCents == null ? null : item.laborTotalCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
-    partsTotal: (0, import_fields31.virtual)({
+    partsTotal: (0, import_fields34.virtual)({
       field: import_schema5.graphql.field({ type: import_schema5.graphql.Float, resolve(item) {
         return item.partsTotalCents == null ? null : item.partsTotalCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
-    subtotal: (0, import_fields31.virtual)({
+    subtotal: (0, import_fields34.virtual)({
       field: import_schema5.graphql.field({
         type: import_schema5.graphql.Float,
         async resolve(item) {
@@ -5255,22 +5493,22 @@ var ServiceOrder = (0, import_core27.list)({
         itemView: { fieldMode: "read" }
       }
     }),
-    taxCents: (0, import_fields31.float)({ label: "Tax (cents)" }),
-    grandTotalCents: (0, import_fields31.float)({ label: "Grand Total (cents)", ui: { description: "Total including labor, parts, and tax in integer USD cents" } }),
-    tax: (0, import_fields31.virtual)({
+    taxCents: (0, import_fields34.float)({ label: "Tax (cents)" }),
+    grandTotalCents: (0, import_fields34.float)({ label: "Grand Total (cents)", ui: { description: "Total including labor, parts, and tax in integer USD cents" } }),
+    tax: (0, import_fields34.virtual)({
       field: import_schema5.graphql.field({ type: import_schema5.graphql.Float, resolve(item) {
         return item.taxCents == null ? null : item.taxCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
-    grandTotal: (0, import_fields31.virtual)({
+    grandTotal: (0, import_fields34.virtual)({
       field: import_schema5.graphql.field({ type: import_schema5.graphql.Float, resolve(item) {
         return item.grandTotalCents == null ? null : item.grandTotalCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
     // Status
-    status: (0, import_fields31.select)({
+    status: (0, import_fields34.select)({
       type: "string",
       options: [
         { label: "Estimate", value: "estimate" },
@@ -5288,21 +5526,21 @@ var ServiceOrder = (0, import_core27.list)({
       }
     }),
     // Timestamps
-    completedAt: (0, import_fields31.timestamp)({
+    completedAt: (0, import_fields34.timestamp)({
       label: "Completed At",
       ui: {
         description: "When the service was completed"
       }
     }),
-    lockedAt: (0, import_fields31.timestamp)({
+    lockedAt: (0, import_fields34.timestamp)({
       label: "Evidence Locked At",
       ui: { itemView: { fieldMode: "read" } }
     }),
-    settledAt: (0, import_fields31.timestamp)({
+    settledAt: (0, import_fields34.timestamp)({
       label: "External Settlement Recorded At",
       ui: { itemView: { fieldMode: "read" } }
     }),
-    evidenceSnapshot: (0, import_fields31.json)({
+    evidenceSnapshot: (0, import_fields34.json)({
       access: { create: () => false, update: () => false },
       defaultValue: {},
       label: "Immutable Service Evidence",
@@ -5312,10 +5550,10 @@ var ServiceOrder = (0, import_core27.list)({
 });
 
 // features/keystone/models/RepairOrderLineItem.ts
-var import_core28 = require("@keystone-6/core");
-var import_fields32 = require("@keystone-6/core/fields");
+var import_core31 = require("@keystone-6/core");
+var import_fields35 = require("@keystone-6/core/fields");
 var import_schema6 = require("@graphql-ts/schema");
-var RepairOrderLineItem = (0, import_core28.list)({
+var RepairOrderLineItem = (0, import_core31.list)({
   access: {
     operation: {
       query: permissions.canManageService,
@@ -5358,7 +5596,7 @@ var RepairOrderLineItem = (0, import_core28.list)({
     ...trackingFields,
     rooftop: rooftopField(),
     // Service Order relationship
-    serviceOrder: (0, import_fields32.relationship)({
+    serviceOrder: (0, import_fields35.relationship)({
       ref: "ServiceOrder.lineItems",
       ui: {
         displayMode: "select"
@@ -5366,7 +5604,7 @@ var RepairOrderLineItem = (0, import_core28.list)({
       label: "Service Order"
     }),
     // Item Details
-    itemType: (0, import_fields32.select)({
+    itemType: (0, import_fields35.select)({
       type: "string",
       options: [
         { label: "Labor", value: "labor" },
@@ -5376,21 +5614,21 @@ var RepairOrderLineItem = (0, import_core28.list)({
       validation: { isRequired: true },
       label: "Item Type"
     }),
-    description: (0, import_fields32.text)({
+    description: (0, import_fields35.text)({
       validation: { isRequired: true },
       label: "Description",
       ui: {
         description: "Description of labor or part"
       }
     }),
-    partNumber: (0, import_fields32.text)({
+    partNumber: (0, import_fields35.text)({
       label: "Part Number",
       ui: {
         description: "Part number if applicable"
       }
     }),
     // Quantity and Pricing
-    quantity: (0, import_fields32.float)({
+    quantity: (0, import_fields35.float)({
       validation: { isRequired: true },
       defaultValue: 1,
       label: "Quantity",
@@ -5398,22 +5636,22 @@ var RepairOrderLineItem = (0, import_core28.list)({
         description: "Quantity or hours"
       }
     }),
-    unitPriceCents: (0, import_fields32.float)({ validation: { isRequired: true }, label: "Unit Price (cents)", ui: { description: "Price per unit or hourly rate in integer USD cents" } }),
-    priceCents: (0, import_fields32.float)({ validation: { isRequired: true }, label: "Total Price (cents)", ui: { description: "Quantity \xD7 unit price in integer USD cents" } }),
-    costCents: (0, import_fields32.float)({ access: { read: permissions.canViewDealerCost }, label: "Cost (cents)", ui: { description: "Dealer cost in integer USD cents" } }),
-    unitPrice: (0, import_fields32.virtual)({
+    unitPriceCents: (0, import_fields35.float)({ validation: { isRequired: true }, label: "Unit Price (cents)", ui: { description: "Price per unit or hourly rate in integer USD cents" } }),
+    priceCents: (0, import_fields35.float)({ validation: { isRequired: true }, label: "Total Price (cents)", ui: { description: "Quantity \xD7 unit price in integer USD cents" } }),
+    costCents: (0, import_fields35.float)({ access: { read: permissions.canViewDealerCost }, label: "Cost (cents)", ui: { description: "Dealer cost in integer USD cents" } }),
+    unitPrice: (0, import_fields35.virtual)({
       field: import_schema6.graphql.field({ type: import_schema6.graphql.Float, resolve(item) {
         return item.unitPriceCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
-    price: (0, import_fields32.virtual)({
+    price: (0, import_fields35.virtual)({
       field: import_schema6.graphql.field({ type: import_schema6.graphql.Float, resolve(item) {
         return item.priceCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
-    cost: (0, import_fields32.virtual)({
+    cost: (0, import_fields35.virtual)({
       field: import_schema6.graphql.field({ type: import_schema6.graphql.Float, resolve(item) {
         return item.costCents == null ? null : item.costCents / 100;
       } }),
@@ -5423,10 +5661,10 @@ var RepairOrderLineItem = (0, import_core28.list)({
 });
 
 // features/keystone/models/ServicePackage.ts
-var import_core29 = require("@keystone-6/core");
-var import_fields33 = require("@keystone-6/core/fields");
+var import_core32 = require("@keystone-6/core");
+var import_fields36 = require("@keystone-6/core/fields");
 var import_schema7 = require("@graphql-ts/schema");
-var ServicePackage = (0, import_core29.list)({
+var ServicePackage = (0, import_core32.list)({
   access: {
     operation: {
       query: () => true,
@@ -5453,28 +5691,28 @@ var ServicePackage = (0, import_core29.list)({
     ...trackingFields,
     rooftop: rooftopField(),
     // Package Details
-    name: (0, import_fields33.text)({
+    name: (0, import_fields36.text)({
       validation: { isRequired: true },
       label: "Package Name",
       ui: {
         description: "e.g., Oil Change, Tire Rotation, Brake Service"
       }
     }),
-    description: (0, import_fields33.text)({
+    description: (0, import_fields36.text)({
       ui: {
         displayMode: "textarea"
       },
       label: "Description"
     }),
     // Pricing and Duration
-    priceCents: (0, import_fields33.float)({ validation: { isRequired: true, min: 0 }, label: "Price (cents)", ui: { description: "Package price in integer USD cents" } }),
-    price: (0, import_fields33.virtual)({
+    priceCents: (0, import_fields36.float)({ validation: { isRequired: true, min: 0 }, label: "Price (cents)", ui: { description: "Package price in integer USD cents" } }),
+    price: (0, import_fields36.virtual)({
       field: import_schema7.graphql.field({ type: import_schema7.graphql.Float, resolve(item) {
         return item.priceCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
-    estimatedDuration: (0, import_fields33.integer)({
+    estimatedDuration: (0, import_fields36.integer)({
       validation: { min: 0 },
       label: "Estimated Duration (Minutes)",
       ui: {
@@ -5482,7 +5720,7 @@ var ServicePackage = (0, import_core29.list)({
       }
     }),
     // Included Services
-    includedServices: (0, import_fields33.json)({
+    includedServices: (0, import_fields36.json)({
       defaultValue: [],
       label: "Included Services",
       ui: {
@@ -5493,8 +5731,8 @@ var ServicePackage = (0, import_core29.list)({
 });
 
 // features/keystone/models/PartsInventory.ts
-var import_core30 = require("@keystone-6/core");
-var import_fields34 = require("@keystone-6/core/fields");
+var import_core33 = require("@keystone-6/core");
+var import_fields37 = require("@keystone-6/core/fields");
 var import_schema8 = require("@graphql-ts/schema");
 
 // features/keystone/models/prismaSchema.ts
@@ -5520,7 +5758,7 @@ function prismaModelDirectives(...directives) {
 }
 
 // features/keystone/models/PartsInventory.ts
-var PartsInventory = (0, import_core30.list)({
+var PartsInventory = (0, import_core33.list)({
   db: prismaModelDirectives('@@unique([rooftopId, partNumber], map: "PartsInventory_rooftop_partNumber_key")'),
   access: {
     operation: {
@@ -5547,27 +5785,27 @@ var PartsInventory = (0, import_core30.list)({
     ...trackingFields,
     rooftop: rooftopField(),
     // Part Details
-    partNumber: (0, import_fields34.text)({
+    partNumber: (0, import_fields37.text)({
       validation: { isRequired: true },
       label: "Part Number"
     }),
-    description: (0, import_fields34.text)({
+    description: (0, import_fields37.text)({
       validation: { isRequired: true },
       label: "Description"
     }),
     // Inventory
-    binLocation: (0, import_fields34.text)(),
+    binLocation: (0, import_fields37.text)(),
     // Stock quantities change only through recorded parts movements.
-    committedQuantity: (0, import_fields34.integer)({ validation: { isRequired: true, min: 0 }, defaultValue: 0, access: { create: () => false, update: () => false } }),
-    onOrderQuantity: (0, import_fields34.integer)({ validation: { isRequired: true, min: 0 }, defaultValue: 0, access: { create: () => false, update: () => false } }),
-    movements: (0, import_fields34.relationship)({ ref: "PartsMovement.part", many: true, access: { create: () => false, update: () => false } }),
-    quantity: (0, import_fields34.integer)({
+    committedQuantity: (0, import_fields37.integer)({ validation: { isRequired: true, min: 0 }, defaultValue: 0, access: { create: () => false, update: () => false } }),
+    onOrderQuantity: (0, import_fields37.integer)({ validation: { isRequired: true, min: 0 }, defaultValue: 0, access: { create: () => false, update: () => false } }),
+    movements: (0, import_fields37.relationship)({ ref: "PartsMovement.part", many: true, access: { create: () => false, update: () => false } }),
+    quantity: (0, import_fields37.integer)({
       validation: { isRequired: true },
       defaultValue: 0,
       access: { create: () => false, update: () => false },
       label: "Quantity in Stock"
     }),
-    minimumQuantity: (0, import_fields34.integer)({
+    minimumQuantity: (0, import_fields37.integer)({
       validation: { min: 0 },
       label: "Minimum Quantity",
       ui: {
@@ -5575,28 +5813,28 @@ var PartsInventory = (0, import_core30.list)({
       }
     }),
     // Pricing
-    costCents: (0, import_fields34.float)({ validation: { min: 0 }, label: "Cost (cents)", ui: { description: "Dealer cost per unit in integer USD cents" } }),
-    priceCents: (0, import_fields34.float)({ validation: { isRequired: true, min: 0 }, label: "Retail Price (cents)", ui: { description: "Retail price in integer USD cents" } }),
-    cost: (0, import_fields34.virtual)({
+    costCents: (0, import_fields37.float)({ validation: { min: 0 }, label: "Cost (cents)", ui: { description: "Dealer cost per unit in integer USD cents" } }),
+    priceCents: (0, import_fields37.float)({ validation: { isRequired: true, min: 0 }, label: "Retail Price (cents)", ui: { description: "Retail price in integer USD cents" } }),
+    cost: (0, import_fields37.virtual)({
       field: import_schema8.graphql.field({ type: import_schema8.graphql.Float, resolve(item) {
         return item.costCents == null ? null : item.costCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
-    price: (0, import_fields34.virtual)({
+    price: (0, import_fields37.virtual)({
       field: import_schema8.graphql.field({ type: import_schema8.graphql.Float, resolve(item) {
         return item.priceCents / 100;
       } }),
       ui: { itemView: { fieldMode: "read" } }
     }),
     // Supplier
-    supplier: (0, import_fields34.text)({
+    supplier: (0, import_fields37.text)({
       label: "Supplier",
       ui: {
         description: "Parts supplier name"
       }
     }),
-    supplierPartNumber: (0, import_fields34.text)({
+    supplierPartNumber: (0, import_fields37.text)({
       label: "Supplier Part Number",
       ui: {
         description: "Supplier-specific part number"
@@ -5606,8 +5844,8 @@ var PartsInventory = (0, import_core30.list)({
 });
 
 // features/keystone/models/DealershipProfile.ts
-var import_core31 = require("@keystone-6/core");
-var import_fields35 = require("@keystone-6/core/fields");
+var import_core34 = require("@keystone-6/core");
+var import_fields38 = require("@keystone-6/core/fields");
 
 // features/platform/store-settings/lib/icon-registry.ts
 var LOGO_ICONS = [
@@ -5972,7 +6210,7 @@ function sanitizeStoreLogoSvg(svg) {
 
 // features/keystone/models/DealershipProfile.ts
 var canManageStoreSettings = (args) => permissions.canManageSettings(args) || permissions.canManageOnboarding(args) || permissions.canManageDealerships(args);
-var DealershipProfile = (0, import_core31.list)({
+var DealershipProfile = (0, import_core34.list)({
   isSingleton: true,
   access: {
     operation: {
@@ -5987,45 +6225,45 @@ var DealershipProfile = (0, import_core31.list)({
   },
   fields: {
     ...trackingFields,
-    name: (0, import_fields35.text)({ validation: { isRequired: true } }),
-    shortName: (0, import_fields35.text)({ validation: { isRequired: true } }),
-    salesEmail: (0, import_fields35.text)({ defaultValue: "" }),
-    serviceEmail: (0, import_fields35.text)({ defaultValue: "" }),
-    phone: (0, import_fields35.text)({ defaultValue: "" }),
-    whatsappNumber: (0, import_fields35.text)({
+    name: (0, import_fields38.text)({ validation: { isRequired: true } }),
+    shortName: (0, import_fields38.text)({ validation: { isRequired: true } }),
+    salesEmail: (0, import_fields38.text)({ defaultValue: "" }),
+    serviceEmail: (0, import_fields38.text)({ defaultValue: "" }),
+    phone: (0, import_fields38.text)({ defaultValue: "" }),
+    whatsappNumber: (0, import_fields38.text)({
       defaultValue: "",
       label: "WhatsApp",
       ui: { description: "N\xFAmero con c\xF3digo de pa\xEDs, sin espacios ni signos. Ej.: 5491122334455" },
       validation: { match: { regex: /^$|^\d{8,15}$/, explanation: "Usa solo d\xEDgitos, con c\xF3digo de pa\xEDs (8 a 15 d\xEDgitos)." } }
     }),
-    addressLine1: (0, import_fields35.text)({ defaultValue: "" }),
-    addressLine2: (0, import_fields35.text)({ defaultValue: "" }),
-    city: (0, import_fields35.text)({ defaultValue: "" }),
-    state: (0, import_fields35.text)({ defaultValue: "" }),
-    postalCode: (0, import_fields35.text)({ defaultValue: "" }),
-    hoursMonFri: (0, import_fields35.text)({ defaultValue: "" }),
-    hoursSaturday: (0, import_fields35.text)({ defaultValue: "" }),
-    hoursSunday: (0, import_fields35.text)({ defaultValue: "" }),
-    websiteUrl: (0, import_fields35.text)({ defaultValue: "" }),
-    currencyCode: (0, import_fields35.text)({ validation: { isRequired: true }, defaultValue: "ARS" }),
-    salesTaxRateBps: (0, import_fields35.integer)({
+    addressLine1: (0, import_fields38.text)({ defaultValue: "" }),
+    addressLine2: (0, import_fields38.text)({ defaultValue: "" }),
+    city: (0, import_fields38.text)({ defaultValue: "" }),
+    state: (0, import_fields38.text)({ defaultValue: "" }),
+    postalCode: (0, import_fields38.text)({ defaultValue: "" }),
+    hoursMonFri: (0, import_fields38.text)({ defaultValue: "" }),
+    hoursSaturday: (0, import_fields38.text)({ defaultValue: "" }),
+    hoursSunday: (0, import_fields38.text)({ defaultValue: "" }),
+    websiteUrl: (0, import_fields38.text)({ defaultValue: "" }),
+    currencyCode: (0, import_fields38.text)({ validation: { isRequired: true }, defaultValue: "ARS" }),
+    salesTaxRateBps: (0, import_fields38.integer)({
       label: "Sales tax rate (basis points)",
       defaultValue: 0,
       validation: { isRequired: true, min: 0, max: 1e4 },
       ui: { description: "Default deal sales tax rate; 415 is 4.15%" }
     }),
-    docFeeCents: (0, import_fields35.float)({
+    docFeeCents: (0, import_fields38.float)({
       label: "Documentation fee (cents)",
       defaultValue: 0,
       validation: { isRequired: true, min: 0 },
       ui: { description: "Default documentation fee added to new deal worksheets" }
     }),
-    homepageTitle: (0, import_fields35.text)({ defaultValue: "" }),
-    homepageDescription: (0, import_fields35.text)({
+    homepageTitle: (0, import_fields38.text)({ defaultValue: "" }),
+    homepageDescription: (0, import_fields38.text)({
       defaultValue: "",
       ui: { displayMode: "textarea" }
     }),
-    logoIcon: (0, import_fields35.text)({
+    logoIcon: (0, import_fields38.text)({
       defaultValue: "",
       ui: {
         displayMode: "textarea",
@@ -6045,7 +6283,7 @@ var DealershipProfile = (0, import_core31.list)({
         }
       }
     }),
-    logoColor: (0, import_fields35.text)({
+    logoColor: (0, import_fields38.text)({
       defaultValue: "0",
       ui: { description: "Normalized storefront brand hue rotation from 0 through 359 degrees" },
       hooks: {
@@ -6059,11 +6297,11 @@ var DealershipProfile = (0, import_core31.list)({
 });
 
 // features/keystone/models/FinancingApplication.ts
-var import_core32 = require("@keystone-6/core");
-var import_access41 = require("@keystone-6/core/access");
-var import_fields36 = require("@keystone-6/core/fields");
+var import_core35 = require("@keystone-6/core");
+var import_access44 = require("@keystone-6/core/access");
+var import_fields39 = require("@keystone-6/core/fields");
 var privateRead = { read: permissions.canManageFinancing, create: () => false, update: () => false };
-var FinancingApplication = (0, import_core32.list)({
+var FinancingApplication = (0, import_core35.list)({
   access: {
     operation: {
       query: permissions.canManageFinancing,
@@ -6088,14 +6326,14 @@ var FinancingApplication = (0, import_core32.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    reference: (0, import_fields36.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    idempotencyKey: (0, import_fields36.text)({
+    reference: (0, import_fields39.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    idempotencyKey: (0, import_fields39.text)({
       validation: { isRequired: true },
       isIndexed: "unique",
-      access: { read: import_access41.denyAll, create: () => false, update: () => false },
+      access: { read: import_access44.denyAll, create: () => false, update: () => false },
       ui: { itemView: { fieldMode: "hidden" }, listView: { fieldMode: "hidden" } }
     }),
-    status: (0, import_fields36.select)({
+    status: (0, import_fields39.select)({
       type: "string",
       options: [
         { label: "Submitted", value: "submitted" },
@@ -6108,39 +6346,39 @@ var FinancingApplication = (0, import_core32.list)({
       defaultValue: "submitted",
       validation: { isRequired: true }
     }),
-    lead: (0, import_fields36.relationship)({ ref: "Lead.financingApplications" }),
-    vehicle: (0, import_fields36.relationship)({ ref: "Vehicle.financingApplications" }),
-    applicantName: (0, import_fields36.text)({ access: privateRead, validation: { isRequired: true } }),
-    applicantEmail: (0, import_fields36.text)({ access: privateRead, validation: { isRequired: true } }),
-    applicantPhone: (0, import_fields36.text)({ access: privateRead, validation: { isRequired: true } }),
-    employmentStatus: (0, import_fields36.text)({ access: privateRead, validation: { isRequired: true } }),
-    annualIncomeCents: (0, import_fields36.float)({ access: privateRead, validation: { isRequired: true, min: 1 } }),
-    selfReportedCreditTier: (0, import_fields36.text)({ access: privateRead, validation: { isRequired: true } }),
-    requestedAmountCents: (0, import_fields36.float)({ validation: { min: 0 } }),
-    plannedMonthlyPaymentCents: (0, import_fields36.float)({ validation: { min: 0 } }),
-    plannedDownPaymentCents: (0, import_fields36.float)({ validation: { min: 0 } }),
-    tradeInValueCents: (0, import_fields36.float)({ validation: { min: 0 } }),
-    aprBasisPoints: (0, import_fields36.integer)({ validation: { min: 0 } }),
-    loanTermMonths: (0, import_fields36.integer)({ validation: { min: 0 } }),
-    consentAt: (0, import_fields36.timestamp)({ validation: { isRequired: true } }),
-    submittedAt: (0, import_fields36.timestamp)({ validation: { isRequired: true } }),
-    lockedAt: (0, import_fields36.timestamp)({ validation: { isRequired: true } }),
-    immutableSnapshot: (0, import_fields36.json)({
+    lead: (0, import_fields39.relationship)({ ref: "Lead.financingApplications" }),
+    vehicle: (0, import_fields39.relationship)({ ref: "Vehicle.financingApplications" }),
+    applicantName: (0, import_fields39.text)({ access: privateRead, validation: { isRequired: true } }),
+    applicantEmail: (0, import_fields39.text)({ access: privateRead, validation: { isRequired: true } }),
+    applicantPhone: (0, import_fields39.text)({ access: privateRead, validation: { isRequired: true } }),
+    employmentStatus: (0, import_fields39.text)({ access: privateRead, validation: { isRequired: true } }),
+    annualIncomeCents: (0, import_fields39.float)({ access: privateRead, validation: { isRequired: true, min: 1 } }),
+    selfReportedCreditTier: (0, import_fields39.text)({ access: privateRead, validation: { isRequired: true } }),
+    requestedAmountCents: (0, import_fields39.float)({ validation: { min: 0 } }),
+    plannedMonthlyPaymentCents: (0, import_fields39.float)({ validation: { min: 0 } }),
+    plannedDownPaymentCents: (0, import_fields39.float)({ validation: { min: 0 } }),
+    tradeInValueCents: (0, import_fields39.float)({ validation: { min: 0 } }),
+    aprBasisPoints: (0, import_fields39.integer)({ validation: { min: 0 } }),
+    loanTermMonths: (0, import_fields39.integer)({ validation: { min: 0 } }),
+    consentAt: (0, import_fields39.timestamp)({ validation: { isRequired: true } }),
+    submittedAt: (0, import_fields39.timestamp)({ validation: { isRequired: true } }),
+    lockedAt: (0, import_fields39.timestamp)({ validation: { isRequired: true } }),
+    immutableSnapshot: (0, import_fields39.json)({
       access: privateRead,
       defaultValue: {},
       ui: { itemView: { fieldMode: "read" } }
     }),
-    submissions: (0, import_fields36.relationship)({ ref: "LenderSubmission.application", many: true }),
-    decisions: (0, import_fields36.relationship)({ ref: "LenderDecision.application", many: true })
+    submissions: (0, import_fields39.relationship)({ ref: "LenderSubmission.application", many: true }),
+    decisions: (0, import_fields39.relationship)({ ref: "LenderDecision.application", many: true })
   }
 });
 
 // features/keystone/models/LenderSubmission.ts
-var import_core33 = require("@keystone-6/core");
-var import_access43 = require("@keystone-6/core/access");
-var import_fields37 = require("@keystone-6/core/fields");
+var import_core36 = require("@keystone-6/core");
+var import_access46 = require("@keystone-6/core/access");
+var import_fields40 = require("@keystone-6/core/fields");
 var restricted = { read: permissions.canManageFinancing, create: () => false, update: () => false };
-var LenderSubmission = (0, import_core33.list)({
+var LenderSubmission = (0, import_core36.list)({
   access: {
     operation: {
       query: permissions.canManageFinancing,
@@ -6161,15 +6399,15 @@ var LenderSubmission = (0, import_core33.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    application: (0, import_fields37.relationship)({ ref: "FinancingApplication.submissions" }),
-    providerKey: (0, import_fields37.text)({ validation: { isRequired: true } }),
-    idempotencyKey: (0, import_fields37.text)({
+    application: (0, import_fields40.relationship)({ ref: "FinancingApplication.submissions" }),
+    providerKey: (0, import_fields40.text)({ validation: { isRequired: true } }),
+    idempotencyKey: (0, import_fields40.text)({
       validation: { isRequired: true },
       isIndexed: "unique",
-      access: { read: import_access43.denyAll, create: () => false, update: () => false },
+      access: { read: import_access46.denyAll, create: () => false, update: () => false },
       ui: { itemView: { fieldMode: "hidden" }, listView: { fieldMode: "hidden" } }
     }),
-    status: (0, import_fields37.select)({
+    status: (0, import_fields40.select)({
       type: "string",
       options: [
         { label: "Queued", value: "queued" },
@@ -6179,21 +6417,21 @@ var LenderSubmission = (0, import_core33.list)({
       defaultValue: "queued",
       validation: { isRequired: true }
     }),
-    externalReference: (0, import_fields37.text)({ db: { isNullable: true } }),
-    requestSnapshot: (0, import_fields37.json)({ access: restricted, defaultValue: {}, ui: { itemView: { fieldMode: "read" } } }),
-    responseSummary: (0, import_fields37.json)({ access: restricted, defaultValue: {}, ui: { itemView: { fieldMode: "read" } } }),
-    errorCode: (0, import_fields37.text)({ db: { isNullable: true } }),
-    queuedAt: (0, import_fields37.timestamp)({ validation: { isRequired: true } }),
-    submittedAt: (0, import_fields37.timestamp)()
+    externalReference: (0, import_fields40.text)({ db: { isNullable: true } }),
+    requestSnapshot: (0, import_fields40.json)({ access: restricted, defaultValue: {}, ui: { itemView: { fieldMode: "read" } } }),
+    responseSummary: (0, import_fields40.json)({ access: restricted, defaultValue: {}, ui: { itemView: { fieldMode: "read" } } }),
+    errorCode: (0, import_fields40.text)({ db: { isNullable: true } }),
+    queuedAt: (0, import_fields40.timestamp)({ validation: { isRequired: true } }),
+    submittedAt: (0, import_fields40.timestamp)()
   }
 });
 
 // features/keystone/models/LenderDecision.ts
-var import_core34 = require("@keystone-6/core");
-var import_access45 = require("@keystone-6/core/access");
-var import_fields38 = require("@keystone-6/core/fields");
+var import_core37 = require("@keystone-6/core");
+var import_access48 = require("@keystone-6/core/access");
+var import_fields41 = require("@keystone-6/core/fields");
 var restricted2 = { read: permissions.canManageFinancing, create: () => false, update: () => false };
-var LenderDecision = (0, import_core34.list)({
+var LenderDecision = (0, import_core37.list)({
   access: {
     operation: {
       query: permissions.canManageFinancing,
@@ -6218,17 +6456,17 @@ var LenderDecision = (0, import_core34.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    application: (0, import_fields38.relationship)({ ref: "FinancingApplication.decisions" }),
-    submission: (0, import_fields38.relationship)({ ref: "LenderSubmission" }),
-    idempotencyKey: (0, import_fields38.text)({
+    application: (0, import_fields41.relationship)({ ref: "FinancingApplication.decisions" }),
+    submission: (0, import_fields41.relationship)({ ref: "LenderSubmission" }),
+    idempotencyKey: (0, import_fields41.text)({
       validation: { isRequired: true },
       isIndexed: "unique",
-      access: { read: import_access45.denyAll, create: () => false, update: () => false },
+      access: { read: import_access48.denyAll, create: () => false, update: () => false },
       ui: { itemView: { fieldMode: "hidden" }, listView: { fieldMode: "hidden" } }
     }),
-    providerKey: (0, import_fields38.text)({ validation: { isRequired: true } }),
-    externalReference: (0, import_fields38.text)({ db: { isNullable: true } }),
-    decision: (0, import_fields38.select)({
+    providerKey: (0, import_fields41.text)({ validation: { isRequired: true } }),
+    externalReference: (0, import_fields41.text)({ db: { isNullable: true } }),
+    decision: (0, import_fields41.select)({
       type: "string",
       options: [
         { label: "Approved", value: "approved" },
@@ -6239,23 +6477,23 @@ var LenderDecision = (0, import_core34.list)({
       ],
       validation: { isRequired: true }
     }),
-    approvedAmountCents: (0, import_fields38.float)({ validation: { min: 0 } }),
-    aprBasisPoints: (0, import_fields38.integer)({ validation: { min: 0 } }),
-    termMonths: (0, import_fields38.integer)({ validation: { min: 0 } }),
-    monthlyPaymentCents: (0, import_fields38.float)({ validation: { min: 0 } }),
-    reasonCodes: (0, import_fields38.json)({ access: restricted2, defaultValue: [] }),
-    immutableSnapshot: (0, import_fields38.json)({ access: restricted2, defaultValue: {}, ui: { itemView: { fieldMode: "read" } } }),
-    decidedAt: (0, import_fields38.timestamp)({ validation: { isRequired: true } }),
-    recordedBy: (0, import_fields38.relationship)({ ref: "User" }),
-    selectedForDeals: (0, import_fields38.relationship)({ ref: "Deal.selectedLenderDecision", many: true, access: restricted2 })
+    approvedAmountCents: (0, import_fields41.float)({ validation: { min: 0 } }),
+    aprBasisPoints: (0, import_fields41.integer)({ validation: { min: 0 } }),
+    termMonths: (0, import_fields41.integer)({ validation: { min: 0 } }),
+    monthlyPaymentCents: (0, import_fields41.float)({ validation: { min: 0 } }),
+    reasonCodes: (0, import_fields41.json)({ access: restricted2, defaultValue: [] }),
+    immutableSnapshot: (0, import_fields41.json)({ access: restricted2, defaultValue: {}, ui: { itemView: { fieldMode: "read" } } }),
+    decidedAt: (0, import_fields41.timestamp)({ validation: { isRequired: true } }),
+    recordedBy: (0, import_fields41.relationship)({ ref: "User" }),
+    selectedForDeals: (0, import_fields41.relationship)({ ref: "Deal.selectedLenderDecision", many: true, access: restricted2 })
   }
 });
 
 // features/keystone/models/DealerGroup.ts
-var import_core35 = require("@keystone-6/core");
-var import_access47 = require("@keystone-6/core/access");
-var import_fields39 = require("@keystone-6/core/fields");
-var DealerGroup = (0, import_core35.list)({
+var import_core38 = require("@keystone-6/core");
+var import_access50 = require("@keystone-6/core/access");
+var import_fields42 = require("@keystone-6/core/fields");
+var DealerGroup = (0, import_core38.list)({
   access: {
     operation: {
       query: isSignedIn,
@@ -6271,13 +6509,13 @@ var DealerGroup = (0, import_core35.list)({
   ui: { listView: { initialColumns: ["name", "slug", "status", "rooftops"] } },
   fields: {
     ...trackingFields,
-    name: (0, import_fields39.text)({ validation: { isRequired: true, length: { min: 1, max: 200 } } }),
-    slug: (0, import_fields39.text)({
+    name: (0, import_fields42.text)({ validation: { isRequired: true, length: { min: 1, max: 200 } } }),
+    slug: (0, import_fields42.text)({
       isIndexed: "unique",
       validation: { isRequired: true, length: { min: 2, max: 120 }, match: { regex: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ } }
     }),
-    legalName: (0, import_fields39.text)({ validation: { length: { max: 240 } } }),
-    status: (0, import_fields39.select)({
+    legalName: (0, import_fields42.text)({ validation: { length: { max: 240 } } }),
+    status: (0, import_fields42.select)({
       type: "string",
       options: [
         { label: "Active", value: "active" },
@@ -6287,17 +6525,17 @@ var DealerGroup = (0, import_core35.list)({
       defaultValue: "active",
       validation: { isRequired: true }
     }),
-    rooftops: (0, import_fields39.relationship)({ ref: "Rooftop.dealerGroup", many: true, access: { update: import_access47.denyAll } }),
-    memberships: (0, import_fields39.relationship)({ ref: "DealerGroupMembership.dealerGroup", many: true, access: { update: import_access47.denyAll } }),
-    membershipAuditEvents: (0, import_fields39.relationship)({ ref: "MembershipAuditEvent.dealerGroup", many: true, access: { update: import_access47.denyAll } })
+    rooftops: (0, import_fields42.relationship)({ ref: "Rooftop.dealerGroup", many: true, access: { update: import_access50.denyAll } }),
+    memberships: (0, import_fields42.relationship)({ ref: "DealerGroupMembership.dealerGroup", many: true, access: { update: import_access50.denyAll } }),
+    membershipAuditEvents: (0, import_fields42.relationship)({ ref: "MembershipAuditEvent.dealerGroup", many: true, access: { update: import_access50.denyAll } })
   }
 });
 
 // features/keystone/models/Rooftop.ts
-var import_core36 = require("@keystone-6/core");
-var import_access49 = require("@keystone-6/core/access");
-var import_fields40 = require("@keystone-6/core/fields");
-var Rooftop = (0, import_core36.list)({
+var import_core39 = require("@keystone-6/core");
+var import_access52 = require("@keystone-6/core/access");
+var import_fields43 = require("@keystone-6/core/fields");
+var Rooftop = (0, import_core39.list)({
   access: {
     operation: {
       query: isSignedIn,
@@ -6330,18 +6568,18 @@ var Rooftop = (0, import_core36.list)({
   ui: { listView: { initialColumns: ["code", "name", "dealerGroup", "status", "timezone"] } },
   fields: {
     ...trackingFields,
-    rooftopKey: (0, import_fields40.text)({
+    rooftopKey: (0, import_fields43.text)({
       isIndexed: "unique",
-      access: { read: permissions.canManageDealerships, create: import_access49.denyAll, update: import_access49.denyAll },
+      access: { read: permissions.canManageDealerships, create: import_access52.denyAll, update: import_access52.denyAll },
       ui: { createView: { fieldMode: "hidden" }, itemView: { fieldMode: "read" }, listView: { fieldMode: "hidden" } }
     }),
-    code: (0, import_fields40.text)({ validation: { isRequired: true, length: { min: 1, max: 40 } }, access: { update: import_access49.denyAll } }),
-    name: (0, import_fields40.text)({ validation: { isRequired: true, length: { min: 1, max: 200 } } }),
-    publicSlug: (0, import_fields40.text)({
+    code: (0, import_fields43.text)({ validation: { isRequired: true, length: { min: 1, max: 40 } }, access: { update: import_access52.denyAll } }),
+    name: (0, import_fields43.text)({ validation: { isRequired: true, length: { min: 1, max: 200 } } }),
+    publicSlug: (0, import_fields43.text)({
       isIndexed: "unique",
       validation: { isRequired: true, length: { min: 2, max: 120 }, match: { regex: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ } }
     }),
-    status: (0, import_fields40.select)({
+    status: (0, import_fields43.select)({
       type: "string",
       options: [
         { label: "Active", value: "active" },
@@ -6351,19 +6589,19 @@ var Rooftop = (0, import_core36.list)({
       defaultValue: "active",
       validation: { isRequired: true }
     }),
-    timezone: (0, import_fields40.text)({ defaultValue: "America/Argentina/Buenos_Aires", validation: { isRequired: true } }),
-    currencyCode: (0, import_fields40.text)({ defaultValue: "USD", validation: { isRequired: true, length: { min: 3, max: 3 } } }),
-    dealerGroup: (0, import_fields40.relationship)({ ref: "DealerGroup.rooftops", access: { update: import_access49.denyAll } }),
-    memberships: (0, import_fields40.relationship)({ ref: "RooftopMembership.rooftop", many: true, access: { update: import_access49.denyAll } }),
-    membershipAuditEvents: (0, import_fields40.relationship)({ ref: "MembershipAuditEvent.rooftop", many: true, access: { update: import_access49.denyAll } })
+    timezone: (0, import_fields43.text)({ defaultValue: "America/Argentina/Buenos_Aires", validation: { isRequired: true } }),
+    currencyCode: (0, import_fields43.text)({ defaultValue: "USD", validation: { isRequired: true, length: { min: 3, max: 3 } } }),
+    dealerGroup: (0, import_fields43.relationship)({ ref: "DealerGroup.rooftops", access: { update: import_access52.denyAll } }),
+    memberships: (0, import_fields43.relationship)({ ref: "RooftopMembership.rooftop", many: true, access: { update: import_access52.denyAll } }),
+    membershipAuditEvents: (0, import_fields43.relationship)({ ref: "MembershipAuditEvent.rooftop", many: true, access: { update: import_access52.denyAll } })
   }
 });
 
 // features/keystone/models/DealerGroupMembership.ts
-var import_core37 = require("@keystone-6/core");
-var import_access51 = require("@keystone-6/core/access");
-var import_fields41 = require("@keystone-6/core/fields");
-var DealerGroupMembership = (0, import_core37.list)({
+var import_core40 = require("@keystone-6/core");
+var import_access54 = require("@keystone-6/core/access");
+var import_fields44 = require("@keystone-6/core/fields");
+var DealerGroupMembership = (0, import_core40.list)({
   access: {
     operation: {
       query: isSignedIn,
@@ -6396,16 +6634,16 @@ var DealerGroupMembership = (0, import_core37.list)({
   ui: { hideCreate: true, hideDelete: true, itemView: { defaultFieldMode: "read" }, listView: { initialColumns: ["user", "dealerGroup", "role", "status", "accessAllRooftops"] } },
   fields: {
     ...trackingFields,
-    membershipKey: (0, import_fields41.text)({
+    membershipKey: (0, import_fields44.text)({
       isIndexed: "unique",
-      access: { read: permissions.canManageDealerships, create: import_access51.denyAll, update: import_access51.denyAll },
+      access: { read: permissions.canManageDealerships, create: import_access54.denyAll, update: import_access54.denyAll },
       ui: { createView: { fieldMode: "hidden" }, itemView: { fieldMode: "read" }, listView: { fieldMode: "hidden" } }
     }),
-    user: (0, import_fields41.relationship)({ ref: "User.dealerGroupMemberships", access: { update: import_access51.denyAll } }),
-    dealerGroup: (0, import_fields41.relationship)({ ref: "DealerGroup.memberships", access: { update: import_access51.denyAll } }),
-    role: (0, import_fields41.relationship)({ ref: "Role.dealerGroupMemberships", access: { update: import_access51.denyAll } }),
-    status: (0, import_fields41.select)({
-      access: { update: import_access51.denyAll },
+    user: (0, import_fields44.relationship)({ ref: "User.dealerGroupMemberships", access: { update: import_access54.denyAll } }),
+    dealerGroup: (0, import_fields44.relationship)({ ref: "DealerGroup.memberships", access: { update: import_access54.denyAll } }),
+    role: (0, import_fields44.relationship)({ ref: "Role.dealerGroupMemberships", access: { update: import_access54.denyAll } }),
+    status: (0, import_fields44.select)({
+      access: { update: import_access54.denyAll },
       type: "string",
       options: [
         { label: "Invited", value: "invited" },
@@ -6416,17 +6654,17 @@ var DealerGroupMembership = (0, import_core37.list)({
       defaultValue: "invited",
       validation: { isRequired: true }
     }),
-    accessAllRooftops: (0, import_fields41.checkbox)({ defaultValue: false, access: { update: import_access51.denyAll } }),
-    invitedBy: (0, import_fields41.relationship)({ ref: "User" }),
-    joinedAt: (0, import_fields41.timestamp)()
+    accessAllRooftops: (0, import_fields44.checkbox)({ defaultValue: false, access: { update: import_access54.denyAll } }),
+    invitedBy: (0, import_fields44.relationship)({ ref: "User" }),
+    joinedAt: (0, import_fields44.timestamp)()
   }
 });
 
 // features/keystone/models/RooftopMembership.ts
-var import_core38 = require("@keystone-6/core");
-var import_access53 = require("@keystone-6/core/access");
-var import_fields42 = require("@keystone-6/core/fields");
-var RooftopMembership = (0, import_core38.list)({
+var import_core41 = require("@keystone-6/core");
+var import_access56 = require("@keystone-6/core/access");
+var import_fields45 = require("@keystone-6/core/fields");
+var RooftopMembership = (0, import_core41.list)({
   access: {
     operation: {
       query: isSignedIn,
@@ -6462,16 +6700,16 @@ var RooftopMembership = (0, import_core38.list)({
   ui: { hideCreate: true, hideDelete: true, itemView: { defaultFieldMode: "read" }, listView: { initialColumns: ["user", "rooftop", "role", "status"] } },
   fields: {
     ...trackingFields,
-    membershipKey: (0, import_fields42.text)({
+    membershipKey: (0, import_fields45.text)({
       isIndexed: "unique",
-      access: { read: permissions.canManageDealerships, create: import_access53.denyAll, update: import_access53.denyAll },
+      access: { read: permissions.canManageDealerships, create: import_access56.denyAll, update: import_access56.denyAll },
       ui: { createView: { fieldMode: "hidden" }, itemView: { fieldMode: "read" }, listView: { fieldMode: "hidden" } }
     }),
-    user: (0, import_fields42.relationship)({ ref: "User.rooftopMemberships", access: { update: import_access53.denyAll } }),
-    rooftop: (0, import_fields42.relationship)({ ref: "Rooftop.memberships", access: { update: import_access53.denyAll } }),
-    role: (0, import_fields42.relationship)({ ref: "Role.rooftopMemberships", access: { update: import_access53.denyAll } }),
-    status: (0, import_fields42.select)({
-      access: { update: import_access53.denyAll },
+    user: (0, import_fields45.relationship)({ ref: "User.rooftopMemberships", access: { update: import_access56.denyAll } }),
+    rooftop: (0, import_fields45.relationship)({ ref: "Rooftop.memberships", access: { update: import_access56.denyAll } }),
+    role: (0, import_fields45.relationship)({ ref: "Role.rooftopMemberships", access: { update: import_access56.denyAll } }),
+    status: (0, import_fields45.select)({
+      access: { update: import_access56.denyAll },
       type: "string",
       options: [
         { label: "Invited", value: "invited" },
@@ -6482,15 +6720,15 @@ var RooftopMembership = (0, import_core38.list)({
       defaultValue: "invited",
       validation: { isRequired: true }
     }),
-    invitedBy: (0, import_fields42.relationship)({ ref: "User" }),
-    joinedAt: (0, import_fields42.timestamp)()
+    invitedBy: (0, import_fields45.relationship)({ ref: "User" }),
+    joinedAt: (0, import_fields45.timestamp)()
   }
 });
 
 // features/keystone/models/MembershipAuditEvent.ts
-var import_core39 = require("@keystone-6/core");
-var import_fields43 = require("@keystone-6/core/fields");
-var MembershipAuditEvent = (0, import_core39.list)({
+var import_core42 = require("@keystone-6/core");
+var import_fields46 = require("@keystone-6/core/fields");
+var MembershipAuditEvent = (0, import_core42.list)({
   access: {
     operation: {
       query: permissions.canManageDealerships,
@@ -6506,7 +6744,7 @@ var MembershipAuditEvent = (0, import_core39.list)({
   },
   fields: {
     ...trackingFields,
-    scopeType: (0, import_fields43.select)({
+    scopeType: (0, import_fields46.select)({
       type: "string",
       options: [
         { label: "Dealer Group", value: "dealer-group" },
@@ -6514,7 +6752,7 @@ var MembershipAuditEvent = (0, import_core39.list)({
       ],
       validation: { isRequired: true }
     }),
-    action: (0, import_fields43.select)({
+    action: (0, import_fields46.select)({
       type: "string",
       options: [
         { label: "Created", value: "created" },
@@ -6523,23 +6761,23 @@ var MembershipAuditEvent = (0, import_core39.list)({
       ],
       validation: { isRequired: true }
     }),
-    dealerGroup: (0, import_fields43.relationship)({ ref: "DealerGroup.membershipAuditEvents" }),
-    rooftop: (0, import_fields43.relationship)({ ref: "Rooftop.membershipAuditEvents" }),
-    targetUser: (0, import_fields43.relationship)({ ref: "User.membershipAuditEvents" }),
-    actor: (0, import_fields43.relationship)({ ref: "User.performedMembershipAuditEvents" }),
-    membershipId: (0, import_fields43.text)({ validation: { isRequired: true } }),
-    previousSnapshot: (0, import_fields43.json)({ defaultValue: null }),
-    nextSnapshot: (0, import_fields43.json)({ defaultValue: {} }),
-    reason: (0, import_fields43.text)({ validation: { isRequired: true, length: { min: 1, max: 500 } } }),
-    occurredAt: (0, import_fields43.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } })
+    dealerGroup: (0, import_fields46.relationship)({ ref: "DealerGroup.membershipAuditEvents" }),
+    rooftop: (0, import_fields46.relationship)({ ref: "Rooftop.membershipAuditEvents" }),
+    targetUser: (0, import_fields46.relationship)({ ref: "User.membershipAuditEvents" }),
+    actor: (0, import_fields46.relationship)({ ref: "User.performedMembershipAuditEvents" }),
+    membershipId: (0, import_fields46.text)({ validation: { isRequired: true } }),
+    previousSnapshot: (0, import_fields46.json)({ defaultValue: null }),
+    nextSnapshot: (0, import_fields46.json)({ defaultValue: {} }),
+    reason: (0, import_fields46.text)({ validation: { isRequired: true, length: { min: 1, max: 500 } } }),
+    occurredAt: (0, import_fields46.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } })
   }
 });
 
 // features/keystone/models/InventoryAcquisition.ts
-var import_core40 = require("@keystone-6/core");
-var import_access56 = require("@keystone-6/core/access");
-var import_fields44 = require("@keystone-6/core/fields");
-var InventoryAcquisition = (0, import_core40.list)({
+var import_core43 = require("@keystone-6/core");
+var import_access59 = require("@keystone-6/core/access");
+var import_fields47 = require("@keystone-6/core/fields");
+var InventoryAcquisition = (0, import_core43.list)({
   access: {
     operation: {
       query: permissions.canManageInventory,
@@ -6558,14 +6796,14 @@ var InventoryAcquisition = (0, import_core40.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    reference: (0, import_fields44.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    idempotencyKey: (0, import_fields44.text)({
+    reference: (0, import_fields47.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    idempotencyKey: (0, import_fields47.text)({
       validation: { isRequired: true },
       isIndexed: "unique",
-      access: { read: import_access56.denyAll, create: () => false, update: () => false },
+      access: { read: import_access59.denyAll, create: () => false, update: () => false },
       ui: { itemView: { fieldMode: "hidden" }, listView: { fieldMode: "hidden" } }
     }),
-    status: (0, import_fields44.select)({
+    status: (0, import_fields47.select)({
       type: "string",
       options: [
         { label: "Appraised", value: "appraised" },
@@ -6579,7 +6817,7 @@ var InventoryAcquisition = (0, import_core40.list)({
       defaultValue: "appraised",
       validation: { isRequired: true }
     }),
-    acquisitionSource: (0, import_fields44.select)({
+    acquisitionSource: (0, import_fields47.select)({
       type: "string",
       options: [
         { label: "Trade-in", value: "trade-in" },
@@ -6591,31 +6829,31 @@ var InventoryAcquisition = (0, import_core40.list)({
       ],
       validation: { isRequired: true }
     }),
-    sourceReference: (0, import_fields44.text)({ validation: { length: { max: 200 } } }),
-    vin: (0, import_fields44.text)({ validation: { isRequired: true, length: { min: 17, max: 17 } } }),
-    year: (0, import_fields44.integer)({ validation: { isRequired: true, min: 1900, max: 2200 } }),
-    make: (0, import_fields44.text)({ validation: { isRequired: true } }),
-    model: (0, import_fields44.text)({ validation: { isRequired: true } }),
-    odometer: (0, import_fields44.integer)({ validation: { min: 0 } }),
-    appraisalCents: (0, import_fields44.float)({ validation: { isRequired: true, min: 0 } }),
-    purchaseCents: (0, import_fields44.float)({ validation: { min: 0 } }),
-    reconEstimateCents: (0, import_fields44.float)({ validation: { min: 0 } }),
-    vehicle: (0, import_fields44.relationship)({ ref: "Vehicle.acquisition", access: { update: import_access56.denyAll } }),
-    immutablePurchaseSnapshot: (0, import_fields44.json)({ defaultValue: null, access: { create: () => false, update: () => false } }),
-    purchasedAt: (0, import_fields44.timestamp)(),
-    arrivedAt: (0, import_fields44.timestamp)(),
-    frontlineAt: (0, import_fields44.timestamp)(),
-    requestedBy: (0, import_fields44.relationship)({ ref: "User" }),
-    lastTransitionedBy: (0, import_fields44.relationship)({ ref: "User" }),
-    stock: (0, import_fields44.relationship)({ ref: "InventoryStock.acquisition", access: { update: import_access56.denyAll } }),
-    events: (0, import_fields44.relationship)({ ref: "InventoryAcquisitionEvent.acquisition", many: true })
+    sourceReference: (0, import_fields47.text)({ validation: { length: { max: 200 } } }),
+    vin: (0, import_fields47.text)({ validation: { isRequired: true, length: { min: 17, max: 17 } } }),
+    year: (0, import_fields47.integer)({ validation: { isRequired: true, min: 1900, max: 2200 } }),
+    make: (0, import_fields47.text)({ validation: { isRequired: true } }),
+    model: (0, import_fields47.text)({ validation: { isRequired: true } }),
+    odometer: (0, import_fields47.integer)({ validation: { min: 0 } }),
+    appraisalCents: (0, import_fields47.float)({ validation: { isRequired: true, min: 0 } }),
+    purchaseCents: (0, import_fields47.float)({ validation: { min: 0 } }),
+    reconEstimateCents: (0, import_fields47.float)({ validation: { min: 0 } }),
+    vehicle: (0, import_fields47.relationship)({ ref: "Vehicle.acquisition", access: { update: import_access59.denyAll } }),
+    immutablePurchaseSnapshot: (0, import_fields47.json)({ defaultValue: null, access: { create: () => false, update: () => false } }),
+    purchasedAt: (0, import_fields47.timestamp)(),
+    arrivedAt: (0, import_fields47.timestamp)(),
+    frontlineAt: (0, import_fields47.timestamp)(),
+    requestedBy: (0, import_fields47.relationship)({ ref: "User" }),
+    lastTransitionedBy: (0, import_fields47.relationship)({ ref: "User" }),
+    stock: (0, import_fields47.relationship)({ ref: "InventoryStock.acquisition", access: { update: import_access59.denyAll } }),
+    events: (0, import_fields47.relationship)({ ref: "InventoryAcquisitionEvent.acquisition", many: true })
   }
 });
 
 // features/keystone/models/InventoryAcquisitionEvent.ts
-var import_core41 = require("@keystone-6/core");
-var import_fields45 = require("@keystone-6/core/fields");
-var InventoryAcquisitionEvent = (0, import_core41.list)({
+var import_core44 = require("@keystone-6/core");
+var import_fields48 = require("@keystone-6/core/fields");
+var InventoryAcquisitionEvent = (0, import_core44.list)({
   access: {
     operation: {
       query: permissions.canManageInventory,
@@ -6633,25 +6871,25 @@ var InventoryAcquisitionEvent = (0, import_core41.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    acquisition: (0, import_fields45.relationship)({
+    acquisition: (0, import_fields48.relationship)({
       ref: "InventoryAcquisition.events",
       db: {
         extendPrismaSchema: (field) => field.replace(/acquisition InventoryAcquisition\?/g, "acquisition InventoryAcquisition").replace(/acquisitionId String\?/g, "acquisitionId String")
       }
     }),
-    fromStatus: (0, import_fields45.text)(),
-    toStatus: (0, import_fields45.text)({ validation: { isRequired: true } }),
-    reason: (0, import_fields45.text)({ validation: { isRequired: true, length: { min: 1, max: 500 } } }),
-    evidence: (0, import_fields45.json)({ defaultValue: {} }),
-    actor: (0, import_fields45.relationship)({ ref: "User" }),
-    occurredAt: (0, import_fields45.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } })
+    fromStatus: (0, import_fields48.text)(),
+    toStatus: (0, import_fields48.text)({ validation: { isRequired: true } }),
+    reason: (0, import_fields48.text)({ validation: { isRequired: true, length: { min: 1, max: 500 } } }),
+    evidence: (0, import_fields48.json)({ defaultValue: {} }),
+    actor: (0, import_fields48.relationship)({ ref: "User" }),
+    occurredAt: (0, import_fields48.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } })
   }
 });
 
 // features/keystone/models/DomainAuditEvent.ts
-var import_core42 = require("@keystone-6/core");
-var import_fields46 = require("@keystone-6/core/fields");
-var DomainAuditEvent = (0, import_core42.list)({
+var import_core45 = require("@keystone-6/core");
+var import_fields49 = require("@keystone-6/core/fields");
+var DomainAuditEvent = (0, import_core45.list)({
   access: {
     operation: {
       query: permissions.canViewReports,
@@ -6669,24 +6907,24 @@ var DomainAuditEvent = (0, import_core42.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    eventKey: (0, import_fields46.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    requestHash: (0, import_fields46.text)({ validation: { isRequired: true }, access: { create: () => false, update: () => false } }),
-    aggregateType: (0, import_fields46.text)({ validation: { isRequired: true }, isIndexed: true }),
-    aggregateId: (0, import_fields46.text)({ validation: { isRequired: true }, isIndexed: true }),
-    action: (0, import_fields46.text)({ validation: { isRequired: true } }),
-    beforeSnapshot: (0, import_fields46.json)({ defaultValue: null }),
-    afterSnapshot: (0, import_fields46.json)({ defaultValue: null }),
-    metadata: (0, import_fields46.json)({ defaultValue: {} }),
-    actor: (0, import_fields46.relationship)({ ref: "User.domainAuditEvents" }),
-    occurredAt: (0, import_fields46.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" }, isIndexed: true })
+    eventKey: (0, import_fields49.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    requestHash: (0, import_fields49.text)({ validation: { isRequired: true }, access: { create: () => false, update: () => false } }),
+    aggregateType: (0, import_fields49.text)({ validation: { isRequired: true }, isIndexed: true }),
+    aggregateId: (0, import_fields49.text)({ validation: { isRequired: true }, isIndexed: true }),
+    action: (0, import_fields49.text)({ validation: { isRequired: true } }),
+    beforeSnapshot: (0, import_fields49.json)({ defaultValue: null }),
+    afterSnapshot: (0, import_fields49.json)({ defaultValue: null }),
+    metadata: (0, import_fields49.json)({ defaultValue: {} }),
+    actor: (0, import_fields49.relationship)({ ref: "User.domainAuditEvents" }),
+    occurredAt: (0, import_fields49.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" }, isIndexed: true })
   }
 });
 
 // features/keystone/models/InventoryStock.ts
-var import_core43 = require("@keystone-6/core");
-var import_access60 = require("@keystone-6/core/access");
-var import_fields47 = require("@keystone-6/core/fields");
-var InventoryStock = (0, import_core43.list)({
+var import_core46 = require("@keystone-6/core");
+var import_access63 = require("@keystone-6/core/access");
+var import_fields50 = require("@keystone-6/core/fields");
+var InventoryStock = (0, import_core46.list)({
   access: {
     operation: { query: permissions.canViewInventory, create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, ["canViewInventory", "canManageInventory"]) }
@@ -6695,36 +6933,36 @@ var InventoryStock = (0, import_core43.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    vehicle: (0, import_fields47.relationship)({
+    vehicle: (0, import_fields50.relationship)({
       ref: "Vehicle.inventoryStock",
-      access: { update: import_access60.denyAll },
+      access: { update: import_access63.denyAll },
       db: { extendPrismaSchema: (field) => field.replace(/vehicle Vehicle\?/g, "vehicle Vehicle").replace(/vehicleId String\?/g, "vehicleId String") }
     }),
-    acquisition: (0, import_fields47.relationship)({ ref: "InventoryAcquisition.stock", access: { update: import_access60.denyAll } }),
-    stockNumber: (0, import_fields47.text)({ validation: { isRequired: true } }),
-    stockKey: (0, import_fields47.text)({ validation: { isRequired: true }, isIndexed: "unique", access: { read: import_access60.denyAll, create: import_access60.denyAll, update: import_access60.denyAll }, ui: { itemView: { fieldMode: "hidden" } } }),
-    locationCode: (0, import_fields47.text)({ validation: { isRequired: true } }),
-    locationLabel: (0, import_fields47.text)(),
-    stockedAt: (0, import_fields47.timestamp)({ validation: { isRequired: true } }),
-    frontlineAt: (0, import_fields47.timestamp)(),
-    purchaseCostCents: (0, import_fields47.float)({ validation: { min: 0 }, access: { read: permissions.canViewDealerCost } }),
-    reconCostCents: (0, import_fields47.float)({ validation: { min: 0 }, defaultValue: 0, access: { read: permissions.canViewDealerCost } }),
-    otherCostCents: (0, import_fields47.float)({ validation: { min: 0 }, defaultValue: 0, access: { read: permissions.canViewDealerCost } }),
-    totalCostCents: (0, import_fields47.float)({ validation: { min: 0 }, defaultValue: 0, access: { read: permissions.canViewDealerCost } }),
-    reconStatus: (0, import_fields47.select)({ type: "string", options: ["not-started", "in-progress", "completed"].map((value) => ({ label: value, value })), defaultValue: "not-started" }),
-    merchandisingStatus: (0, import_fields47.select)({ type: "string", options: ["draft", "submitted", "approved", "rejected"].map((value) => ({ label: value, value })), defaultValue: "draft" }),
-    approvedRevisionHash: (0, import_fields47.text)({ defaultValue: "", access: { create: import_access60.denyAll, update: import_access60.denyAll, read: permissions.canViewInventory }, label: "Approved marketing revision", ui: { itemView: { fieldMode: "read" } } }),
-    feedStatus: (0, import_fields47.select)({ type: "string", options: ["not-published", "succeeded", "partial", "failed"].map((value) => ({ label: value, value })), defaultValue: "not-published" }),
-    events: (0, import_fields47.relationship)({ ref: "InventoryStockEvent.stock", many: true }),
-    reconWorkItems: (0, import_fields47.relationship)({ ref: "InventoryReconWorkItem.stock", many: true }),
-    merchandisingVersions: (0, import_fields47.relationship)({ ref: "InventoryMerchandisingVersion.stock", many: true })
+    acquisition: (0, import_fields50.relationship)({ ref: "InventoryAcquisition.stock", access: { update: import_access63.denyAll } }),
+    stockNumber: (0, import_fields50.text)({ validation: { isRequired: true } }),
+    stockKey: (0, import_fields50.text)({ validation: { isRequired: true }, isIndexed: "unique", access: { read: import_access63.denyAll, create: import_access63.denyAll, update: import_access63.denyAll }, ui: { itemView: { fieldMode: "hidden" } } }),
+    locationCode: (0, import_fields50.text)({ validation: { isRequired: true } }),
+    locationLabel: (0, import_fields50.text)(),
+    stockedAt: (0, import_fields50.timestamp)({ validation: { isRequired: true } }),
+    frontlineAt: (0, import_fields50.timestamp)(),
+    purchaseCostCents: (0, import_fields50.float)({ validation: { min: 0 }, access: { read: permissions.canViewDealerCost } }),
+    reconCostCents: (0, import_fields50.float)({ validation: { min: 0 }, defaultValue: 0, access: { read: permissions.canViewDealerCost } }),
+    otherCostCents: (0, import_fields50.float)({ validation: { min: 0 }, defaultValue: 0, access: { read: permissions.canViewDealerCost } }),
+    totalCostCents: (0, import_fields50.float)({ validation: { min: 0 }, defaultValue: 0, access: { read: permissions.canViewDealerCost } }),
+    reconStatus: (0, import_fields50.select)({ type: "string", options: ["not-started", "in-progress", "completed"].map((value) => ({ label: value, value })), defaultValue: "not-started" }),
+    merchandisingStatus: (0, import_fields50.select)({ type: "string", options: ["draft", "submitted", "approved", "rejected"].map((value) => ({ label: value, value })), defaultValue: "draft" }),
+    approvedRevisionHash: (0, import_fields50.text)({ defaultValue: "", access: { create: import_access63.denyAll, update: import_access63.denyAll, read: permissions.canViewInventory }, label: "Approved marketing revision", ui: { itemView: { fieldMode: "read" } } }),
+    feedStatus: (0, import_fields50.select)({ type: "string", options: ["not-published", "succeeded", "partial", "failed"].map((value) => ({ label: value, value })), defaultValue: "not-published" }),
+    events: (0, import_fields50.relationship)({ ref: "InventoryStockEvent.stock", many: true }),
+    reconWorkItems: (0, import_fields50.relationship)({ ref: "InventoryReconWorkItem.stock", many: true }),
+    merchandisingVersions: (0, import_fields50.relationship)({ ref: "InventoryMerchandisingVersion.stock", many: true })
   }
 });
 
 // features/keystone/models/InventoryStockEvent.ts
-var import_core44 = require("@keystone-6/core");
-var import_fields48 = require("@keystone-6/core/fields");
-var InventoryStockEvent = (0, import_core44.list)({
+var import_core47 = require("@keystone-6/core");
+var import_fields51 = require("@keystone-6/core/fields");
+var InventoryStockEvent = (0, import_core47.list)({
   access: {
     operation: { query: permissions.canManageInventory, create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, ["canViewInventory", "canManageInventory"]) }
@@ -6733,21 +6971,21 @@ var InventoryStockEvent = (0, import_core44.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    stock: (0, import_fields48.relationship)({ ref: "InventoryStock.events", db: { extendPrismaSchema: (field) => field.replace(/stock InventoryStock\?/g, "stock InventoryStock").replace(/stockId String\?/g, "stockId String") } }),
-    eventKey: (0, import_fields48.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    eventType: (0, import_fields48.text)({ validation: { isRequired: true }, isIndexed: true }),
-    reason: (0, import_fields48.text)({ validation: { isRequired: true, length: { max: 500 } } }),
-    amountCents: (0, import_fields48.float)({ validation: { min: 0 }, access: { read: permissions.canViewDealerCost } }),
-    evidence: (0, import_fields48.json)({ defaultValue: {} }),
-    actor: (0, import_fields48.relationship)({ ref: "User" }),
-    occurredAt: (0, import_fields48.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" }, isIndexed: true })
+    stock: (0, import_fields51.relationship)({ ref: "InventoryStock.events", db: { extendPrismaSchema: (field) => field.replace(/stock InventoryStock\?/g, "stock InventoryStock").replace(/stockId String\?/g, "stockId String") } }),
+    eventKey: (0, import_fields51.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    eventType: (0, import_fields51.text)({ validation: { isRequired: true }, isIndexed: true }),
+    reason: (0, import_fields51.text)({ validation: { isRequired: true, length: { max: 500 } } }),
+    amountCents: (0, import_fields51.float)({ validation: { min: 0 }, access: { read: permissions.canViewDealerCost } }),
+    evidence: (0, import_fields51.json)({ defaultValue: {} }),
+    actor: (0, import_fields51.relationship)({ ref: "User" }),
+    occurredAt: (0, import_fields51.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" }, isIndexed: true })
   }
 });
 
 // features/keystone/models/InventoryReconWorkItem.ts
-var import_core45 = require("@keystone-6/core");
-var import_fields49 = require("@keystone-6/core/fields");
-var InventoryReconWorkItem = (0, import_core45.list)({
+var import_core48 = require("@keystone-6/core");
+var import_fields52 = require("@keystone-6/core/fields");
+var InventoryReconWorkItem = (0, import_core48.list)({
   access: {
     operation: { query: permissions.canManageInventory, create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, "canManageInventory") }
@@ -6756,23 +6994,23 @@ var InventoryReconWorkItem = (0, import_core45.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    stock: (0, import_fields49.relationship)({ ref: "InventoryStock.reconWorkItems", db: { extendPrismaSchema: (field) => field.replace(/stock InventoryStock\?/g, "stock InventoryStock").replace(/stockId String\?/g, "stockId String") } }),
-    title: (0, import_fields49.text)({ validation: { isRequired: true, length: { max: 200 } } }),
-    category: (0, import_fields49.select)({ type: "string", options: ["mechanical", "body", "detail", "tires", "inspection", "other"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    status: (0, import_fields49.select)({ type: "string", options: ["open", "in-progress", "completed", "cancelled"].map((value) => ({ label: value, value })), defaultValue: "open" }),
-    estimatedCostCents: (0, import_fields49.float)({ validation: { min: 0 }, access: { read: permissions.canViewDealerCost } }),
-    actualCostCents: (0, import_fields49.float)({ validation: { min: 0 }, access: { read: permissions.canViewDealerCost } }),
-    vendorName: (0, import_fields49.text)({ validation: { length: { max: 200 } } }),
-    assignedTo: (0, import_fields49.relationship)({ ref: "User" }),
-    dueAt: (0, import_fields49.timestamp)(),
-    completedAt: (0, import_fields49.timestamp)()
+    stock: (0, import_fields52.relationship)({ ref: "InventoryStock.reconWorkItems", db: { extendPrismaSchema: (field) => field.replace(/stock InventoryStock\?/g, "stock InventoryStock").replace(/stockId String\?/g, "stockId String") } }),
+    title: (0, import_fields52.text)({ validation: { isRequired: true, length: { max: 200 } } }),
+    category: (0, import_fields52.select)({ type: "string", options: ["mechanical", "body", "detail", "tires", "inspection", "other"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    status: (0, import_fields52.select)({ type: "string", options: ["open", "in-progress", "completed", "cancelled"].map((value) => ({ label: value, value })), defaultValue: "open" }),
+    estimatedCostCents: (0, import_fields52.float)({ validation: { min: 0 }, access: { read: permissions.canViewDealerCost } }),
+    actualCostCents: (0, import_fields52.float)({ validation: { min: 0 }, access: { read: permissions.canViewDealerCost } }),
+    vendorName: (0, import_fields52.text)({ validation: { length: { max: 200 } } }),
+    assignedTo: (0, import_fields52.relationship)({ ref: "User" }),
+    dueAt: (0, import_fields52.timestamp)(),
+    completedAt: (0, import_fields52.timestamp)()
   }
 });
 
 // features/keystone/models/InventoryMerchandisingVersion.ts
-var import_core46 = require("@keystone-6/core");
-var import_fields50 = require("@keystone-6/core/fields");
-var InventoryMerchandisingVersion = (0, import_core46.list)({
+var import_core49 = require("@keystone-6/core");
+var import_fields53 = require("@keystone-6/core/fields");
+var InventoryMerchandisingVersion = (0, import_core49.list)({
   access: {
     operation: { query: permissions.canManageInventory, create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, "canManageInventory") }
@@ -6781,23 +7019,23 @@ var InventoryMerchandisingVersion = (0, import_core46.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    stock: (0, import_fields50.relationship)({ ref: "InventoryStock.merchandisingVersions", db: { extendPrismaSchema: (field) => field.replace(/stock InventoryStock\?/g, "stock InventoryStock").replace(/stockId String\?/g, "stockId String") } }),
-    version: (0, import_fields50.integer)({ validation: { isRequired: true, min: 1 } }),
-    versionKey: (0, import_fields50.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    status: (0, import_fields50.select)({ type: "string", options: ["submitted", "approved", "rejected"].map((value) => ({ label: value, value })), defaultValue: "submitted" }),
-    snapshot: (0, import_fields50.json)({ defaultValue: {} }),
-    submittedBy: (0, import_fields50.relationship)({ ref: "User" }),
-    submittedAt: (0, import_fields50.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } }),
-    decidedBy: (0, import_fields50.relationship)({ ref: "User" }),
-    decidedAt: (0, import_fields50.timestamp)(),
-    decisionReason: (0, import_fields50.text)({ validation: { length: { max: 500 } } })
+    stock: (0, import_fields53.relationship)({ ref: "InventoryStock.merchandisingVersions", db: { extendPrismaSchema: (field) => field.replace(/stock InventoryStock\?/g, "stock InventoryStock").replace(/stockId String\?/g, "stockId String") } }),
+    version: (0, import_fields53.integer)({ validation: { isRequired: true, min: 1 } }),
+    versionKey: (0, import_fields53.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    status: (0, import_fields53.select)({ type: "string", options: ["submitted", "approved", "rejected"].map((value) => ({ label: value, value })), defaultValue: "submitted" }),
+    snapshot: (0, import_fields53.json)({ defaultValue: {} }),
+    submittedBy: (0, import_fields53.relationship)({ ref: "User" }),
+    submittedAt: (0, import_fields53.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } }),
+    decidedBy: (0, import_fields53.relationship)({ ref: "User" }),
+    decidedAt: (0, import_fields53.timestamp)(),
+    decisionReason: (0, import_fields53.text)({ validation: { length: { max: 500 } } })
   }
 });
 
 // features/keystone/models/InventoryFeedRun.ts
-var import_core47 = require("@keystone-6/core");
-var import_fields51 = require("@keystone-6/core/fields");
-var InventoryFeedRun = (0, import_core47.list)({
+var import_core50 = require("@keystone-6/core");
+var import_fields54 = require("@keystone-6/core/fields");
+var InventoryFeedRun = (0, import_core50.list)({
   access: {
     operation: { query: permissions.canManageInventory, create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, "canManageInventory") }
@@ -6806,25 +7044,25 @@ var InventoryFeedRun = (0, import_core47.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    runKey: (0, import_fields51.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    channelKey: (0, import_fields51.text)({ validation: { isRequired: true }, isIndexed: true }),
-    status: (0, import_fields51.select)({ type: "string", options: ["succeeded", "partial", "failed"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    attemptedCount: (0, import_fields51.integer)({ validation: { isRequired: true, min: 0 } }),
-    succeededCount: (0, import_fields51.integer)({ validation: { isRequired: true, min: 0 } }),
-    failedCount: (0, import_fields51.integer)({ validation: { isRequired: true, min: 0 } }),
-    requestSnapshot: (0, import_fields51.json)({ defaultValue: {} }),
-    responseSummary: (0, import_fields51.json)({ defaultValue: {} }),
-    startedAt: (0, import_fields51.timestamp)({ validation: { isRequired: true } }),
-    completedAt: (0, import_fields51.timestamp)({ validation: { isRequired: true } }),
-    recordedBy: (0, import_fields51.relationship)({ ref: "User" }),
-    errors: (0, import_fields51.relationship)({ ref: "InventoryFeedError.run", many: true })
+    runKey: (0, import_fields54.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    channelKey: (0, import_fields54.text)({ validation: { isRequired: true }, isIndexed: true }),
+    status: (0, import_fields54.select)({ type: "string", options: ["succeeded", "partial", "failed"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    attemptedCount: (0, import_fields54.integer)({ validation: { isRequired: true, min: 0 } }),
+    succeededCount: (0, import_fields54.integer)({ validation: { isRequired: true, min: 0 } }),
+    failedCount: (0, import_fields54.integer)({ validation: { isRequired: true, min: 0 } }),
+    requestSnapshot: (0, import_fields54.json)({ defaultValue: {} }),
+    responseSummary: (0, import_fields54.json)({ defaultValue: {} }),
+    startedAt: (0, import_fields54.timestamp)({ validation: { isRequired: true } }),
+    completedAt: (0, import_fields54.timestamp)({ validation: { isRequired: true } }),
+    recordedBy: (0, import_fields54.relationship)({ ref: "User" }),
+    errors: (0, import_fields54.relationship)({ ref: "InventoryFeedError.run", many: true })
   }
 });
 
 // features/keystone/models/InventoryFeedError.ts
-var import_core48 = require("@keystone-6/core");
-var import_fields52 = require("@keystone-6/core/fields");
-var InventoryFeedError = (0, import_core48.list)({
+var import_core51 = require("@keystone-6/core");
+var import_fields55 = require("@keystone-6/core/fields");
+var InventoryFeedError = (0, import_core51.list)({
   access: {
     operation: { query: permissions.canManageInventory, create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, "canManageInventory") }
@@ -6833,20 +7071,20 @@ var InventoryFeedError = (0, import_core48.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    run: (0, import_fields52.relationship)({ ref: "InventoryFeedRun.errors", db: { extendPrismaSchema: (field) => field.replace(/run InventoryFeedRun\?/g, "run InventoryFeedRun").replace(/runId String\?/g, "runId String") } }),
-    stock: (0, import_fields52.relationship)({ ref: "InventoryStock" }),
-    errorCode: (0, import_fields52.text)({ validation: { isRequired: true } }),
-    message: (0, import_fields52.text)({ validation: { isRequired: true, length: { max: 1e3 } } }),
-    rowReference: (0, import_fields52.text)({ validation: { length: { max: 200 } } }),
-    evidence: (0, import_fields52.json)({ defaultValue: {} })
+    run: (0, import_fields55.relationship)({ ref: "InventoryFeedRun.errors", db: { extendPrismaSchema: (field) => field.replace(/run InventoryFeedRun\?/g, "run InventoryFeedRun").replace(/runId String\?/g, "runId String") } }),
+    stock: (0, import_fields55.relationship)({ ref: "InventoryStock" }),
+    errorCode: (0, import_fields55.text)({ validation: { isRequired: true } }),
+    message: (0, import_fields55.text)({ validation: { isRequired: true, length: { max: 1e3 } } }),
+    rowReference: (0, import_fields55.text)({ validation: { length: { max: 200 } } }),
+    evidence: (0, import_fields55.json)({ defaultValue: {} })
   }
 });
 
 // features/keystone/models/Customer.ts
-var import_core49 = require("@keystone-6/core");
-var import_access67 = require("@keystone-6/core/access");
-var import_fields53 = require("@keystone-6/core/fields");
-var Customer = (0, import_core49.list)({
+var import_core52 = require("@keystone-6/core");
+var import_access70 = require("@keystone-6/core/access");
+var import_fields56 = require("@keystone-6/core/fields");
+var Customer = (0, import_core52.list)({
   access: {
     operation: {
       query: permissions.canAccessLeads,
@@ -6867,15 +7105,15 @@ var Customer = (0, import_core49.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    firstName: (0, import_fields53.text)({ validation: { isRequired: true } }),
-    lastName: (0, import_fields53.text)({ validation: { isRequired: true } }),
-    primaryEmail: (0, import_fields53.text)(),
-    primaryPhone: (0, import_fields53.text)(),
-    normalizedEmail: (0, import_fields53.text)({ access: { create: import_access67.denyAll, update: import_access67.denyAll }, isIndexed: true }),
-    normalizedPhone: (0, import_fields53.text)({ access: { create: import_access67.denyAll, update: import_access67.denyAll }, isIndexed: true }),
-    identityKey: (0, import_fields53.text)({ access: { read: import_access67.denyAll, create: import_access67.denyAll, update: import_access67.denyAll }, isIndexed: "unique", validation: { isRequired: true } }),
-    status: (0, import_fields53.select)({
-      access: { create: import_access67.denyAll, update: import_access67.denyAll },
+    firstName: (0, import_fields56.text)({ validation: { isRequired: true } }),
+    lastName: (0, import_fields56.text)({ validation: { isRequired: true } }),
+    primaryEmail: (0, import_fields56.text)(),
+    primaryPhone: (0, import_fields56.text)(),
+    normalizedEmail: (0, import_fields56.text)({ access: { create: import_access70.denyAll, update: import_access70.denyAll }, isIndexed: true }),
+    normalizedPhone: (0, import_fields56.text)({ access: { create: import_access70.denyAll, update: import_access70.denyAll }, isIndexed: true }),
+    identityKey: (0, import_fields56.text)({ access: { read: import_access70.denyAll, create: import_access70.denyAll, update: import_access70.denyAll }, isIndexed: "unique", validation: { isRequired: true } }),
+    status: (0, import_fields56.select)({
+      access: { create: import_access70.denyAll, update: import_access70.denyAll },
       type: "string",
       options: [
         { label: "Active", value: "active" },
@@ -6884,14 +7122,14 @@ var Customer = (0, import_core49.list)({
       defaultValue: "active",
       validation: { isRequired: true }
     }),
-    emailConsent: (0, import_fields53.checkbox)({ access: { create: import_access67.denyAll, update: import_access67.denyAll }, defaultValue: false }),
-    smsConsent: (0, import_fields53.checkbox)({ access: { create: import_access67.denyAll, update: import_access67.denyAll }, defaultValue: false }),
-    phoneConsent: (0, import_fields53.checkbox)({ access: { create: import_access67.denyAll, update: import_access67.denyAll }, defaultValue: false }),
-    emailSuppressed: (0, import_fields53.checkbox)({ access: { create: import_access67.denyAll, update: import_access67.denyAll }, defaultValue: false }),
-    smsSuppressed: (0, import_fields53.checkbox)({ access: { create: import_access67.denyAll, update: import_access67.denyAll }, defaultValue: false }),
-    phoneSuppressed: (0, import_fields53.checkbox)({ access: { create: import_access67.denyAll, update: import_access67.denyAll }, defaultValue: false }),
-    preferredChannel: (0, import_fields53.select)({
-      access: { create: import_access67.denyAll, update: import_access67.denyAll },
+    emailConsent: (0, import_fields56.checkbox)({ access: { create: import_access70.denyAll, update: import_access70.denyAll }, defaultValue: false }),
+    smsConsent: (0, import_fields56.checkbox)({ access: { create: import_access70.denyAll, update: import_access70.denyAll }, defaultValue: false }),
+    phoneConsent: (0, import_fields56.checkbox)({ access: { create: import_access70.denyAll, update: import_access70.denyAll }, defaultValue: false }),
+    emailSuppressed: (0, import_fields56.checkbox)({ access: { create: import_access70.denyAll, update: import_access70.denyAll }, defaultValue: false }),
+    smsSuppressed: (0, import_fields56.checkbox)({ access: { create: import_access70.denyAll, update: import_access70.denyAll }, defaultValue: false }),
+    phoneSuppressed: (0, import_fields56.checkbox)({ access: { create: import_access70.denyAll, update: import_access70.denyAll }, defaultValue: false }),
+    preferredChannel: (0, import_fields56.select)({
+      access: { create: import_access70.denyAll, update: import_access70.denyAll },
       type: "string",
       options: [
         { label: "Email", value: "email" },
@@ -6902,28 +7140,28 @@ var Customer = (0, import_core49.list)({
       defaultValue: "none",
       validation: { isRequired: true }
     }),
-    contactPreferenceUpdatedAt: (0, import_fields53.timestamp)({ access: { create: import_access67.denyAll, update: import_access67.denyAll } }),
-    suppressionReason: (0, import_fields53.text)({ access: { create: import_access67.denyAll, update: import_access67.denyAll } }),
-    suppressionSource: (0, import_fields53.text)({ access: { create: import_access67.denyAll, update: import_access67.denyAll } }),
+    contactPreferenceUpdatedAt: (0, import_fields56.timestamp)({ access: { create: import_access70.denyAll, update: import_access70.denyAll } }),
+    suppressionReason: (0, import_fields56.text)({ access: { create: import_access70.denyAll, update: import_access70.denyAll } }),
+    suppressionSource: (0, import_fields56.text)({ access: { create: import_access70.denyAll, update: import_access70.denyAll } }),
     // The storefront login that proved ownership of primaryEmail. Written only by
     // confirmCustomerEmailVerification (customerEmailVerification.ts); never from submitted data.
-    account: (0, import_fields53.relationship)({ ref: "User", access: { create: import_access67.denyAll, update: import_access67.denyAll } }),
-    household: (0, import_fields53.relationship)({ ref: "CustomerHousehold.members", access: { create: import_access67.denyAll, update: import_access67.denyAll } }),
-    contactPreferenceEvents: (0, import_fields53.relationship)({ ref: "CustomerContactPreferenceEvent.customer", many: true, access: { update: import_access67.denyAll } }),
-    salesVisits: (0, import_fields53.relationship)({ ref: "SalesVisit.customer", many: true, access: { update: import_access67.denyAll } }),
-    mergedAt: (0, import_fields53.timestamp)({ access: { create: import_access67.denyAll, update: import_access67.denyAll } }),
-    mergedInto: (0, import_fields53.relationship)({ ref: "Customer.mergedCustomers", access: { create: import_access67.denyAll, update: import_access67.denyAll } }),
-    mergedCustomers: (0, import_fields53.relationship)({ ref: "Customer.mergedInto", many: true, access: { update: import_access67.denyAll } }),
-    leads: (0, import_fields53.relationship)({ ref: "Lead.customer", many: true, access: { update: import_access67.denyAll } }),
-    mergeEventsAsSurvivor: (0, import_fields53.relationship)({ ref: "CustomerMergeEvent.survivor", many: true, access: { update: import_access67.denyAll } }),
-    mergeEventsAsDuplicate: (0, import_fields53.relationship)({ ref: "CustomerMergeEvent.duplicate", many: true, access: { update: import_access67.denyAll } })
+    account: (0, import_fields56.relationship)({ ref: "User", access: { create: import_access70.denyAll, update: import_access70.denyAll } }),
+    household: (0, import_fields56.relationship)({ ref: "CustomerHousehold.members", access: { create: import_access70.denyAll, update: import_access70.denyAll } }),
+    contactPreferenceEvents: (0, import_fields56.relationship)({ ref: "CustomerContactPreferenceEvent.customer", many: true, access: { update: import_access70.denyAll } }),
+    salesVisits: (0, import_fields56.relationship)({ ref: "SalesVisit.customer", many: true, access: { update: import_access70.denyAll } }),
+    mergedAt: (0, import_fields56.timestamp)({ access: { create: import_access70.denyAll, update: import_access70.denyAll } }),
+    mergedInto: (0, import_fields56.relationship)({ ref: "Customer.mergedCustomers", access: { create: import_access70.denyAll, update: import_access70.denyAll } }),
+    mergedCustomers: (0, import_fields56.relationship)({ ref: "Customer.mergedInto", many: true, access: { update: import_access70.denyAll } }),
+    leads: (0, import_fields56.relationship)({ ref: "Lead.customer", many: true, access: { update: import_access70.denyAll } }),
+    mergeEventsAsSurvivor: (0, import_fields56.relationship)({ ref: "CustomerMergeEvent.survivor", many: true, access: { update: import_access70.denyAll } }),
+    mergeEventsAsDuplicate: (0, import_fields56.relationship)({ ref: "CustomerMergeEvent.duplicate", many: true, access: { update: import_access70.denyAll } })
   }
 });
 
 // features/keystone/models/CustomerMergeEvent.ts
-var import_core50 = require("@keystone-6/core");
-var import_fields54 = require("@keystone-6/core/fields");
-var CustomerMergeEvent = (0, import_core50.list)({
+var import_core53 = require("@keystone-6/core");
+var import_fields57 = require("@keystone-6/core/fields");
+var CustomerMergeEvent = (0, import_core53.list)({
   access: {
     operation: {
       query: permissions.canManageLeads,
@@ -6941,20 +7179,20 @@ var CustomerMergeEvent = (0, import_core50.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    survivor: (0, import_fields54.relationship)({ ref: "Customer.mergeEventsAsSurvivor", db: { extendPrismaSchema: (field) => field.replace(/survivor Customer\?/g, "survivor Customer").replace(/survivorId String\?/g, "survivorId String") } }),
-    duplicate: (0, import_fields54.relationship)({ ref: "Customer.mergeEventsAsDuplicate", db: { extendPrismaSchema: (field) => field.replace(/duplicate Customer\?/g, "duplicate Customer").replace(/duplicateId String\?/g, "duplicateId String") } }),
-    actor: (0, import_fields54.relationship)({ ref: "User.customerMergeEvents", db: { extendPrismaSchema: (field) => field.replace(/actor User\?/g, "actor User").replace(/actorId String\?/g, "actorId String") } }),
-    reason: (0, import_fields54.text)({ validation: { isRequired: true } }),
-    mergedAt: (0, import_fields54.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } }),
-    movedLeadIds: (0, import_fields54.json)({ defaultValue: [] }),
-    evidenceSnapshot: (0, import_fields54.json)({ defaultValue: {} })
+    survivor: (0, import_fields57.relationship)({ ref: "Customer.mergeEventsAsSurvivor", db: { extendPrismaSchema: (field) => field.replace(/survivor Customer\?/g, "survivor Customer").replace(/survivorId String\?/g, "survivorId String") } }),
+    duplicate: (0, import_fields57.relationship)({ ref: "Customer.mergeEventsAsDuplicate", db: { extendPrismaSchema: (field) => field.replace(/duplicate Customer\?/g, "duplicate Customer").replace(/duplicateId String\?/g, "duplicateId String") } }),
+    actor: (0, import_fields57.relationship)({ ref: "User.customerMergeEvents", db: { extendPrismaSchema: (field) => field.replace(/actor User\?/g, "actor User").replace(/actorId String\?/g, "actorId String") } }),
+    reason: (0, import_fields57.text)({ validation: { isRequired: true } }),
+    mergedAt: (0, import_fields57.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } }),
+    movedLeadIds: (0, import_fields57.json)({ defaultValue: [] }),
+    evidenceSnapshot: (0, import_fields57.json)({ defaultValue: {} })
   }
 });
 
 // features/keystone/models/LeadAssignmentEvent.ts
-var import_core51 = require("@keystone-6/core");
-var import_fields55 = require("@keystone-6/core/fields");
-var LeadAssignmentEvent = (0, import_core51.list)({
+var import_core54 = require("@keystone-6/core");
+var import_fields58 = require("@keystone-6/core/fields");
+var LeadAssignmentEvent = (0, import_core54.list)({
   access: {
     operation: {
       query: permissions.canAccessLeads,
@@ -6972,21 +7210,21 @@ var LeadAssignmentEvent = (0, import_core51.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    lead: (0, import_fields55.relationship)({ ref: "Lead.assignmentEvents", db: { extendPrismaSchema: (field) => field.replace(/lead Lead\?/g, "lead Lead").replace(/leadId String\?/g, "leadId String") } }),
-    fromUser: (0, import_fields55.relationship)({ ref: "User.leadAssignmentsFrom" }),
-    toUser: (0, import_fields55.relationship)({ ref: "User.leadAssignmentsTo", db: { extendPrismaSchema: (field) => field.replace(/toUser User\?/g, "toUser User").replace(/toUserId String\?/g, "toUserId String") } }),
-    actor: (0, import_fields55.relationship)({ ref: "User.performedLeadAssignments", db: { extendPrismaSchema: (field) => field.replace(/actor User\?/g, "actor User").replace(/actorId String\?/g, "actorId String") } }),
-    reason: (0, import_fields55.text)({ validation: { isRequired: true } }),
-    routeKey: (0, import_fields55.text)(),
-    assignedAt: (0, import_fields55.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } }),
-    firstResponseDueAt: (0, import_fields55.timestamp)()
+    lead: (0, import_fields58.relationship)({ ref: "Lead.assignmentEvents", db: { extendPrismaSchema: (field) => field.replace(/lead Lead\?/g, "lead Lead").replace(/leadId String\?/g, "leadId String") } }),
+    fromUser: (0, import_fields58.relationship)({ ref: "User.leadAssignmentsFrom" }),
+    toUser: (0, import_fields58.relationship)({ ref: "User.leadAssignmentsTo", db: { extendPrismaSchema: (field) => field.replace(/toUser User\?/g, "toUser User").replace(/toUserId String\?/g, "toUserId String") } }),
+    actor: (0, import_fields58.relationship)({ ref: "User.performedLeadAssignments", db: { extendPrismaSchema: (field) => field.replace(/actor User\?/g, "actor User").replace(/actorId String\?/g, "actorId String") } }),
+    reason: (0, import_fields58.text)({ validation: { isRequired: true } }),
+    routeKey: (0, import_fields58.text)(),
+    assignedAt: (0, import_fields58.timestamp)({ validation: { isRequired: true }, defaultValue: { kind: "now" } }),
+    firstResponseDueAt: (0, import_fields58.timestamp)()
   }
 });
 
 // features/keystone/models/LeadRoutingRule.ts
-var import_core52 = require("@keystone-6/core");
-var import_fields56 = require("@keystone-6/core/fields");
-var LeadRoutingRule = (0, import_core52.list)({
+var import_core55 = require("@keystone-6/core");
+var import_fields59 = require("@keystone-6/core/fields");
+var LeadRoutingRule = (0, import_core55.list)({
   access: {
     operation: {
       query: permissions.canManageLeads,
@@ -7019,16 +7257,16 @@ var LeadRoutingRule = (0, import_core52.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    name: (0, import_fields56.text)({ validation: { isRequired: true } }),
-    routeKey: (0, import_fields56.text)({
+    name: (0, import_fields59.text)({ validation: { isRequired: true } }),
+    routeKey: (0, import_fields59.text)({
       validation: { isRequired: true },
       isIndexed: "unique",
       access: { create: () => false, update: () => false },
       ui: { createView: { fieldMode: "hidden" }, itemView: { fieldMode: "read" } }
     }),
-    active: (0, import_fields56.checkbox)({ defaultValue: true }),
-    priority: (0, import_fields56.integer)({ defaultValue: 100, validation: { isRequired: true, min: 0, max: 1e4 } }),
-    source: (0, import_fields56.select)({
+    active: (0, import_fields59.checkbox)({ defaultValue: true }),
+    priority: (0, import_fields59.integer)({ defaultValue: 100, validation: { isRequired: true, min: 0, max: 1e4 } }),
+    source: (0, import_fields59.select)({
       type: "string",
       options: [
         { label: "Any source", value: "any" },
@@ -7043,15 +7281,15 @@ var LeadRoutingRule = (0, import_core52.list)({
       defaultValue: "any",
       validation: { isRequired: true }
     }),
-    assignee: (0, import_fields56.relationship)({ ref: "User.leadRoutingRules", db: { extendPrismaSchema: (field) => field.replace(/assignee User\?/g, "assignee User").replace(/assigneeId String\?/g, "assigneeId String") } }),
-    firstResponseMinutes: (0, import_fields56.integer)({ defaultValue: 30, validation: { isRequired: true, min: 1, max: 10080 } })
+    assignee: (0, import_fields59.relationship)({ ref: "User.leadRoutingRules", db: { extendPrismaSchema: (field) => field.replace(/assignee User\?/g, "assignee User").replace(/assigneeId String\?/g, "assigneeId String") } }),
+    firstResponseMinutes: (0, import_fields59.integer)({ defaultValue: 30, validation: { isRequired: true, min: 1, max: 10080 } })
   }
 });
 
 // features/keystone/models/CustomerContactPreferenceEvent.ts
-var import_core53 = require("@keystone-6/core");
-var import_fields57 = require("@keystone-6/core/fields");
-var CustomerContactPreferenceEvent = (0, import_core53.list)({
+var import_core56 = require("@keystone-6/core");
+var import_fields60 = require("@keystone-6/core/fields");
+var CustomerContactPreferenceEvent = (0, import_core56.list)({
   access: {
     operation: {
       query: permissions.canAccessLeads,
@@ -7065,25 +7303,25 @@ var CustomerContactPreferenceEvent = (0, import_core53.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    customer: (0, import_fields57.relationship)({
+    customer: (0, import_fields60.relationship)({
       ref: "Customer.contactPreferenceEvents",
       db: { extendPrismaSchema: (field) => field.replace(/customer Customer\?/g, "customer Customer").replace(/customerId String\?/g, "customerId String") }
     }),
-    actor: (0, import_fields57.relationship)({
+    actor: (0, import_fields60.relationship)({
       ref: "User.customerContactPreferenceEvents",
       db: { extendPrismaSchema: (field) => field.replace(/actor User\?/g, "actor User").replace(/actorId String\?/g, "actorId String") }
     }),
-    source: (0, import_fields57.text)({ validation: { isRequired: true } }),
-    reason: (0, import_fields57.text)({ validation: { isRequired: true } }),
-    occurredAt: (0, import_fields57.timestamp)({ validation: { isRequired: true } }),
-    preferenceSnapshot: (0, import_fields57.json)({ defaultValue: {} })
+    source: (0, import_fields60.text)({ validation: { isRequired: true } }),
+    reason: (0, import_fields60.text)({ validation: { isRequired: true } }),
+    occurredAt: (0, import_fields60.timestamp)({ validation: { isRequired: true } }),
+    preferenceSnapshot: (0, import_fields60.json)({ defaultValue: {} })
   }
 });
 
 // features/keystone/models/CustomerHousehold.ts
-var import_core54 = require("@keystone-6/core");
-var import_fields58 = require("@keystone-6/core/fields");
-var CustomerHousehold = (0, import_core54.list)({
+var import_core57 = require("@keystone-6/core");
+var import_fields61 = require("@keystone-6/core/fields");
+var CustomerHousehold = (0, import_core57.list)({
   access: {
     operation: {
       query: permissions.canAccessLeads,
@@ -7097,16 +7335,16 @@ var CustomerHousehold = (0, import_core54.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    householdKey: (0, import_fields58.text)({ isIndexed: "unique", validation: { isRequired: true } }),
-    displayName: (0, import_fields58.text)({ validation: { isRequired: true } }),
-    members: (0, import_fields58.relationship)({ ref: "Customer.household", many: true })
+    householdKey: (0, import_fields61.text)({ isIndexed: "unique", validation: { isRequired: true } }),
+    displayName: (0, import_fields61.text)({ validation: { isRequired: true } }),
+    members: (0, import_fields61.relationship)({ ref: "Customer.household", many: true })
   }
 });
 
 // features/keystone/models/SalesVisit.ts
-var import_core55 = require("@keystone-6/core");
-var import_fields59 = require("@keystone-6/core/fields");
-var SalesVisit = (0, import_core55.list)({
+var import_core58 = require("@keystone-6/core");
+var import_fields62 = require("@keystone-6/core/fields");
+var SalesVisit = (0, import_core58.list)({
   access: {
     operation: {
       query: permissions.canAccessLeads,
@@ -7120,21 +7358,21 @@ var SalesVisit = (0, import_core55.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    lead: (0, import_fields59.relationship)({
+    lead: (0, import_fields62.relationship)({
       ref: "Lead.salesVisits",
       db: { extendPrismaSchema: (field) => field.replace(/lead Lead\?/g, "lead Lead").replace(/leadId String\?/g, "leadId String") }
     }),
-    customer: (0, import_fields59.relationship)({
+    customer: (0, import_fields62.relationship)({
       ref: "Customer.salesVisits",
       db: { extendPrismaSchema: (field) => field.replace(/customer Customer\?/g, "customer Customer").replace(/customerId String\?/g, "customerId String") }
     }),
-    vehicle: (0, import_fields59.relationship)({ ref: "Vehicle.salesVisits" }),
-    assignedSalesperson: (0, import_fields59.relationship)({
+    vehicle: (0, import_fields62.relationship)({ ref: "Vehicle.salesVisits" }),
+    assignedSalesperson: (0, import_fields62.relationship)({
       ref: "User.assignedSalesVisits",
       db: { extendPrismaSchema: (field) => field.replace(/assignedSalesperson User\?/g, "assignedSalesperson User").replace(/assignedSalespersonId String\?/g, "assignedSalespersonId String") }
     }),
-    manager: (0, import_fields59.relationship)({ ref: "User.managedSalesVisits" }),
-    kind: (0, import_fields59.select)({
+    manager: (0, import_fields62.relationship)({ ref: "User.managedSalesVisits" }),
+    kind: (0, import_fields62.select)({
       type: "string",
       options: [
         { label: "Sales appointment", value: "appointment" },
@@ -7142,7 +7380,7 @@ var SalesVisit = (0, import_core55.list)({
       ],
       validation: { isRequired: true }
     }),
-    status: (0, import_fields59.select)({
+    status: (0, import_fields62.select)({
       type: "string",
       options: [
         { label: "Scheduled", value: "scheduled" },
@@ -7154,19 +7392,19 @@ var SalesVisit = (0, import_core55.list)({
       ],
       validation: { isRequired: true }
     }),
-    scheduledAt: (0, import_fields59.timestamp)(),
-    arrivedAt: (0, import_fields59.timestamp)(),
-    managerTurnAt: (0, import_fields59.timestamp)(),
-    completedAt: (0, import_fields59.timestamp)(),
-    outcome: (0, import_fields59.text)(),
-    notes: (0, import_fields59.text)({ ui: { displayMode: "textarea" } })
+    scheduledAt: (0, import_fields62.timestamp)(),
+    arrivedAt: (0, import_fields62.timestamp)(),
+    managerTurnAt: (0, import_fields62.timestamp)(),
+    completedAt: (0, import_fields62.timestamp)(),
+    outcome: (0, import_fields62.text)(),
+    notes: (0, import_fields62.text)({ ui: { displayMode: "textarea" } })
   }
 });
 
 // features/keystone/models/FinanceProduct.ts
-var import_core56 = require("@keystone-6/core");
-var import_fields60 = require("@keystone-6/core/fields");
-var FinanceProduct = (0, import_core56.list)({
+var import_core59 = require("@keystone-6/core");
+var import_fields63 = require("@keystone-6/core/fields");
+var FinanceProduct = (0, import_core59.list)({
   db: prismaModelDirectives('@@unique([rooftopId, code], map: "FinanceProduct_rooftop_code_key")'),
   access: {
     operation: {
@@ -7187,21 +7425,21 @@ var FinanceProduct = (0, import_core56.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    code: (0, import_fields60.text)({ validation: { isRequired: true } }),
-    name: (0, import_fields60.text)({ validation: { isRequired: true } }),
-    category: (0, import_fields60.select)({ type: "string", options: ["service-contract", "gap", "maintenance", "appearance", "tire-wheel", "other"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    providerKey: (0, import_fields60.text)({ validation: { isRequired: true } }),
-    active: (0, import_fields60.checkbox)({ defaultValue: true }),
-    quotes: (0, import_fields60.relationship)({ ref: "FinanceProductQuote.product", many: true }),
-    retailPriceCents: (0, import_fields60.float)({ validation: { isRequired: true, min: 0 } }),
-    costCents: (0, import_fields60.float)({ validation: { isRequired: true, min: 0 }, access: { read: permissions.canViewDealerCost, create: permissions.canManageFinancing, update: permissions.canManageFinancing } })
+    code: (0, import_fields63.text)({ validation: { isRequired: true } }),
+    name: (0, import_fields63.text)({ validation: { isRequired: true } }),
+    category: (0, import_fields63.select)({ type: "string", options: ["service-contract", "gap", "maintenance", "appearance", "tire-wheel", "other"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    providerKey: (0, import_fields63.text)({ validation: { isRequired: true } }),
+    active: (0, import_fields63.checkbox)({ defaultValue: true }),
+    quotes: (0, import_fields63.relationship)({ ref: "FinanceProductQuote.product", many: true }),
+    retailPriceCents: (0, import_fields63.float)({ validation: { isRequired: true, min: 0 } }),
+    costCents: (0, import_fields63.float)({ validation: { isRequired: true, min: 0 }, access: { read: permissions.canViewDealerCost, create: permissions.canManageFinancing, update: permissions.canManageFinancing } })
   }
 });
 
 // features/keystone/models/FinanceMenuVersion.ts
-var import_core57 = require("@keystone-6/core");
-var import_fields61 = require("@keystone-6/core/fields");
-var FinanceMenuVersion = (0, import_core57.list)({
+var import_core60 = require("@keystone-6/core");
+var import_fields64 = require("@keystone-6/core/fields");
+var FinanceMenuVersion = (0, import_core60.list)({
   db: prismaModelDirectives('@@unique([dealId, version], map: "FinanceMenuVersion_deal_version_key")'),
   access: { operation: { query: permissions.canManageFinancing, create: () => false, update: () => false, delete: () => false }, filter: { query: ({ session }) => withRooftopScope(true, session, "canManageFinancing") } },
   hooks: { validate: (args) => validateRooftopRecord(args, [{ field: "deal", listKey: "Deal" }]) },
@@ -7209,24 +7447,24 @@ var FinanceMenuVersion = (0, import_core57.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deal: (0, import_fields61.relationship)({ ref: "Deal.financeMenuVersions", db: requiredRelationshipDb("deal") }),
-    version: (0, import_fields61.integer)({ validation: { isRequired: true, min: 1 } }),
-    status: (0, import_fields61.select)({ type: "string", options: ["presented", "accepted", "declined", "superseded"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    optionsSnapshot: (0, import_fields61.json)({ defaultValue: [] }),
-    selectedProductCodes: (0, import_fields61.json)({ defaultValue: [] }),
-    declinedProductCodes: (0, import_fields61.json)({ defaultValue: [] }),
-    disclosureAcknowledgment: (0, import_fields61.text)(),
-    presentedAt: (0, import_fields61.timestamp)({ validation: { isRequired: true } }),
-    decidedAt: (0, import_fields61.timestamp)(),
-    cancellations: (0, import_fields61.relationship)({ ref: "FinanceProductCancellation.menu", many: true }),
-    idempotencyKey: (0, import_fields61.text)({ validation: { isRequired: true }, isIndexed: "unique" })
+    deal: (0, import_fields64.relationship)({ ref: "Deal.financeMenuVersions", db: requiredRelationshipDb("deal") }),
+    version: (0, import_fields64.integer)({ validation: { isRequired: true, min: 1 } }),
+    status: (0, import_fields64.select)({ type: "string", options: ["presented", "accepted", "declined", "superseded"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    optionsSnapshot: (0, import_fields64.json)({ defaultValue: [] }),
+    selectedProductCodes: (0, import_fields64.json)({ defaultValue: [] }),
+    declinedProductCodes: (0, import_fields64.json)({ defaultValue: [] }),
+    disclosureAcknowledgment: (0, import_fields64.text)(),
+    presentedAt: (0, import_fields64.timestamp)({ validation: { isRequired: true } }),
+    decidedAt: (0, import_fields64.timestamp)(),
+    cancellations: (0, import_fields64.relationship)({ ref: "FinanceProductCancellation.menu", many: true }),
+    idempotencyKey: (0, import_fields64.text)({ validation: { isRequired: true }, isIndexed: "unique" })
   }
 });
 
 // features/keystone/models/FinanceComplianceCheck.ts
-var import_core58 = require("@keystone-6/core");
-var import_fields62 = require("@keystone-6/core/fields");
-var FinanceComplianceCheck = (0, import_core58.list)({
+var import_core61 = require("@keystone-6/core");
+var import_fields65 = require("@keystone-6/core/fields");
+var FinanceComplianceCheck = (0, import_core61.list)({
   access: {
     operation: {
       query: permissions.canManageFinancing,
@@ -7248,11 +7486,11 @@ var FinanceComplianceCheck = (0, import_core58.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deal: (0, import_fields62.relationship)({
+    deal: (0, import_fields65.relationship)({
       ref: "Deal.financeComplianceChecks",
       db: requiredRelationshipDb("deal")
     }),
-    checkType: (0, import_fields62.select)({
+    checkType: (0, import_fields65.select)({
       type: "string",
       options: ["identity", "ofac", "red-flag", "privacy"].map((value) => ({
         label: value,
@@ -7260,8 +7498,8 @@ var FinanceComplianceCheck = (0, import_core58.list)({
       })),
       validation: { isRequired: true }
     }),
-    providerKey: (0, import_fields62.text)({ validation: { isRequired: true } }),
-    status: (0, import_fields62.select)({
+    providerKey: (0, import_fields65.text)({ validation: { isRequired: true } }),
+    status: (0, import_fields65.select)({
       type: "string",
       options: ["requested", "completed", "failed", "manual-review"].map((value) => ({
         label: value,
@@ -7269,12 +7507,12 @@ var FinanceComplianceCheck = (0, import_core58.list)({
       })),
       validation: { isRequired: true }
     }),
-    resultCode: (0, import_fields62.text)(),
-    requestSnapshot: (0, import_fields62.json)({ defaultValue: {} }),
-    resultSnapshot: (0, import_fields62.json)({ defaultValue: {} }),
-    requestedAt: (0, import_fields62.timestamp)({ validation: { isRequired: true } }),
-    completedAt: (0, import_fields62.timestamp)(),
-    idempotencyKey: (0, import_fields62.text)({
+    resultCode: (0, import_fields65.text)(),
+    requestSnapshot: (0, import_fields65.json)({ defaultValue: {} }),
+    resultSnapshot: (0, import_fields65.json)({ defaultValue: {} }),
+    requestedAt: (0, import_fields65.timestamp)({ validation: { isRequired: true } }),
+    completedAt: (0, import_fields65.timestamp)(),
+    idempotencyKey: (0, import_fields65.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7282,9 +7520,9 @@ var FinanceComplianceCheck = (0, import_core58.list)({
 });
 
 // features/keystone/models/FinanceContractPackage.ts
-var import_core59 = require("@keystone-6/core");
-var import_fields63 = require("@keystone-6/core/fields");
-var FinanceContractPackage = (0, import_core59.list)({
+var import_core62 = require("@keystone-6/core");
+var import_fields66 = require("@keystone-6/core/fields");
+var FinanceContractPackage = (0, import_core62.list)({
   db: prismaModelDirectives('@@unique([dealId], map: "FinanceContractPackage_deal_key")'),
   access: {
     operation: {
@@ -7307,11 +7545,11 @@ var FinanceContractPackage = (0, import_core59.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deal: (0, import_fields63.relationship)({
+    deal: (0, import_fields66.relationship)({
       ref: "Deal.financeContractPackages",
       db: requiredRelationshipDb("deal")
     }),
-    status: (0, import_fields63.select)({
+    status: (0, import_fields66.select)({
       type: "string",
       options: ["preparing", "ready", "awaiting-external-handoff", "sent", "viewed", "signed", "declined", "void"].map((value) => ({
         label: value,
@@ -7319,15 +7557,15 @@ var FinanceContractPackage = (0, import_core59.list)({
       })),
       validation: { isRequired: true }
     }),
-    providerKey: (0, import_fields63.text)({ validation: { isRequired: true } }),
-    envelopeReference: (0, import_fields63.text)(),
-    requiredDocuments: (0, import_fields63.json)({ defaultValue: [] }),
-    documentChecklist: (0, import_fields63.json)({ defaultValue: [] }),
-    immutableStatusEvidence: (0, import_fields63.json)({ defaultValue: {} }),
-    sentAt: (0, import_fields63.timestamp)(),
-    signedAt: (0, import_fields63.timestamp)(),
-    lastWebhookAt: (0, import_fields63.timestamp)(),
-    idempotencyKey: (0, import_fields63.text)({
+    providerKey: (0, import_fields66.text)({ validation: { isRequired: true } }),
+    envelopeReference: (0, import_fields66.text)(),
+    requiredDocuments: (0, import_fields66.json)({ defaultValue: [] }),
+    documentChecklist: (0, import_fields66.json)({ defaultValue: [] }),
+    immutableStatusEvidence: (0, import_fields66.json)({ defaultValue: {} }),
+    sentAt: (0, import_fields66.timestamp)(),
+    signedAt: (0, import_fields66.timestamp)(),
+    lastWebhookAt: (0, import_fields66.timestamp)(),
+    idempotencyKey: (0, import_fields66.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7335,9 +7573,9 @@ var FinanceContractPackage = (0, import_core59.list)({
 });
 
 // features/keystone/models/FinanceFundingCase.ts
-var import_core60 = require("@keystone-6/core");
-var import_fields64 = require("@keystone-6/core/fields");
-var FinanceFundingCase = (0, import_core60.list)({
+var import_core63 = require("@keystone-6/core");
+var import_fields67 = require("@keystone-6/core/fields");
+var FinanceFundingCase = (0, import_core63.list)({
   db: prismaModelDirectives('@@unique([dealId], map: "FinanceFundingCase_deal_key")'),
   access: {
     operation: {
@@ -7360,11 +7598,11 @@ var FinanceFundingCase = (0, import_core60.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deal: (0, import_fields64.relationship)({
+    deal: (0, import_fields67.relationship)({
       ref: "Deal.financeFundingCases",
       db: requiredRelationshipDb("deal")
     }),
-    status: (0, import_fields64.select)({
+    status: (0, import_fields67.select)({
       type: "string",
       options: ["pending", "exception", "clear-to-fund", "funded", "cancelled"].map((value) => ({
         label: value,
@@ -7372,12 +7610,12 @@ var FinanceFundingCase = (0, import_core60.list)({
       })),
       validation: { isRequired: true }
     }),
-    checklist: (0, import_fields64.json)({ defaultValue: [] }),
-    exceptions: (0, import_fields64.json)({ defaultValue: [] }),
-    fundingReference: (0, import_fields64.text)(),
-    fundedAt: (0, import_fields64.timestamp)(),
-    immutableEvidence: (0, import_fields64.json)({ defaultValue: {} }),
-    idempotencyKey: (0, import_fields64.text)({
+    checklist: (0, import_fields67.json)({ defaultValue: [] }),
+    exceptions: (0, import_fields67.json)({ defaultValue: [] }),
+    fundingReference: (0, import_fields67.text)(),
+    fundedAt: (0, import_fields67.timestamp)(),
+    immutableEvidence: (0, import_fields67.json)({ defaultValue: {} }),
+    idempotencyKey: (0, import_fields67.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7385,9 +7623,9 @@ var FinanceFundingCase = (0, import_core60.list)({
 });
 
 // features/keystone/models/FinanceProductQuote.ts
-var import_core61 = require("@keystone-6/core");
-var import_fields65 = require("@keystone-6/core/fields");
-var FinanceProductQuote = (0, import_core61.list)({
+var import_core64 = require("@keystone-6/core");
+var import_fields68 = require("@keystone-6/core/fields");
+var FinanceProductQuote = (0, import_core64.list)({
   access: {
     operation: {
       query: permissions.canManageFinancing,
@@ -7411,16 +7649,16 @@ var FinanceProductQuote = (0, import_core61.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deal: (0, import_fields65.relationship)({
+    deal: (0, import_fields68.relationship)({
       ref: "Deal.financeProductQuotes",
       db: requiredRelationshipDb("deal")
     }),
-    product: (0, import_fields65.relationship)({
+    product: (0, import_fields68.relationship)({
       ref: "FinanceProduct.quotes",
       db: requiredRelationshipDb("product")
     }),
-    providerKey: (0, import_fields65.text)({ validation: { isRequired: true } }),
-    status: (0, import_fields65.select)({
+    providerKey: (0, import_fields68.text)({ validation: { isRequired: true } }),
+    status: (0, import_fields68.select)({
       type: "string",
       options: ["requested", "quoted", "failed"].map((value) => ({
         label: value,
@@ -7428,8 +7666,8 @@ var FinanceProductQuote = (0, import_core61.list)({
       })),
       validation: { isRequired: true }
     }),
-    retailPriceCents: (0, import_fields65.float)({ validation: { min: 0 } }),
-    costCents: (0, import_fields65.float)({
+    retailPriceCents: (0, import_fields68.float)({ validation: { min: 0 } }),
+    costCents: (0, import_fields68.float)({
       validation: { min: 0 },
       access: {
         read: permissions.canViewDealerCost,
@@ -7437,12 +7675,12 @@ var FinanceProductQuote = (0, import_core61.list)({
         update: () => false
       }
     }),
-    evidenceReference: (0, import_fields65.text)(),
-    requestSnapshot: (0, import_fields65.json)({ defaultValue: {} }),
-    resultSnapshot: (0, import_fields65.json)({ defaultValue: {} }),
-    requestedAt: (0, import_fields65.timestamp)({ validation: { isRequired: true } }),
-    completedAt: (0, import_fields65.timestamp)(),
-    idempotencyKey: (0, import_fields65.text)({
+    evidenceReference: (0, import_fields68.text)(),
+    requestSnapshot: (0, import_fields68.json)({ defaultValue: {} }),
+    resultSnapshot: (0, import_fields68.json)({ defaultValue: {} }),
+    requestedAt: (0, import_fields68.timestamp)({ validation: { isRequired: true } }),
+    completedAt: (0, import_fields68.timestamp)(),
+    idempotencyKey: (0, import_fields68.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7450,9 +7688,9 @@ var FinanceProductQuote = (0, import_core61.list)({
 });
 
 // features/keystone/models/FinanceProductCancellation.ts
-var import_core62 = require("@keystone-6/core");
-var import_fields66 = require("@keystone-6/core/fields");
-var FinanceProductCancellation = (0, import_core62.list)({
+var import_core65 = require("@keystone-6/core");
+var import_fields69 = require("@keystone-6/core/fields");
+var FinanceProductCancellation = (0, import_core65.list)({
   access: {
     operation: {
       query: permissions.canManageFinancing,
@@ -7476,16 +7714,16 @@ var FinanceProductCancellation = (0, import_core62.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deal: (0, import_fields66.relationship)({
+    deal: (0, import_fields69.relationship)({
       ref: "Deal.financeProductCancellations",
       db: requiredRelationshipDb("deal")
     }),
-    menu: (0, import_fields66.relationship)({
+    menu: (0, import_fields69.relationship)({
       ref: "FinanceMenuVersion.cancellations",
       db: requiredRelationshipDb("menu")
     }),
-    productCode: (0, import_fields66.text)({ validation: { isRequired: true } }),
-    status: (0, import_fields66.select)({
+    productCode: (0, import_fields69.text)({ validation: { isRequired: true } }),
+    status: (0, import_fields69.select)({
       type: "string",
       options: ["requested", "completed", "denied"].map((value) => ({
         label: value,
@@ -7493,12 +7731,12 @@ var FinanceProductCancellation = (0, import_core62.list)({
       })),
       validation: { isRequired: true }
     }),
-    reason: (0, import_fields66.text)({ validation: { isRequired: true } }),
-    refundCents: (0, import_fields66.float)({ validation: { min: 0 } }),
-    evidence: (0, import_fields66.json)({ defaultValue: {} }),
-    requestedAt: (0, import_fields66.timestamp)({ validation: { isRequired: true } }),
-    completedAt: (0, import_fields66.timestamp)(),
-    idempotencyKey: (0, import_fields66.text)({
+    reason: (0, import_fields69.text)({ validation: { isRequired: true } }),
+    refundCents: (0, import_fields69.float)({ validation: { min: 0 } }),
+    evidence: (0, import_fields69.json)({ defaultValue: {} }),
+    requestedAt: (0, import_fields69.timestamp)({ validation: { isRequired: true } }),
+    completedAt: (0, import_fields69.timestamp)(),
+    idempotencyKey: (0, import_fields69.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7506,9 +7744,9 @@ var FinanceProductCancellation = (0, import_core62.list)({
 });
 
 // features/keystone/models/DeliveryCase.ts
-var import_core63 = require("@keystone-6/core");
-var import_fields67 = require("@keystone-6/core/fields");
-var DeliveryCase = (0, import_core63.list)({
+var import_core66 = require("@keystone-6/core");
+var import_fields70 = require("@keystone-6/core/fields");
+var DeliveryCase = (0, import_core66.list)({
   db: prismaModelDirectives('@@unique([dealId], map: "DeliveryCase_deal_key")'),
   access: {
     operation: {
@@ -7530,11 +7768,11 @@ var DeliveryCase = (0, import_core63.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deal: (0, import_fields67.relationship)({
+    deal: (0, import_fields70.relationship)({
       ref: "Deal.deliveryCases",
       db: requiredRelationshipDb("deal")
     }),
-    status: (0, import_fields67.select)({
+    status: (0, import_fields70.select)({
       type: "string",
       options: ["scheduled", "arrived", "ready", "delivered", "cancelled"].map((value) => ({
         label: value,
@@ -7542,17 +7780,17 @@ var DeliveryCase = (0, import_core63.list)({
       })),
       validation: { isRequired: true }
     }),
-    appointmentAt: (0, import_fields67.timestamp)(),
-    arrivedAt: (0, import_fields67.timestamp)(),
-    checklist: (0, import_fields67.json)({ defaultValue: [] }),
-    customerAcknowledgment: (0, import_fields67.text)(),
-    acknowledgedAt: (0, import_fields67.timestamp)(),
-    deliverySnapshot: (0, import_fields67.json)({ defaultValue: {} }),
-    idempotencyKey: (0, import_fields67.text)({
+    appointmentAt: (0, import_fields70.timestamp)(),
+    arrivedAt: (0, import_fields70.timestamp)(),
+    checklist: (0, import_fields70.json)({ defaultValue: [] }),
+    customerAcknowledgment: (0, import_fields70.text)(),
+    acknowledgedAt: (0, import_fields70.timestamp)(),
+    deliverySnapshot: (0, import_fields70.json)({ defaultValue: {} }),
+    idempotencyKey: (0, import_fields70.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     }),
-    weOweItems: (0, import_fields67.relationship)({
+    weOweItems: (0, import_fields70.relationship)({
       ref: "WeOweItem.deliveryCase",
       many: true
     })
@@ -7560,9 +7798,9 @@ var DeliveryCase = (0, import_core63.list)({
 });
 
 // features/keystone/models/WeOweItem.ts
-var import_core64 = require("@keystone-6/core");
-var import_fields68 = require("@keystone-6/core/fields");
-var WeOweItem = (0, import_core64.list)({
+var import_core67 = require("@keystone-6/core");
+var import_fields71 = require("@keystone-6/core/fields");
+var WeOweItem = (0, import_core67.list)({
   access: {
     operation: {
       query: permissions.canAccessDeals,
@@ -7587,12 +7825,12 @@ var WeOweItem = (0, import_core64.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deliveryCase: (0, import_fields68.relationship)({
+    deliveryCase: (0, import_fields71.relationship)({
       ref: "DeliveryCase.weOweItems",
       db: requiredRelationshipDb("deliveryCase")
     }),
-    description: (0, import_fields68.text)({ validation: { isRequired: true } }),
-    status: (0, import_fields68.select)({
+    description: (0, import_fields71.text)({ validation: { isRequired: true } }),
+    status: (0, import_fields71.select)({
       type: "string",
       options: ["open", "fulfilled", "waived"].map((value) => ({
         label: value,
@@ -7600,12 +7838,12 @@ var WeOweItem = (0, import_core64.list)({
       })),
       validation: { isRequired: true }
     }),
-    promisedAt: (0, import_fields68.timestamp)({ validation: { isRequired: true } }),
-    owner: (0, import_fields68.relationship)({
+    promisedAt: (0, import_fields71.timestamp)({ validation: { isRequired: true } }),
+    owner: (0, import_fields71.relationship)({
       ref: "User",
       db: requiredRelationshipDb("owner")
     }),
-    estimatedCostCents: (0, import_fields68.float)({
+    estimatedCostCents: (0, import_fields71.float)({
       validation: { min: 0 },
       access: {
         read: permissions.canViewDealerCost,
@@ -7613,10 +7851,10 @@ var WeOweItem = (0, import_core64.list)({
         update: () => false
       }
     }),
-    fulfillmentEvidence: (0, import_fields68.text)(),
-    customerAcknowledgment: (0, import_fields68.text)(),
-    fulfilledAt: (0, import_fields68.timestamp)(),
-    idempotencyKey: (0, import_fields68.text)({
+    fulfillmentEvidence: (0, import_fields71.text)(),
+    customerAcknowledgment: (0, import_fields71.text)(),
+    fulfilledAt: (0, import_fields71.timestamp)(),
+    idempotencyKey: (0, import_fields71.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7624,9 +7862,9 @@ var WeOweItem = (0, import_core64.list)({
 });
 
 // features/keystone/models/ServiceLaborOperation.ts
-var import_core65 = require("@keystone-6/core");
-var import_fields69 = require("@keystone-6/core/fields");
-var ServiceLaborOperation = (0, import_core65.list)({
+var import_core68 = require("@keystone-6/core");
+var import_fields72 = require("@keystone-6/core/fields");
+var ServiceLaborOperation = (0, import_core68.list)({
   access: {
     operation: {
       query: permissions.canManageService,
@@ -7651,13 +7889,13 @@ var ServiceLaborOperation = (0, import_core65.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    serviceOrder: (0, import_fields69.relationship)({
+    serviceOrder: (0, import_fields72.relationship)({
       ref: "ServiceOrder.laborOperations",
       db: requiredRelationshipDb("serviceOrder")
     }),
-    operationCode: (0, import_fields69.text)({ validation: { isRequired: true } }),
-    description: (0, import_fields69.text)({ validation: { isRequired: true } }),
-    status: (0, import_fields69.select)({
+    operationCode: (0, import_fields72.text)({ validation: { isRequired: true } }),
+    description: (0, import_fields72.text)({ validation: { isRequired: true } }),
+    status: (0, import_fields72.select)({
       type: "string",
       options: ["open", "dispatched", "in-progress", "paused", "completed", "cancelled"].map((value) => ({
         label: value,
@@ -7665,13 +7903,13 @@ var ServiceLaborOperation = (0, import_core65.list)({
       })),
       validation: { isRequired: true }
     }),
-    technician: (0, import_fields69.relationship)({ ref: "User" }),
-    soldHours: (0, import_fields69.float)({ validation: { min: 0 } }),
-    actualMinutes: (0, import_fields69.integer)({ validation: { min: 0 } }),
-    timePunches: (0, import_fields69.json)({ defaultValue: [] }),
-    startedAt: (0, import_fields69.timestamp)(),
-    completedAt: (0, import_fields69.timestamp)(),
-    idempotencyKey: (0, import_fields69.text)({
+    technician: (0, import_fields72.relationship)({ ref: "User" }),
+    soldHours: (0, import_fields72.float)({ validation: { min: 0 } }),
+    actualMinutes: (0, import_fields72.integer)({ validation: { min: 0 } }),
+    timePunches: (0, import_fields72.json)({ defaultValue: [] }),
+    startedAt: (0, import_fields72.timestamp)(),
+    completedAt: (0, import_fields72.timestamp)(),
+    idempotencyKey: (0, import_fields72.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7679,9 +7917,9 @@ var ServiceLaborOperation = (0, import_core65.list)({
 });
 
 // features/keystone/models/PartsMovement.ts
-var import_core66 = require("@keystone-6/core");
-var import_fields70 = require("@keystone-6/core/fields");
-var PartsMovement = (0, import_core66.list)({
+var import_core69 = require("@keystone-6/core");
+var import_fields73 = require("@keystone-6/core/fields");
+var PartsMovement = (0, import_core69.list)({
   access: {
     operation: {
       query: permissions.canManageService,
@@ -7705,12 +7943,12 @@ var PartsMovement = (0, import_core66.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    part: (0, import_fields70.relationship)({
+    part: (0, import_fields73.relationship)({
       ref: "PartsInventory.movements",
       db: requiredRelationshipDb("part")
     }),
-    serviceOrder: (0, import_fields70.relationship)({ ref: "ServiceOrder.partsMovements" }),
-    movementType: (0, import_fields70.select)({
+    serviceOrder: (0, import_fields73.relationship)({ ref: "ServiceOrder.partsMovements" }),
+    movementType: (0, import_fields73.select)({
       type: "string",
       options: ["receipt", "issue", "return", "adjustment", "count", "commit", "release", "po-order", "po-cancel"].map((value) => ({
         label: value,
@@ -7718,15 +7956,15 @@ var PartsMovement = (0, import_core66.list)({
       })),
       validation: { isRequired: true }
     }),
-    quantityDelta: (0, import_fields70.integer)({ validation: { isRequired: true } }),
-    onHandAfter: (0, import_fields70.integer)({ validation: { min: 0 } }),
-    committedAfter: (0, import_fields70.integer)({ validation: { min: 0 } }),
-    onOrderAfter: (0, import_fields70.integer)({ validation: { min: 0 } }),
-    reference: (0, import_fields70.text)({ validation: { isRequired: true } }),
-    reason: (0, import_fields70.text)({ validation: { isRequired: true } }),
-    evidence: (0, import_fields70.json)({ defaultValue: {} }),
-    occurredAt: (0, import_fields70.timestamp)({ validation: { isRequired: true } }),
-    idempotencyKey: (0, import_fields70.text)({
+    quantityDelta: (0, import_fields73.integer)({ validation: { isRequired: true } }),
+    onHandAfter: (0, import_fields73.integer)({ validation: { min: 0 } }),
+    committedAfter: (0, import_fields73.integer)({ validation: { min: 0 } }),
+    onOrderAfter: (0, import_fields73.integer)({ validation: { min: 0 } }),
+    reference: (0, import_fields73.text)({ validation: { isRequired: true } }),
+    reason: (0, import_fields73.text)({ validation: { isRequired: true } }),
+    evidence: (0, import_fields73.json)({ defaultValue: {} }),
+    occurredAt: (0, import_fields73.timestamp)({ validation: { isRequired: true } }),
+    idempotencyKey: (0, import_fields73.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7734,9 +7972,9 @@ var PartsMovement = (0, import_core66.list)({
 });
 
 // features/keystone/models/PartsPurchaseOrder.ts
-var import_core67 = require("@keystone-6/core");
-var import_fields71 = require("@keystone-6/core/fields");
-var PartsPurchaseOrder = (0, import_core67.list)({
+var import_core70 = require("@keystone-6/core");
+var import_fields74 = require("@keystone-6/core/fields");
+var PartsPurchaseOrder = (0, import_core70.list)({
   db: prismaModelDirectives('@@unique([rooftopId, reference], map: "PartsPurchaseOrder_rooftop_reference_key")'),
   access: {
     operation: {
@@ -7754,9 +7992,9 @@ var PartsPurchaseOrder = (0, import_core67.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    reference: (0, import_fields71.text)({ validation: { isRequired: true } }),
-    supplier: (0, import_fields71.text)({ validation: { isRequired: true } }),
-    status: (0, import_fields71.select)({
+    reference: (0, import_fields74.text)({ validation: { isRequired: true } }),
+    supplier: (0, import_fields74.text)({ validation: { isRequired: true } }),
+    status: (0, import_fields74.select)({
       type: "string",
       options: ["draft", "ordered", "partially-received", "received", "cancelled"].map((value) => ({
         label: value,
@@ -7764,10 +8002,10 @@ var PartsPurchaseOrder = (0, import_core67.list)({
       })),
       validation: { isRequired: true }
     }),
-    lines: (0, import_fields71.json)({ defaultValue: [] }),
-    orderedAt: (0, import_fields71.timestamp)(),
-    receivedAt: (0, import_fields71.timestamp)(),
-    idempotencyKey: (0, import_fields71.text)({
+    lines: (0, import_fields74.json)({ defaultValue: [] }),
+    orderedAt: (0, import_fields74.timestamp)(),
+    receivedAt: (0, import_fields74.timestamp)(),
+    idempotencyKey: (0, import_fields74.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7775,10 +8013,10 @@ var PartsPurchaseOrder = (0, import_core67.list)({
 });
 
 // features/keystone/models/AccountingMapping.ts
-var import_core68 = require("@keystone-6/core");
-var import_fields72 = require("@keystone-6/core/fields");
+var import_core71 = require("@keystone-6/core");
+var import_fields75 = require("@keystone-6/core/fields");
 var canManageAccounting = (args) => permissions.canManageDealerships(args) && permissions.canViewReports(args);
-var AccountingMapping = (0, import_core68.list)({
+var AccountingMapping = (0, import_core71.list)({
   db: prismaModelDirectives('@@unique([rooftopId, sourceType, sourceCode, providerKey], map: "AccountingMapping_rooftop_source_provider_key")'),
   access: {
     operation: {
@@ -7804,22 +8042,22 @@ var AccountingMapping = (0, import_core68.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    sourceType: (0, import_fields72.select)({
+    sourceType: (0, import_fields75.select)({
       type: "string",
       options: ["deal", "service", "parts", "payment"].map((value) => ({ label: value, value })),
       validation: { isRequired: true }
     }),
-    sourceCode: (0, import_fields72.text)({ validation: { isRequired: true } }),
-    debitAccount: (0, import_fields72.text)({ validation: { isRequired: true } }),
-    creditAccount: (0, import_fields72.text)({ validation: { isRequired: true } }),
-    providerKey: (0, import_fields72.text)({ validation: { isRequired: true }, defaultValue: "operator-recorded" })
+    sourceCode: (0, import_fields75.text)({ validation: { isRequired: true } }),
+    debitAccount: (0, import_fields75.text)({ validation: { isRequired: true } }),
+    creditAccount: (0, import_fields75.text)({ validation: { isRequired: true } }),
+    providerKey: (0, import_fields75.text)({ validation: { isRequired: true }, defaultValue: "operator-recorded" })
   }
 });
 
 // features/keystone/models/AccountingBatch.ts
-var import_core69 = require("@keystone-6/core");
-var import_fields73 = require("@keystone-6/core/fields");
-var AccountingBatch = (0, import_core69.list)({
+var import_core72 = require("@keystone-6/core");
+var import_fields76 = require("@keystone-6/core/fields");
+var AccountingBatch = (0, import_core72.list)({
   access: {
     operation: {
       query: permissions.canViewReports,
@@ -7836,7 +8074,7 @@ var AccountingBatch = (0, import_core69.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    sourceType: (0, import_fields73.select)({
+    sourceType: (0, import_fields76.select)({
       type: "string",
       options: ["deal", "service", "parts", "payment"].map((value) => ({
         label: value,
@@ -7844,8 +8082,8 @@ var AccountingBatch = (0, import_core69.list)({
       })),
       validation: { isRequired: true }
     }),
-    sourceId: (0, import_fields73.text)({ validation: { isRequired: true } }),
-    status: (0, import_fields73.select)({
+    sourceId: (0, import_fields76.text)({ validation: { isRequired: true } }),
+    status: (0, import_fields76.select)({
       type: "string",
       options: ["staged", "posting", "posted", "failed", "reconciled", "locked"].map((value) => ({
         label: value,
@@ -7853,29 +8091,29 @@ var AccountingBatch = (0, import_core69.list)({
       })),
       validation: { isRequired: true }
     }),
-    providerKey: (0, import_fields73.text)({ validation: { isRequired: true } }),
-    lines: (0, import_fields73.json)({ defaultValue: [] }),
-    totalDebitCents: (0, import_fields73.float)({ validation: {
+    providerKey: (0, import_fields76.text)({ validation: { isRequired: true } }),
+    lines: (0, import_fields76.json)({ defaultValue: [] }),
+    totalDebitCents: (0, import_fields76.float)({ validation: {
       isRequired: true,
       min: 0
     } }),
-    totalCreditCents: (0, import_fields73.float)({ validation: {
+    totalCreditCents: (0, import_fields76.float)({ validation: {
       isRequired: true,
       min: 0
     } }),
-    attemptCount: (0, import_fields73.integer)({
+    attemptCount: (0, import_fields76.integer)({
       validation: {
         isRequired: true,
         min: 0
       },
       defaultValue: 0
     }),
-    externalReference: (0, import_fields73.text)(),
-    lastErrorCode: (0, import_fields73.text)(),
-    postedAt: (0, import_fields73.timestamp)(),
-    reconciledAt: (0, import_fields73.timestamp)(),
-    lockedAt: (0, import_fields73.timestamp)(),
-    idempotencyKey: (0, import_fields73.text)({
+    externalReference: (0, import_fields76.text)(),
+    lastErrorCode: (0, import_fields76.text)(),
+    postedAt: (0, import_fields76.timestamp)(),
+    reconciledAt: (0, import_fields76.timestamp)(),
+    lockedAt: (0, import_fields76.timestamp)(),
+    idempotencyKey: (0, import_fields76.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7883,9 +8121,9 @@ var AccountingBatch = (0, import_core69.list)({
 });
 
 // features/keystone/models/AccountingProviderResponse.ts
-var import_core70 = require("@keystone-6/core");
-var import_fields74 = require("@keystone-6/core/fields");
-var AccountingProviderResponse = (0, import_core70.list)({
+var import_core73 = require("@keystone-6/core");
+var import_fields77 = require("@keystone-6/core/fields");
+var AccountingProviderResponse = (0, import_core73.list)({
   access: {
     operation: {
       query: permissions.canViewReports,
@@ -7906,17 +8144,17 @@ var AccountingProviderResponse = (0, import_core70.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    batch: (0, import_fields74.relationship)({
+    batch: (0, import_fields77.relationship)({
       ref: "AccountingBatch",
       db: requiredRelationshipDb("batch")
     }),
-    providerKey: (0, import_fields74.text)({ validation: { isRequired: true } }),
-    requestFingerprint: (0, import_fields74.text)({ validation: { isRequired: true } }),
-    responseCode: (0, import_fields74.text)({ validation: { isRequired: true } }),
-    externalReference: (0, import_fields74.text)(),
-    immutableResponse: (0, import_fields74.json)({ defaultValue: {} }),
-    receivedAt: (0, import_fields74.timestamp)({ validation: { isRequired: true } }),
-    idempotencyKey: (0, import_fields74.text)({
+    providerKey: (0, import_fields77.text)({ validation: { isRequired: true } }),
+    requestFingerprint: (0, import_fields77.text)({ validation: { isRequired: true } }),
+    responseCode: (0, import_fields77.text)({ validation: { isRequired: true } }),
+    externalReference: (0, import_fields77.text)(),
+    immutableResponse: (0, import_fields77.json)({ defaultValue: {} }),
+    receivedAt: (0, import_fields77.timestamp)({ validation: { isRequired: true } }),
+    idempotencyKey: (0, import_fields77.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     })
@@ -7924,9 +8162,9 @@ var AccountingProviderResponse = (0, import_core70.list)({
 });
 
 // features/keystone/models/PaymentTransaction.ts
-var import_core71 = require("@keystone-6/core");
-var import_fields75 = require("@keystone-6/core/fields");
-var PaymentTransaction = (0, import_core71.list)({
+var import_core74 = require("@keystone-6/core");
+var import_fields78 = require("@keystone-6/core/fields");
+var PaymentTransaction = (0, import_core74.list)({
   access: {
     operation: { query: ({ session }) => permissions.canViewReports({ session }) || permissions.canReadPayments({ session }) || permissions.canManagePayments({ session }), create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, ["canViewReports", "canReadPayments", "canManagePayments"]) }
@@ -7942,35 +8180,35 @@ var PaymentTransaction = (0, import_core71.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    deal: (0, import_fields75.relationship)({ ref: "Deal.paymentTransactions" }),
-    serviceOrder: (0, import_fields75.relationship)({ ref: "ServiceOrder.paymentTransactions" }),
+    deal: (0, import_fields78.relationship)({ ref: "Deal.paymentTransactions" }),
+    serviceOrder: (0, import_fields78.relationship)({ ref: "ServiceOrder.paymentTransactions" }),
     // A storefront vehicle reservation: the shopper's refundable deposit, tied to the lead it created.
-    lead: (0, import_fields75.relationship)({ ref: "Lead.paymentTransactions" }),
-    sourceType: (0, import_fields75.select)({ type: "string", options: ["deal", "service", "reservation"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    amountCents: (0, import_fields75.float)({ validation: { isRequired: true, min: 1 } }),
-    currency: (0, import_fields75.text)({ validation: { isRequired: true }, defaultValue: "usd" }),
-    providerKey: (0, import_fields75.text)({ validation: { isRequired: true } }),
+    lead: (0, import_fields78.relationship)({ ref: "Lead.paymentTransactions" }),
+    sourceType: (0, import_fields78.select)({ type: "string", options: ["deal", "service", "reservation"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    amountCents: (0, import_fields78.float)({ validation: { isRequired: true, min: 1 } }),
+    currency: (0, import_fields78.text)({ validation: { isRequired: true }, defaultValue: "usd" }),
+    providerKey: (0, import_fields78.text)({ validation: { isRequired: true } }),
     // How an operator-recorded payment was taken (cash, check, card, wire, ACH, financing); empty for processor payments.
-    paymentMethod: (0, import_fields75.text)({ defaultValue: "" }),
-    paymentProvider: (0, import_fields75.relationship)({ ref: "PaymentProvider.transactions" }),
-    providerTransactionId: (0, import_fields75.text)(),
-    providerSessionId: (0, import_fields75.text)(),
-    checkoutUrl: (0, import_fields75.text)(),
-    status: (0, import_fields75.select)({ type: "string", options: ["creating", "pending", "authorized", "captured", "failed", "canceled", "partially-refunded", "refunded"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    capturedCents: (0, import_fields75.float)({ validation: { isRequired: true, min: 0 }, defaultValue: 0 }),
-    refundedCents: (0, import_fields75.float)({ validation: { isRequired: true, min: 0 }, defaultValue: 0 }),
-    failureCode: (0, import_fields75.text)(),
-    reconciliationReference: (0, import_fields75.text)(),
-    reconciledAt: (0, import_fields75.timestamp)(),
-    version: (0, import_fields75.integer)({ validation: { isRequired: true, min: 1 }, defaultValue: 1 }),
-    idempotencyKey: (0, import_fields75.text)({ validation: { isRequired: true }, isIndexed: "unique" })
+    paymentMethod: (0, import_fields78.text)({ defaultValue: "" }),
+    paymentProvider: (0, import_fields78.relationship)({ ref: "PaymentProvider.transactions" }),
+    providerTransactionId: (0, import_fields78.text)(),
+    providerSessionId: (0, import_fields78.text)(),
+    checkoutUrl: (0, import_fields78.text)(),
+    status: (0, import_fields78.select)({ type: "string", options: ["creating", "pending", "authorized", "captured", "failed", "canceled", "partially-refunded", "refunded"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    capturedCents: (0, import_fields78.float)({ validation: { isRequired: true, min: 0 }, defaultValue: 0 }),
+    refundedCents: (0, import_fields78.float)({ validation: { isRequired: true, min: 0 }, defaultValue: 0 }),
+    failureCode: (0, import_fields78.text)(),
+    reconciliationReference: (0, import_fields78.text)(),
+    reconciledAt: (0, import_fields78.timestamp)(),
+    version: (0, import_fields78.integer)({ validation: { isRequired: true, min: 1 }, defaultValue: 1 }),
+    idempotencyKey: (0, import_fields78.text)({ validation: { isRequired: true }, isIndexed: "unique" })
   }
 });
 
 // features/keystone/models/PaymentRefund.ts
-var import_core72 = require("@keystone-6/core");
-var import_fields76 = require("@keystone-6/core/fields");
-var PaymentRefund = (0, import_core72.list)({
+var import_core75 = require("@keystone-6/core");
+var import_fields79 = require("@keystone-6/core/fields");
+var PaymentRefund = (0, import_core75.list)({
   access: {
     operation: { query: ({ session }) => permissions.canViewReports({ session }) || permissions.canReadPayments({ session }) || permissions.canManagePayments({ session }), create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, ["canViewReports", "canReadPayments", "canManagePayments"]) }
@@ -7980,20 +8218,20 @@ var PaymentRefund = (0, import_core72.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    transaction: (0, import_fields76.relationship)({ ref: "PaymentTransaction", db: requiredRelationshipDb("transaction") }),
-    amountCents: (0, import_fields76.float)({ validation: { isRequired: true, min: 1 } }),
-    reason: (0, import_fields76.text)({ validation: { isRequired: true } }),
-    status: (0, import_fields76.select)({ type: "string", options: ["creating", "pending", "succeeded", "failed", "canceled"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    providerRefundId: (0, import_fields76.text)(),
-    failureCode: (0, import_fields76.text)(),
-    idempotencyKey: (0, import_fields76.text)({ validation: { isRequired: true }, isIndexed: "unique" })
+    transaction: (0, import_fields79.relationship)({ ref: "PaymentTransaction", db: requiredRelationshipDb("transaction") }),
+    amountCents: (0, import_fields79.float)({ validation: { isRequired: true, min: 1 } }),
+    reason: (0, import_fields79.text)({ validation: { isRequired: true } }),
+    status: (0, import_fields79.select)({ type: "string", options: ["creating", "pending", "succeeded", "failed", "canceled"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    providerRefundId: (0, import_fields79.text)(),
+    failureCode: (0, import_fields79.text)(),
+    idempotencyKey: (0, import_fields79.text)({ validation: { isRequired: true }, isIndexed: "unique" })
   }
 });
 
 // features/keystone/models/PaymentProviderEvent.ts
-var import_core73 = require("@keystone-6/core");
-var import_fields77 = require("@keystone-6/core/fields");
-var PaymentProviderEvent = (0, import_core73.list)({
+var import_core76 = require("@keystone-6/core");
+var import_fields80 = require("@keystone-6/core/fields");
+var PaymentProviderEvent = (0, import_core76.list)({
   access: {
     operation: { query: ({ session }) => permissions.canViewReports({ session }) || permissions.canReadPayments({ session }) || permissions.canManagePayments({ session }), create: () => false, update: () => false, delete: () => false },
     filter: { query: ({ session }) => withRooftopScope(true, session, ["canViewReports", "canReadPayments", "canManagePayments"]) }
@@ -8003,21 +8241,21 @@ var PaymentProviderEvent = (0, import_core73.list)({
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    transaction: (0, import_fields77.relationship)({ ref: "PaymentTransaction", db: requiredRelationshipDb("transaction") }),
-    refund: (0, import_fields77.relationship)({ ref: "PaymentRefund" }),
-    providerKey: (0, import_fields77.text)({ validation: { isRequired: true } }),
-    providerEventId: (0, import_fields77.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    eventType: (0, import_fields77.text)({ validation: { isRequired: true } }),
-    payloadDigest: (0, import_fields77.text)({ validation: { isRequired: true } }),
-    signatureTimestamp: (0, import_fields77.timestamp)({ validation: { isRequired: true } }),
-    receivedAt: (0, import_fields77.timestamp)({ validation: { isRequired: true } })
+    transaction: (0, import_fields80.relationship)({ ref: "PaymentTransaction", db: requiredRelationshipDb("transaction") }),
+    refund: (0, import_fields80.relationship)({ ref: "PaymentRefund" }),
+    providerKey: (0, import_fields80.text)({ validation: { isRequired: true } }),
+    providerEventId: (0, import_fields80.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    eventType: (0, import_fields80.text)({ validation: { isRequired: true } }),
+    payloadDigest: (0, import_fields80.text)({ validation: { isRequired: true } }),
+    signatureTimestamp: (0, import_fields80.timestamp)({ validation: { isRequired: true } }),
+    receivedAt: (0, import_fields80.timestamp)({ validation: { isRequired: true } })
   }
 });
 
 // features/keystone/models/PaymentProvider.ts
-var import_core74 = require("@keystone-6/core");
-var import_fields78 = require("@keystone-6/core/fields");
-var PaymentProvider = (0, import_core74.list)({
+var import_core77 = require("@keystone-6/core");
+var import_fields81 = require("@keystone-6/core/fields");
+var PaymentProvider = (0, import_core77.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadPayments({ session }) || permissions.canManagePayments({ session }),
@@ -8027,10 +8265,10 @@ var PaymentProvider = (0, import_core74.list)({
     }
   },
   fields: {
-    name: (0, import_fields78.text)({
+    name: (0, import_fields81.text)({
       validation: { isRequired: true }
     }),
-    code: (0, import_fields78.text)({
+    code: (0, import_fields81.text)({
       isIndexed: "unique",
       validation: {
         isRequired: true,
@@ -8040,53 +8278,53 @@ var PaymentProvider = (0, import_core74.list)({
         }
       }
     }),
-    isInstalled: (0, import_fields78.checkbox)({
+    isInstalled: (0, import_fields81.checkbox)({
       defaultValue: true
     }),
-    credentials: (0, import_fields78.json)({
+    credentials: (0, import_fields81.json)({
       defaultValue: {}
     }),
-    metadata: (0, import_fields78.json)({
+    metadata: (0, import_fields81.json)({
       defaultValue: {}
     }),
     // Adapter function fields
-    createPaymentFunction: (0, import_fields78.text)({
+    createPaymentFunction: (0, import_fields81.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to create payments"
       }
     }),
-    capturePaymentFunction: (0, import_fields78.text)({
+    capturePaymentFunction: (0, import_fields81.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to capture payments"
       }
     }),
-    refundPaymentFunction: (0, import_fields78.text)({
+    refundPaymentFunction: (0, import_fields81.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to refund payments"
       }
     }),
-    getPaymentStatusFunction: (0, import_fields78.text)({
+    getPaymentStatusFunction: (0, import_fields81.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to check payment status"
       }
     }),
-    generatePaymentLinkFunction: (0, import_fields78.text)({
+    generatePaymentLinkFunction: (0, import_fields81.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to generate payment dashboard links"
       }
     }),
-    handleWebhookFunction: (0, import_fields78.text)({
+    handleWebhookFunction: (0, import_fields81.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to handle provider webhooks"
       }
     }),
-    transactions: (0, import_fields78.relationship)({
+    transactions: (0, import_fields81.relationship)({
       ref: "PaymentTransaction.paymentProvider",
       many: true
     }),
@@ -8095,84 +8333,84 @@ var PaymentProvider = (0, import_core74.list)({
 });
 
 // features/keystone/models/SavedReport.ts
-var import_core75 = require("@keystone-6/core");
-var import_fields79 = require("@keystone-6/core/fields");
-var SavedReport = (0, import_core75.list)({
+var import_core78 = require("@keystone-6/core");
+var import_fields82 = require("@keystone-6/core/fields");
+var SavedReport = (0, import_core78.list)({
   access: { operation: { query: permissions.canViewReports, create: () => false, update: () => false, delete: () => false }, filter: { query: ({ session }) => withRooftopScope(true, session, "canViewReports") } },
   hooks: { validate: (args) => validateRooftopRecord(args, [{ field: "owner", listKey: "User", kind: "user" }]) },
   ui: { hideCreate: true, hideDelete: true },
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    owner: (0, import_fields79.relationship)({ ref: "User", db: requiredRelationshipDb("owner") }),
-    name: (0, import_fields79.text)({ validation: { isRequired: true } }),
-    reportType: (0, import_fields79.select)({ type: "string", options: ["operations", "audit", "accounting-exceptions", "payment-reconciliation"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    filters: (0, import_fields79.json)({ defaultValue: {} }),
-    exportFormat: (0, import_fields79.select)({ type: "string", options: ["json", "csv"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    schedule: (0, import_fields79.select)({ type: "string", options: ["manual", "daily", "weekly", "monthly"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    active: (0, import_fields79.checkbox)({ defaultValue: true }),
-    nextRunAt: (0, import_fields79.timestamp)(),
-    idempotencyKey: (0, import_fields79.text)({ validation: { isRequired: true }, isIndexed: "unique" })
+    owner: (0, import_fields82.relationship)({ ref: "User", db: requiredRelationshipDb("owner") }),
+    name: (0, import_fields82.text)({ validation: { isRequired: true } }),
+    reportType: (0, import_fields82.select)({ type: "string", options: ["operations", "audit", "accounting-exceptions", "payment-reconciliation"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    filters: (0, import_fields82.json)({ defaultValue: {} }),
+    exportFormat: (0, import_fields82.select)({ type: "string", options: ["json", "csv"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    schedule: (0, import_fields82.select)({ type: "string", options: ["manual", "daily", "weekly", "monthly"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    active: (0, import_fields82.checkbox)({ defaultValue: true }),
+    nextRunAt: (0, import_fields82.timestamp)(),
+    idempotencyKey: (0, import_fields82.text)({ validation: { isRequired: true }, isIndexed: "unique" })
   }
 });
 
 // features/keystone/models/ReportRun.ts
-var import_core76 = require("@keystone-6/core");
-var import_fields80 = require("@keystone-6/core/fields");
-var ReportRun = (0, import_core76.list)({
+var import_core79 = require("@keystone-6/core");
+var import_fields83 = require("@keystone-6/core/fields");
+var ReportRun = (0, import_core79.list)({
   access: { operation: { query: permissions.canViewReports, create: () => false, update: () => false, delete: () => false }, filter: { query: ({ session }) => withRooftopScope(true, session, "canViewReports") } },
   hooks: { validate: (args) => validateRooftopRecord(args, [{ field: "savedReport", listKey: "SavedReport" }]) },
   ui: { hideCreate: true, hideDelete: true },
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    savedReport: (0, import_fields80.relationship)({ ref: "SavedReport", db: requiredRelationshipDb("savedReport") }),
-    status: (0, import_fields80.select)({ type: "string", options: ["queued", "completed", "failed", "expired"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    exportFormat: (0, import_fields80.select)({ type: "string", options: ["json", "csv"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    savedReport: (0, import_fields83.relationship)({ ref: "SavedReport", db: requiredRelationshipDb("savedReport") }),
+    status: (0, import_fields83.select)({ type: "string", options: ["queued", "completed", "failed", "expired"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    exportFormat: (0, import_fields83.select)({ type: "string", options: ["json", "csv"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
     // Runs keep their result for 30 days (expiresAt); after that the snapshot is no longer served.
-    resultSnapshot: (0, import_fields80.json)({ defaultValue: {}, access: { read: ({ item }) => !item?.expiresAt || new Date(item.expiresAt).getTime() > Date.now() } }),
-    resultDigest: (0, import_fields80.text)(),
-    errorCode: (0, import_fields80.text)(),
-    completedAt: (0, import_fields80.timestamp)(),
-    expiresAt: (0, import_fields80.timestamp)(),
-    idempotencyKey: (0, import_fields80.text)({ validation: { isRequired: true }, isIndexed: "unique" })
+    resultSnapshot: (0, import_fields83.json)({ defaultValue: {}, access: { read: ({ item }) => !item?.expiresAt || new Date(item.expiresAt).getTime() > Date.now() } }),
+    resultDigest: (0, import_fields83.text)(),
+    errorCode: (0, import_fields83.text)(),
+    completedAt: (0, import_fields83.timestamp)(),
+    expiresAt: (0, import_fields83.timestamp)(),
+    idempotencyKey: (0, import_fields83.text)({ validation: { isRequired: true }, isIndexed: "unique" })
   }
 });
 
 // features/keystone/models/RetentionPolicy.ts
-var import_core77 = require("@keystone-6/core");
-var import_fields81 = require("@keystone-6/core/fields");
-var RetentionPolicy = (0, import_core77.list)({
+var import_core80 = require("@keystone-6/core");
+var import_fields84 = require("@keystone-6/core/fields");
+var RetentionPolicy = (0, import_core80.list)({
   db: prismaModelDirectives('@@unique([rooftopId, category], map: "RetentionPolicy_rooftop_category_key")'),
   access: { operation: { query: permissions.canManageDealerships, create: () => false, update: () => false, delete: () => false }, filter: { query: ({ session }) => withRooftopScope(true, session, "canManageDealerships") } },
   ui: { hideCreate: true, hideDelete: true },
   fields: {
     ...trackingFields,
     rooftop: rooftopField(),
-    category: (0, import_fields81.select)({ type: "string", options: ["customer-intake", "report-export", "provider-payload", "audit-evidence"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
-    retentionDays: (0, import_fields81.integer)({ validation: { isRequired: true, min: 1 } }),
-    legalHold: (0, import_fields81.checkbox)({ defaultValue: false }),
-    rationale: (0, import_fields81.text)({ validation: { isRequired: true } }),
-    lastSweptAt: (0, import_fields81.timestamp)(),
-    idempotencyKey: (0, import_fields81.text)({ validation: { isRequired: true }, isIndexed: "unique" })
+    category: (0, import_fields84.select)({ type: "string", options: ["customer-intake", "report-export", "provider-payload", "audit-evidence"].map((value) => ({ label: value, value })), validation: { isRequired: true } }),
+    retentionDays: (0, import_fields84.integer)({ validation: { isRequired: true, min: 1 } }),
+    legalHold: (0, import_fields84.checkbox)({ defaultValue: false }),
+    rationale: (0, import_fields84.text)({ validation: { isRequired: true } }),
+    lastSweptAt: (0, import_fields84.timestamp)(),
+    idempotencyKey: (0, import_fields84.text)({ validation: { isRequired: true }, isIndexed: "unique" })
   }
 });
 
 // features/keystone/models/AuthenticationThrottle.ts
-var import_core78 = require("@keystone-6/core");
-var import_fields82 = require("@keystone-6/core/fields");
-var AuthenticationThrottle = (0, import_core78.list)({
+var import_core81 = require("@keystone-6/core");
+var import_fields85 = require("@keystone-6/core/fields");
+var AuthenticationThrottle = (0, import_core81.list)({
   access: { operation: { query: () => false, create: () => false, update: () => false, delete: () => false } },
   graphql: { omit: true },
   ui: { isHidden: true },
   fields: {
     ...trackingFields,
-    keyHash: (0, import_fields82.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    purpose: (0, import_fields82.text)({ validation: { isRequired: true } }),
-    failureCount: (0, import_fields82.integer)({ validation: { isRequired: true, min: 0 }, defaultValue: 0 }),
-    windowStartedAt: (0, import_fields82.timestamp)({ validation: { isRequired: true } }),
-    blockedUntil: (0, import_fields82.timestamp)({ isIndexed: true }),
-    updatedAt: (0, import_fields82.timestamp)({
+    keyHash: (0, import_fields85.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    purpose: (0, import_fields85.text)({ validation: { isRequired: true } }),
+    failureCount: (0, import_fields85.integer)({ validation: { isRequired: true, min: 0 }, defaultValue: 0 }),
+    windowStartedAt: (0, import_fields85.timestamp)({ validation: { isRequired: true } }),
+    blockedUntil: (0, import_fields85.timestamp)({ isIndexed: true }),
+    updatedAt: (0, import_fields85.timestamp)({
       access: { create: () => false, update: () => false },
       defaultValue: { kind: "now" },
       db: { isNullable: false, updatedAt: true },
@@ -8183,10 +8421,10 @@ var AuthenticationThrottle = (0, import_core78.list)({
 });
 
 // features/keystone/models/ApiKey.ts
-var import_fields83 = require("@keystone-6/core/fields");
-var import_core79 = require("@keystone-6/core");
+var import_fields86 = require("@keystone-6/core/fields");
+var import_core82 = require("@keystone-6/core");
 var isHumanSession = ({ session }) => isSignedIn({ session }) && !session?.apiKeyId && !session?.apiKeyScopes;
-var ApiKey = (0, import_core79.list)({
+var ApiKey = (0, import_core82.list)({
   access: {
     operation: {
       query: isHumanSession,
@@ -8221,13 +8459,13 @@ var ApiKey = (0, import_core79.list)({
     }
   },
   fields: {
-    name: (0, import_fields83.text)({
+    name: (0, import_fields86.text)({
       validation: { isRequired: true },
       ui: {
         description: "A descriptive name for this API key (e.g. 'Inventory syndication')"
       }
     }),
-    tokenSecret: (0, import_fields83.password)({
+    tokenSecret: (0, import_fields86.password)({
       access: { read: () => false },
       validation: { isRequired: true },
       ui: {
@@ -8237,7 +8475,7 @@ var ApiKey = (0, import_core79.list)({
         description: "Secure API key token (hashed and never displayed)"
       }
     }),
-    tokenPreview: (0, import_fields83.text)({
+    tokenPreview: (0, import_fields86.text)({
       access: { update: () => false },
       ui: {
         createView: { fieldMode: "hidden" },
@@ -8246,13 +8484,13 @@ var ApiKey = (0, import_core79.list)({
         description: "Preview of the API key (actual key is hidden)"
       }
     }),
-    scopes: (0, import_fields83.json)({
+    scopes: (0, import_fields86.json)({
       defaultValue: [],
       ui: {
         description: "Array of scopes for this API key"
       }
     }),
-    status: (0, import_fields83.select)({
+    status: (0, import_fields86.select)({
       type: "enum",
       options: [
         { label: "Active", value: "active" },
@@ -8264,12 +8502,12 @@ var ApiKey = (0, import_core79.list)({
         description: "Current status of this API key"
       }
     }),
-    expiresAt: (0, import_fields83.timestamp)({
+    expiresAt: (0, import_fields86.timestamp)({
       ui: {
         description: "When this API key expires (optional - leave blank for no expiration)"
       }
     }),
-    lastUsedAt: (0, import_fields83.timestamp)({
+    lastUsedAt: (0, import_fields86.timestamp)({
       access: { create: () => false, update: () => false },
       ui: {
         createView: { fieldMode: "hidden" },
@@ -8277,7 +8515,7 @@ var ApiKey = (0, import_core79.list)({
         description: "Last time this API key was used"
       }
     }),
-    usageCount: (0, import_fields83.json)({
+    usageCount: (0, import_fields86.json)({
       access: { create: () => false, update: () => false },
       defaultValue: { total: 0, daily: {} },
       ui: {
@@ -8286,14 +8524,14 @@ var ApiKey = (0, import_core79.list)({
         description: "Usage statistics for this API key"
       }
     }),
-    restrictedToIPs: (0, import_fields83.json)({
+    restrictedToIPs: (0, import_fields86.json)({
       defaultValue: [],
       ui: {
         description: "Optional: Restrict this key to specific IP addresses (array of IPs)"
       }
     }),
     ...trackingFields,
-    user: (0, import_fields83.relationship)({
+    user: (0, import_fields86.relationship)({
       access: { create: () => false, update: () => false },
       ref: "User.apiKeys",
       ui: {
@@ -8335,6 +8573,9 @@ var rawModels = {
   ProgressiveOffer,
   TotemConfig,
   TotemVisit,
+  TotemLocation,
+  TotemVisitStep,
+  TotemVoiceClip,
   WebhookEndpoint,
   AiProviderConfig,
   ServiceAppointment,
@@ -8413,8 +8654,8 @@ function createRule(access) {
   if (typeof operation?.create === "function") return operation.create;
   return void 0;
 }
-async function createAllowed(listKey, list79, args) {
-  const rule = createRule(list79.access);
+async function createAllowed(listKey, list82, args) {
+  const rule = createRule(list82.access);
   if (!rule) return true;
   try {
     return Boolean(await rule({ session: args.session, context: args.context, listKey, operation: "create" }));
@@ -8424,16 +8665,16 @@ async function createAllowed(listKey, list79, args) {
 }
 function withCreateAwareUi(lists) {
   const out = {};
-  for (const [listKey, list79] of Object.entries(lists)) {
-    if (list79.ui?.hideCreate !== void 0 || !createRule(list79.access)) {
-      out[listKey] = list79;
+  for (const [listKey, list82] of Object.entries(lists)) {
+    if (list82.ui?.hideCreate !== void 0 || !createRule(list82.access)) {
+      out[listKey] = list82;
       continue;
     }
     out[listKey] = {
-      ...list79,
+      ...list82,
       ui: {
-        ...list79.ui,
-        hideCreate: async (args) => !await createAllowed(listKey, list79, args)
+        ...list82.ui,
+        hideCreate: async (args) => !await createAllowed(listKey, list82, args)
       }
     };
   }
@@ -8451,8 +8692,8 @@ function updateFilterRule(access) {
   return typeof filter?.update === "function" ? filter.update : void 0;
 }
 var itemModeCache = /* @__PURE__ */ new WeakMap();
-async function itemUpdateAllowed(listKey, list79, args) {
-  const operation = updateOperationRule(list79.access);
+async function itemUpdateAllowed(listKey, list82, args) {
+  const operation = updateOperationRule(list82.access);
   if (operation) {
     try {
       if (!await operation({ session: args.session, context: args.context, listKey, operation: "update" })) return false;
@@ -8460,7 +8701,7 @@ async function itemUpdateAllowed(listKey, list79, args) {
       return false;
     }
   }
-  const filterRule = updateFilterRule(list79.access);
+  const filterRule = updateFilterRule(list82.access);
   if (!filterRule || args.item?.id == null) return true;
   try {
     const filter = await filterRule({ session: args.session, context: args.context, listKey, operation: "update" });
@@ -8475,21 +8716,21 @@ async function itemUpdateAllowed(listKey, list79, args) {
 }
 function withItemViewAwareUi(lists) {
   const out = {};
-  for (const [listKey, list79] of Object.entries(lists)) {
-    const itemView = list79.ui?.itemView ?? {};
-    if (itemView.defaultFieldMode !== void 0 || !updateOperationRule(list79.access) && !updateFilterRule(list79.access)) {
-      out[listKey] = list79;
+  for (const [listKey, list82] of Object.entries(lists)) {
+    const itemView = list82.ui?.itemView ?? {};
+    if (itemView.defaultFieldMode !== void 0 || !updateOperationRule(list82.access) && !updateFilterRule(list82.access)) {
+      out[listKey] = list82;
       continue;
     }
     out[listKey] = {
-      ...list79,
+      ...list82,
       ui: {
-        ...list79.ui,
+        ...list82.ui,
         itemView: {
           ...itemView,
           // Called once per field; one decision per request and item.
           defaultFieldMode: (args) => {
-            const decide = () => itemUpdateAllowed(listKey, list79, args).then((ok) => ok ? "edit" : "read");
+            const decide = () => itemUpdateAllowed(listKey, list82, args).then((ok) => ok ? "edit" : "read");
             if (!args.context || typeof args.context !== "object") return decide();
             const key8 = JSON.stringify([listKey, String(args.item?.id), String(args.session?.itemId ?? ""), String(args.session?.listKey ?? "")]);
             const scope = args.context;
@@ -8512,8 +8753,8 @@ function deleteRule(access) {
   if (typeof operation?.delete === "function") return operation.delete;
   return void 0;
 }
-async function deleteAllowed(listKey, list79, args) {
-  const rule = deleteRule(list79.access);
+async function deleteAllowed(listKey, list82, args) {
+  const rule = deleteRule(list82.access);
   if (!rule) return true;
   try {
     return Boolean(await rule({ session: args.session, context: args.context, listKey, operation: "delete" }));
@@ -8523,16 +8764,16 @@ async function deleteAllowed(listKey, list79, args) {
 }
 function withDeleteAwareUi(lists) {
   const out = {};
-  for (const [listKey, list79] of Object.entries(lists)) {
-    if (list79.ui?.hideDelete !== void 0 || !deleteRule(list79.access)) {
-      out[listKey] = list79;
+  for (const [listKey, list82] of Object.entries(lists)) {
+    if (list82.ui?.hideDelete !== void 0 || !deleteRule(list82.access)) {
+      out[listKey] = list82;
       continue;
     }
     out[listKey] = {
-      ...list79,
+      ...list82,
       ui: {
-        ...list79.ui,
-        hideDelete: async (args) => !await deleteAllowed(listKey, list79, args)
+        ...list82.ui,
+        hideDelete: async (args) => !await deleteAllowed(listKey, list82, args)
       }
     };
   }
@@ -8582,7 +8823,7 @@ function localScheduleIso(date4, hours, minutes, timezone) {
     second: "2-digit",
     hourCycle: "h23"
   });
-  const parts = (timestamp58) => Object.fromEntries(format.formatToParts(timestamp58).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, Number(p2.value)]));
+  const parts = (timestamp59) => Object.fromEntries(format.formatToParts(timestamp59).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, Number(p2.value)]));
   const candidates = /* @__PURE__ */ new Set();
   for (const delta of [-36, -24, -12, 0, 12, 24, 36]) {
     const sample = civil + delta * 36e5;
@@ -8708,15 +8949,15 @@ function inventoryPublicListingState(stock) {
 
 // features/keystone/mutations/submissionUtils.ts
 function requiredText(value, label2, maxLength = 500) {
-  const text84 = String(value || "").trim();
-  if (!text84) throw new SubmissionError(`${label2}: es obligatorio.`);
-  if (text84.length > maxLength) throw new SubmissionError(`${label2}: m\xE1ximo ${maxLength} caracteres.`);
-  return text84;
+  const text87 = String(value || "").trim();
+  if (!text87) throw new SubmissionError(`${label2}: es obligatorio.`);
+  if (text87.length > maxLength) throw new SubmissionError(`${label2}: m\xE1ximo ${maxLength} caracteres.`);
+  return text87;
 }
 function optionalText(value, maxLength = 4e3, label2 = "Value") {
-  const text84 = String(value || "").trim();
-  if (text84.length > maxLength) throw new SubmissionError(`${label2}: m\xE1ximo ${maxLength} caracteres.`);
-  return text84;
+  const text87 = String(value || "").trim();
+  if (text87.length > maxLength) throw new SubmissionError(`${label2}: m\xE1ximo ${maxLength} caracteres.`);
+  return text87;
 }
 function validEmail(value) {
   const email = requiredText(value, "Email", 320).toLowerCase();
@@ -8828,12 +9069,12 @@ function formatCurrency(value) {
 }
 
 // features/keystone/mutations/customerAccount.ts
-async function registerCustomerAccount(_root, { name, email, password: password3 }, context) {
+async function registerCustomerAccount(_root, { name, email, password: password4 }, context) {
   if (context.session?.itemId) throw new Error("Sign out before creating an account");
   const cleanName = requiredText(name, "Name", 200);
   const cleanEmail = validEmail(email).toLowerCase();
   const user = await context.sudo().query.User.createOne({
-    data: { name: cleanName, email: cleanEmail, password: password3, onboardingStatus: "dismissed" },
+    data: { name: cleanName, email: cleanEmail, password: password4, onboardingStatus: "dismissed" },
     query: "id"
   });
   return { id: user.id };
@@ -10085,8 +10326,506 @@ async function submitPrecalification(_root, { data }, context) {
 }
 
 // features/keystone/mutations/totem.ts
+var import_node_crypto7 = require("node:crypto");
+
+// features/keystone/mutations/totemCall.ts
 var import_node_crypto6 = require("node:crypto");
-var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes";
+
+// features/ai/resolveProvider.ts
+var import_openai_compatible = require("@ai-sdk/openai-compatible");
+async function resolveSharedAiProvider(context) {
+  const row = await context.sudo().prisma.aiProviderConfig.findFirst().catch(() => null);
+  if (row?.active && row.baseURL && row.model) {
+    const preset = aiPreset(row.provider);
+    const apiKey = openSecret(row.apiKeySealed);
+    if (apiKey || !preset.needsKey) {
+      return {
+        provider: preset.value,
+        label: preset.label,
+        baseURL: row.baseURL.replace(/\/+$/, ""),
+        apiKey,
+        model: row.model,
+        maxTokens: row.maxTokens || void 0,
+        authHeader: preset.authHeader ?? "bearer"
+      };
+    }
+  }
+  if (process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_MODEL) {
+    return {
+      provider: "openrouter",
+      label: "OpenRouter",
+      baseURL: "https://openrouter.ai/api/v1",
+      apiKey: process.env.OPENROUTER_API_KEY,
+      model: process.env.OPENROUTER_MODEL,
+      maxTokens: process.env.OPENROUTER_MAX_TOKENS ? parseInt(process.env.OPENROUTER_MAX_TOKENS, 10) : 4e3,
+      authHeader: "bearer"
+    };
+  }
+  return null;
+}
+async function aiShortText(resolved, messages, maxTokens = 200) {
+  const headers = { "Content-Type": "application/json" };
+  if (resolved.authHeader === "api-key") headers["api-key"] = resolved.apiKey;
+  else if (resolved.apiKey) headers.Authorization = `Bearer ${resolved.apiKey}`;
+  const response = await fetch(`${resolved.baseURL}/chat/completions`, {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(2e4),
+    headers,
+    body: JSON.stringify({ model: resolved.model, max_tokens: maxTokens, temperature: 0.3, messages })
+  });
+  const text87 = await response.text();
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const body = JSON.parse(text87);
+      detail = body?.error?.message || body?.message || "";
+    } catch {
+    }
+    throw new Error(`La IA respondi\xF3 ${response.status}${detail ? `: ${String(detail).slice(0, 200)}` : ""}`);
+  }
+  return String(JSON.parse(text87)?.choices?.[0]?.message?.content ?? "").trim();
+}
+
+// features/ai/tts.ts
+function resolveTts(settings, shared) {
+  const preset = ttsPreset(settings.provider);
+  const resolved = {
+    provider: preset.value,
+    baseURL: (settings.baseURL || "").replace(/\/+$/, ""),
+    model: settings.model || preset.model,
+    voice: settings.voice || preset.voice,
+    region: settings.region || preset.region,
+    apiKey: settings.apiKey,
+    authHeader: "bearer"
+  };
+  if (preset.value === "openai") {
+    if (!resolved.apiKey && shared) {
+      resolved.apiKey = shared.apiKey;
+      resolved.authHeader = shared.authHeader;
+      if (!resolved.baseURL) resolved.baseURL = shared.baseURL;
+    }
+    if (!resolved.baseURL) resolved.baseURL = preset.baseURL;
+    const problem = aiBaseUrlProblem(resolved.baseURL);
+    if (problem) return { error: problem };
+  }
+  if (!resolved.apiKey && !/localhost|127\.0\.0\.1/.test(resolved.baseURL)) return { error: "Falta la clave del servicio de voz." };
+  if (preset.value === "elevenlabs" && !resolved.voice) return { error: "Falta el ID de la voz de ElevenLabs." };
+  if (preset.value === "azure" && !/^[a-z0-9-]{2,40}$/.test(resolved.region)) return { error: "Falta la regi\xF3n de Azure (por ejemplo eastus)." };
+  return resolved;
+}
+function escapeXml(text87) {
+  return text87.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
+}
+async function failure(response) {
+  const text87 = await response.text().catch(() => "");
+  let detail = "";
+  try {
+    const body = JSON.parse(text87);
+    detail = body?.error?.message || body?.detail?.message || body?.message || "";
+  } catch {
+    detail = text87.slice(0, 120);
+  }
+  return new Error(`El servicio de voz respondi\xF3 ${response.status}${detail ? `: ${String(detail).slice(0, 200)}` : ""}`);
+}
+async function synthesizeSpeech(tts, text87) {
+  const signal = AbortSignal.timeout(25e3);
+  const input2 = text87.slice(0, 600);
+  let response;
+  if (tts.provider === "google") {
+    const languageCode = /^[a-z]{2}-[A-Z]{2}/.exec(tts.voice)?.[0] ?? "es-US";
+    response = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(tts.apiKey)}`, {
+      method: "POST",
+      signal,
+      redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input: { text: input2 }, voice: { languageCode, name: tts.voice }, audioConfig: { audioEncoding: "MP3", speakingRate: 0.95 } })
+    });
+    if (!response.ok) throw await failure(response);
+    const body = await response.json();
+    if (!body?.audioContent) throw new Error("El servicio de voz no devolvi\xF3 audio.");
+    return { audio: Buffer.from(body.audioContent, "base64"), mime: "audio/mpeg" };
+  }
+  if (tts.provider === "azure") {
+    const lang = /^[a-z]{2}-[A-Z]{2}/.exec(tts.voice)?.[0] ?? "es-AR";
+    response = await fetch(`https://${tts.region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: "POST",
+      signal,
+      redirect: "error",
+      headers: {
+        "Ocp-Apim-Subscription-Key": tts.apiKey,
+        "Content-Type": "application/ssml+xml",
+        "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+        "User-Agent": "elvis-totem"
+      },
+      body: `<speak version="1.0" xml:lang="${lang}"><voice name="${escapeXml(tts.voice)}">${escapeXml(input2)}</voice></speak>`
+    });
+  } else if (tts.provider === "elevenlabs") {
+    response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(tts.voice)}?output_format=mp3_44100_128`, {
+      method: "POST",
+      signal,
+      redirect: "error",
+      headers: { "xi-api-key": tts.apiKey, "Content-Type": "application/json", Accept: "audio/mpeg" },
+      body: JSON.stringify({ text: input2, model_id: tts.model })
+    });
+  } else {
+    const headers = { "Content-Type": "application/json" };
+    if (tts.authHeader === "api-key") headers["api-key"] = tts.apiKey;
+    else if (tts.apiKey) headers.Authorization = `Bearer ${tts.apiKey}`;
+    response = await fetch(`${tts.baseURL}/audio/speech`, {
+      method: "POST",
+      signal,
+      redirect: "error",
+      headers,
+      body: JSON.stringify({ model: tts.model, voice: tts.voice, input: input2, response_format: "mp3", .../gpt-4o/.test(tts.model) ? { instructions: "Habl\xE1 en espa\xF1ol rioplatense, con tono amable y claro, como en la recepci\xF3n de una concesionaria." } : {} })
+    });
+  }
+  if (!response.ok) throw await failure(response);
+  const audio = Buffer.from(await response.arrayBuffer());
+  if (audio.length < 200) throw new Error("El servicio de voz devolvi\xF3 un audio vac\xEDo.");
+  return { audio, mime: response.headers.get("content-type")?.split(";")[0] || "audio/mpeg" };
+}
+
+// features/totem/routes.ts
+var ROUTE_START = "start";
+var ROUTE_DONE = "done";
+function buildRouteInsights(visits) {
+  const transitions = /* @__PURE__ */ new Map();
+  const paths = /* @__PURE__ */ new Map();
+  const add = (reason, from, to) => {
+    const key8 = `${reason}|${from}|${to}`;
+    const row = transitions.get(key8) ?? { reason, from, to, count: 0 };
+    row.count += 1;
+    transitions.set(key8, row);
+  };
+  for (const visit of visits) {
+    if (!visit.steps.length) continue;
+    const steps = visit.steps.filter((s, i) => s !== visit.steps[i - 1]);
+    add(visit.reason, ROUTE_START, steps[0]);
+    steps.slice(1).forEach((to, i) => add(visit.reason, steps[i], to));
+    if (visit.finished) {
+      add(visit.reason, steps[steps.length - 1], ROUTE_DONE);
+      const key8 = `${visit.reason}|${steps.join(">")}`;
+      const row = paths.get(key8) ?? { reason: visit.reason, path: steps, count: 0 };
+      row.count += 1;
+      paths.set(key8, row);
+    }
+  }
+  return {
+    transitions: [...transitions.values()],
+    paths: [...paths.values()].sort((a, b) => b.count - a.count),
+    visits: visits.length
+  };
+}
+
+// features/keystone/mutations/totemCall.ts
+function totemSetting(row, field) {
+  const value = row?.[field];
+  return value !== null && value !== void 0 && value !== "" ? value : TOTEM_DEFAULTS[field];
+}
+function reasonLabel(reason) {
+  return (TOTEM_REASONS.find((r) => r.key === reason)?.label ?? "").replace(/ /g, " ");
+}
+var hash = (...parts) => (0, import_node_crypto6.createHash)("sha256").update(JSON.stringify(parts)).digest("hex");
+function announceVars(row, visit) {
+  const locationsOn = Boolean(totemSetting(row, "locationsEnabled"));
+  const location = locationsOn ? visit.location : null;
+  const directions = location && location.showDirections && totemSetting(row, "showDirections") ? String(location.directions || "").trim() : "";
+  const code = visit.ticketCode || String(visit.turnNumber ?? "");
+  const screen = {
+    codigo: code,
+    nombre: totemSetting(row, "boardShowNames") ? shortPublicName(visit.name || "") : "",
+    asesor: totemSetting(row, "boardShowAdvisor") ? String(visit.attendedBy?.name || "").split(" ")[0] : "",
+    lugar: location?.name || "",
+    indicaciones: directions,
+    motivo: reasonLabel(visit.reason)
+  };
+  return { screen, voice: { ...screen, codigo: spokenCode(code) } };
+}
+function screenText(row, vars) {
+  return renderAnnouncement(String(totemSetting(row, "screenTemplate")), vars) || DEFAULT_SCREEN_FALLBACK;
+}
+async function cachedClip(prisma, key8) {
+  const clip = await prisma.totemVoiceClip.findUnique({ where: { key: key8 } }).catch(() => null);
+  if (clip) await prisma.totemVoiceClip.update({ where: { key: key8 }, data: { uses: { increment: 1 } } }).catch(() => {
+  });
+  return clip;
+}
+async function saveClip(prisma, data) {
+  await prisma.totemVoiceClip.upsert({ where: { key: data.key }, create: { ...data, uses: 1 }, update: {} }).catch(() => {
+  });
+  if (data.kind === "audio") {
+    await prisma.totemVoiceClip.deleteMany({ where: { kind: "audio", updatedAt: { lt: new Date(Date.now() - 60 * 864e5) } } }).catch(() => {
+    });
+  }
+}
+async function aiVoiceTemplate(context, row, vars) {
+  const provider = await resolveSharedAiProvider(context);
+  if (!provider) throw new Error("No hay un proveedor de IA configurado (Panel \u2192 Integraciones \u2192 IA).");
+  const instructions = String(row?.voiceAiInstructions || "").trim();
+  const situation = {
+    lugar: vars.lugar || "",
+    indicaciones: vars.indicaciones || "",
+    asesor: vars.asesor || "",
+    motivo: vars.motivo || "",
+    conNombre: Boolean(vars.nombre)
+  };
+  const key8 = hash("text", provider.provider, provider.model, instructions, situation);
+  const prisma = context.sudo().prisma;
+  const cached = await cachedClip(prisma, key8);
+  if (cached?.text) return String(cached.text);
+  const reply = await aiShortText(provider, [
+    {
+      role: "system",
+      content: [
+        "Escrib\xEDs el anuncio que se dice en voz alta en la sala de espera de una concesionaria de autos en Argentina, cuando se llama a un cliente.",
+        "Espa\xF1ol rioplatense (voseo), amable y claro. M\xE1ximo dos oraciones cortas. Sin emojis ni comillas.",
+        "Escrib\xED literalmente {codigo} donde va el c\xF3digo de turno.",
+        situation.conNombre ? "Escrib\xED literalmente {nombre} donde va el nombre del cliente." : "No uses nombres de clientes.",
+        "Dec\xED a d\xF3nde tiene que ir y, si hay indicaciones, explic\xE1 c\xF3mo llegar con esas palabras. No inventes lugares ni datos.",
+        "Respond\xE9 solo con la frase.",
+        instructions ? `Indicaciones del due\xF1o: ${instructions}` : ""
+      ].filter(Boolean).join("\n")
+    },
+    { role: "user", content: JSON.stringify(situation) }
+  ]);
+  const template = reply.replace(/^["'«“]+|["'»”]+$/g, "").replace(/\s+/g, " ").trim().slice(0, 400);
+  if (!template.includes("{codigo}")) throw new Error("La IA no incluy\xF3 el c\xF3digo de turno en la frase.");
+  await saveClip(prisma, { key: key8, kind: "text", text: template, provider: `${provider.provider}:${provider.model}`, mime: "" });
+  return template;
+}
+async function ttsFor(context, row, overrides = {}) {
+  const prisma = context.sudo().prisma;
+  const stored = await prisma.totemConfig.findFirst({ select: { ttsKeySealed: true } }).catch(() => null);
+  const pick = (field) => String(overrides[field] ?? row?.[field] ?? "");
+  const shared = await resolveSharedAiProvider(context);
+  return resolveTts({
+    provider: pick("ttsProvider") || TOTEM_DEFAULTS.ttsProvider,
+    baseURL: pick("ttsBaseURL"),
+    model: pick("ttsModel"),
+    voice: pick("ttsVoice"),
+    region: pick("ttsRegion"),
+    apiKey: String(overrides.ttsKey || "") || openSecret(stored?.ttsKeySealed)
+  }, shared);
+}
+async function audioFor(context, row, text87, overrides = {}) {
+  const tts = await ttsFor(context, row, overrides);
+  if ("error" in tts) throw new Error(tts.error);
+  const key8 = hash("audio", tts.provider, tts.baseURL, tts.model, tts.voice, tts.region, text87);
+  const prisma = context.sudo().prisma;
+  if (await cachedClip(prisma, key8)) return key8;
+  const { audio, mime } = await synthesizeSpeech(tts, text87);
+  await saveClip(prisma, { key: key8, kind: "audio", text: text87, mime, provider: `${tts.provider}:${tts.model || ""}:${tts.voice}`, audioBase64: audio.toString("base64") });
+  return key8;
+}
+async function buildAnnouncement(context, row, vars, overrides = {}) {
+  const cfg = { ...row ?? {}, ...overrides };
+  const voiceMode = String(totemSetting(cfg, "voiceMode"));
+  const warnings = [];
+  if (voiceMode === "off") return { text: "", audioKey: "", warnings };
+  let text87 = "";
+  if (totemSetting(cfg, "voiceTextMode") === "ai") {
+    try {
+      text87 = renderAnnouncement(await aiVoiceTemplate(context, cfg, vars), vars);
+    } catch (error) {
+      warnings.push(error instanceof Error ? error.message : "La IA no respondi\xF3.");
+    }
+  }
+  if (!text87) text87 = renderAnnouncement(String(totemSetting(cfg, "voiceTemplate")), vars);
+  let audioKey = "";
+  if (voiceMode === "ai" && text87) {
+    try {
+      audioKey = await audioFor(context, cfg, text87, overrides);
+    } catch (error) {
+      warnings.push(error instanceof Error ? error.message : "No se pudo crear el audio.");
+    }
+  }
+  return { text: text87, audioKey, warnings };
+}
+var VISIT_SELECT = {
+  id: true,
+  ticketCode: true,
+  turnNumber: true,
+  name: true,
+  reason: true,
+  status: true,
+  calledAt: true,
+  attendedAt: true,
+  locationId: true,
+  attendedBy: { select: { id: true, name: true } },
+  location: { select: { id: true, name: true, directions: true, showDirections: true } }
+};
+async function prepareAnnouncement(context, row, visitId) {
+  const prisma = context.sudo().prisma;
+  const visit = await prisma.totemVisit.findUnique({ where: { id: visitId }, select: VISIT_SELECT });
+  if (!visit || !totemSetting(row, "boardSound")) return;
+  const { voice } = announceVars(row, visit);
+  const { text: text87, audioKey } = await buildAnnouncement(context, row, voice);
+  await prisma.totemVisit.update({ where: { id: visitId }, data: { announcementText: text87, announcementAudioKey: audioKey } });
+}
+var ACTIONS = /* @__PURE__ */ new Set(["call", "recall", "transfer", "done", "left", "requeue"]);
+function requireDesk(context) {
+  if (!context.session || !permissions.canAccessLeads({ session: context.session })) throw new Error("No ten\xE9s permiso para atender visitas.");
+}
+async function sessionUserId(context) {
+  const id = context.session?.itemId;
+  if (!id) return null;
+  const user = await context.sudo().prisma.user.findUnique({ where: { id: String(id) }, select: { id: true } }).catch(() => null);
+  return user?.id ?? null;
+}
+async function myLocationId(prisma, userId) {
+  if (!userId) return null;
+  const place = await prisma.totemLocation.findFirst({ where: { active: true, staff: { some: { id: userId } } }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true } });
+  return place?.id ?? null;
+}
+async function activeLocation(prisma, id) {
+  if (!id) return null;
+  return prisma.totemLocation.findFirst({ where: { id: String(id), active: true }, select: { id: true, name: true } });
+}
+async function totemCall(_root, { data }, context) {
+  requireDesk(context);
+  const action = String(data.action || "");
+  if (!ACTIONS.has(action)) throw new Error("Acci\xF3n no v\xE1lida.");
+  const prisma = context.sudo().prisma;
+  const row = await loadTotemRow(context);
+  const visit = await prisma.totemVisit.findUnique({ where: { id: String(data.visitId) }, select: VISIT_SELECT });
+  if (!visit) throw new Error("No se encontr\xF3 la visita.");
+  const userId = await sessionUserId(context);
+  const locationsOn = Boolean(totemSetting(row, "locationsEnabled"));
+  const now = /* @__PURE__ */ new Date();
+  const openStep = await prisma.totemVisitStep.findFirst({ where: { visitId: visit.id, outcome: "open" }, orderBy: { calledAt: "desc" } });
+  const closeStep = async (outcome) => {
+    if (openStep) await prisma.totemVisitStep.update({ where: { id: openStep.id }, data: { outcome, finishedAt: now } });
+  };
+  let update = {};
+  let announce = false;
+  if (action === "call") {
+    const location = locationsOn ? await activeLocation(prisma, data.locationId) ?? await activeLocation(prisma, visit.locationId) ?? await activeLocation(prisma, await myLocationId(prisma, userId)) : null;
+    const samePlace = openStep && (openStep.locationId ?? null) === (location?.id ?? null);
+    if (!samePlace) {
+      await closeStep("next");
+      await prisma.totemVisitStep.create({
+        data: {
+          visit: { connect: { id: visit.id } },
+          ...location ? { location: { connect: { id: location.id } } } : {},
+          locationName: location?.name ?? "",
+          reason: visit.reason,
+          ...userId ? { calledBy: { connect: { id: userId } } } : {},
+          calledAt: now,
+          outcome: "open"
+        }
+      });
+    }
+    update = {
+      status: "attending",
+      calledAt: now,
+      attendedAt: now,
+      ...userId ? { attendedBy: { connect: { id: userId } } } : {},
+      location: location ? { connect: { id: location.id } } : visit.locationId ? { disconnect: true } : void 0
+    };
+    announce = true;
+  } else if (action === "recall") {
+    if (visit.status !== "attending") throw new Error("Solo se puede volver a llamar a quien est\xE1 siendo atendido.");
+    update = { calledAt: now };
+    announce = true;
+  } else if (action === "transfer") {
+    const target = await activeLocation(prisma, data.locationId);
+    if (data.locationId && !target) throw new Error("Ese lugar no existe o est\xE1 desactivado.");
+    await closeStep("next");
+    update = {
+      status: "waiting",
+      calledAt: null,
+      attendedAt: null,
+      attendedBy: visit.attendedBy ? { disconnect: true } : void 0,
+      location: target ? { connect: { id: target.id } } : visit.locationId ? { disconnect: true } : void 0
+    };
+  } else if (action === "done") {
+    await closeStep("done");
+    update = {
+      status: "done",
+      attendedAt: visit.attendedAt ?? now,
+      ...visit.calledAt ? {} : { calledAt: now },
+      ...!visit.attendedBy && userId ? { attendedBy: { connect: { id: userId } } } : {}
+    };
+  } else if (action === "left") {
+    await closeStep("left");
+    update = { status: "left" };
+  } else if (action === "requeue") {
+    await closeStep("requeue");
+    update = { status: "waiting", calledAt: null, attendedAt: null, attendedBy: visit.attendedBy ? { disconnect: true } : void 0 };
+  }
+  for (const key8 of Object.keys(update)) if (update[key8] === void 0) delete update[key8];
+  await prisma.totemVisit.update({ where: { id: visit.id }, data: update });
+  if (announce) {
+    const ready = prepareAnnouncement(context, row, visit.id).catch((error) => console.error("Totem announcement:", error instanceof Error ? error.message : error));
+    await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 15e3))]);
+  }
+  if (update.status && update.status !== visit.status) await emitTotemVisitUpdated(context, visit.id).catch(() => {
+  });
+  else if (action === "transfer" || action === "call") await emitTotemVisitUpdated(context, visit.id).catch(() => {
+  });
+  return context.db.TotemVisit.findOne({ where: { id: visit.id } });
+}
+async function setMyTotemLocation(_root, { locationId }, context) {
+  requireDesk(context);
+  const userId = await sessionUserId(context);
+  if (!userId) throw new Error("Inici\xE1 sesi\xF3n con tu usuario.");
+  const prisma = context.sudo().prisma;
+  const target = locationId ? await activeLocation(prisma, locationId) : null;
+  if (locationId && !target) throw new Error("Ese lugar no existe o est\xE1 desactivado.");
+  const current = await prisma.totemLocation.findMany({ where: { staff: { some: { id: userId } } }, select: { id: true } });
+  for (const place of current) {
+    if (place.id !== target?.id) await prisma.totemLocation.update({ where: { id: place.id }, data: { staff: { disconnect: { id: userId } } } });
+  }
+  if (target && !current.some((p2) => p2.id === target.id)) await prisma.totemLocation.update({ where: { id: target.id }, data: { staff: { connect: { id: userId } } } });
+  return target?.id ?? null;
+}
+async function totemRouteInsights(_root, _args, context) {
+  requireDesk(context);
+  const row = await loadTotemRow(context);
+  if (!totemSetting(row, "learnRoutes")) return null;
+  const steps = await context.sudo().prisma.totemVisitStep.findMany({
+    where: { calledAt: { gte: new Date(Date.now() - 120 * 864e5) }, NOT: { locationId: null } },
+    orderBy: { calledAt: "asc" },
+    take: 2e4,
+    select: { visitId: true, locationId: true, reason: true, outcome: true }
+  });
+  const byVisit = /* @__PURE__ */ new Map();
+  for (const step of steps) {
+    const entry = byVisit.get(step.visitId) ?? { reason: step.reason, steps: [], finished: false };
+    entry.steps.push(step.locationId);
+    entry.finished = step.outcome === "done";
+    byVisit.set(step.visitId, entry);
+  }
+  return buildRouteInsights([...byVisit.values()]);
+}
+async function previewTotemAnnouncement(_root, { data }, context) {
+  if (!context.session || !permissions.canManageSettings({ session: context.session })) throw new Error("No ten\xE9s permiso.");
+  const row = await loadTotemRow(context);
+  const allowed = ["screenTemplate", "voiceTemplate", "voiceMode", "voiceTextMode", "voiceAiInstructions", "ttsProvider", "ttsBaseURL", "ttsModel", "ttsVoice", "ttsRegion", "ttsKey", "showDirections", "boardShowNames", "boardShowAdvisor"];
+  const overrides = Object.fromEntries(Object.entries(data ?? {}).filter(([k, v]) => allowed.includes(k) && v !== null && v !== void 0));
+  const cfg = { ...row ?? {}, ...overrides };
+  const prisma = context.sudo().prisma;
+  const location = data?.locationId ? await prisma.totemLocation.findUnique({ where: { id: String(data.locationId) }, select: { name: true, directions: true, showDirections: true } }) : await prisma.totemLocation.findFirst({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { name: true, directions: true, showDirections: true } });
+  const sample = {
+    ticketCode: SAMPLE_ANNOUNCE_VARS.codigo,
+    name: "Marta G\xF3mez",
+    reason: "plan-canje",
+    attendedBy: { name: SAMPLE_ANNOUNCE_VARS.asesor },
+    location: location ?? { name: SAMPLE_ANNOUNCE_VARS.lugar, directions: SAMPLE_ANNOUNCE_VARS.indicaciones, showDirections: true }
+  };
+  const { screen, voice } = announceVars(cfg, sample);
+  const result2 = await buildAnnouncement(context, cfg, voice, overrides);
+  return {
+    screenText: screenText(cfg, screen),
+    voiceText: result2.text,
+    audioUrl: result2.audioKey ? `/api/totem/audio/${result2.audioKey}` : null,
+    warnings: result2.warnings
+  };
+}
+
+// features/keystone/mutations/totem.ts
+var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes locationsEnabled learnRoutes showDirections screenTemplate voiceTemplate callSound callSoundUrl callVolume callRepeat voiceMode voiceTextMode voiceAiInstructions ttsProvider ttsBaseURL ttsModel ttsVoice ttsRegion";
 async function loadTotemRow(context) {
   return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null);
 }
@@ -10099,7 +10838,7 @@ async function nextTicket(prisma, row, reason, since) {
   const today = { createdAt: { gte: since } };
   const order2 = await prisma.totemVisit.count({ where: { ...today, ticketSeries: series } }) + 1;
   const secure = TOTEM_TICKET_FORMATS.find((f) => f.value === settings.format)?.secure;
-  const random = () => (0, import_node_crypto6.randomInt)(0, 1e6) / 1e6;
+  const random = () => (0, import_node_crypto7.randomInt)(0, 1e6) / 1e6;
   if (!secure) return { series, order: order2, code: buildTicketCode(settings, reason, order2, random) };
   for (let extra = 0; extra <= 3; extra++) {
     const widened = { ...settings, digits: settings.digits + extra };
@@ -10215,36 +10954,65 @@ async function createTotemLead(tx, input2) {
 }
 async function publicTotemBoard(_root, _args, context) {
   const row = await loadTotemRow(context);
-  const pick = (field) => row && row[field] !== null && row[field] !== void 0 && row[field] !== "" ? row[field] : TOTEM_DEFAULTS[field];
+  const pick = (field) => totemSetting(row, field);
   const active = Boolean(pick("boardActive"));
-  const showNames = Boolean(pick("boardShowNames"));
-  const showAdvisor = Boolean(pick("boardShowAdvisor"));
   const recentMinutes = Math.min(120, Math.max(5, Number(pick("boardRecentMinutes")) || 20));
+  const voiceMode = String(pick("voiceMode"));
   const now = /* @__PURE__ */ new Date();
-  const base = { active, title: String(pick("boardTitle")), sound: Boolean(pick("boardSound")), now: now.toISOString() };
+  const base = {
+    active,
+    title: String(pick("boardTitle")),
+    sound: Boolean(pick("boardSound")),
+    callSound: cleanCallSound(pick("callSound")),
+    callSoundUrl: /^https:\/\//i.test(String(row?.callSoundUrl || "")) ? String(row?.callSoundUrl) : "",
+    callVolume: Math.min(100, Math.max(5, Number(pick("callVolume")) || 80)),
+    callRepeat: Math.min(3, Math.max(1, Number(pick("callRepeat")) || 1)),
+    voiceMode,
+    now
+  };
   if (!active) return { ...base, called: [], waiting: [], waitingCount: 0 };
   const prisma = context.sudo().prisma;
   const since = startOfBuenosAiresDay(now);
-  const select58 = { id: true, ticketCode: true, turnNumber: true, name: true, reason: true, status: true, calledAt: true, attendedBy: { select: { name: true } } };
+  const select60 = {
+    id: true,
+    ticketCode: true,
+    turnNumber: true,
+    name: true,
+    reason: true,
+    status: true,
+    calledAt: true,
+    announcementText: true,
+    announcementAudioKey: true,
+    attendedBy: { select: { name: true } },
+    location: { select: { name: true, directions: true, showDirections: true } }
+  };
   const [called, waiting, waitingCount] = await Promise.all([
     prisma.totemVisit.findMany({
       where: { createdAt: { gte: since }, status: { in: ["attending", "done"] }, calledAt: { gte: new Date(now.getTime() - recentMinutes * 6e4) } },
       orderBy: { calledAt: "desc" },
       take: 12,
-      select: select58
+      select: select60
     }),
-    prisma.totemVisit.findMany({ where: { createdAt: { gte: since }, status: "waiting" }, orderBy: { createdAt: "asc" }, take: 24, select: select58 }),
+    prisma.totemVisit.findMany({ where: { createdAt: { gte: since }, status: "waiting" }, orderBy: { createdAt: "asc" }, take: 24, select: select60 }),
     prisma.totemVisit.count({ where: { createdAt: { gte: since }, status: "waiting" } })
   ]);
-  const entry = (v) => ({
-    id: v.id,
-    code: v.ticketCode || String(v.turnNumber ?? ""),
-    label: showNames ? shortPublicName(v.name || "") : "",
-    reasonLabel: (TOTEM_REASONS.find((r) => r.key === v.reason)?.label ?? "").replace(/\u00a0/g, " "),
-    advisor: showAdvisor ? String(v.attendedBy?.name || "").split(" ")[0] : "",
-    calledAt: v.calledAt ? v.calledAt.toISOString() : null,
-    status: v.status
-  });
+  const entry = (v) => {
+    const { screen, voice } = announceVars(row, v);
+    return {
+      id: v.id,
+      code: screen.codigo || "",
+      label: screen.nombre || "",
+      reasonLabel: screen.motivo || "",
+      advisor: screen.asesor || "",
+      location: screen.lugar || "",
+      directions: screen.indicaciones || "",
+      screenText: screenText(row, screen),
+      announcement: voiceMode === "off" ? "" : v.announcementText || renderAnnouncement(String(pick("voiceTemplate")), voice),
+      audioUrl: voiceMode === "ai" && v.announcementAudioKey ? `/api/totem/audio/${v.announcementAudioKey}` : "",
+      calledAt: v.calledAt ?? null,
+      status: v.status
+    };
+  };
   return { ...base, called: called.map(entry), waiting: waiting.map(entry), waitingCount };
 }
 
@@ -10333,11 +11101,11 @@ function canMove(map, from, to) {
 }
 
 // features/keystone/lib/paymentReturn.ts
-var import_node_crypto7 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 var PURPOSE2 = "payment-return";
 var PAYMENT_RETURN_PATHS = { success: "/payment/received", cancel: "/payment/not-completed" };
 function sign2(transactionId, secret2) {
-  return (0, import_node_crypto7.createHmac)("sha256", secret2).update(`${PURPOSE2}:${transactionId}`).digest("base64url").slice(0, 32);
+  return (0, import_node_crypto8.createHmac)("sha256", secret2).update(`${PURPOSE2}:${transactionId}`).digest("base64url").slice(0, 32);
 }
 function paymentReturnReference(transactionId, secret2) {
   if (!transactionId || !secret2 || secret2.length < 32) throw new Error("Payment return reference is unavailable");
@@ -10355,7 +11123,7 @@ function readPaymentReturnReference(reference2, secret2) {
   if (!/^[a-z0-9]{10,64}$/i.test(transactionId)) return null;
   const expected = Buffer.from(sign2(transactionId, secret2));
   const actual = Buffer.from(signature);
-  if (expected.length !== actual.length || !(0, import_node_crypto7.timingSafeEqual)(expected, actual)) return null;
+  if (expected.length !== actual.length || !(0, import_node_crypto8.timingSafeEqual)(expected, actual)) return null;
   return transactionId;
 }
 function paymentReturnUrls(origin, transactionId, secret2) {
@@ -10607,9 +11375,9 @@ async function payServiceInvoice(_root, { serviceOrderId }, context) {
 // features/keystone/lib/requestReceiptEmail.ts
 function formatRequestedTime(iso, timeZone) {
   const zone = timeZone || "UTC";
-  const text84 = new Intl.DateTimeFormat("en-US", { timeZone: zone, dateStyle: "full", timeStyle: "short" }).format(new Date(iso));
+  const text87 = new Intl.DateTimeFormat("en-US", { timeZone: zone, dateStyle: "full", timeStyle: "short" }).format(new Date(iso));
   const label2 = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" }).formatToParts(new Date(iso)).find((part) => part.type === "timeZoneName")?.value || zone;
-  return `${text84} ${label2}`;
+  return `${text87} ${label2}`;
 }
 function publicBaseUrl(context) {
   const configured = process.env.SMTP_STORE_LINK;
@@ -10760,17 +11528,17 @@ async function submitTestDrive(_root, { data }, context) {
 }
 
 // features/keystone/mutations/tradeInPhotos.ts
-var import_node_crypto8 = require("node:crypto");
+var import_node_crypto9 = require("node:crypto");
 var PHOTO_STORAGE = "my_images";
 var MAX_TRADE_IN_PHOTOS = 8;
 var TOKEN_TTL_MS2 = 60 * 60 * 1e3;
 var MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 var ALLOWED_EXTENSIONS = /* @__PURE__ */ new Set(["jpg", "jpeg", "png", "webp"]);
 function hashToken(token) {
-  return (0, import_node_crypto8.createHash)("sha256").update(token).digest("hex");
+  return (0, import_node_crypto9.createHash)("sha256").update(token).digest("hex");
 }
 async function issueTradeInPhotoToken(context, tradeInId) {
-  const token = (0, import_node_crypto8.randomBytes)(24).toString("base64url");
+  const token = (0, import_node_crypto9.randomBytes)(24).toString("base64url");
   await context.sudo().prisma.tradeIn.update({
     where: { id: tradeInId },
     data: { photoTokenHash: hashToken(token), photoTokenExpiresAt: new Date(Date.now() + TOKEN_TTL_MS2) }
@@ -10788,7 +11556,7 @@ async function attachTradeInPhoto(_root, { tradeInId, photoToken, photo }, conte
   });
   const expected = Buffer.from(tradeIn?.photoTokenHash || "", "hex");
   const actual = Buffer.from(hashToken(token), "hex");
-  const valid = Boolean(tradeIn) && expected.length === actual.length && (0, import_node_crypto8.timingSafeEqual)(expected, actual);
+  const valid = Boolean(tradeIn) && expected.length === actual.length && (0, import_node_crypto9.timingSafeEqual)(expected, actual);
   if (!valid || !tradeIn?.photoTokenExpiresAt || tradeIn.photoTokenExpiresAt.getTime() < Date.now()) {
     throw new SubmissionError("El plazo para adjuntar fotos venci\xF3. Env\xEDalas por WhatsApp.", 403, "PHOTO_TOKEN_INVALID");
   }
@@ -11525,7 +12293,7 @@ function publicSubmissionResolver(service) {
 }
 
 // features/keystone/mutations/storefrontProfile.ts
-function text78(value) {
+function text81(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 function phoneHref(phone) {
@@ -11546,33 +12314,33 @@ async function storefrontProfile(_root, { rooftopSlug }, context) {
       homepageTitle homepageDescription logoIcon logoColor
     `
   });
-  const fullName = text78(profile?.name);
-  const shortName = text78(profile?.shortName);
-  const phone = text78(profile?.phone);
-  const locality = [profile?.city, profile?.state, profile?.postalCode].map(text78).filter(Boolean).join(", ");
+  const fullName = text81(profile?.name);
+  const shortName = text81(profile?.shortName);
+  const phone = text81(profile?.phone);
+  const locality = [profile?.city, profile?.state, profile?.postalCode].map(text81).filter(Boolean).join(", ");
   return {
     configured: Boolean(profile && fullName && shortName),
     rooftopId,
     rooftopSlug: publicSlug,
     fullName,
     shortName,
-    salesEmail: text78(profile?.salesEmail),
-    serviceEmail: text78(profile?.serviceEmail),
+    salesEmail: text81(profile?.salesEmail),
+    serviceEmail: text81(profile?.serviceEmail),
     phoneDisplay: phone,
     phoneHref: phoneHref(phone),
-    whatsappNumber: text78(profile?.whatsappNumber).replace(/\D/g, ""),
-    addressLine1: text78(profile?.addressLine1),
-    addressLine2: [text78(profile?.addressLine2), locality].filter(Boolean).join(" \xB7 "),
-    hoursMonFri: text78(profile?.hoursMonFri),
-    hoursSaturday: text78(profile?.hoursSaturday),
-    hoursSunday: text78(profile?.hoursSunday),
-    websiteUrl: text78(profile?.websiteUrl),
-    currencyCode: text78(profile?.currencyCode).toUpperCase(),
-    homepageTitle: text78(profile?.homepageTitle),
-    homepageDescription: text78(profile?.homepageDescription),
-    logoIcon: sanitizeStoreLogoSvg(text78(profile?.logoIcon)),
+    whatsappNumber: text81(profile?.whatsappNumber).replace(/\D/g, ""),
+    addressLine1: text81(profile?.addressLine1),
+    addressLine2: [text81(profile?.addressLine2), locality].filter(Boolean).join(" \xB7 "),
+    hoursMonFri: text81(profile?.hoursMonFri),
+    hoursSaturday: text81(profile?.hoursSaturday),
+    hoursSunday: text81(profile?.hoursSunday),
+    websiteUrl: text81(profile?.websiteUrl),
+    currencyCode: text81(profile?.currencyCode).toUpperCase(),
+    homepageTitle: text81(profile?.homepageTitle),
+    homepageDescription: text81(profile?.homepageDescription),
+    logoIcon: sanitizeStoreLogoSvg(text81(profile?.logoIcon)),
     logoColor: normalizeStoreLogoColor(profile?.logoColor),
-    timezone: text78(rooftop?.timezone)
+    timezone: text81(rooftop?.timezone)
   };
 }
 
@@ -11619,36 +12387,36 @@ function financingProviderKeys() {
 }
 
 // features/keystone/lifecycle/financePrerequisites.ts
-var text79 = import_zod.z.string().trim().min(1).max(1e3);
+var text82 = import_zod.z.string().trim().min(1).max(1e3);
 var date = import_zod.z.date().refine((value) => Number.isFinite(value.getTime()));
-var parent = import_zod.z.object({ id: text79, dealId: text79, rooftopId: text79, updatedAt: date });
-var documents = import_zod.z.array(import_zod.z.object({ code: text79, status: text79 })).max(100);
+var parent = import_zod.z.object({ id: text82, dealId: text82, rooftopId: text82, updatedAt: date });
+var documents = import_zod.z.array(import_zod.z.object({ code: text82, status: text82 })).max(100);
 var contractSchema = parent.extend({
   status: import_zod.z.literal("signed"),
-  providerKey: text79,
-  envelopeReference: text79,
-  requiredDocuments: import_zod.z.array(text79).min(1).max(100),
+  providerKey: text82,
+  envelopeReference: text82,
+  requiredDocuments: import_zod.z.array(text82).min(1).max(100),
   documentChecklist: documents,
   signedAt: date,
-  immutableStatusEvidence: import_zod.z.object({ evidenceReference: text79 }).passthrough()
+  immutableStatusEvidence: import_zod.z.object({ evidenceReference: text82 }).passthrough()
 });
 var menuSchema = parent.extend({
   version: import_zod.z.number().int().positive(),
   status: import_zod.z.enum(["accepted", "declined"]),
-  optionsSnapshot: import_zod.z.array(import_zod.z.object({ code: text79 }).passthrough()).max(100),
-  selectedProductCodes: import_zod.z.array(text79).max(100),
-  declinedProductCodes: import_zod.z.array(text79).max(100),
-  disclosureAcknowledgment: text79,
+  optionsSnapshot: import_zod.z.array(import_zod.z.object({ code: text82 }).passthrough()).max(100),
+  selectedProductCodes: import_zod.z.array(text82).max(100),
+  declinedProductCodes: import_zod.z.array(text82).max(100),
+  disclosureAcknowledgment: text82,
   decidedAt: date
 });
 var checkSchema = parent.extend({
   checkType: import_zod.z.enum(["identity", "ofac", "red-flag", "privacy"]),
-  providerKey: text79,
+  providerKey: text82,
   status: import_zod.z.literal("completed"),
   requestedAt: date,
   completedAt: date,
   requestSnapshot: import_zod.z.unknown(),
-  resultSnapshot: import_zod.z.object({ evidenceReference: text79 }).passthrough()
+  resultSnapshot: import_zod.z.object({ evidenceReference: text82 }).passthrough()
 });
 var COMPLIANCE_CHECK_TYPES = ["identity", "ofac", "red-flag", "privacy"];
 var COMPLIANCE_CHECK_LABELS = { identity: "identity", ofac: "OFAC", "red-flag": "red-flag", privacy: "privacy notice" };
@@ -11738,17 +12506,17 @@ async function readCurrentPrerequisites(tx, deal) {
   const snapshot2 = { version: 1, contract: revision(inspection.contract), menu: { ...revision(inspection.menu), version: inspection.menu.version }, compliance };
   return { snapshot: snapshot2, digest: domainEventRequestHash(snapshot2) };
 }
-var reviewSchema = import_zod.z.object({ eventKey: text79, actorId: text79, afterSnapshot: import_zod.z.object({
+var reviewSchema = import_zod.z.object({ eventKey: text82, actorId: text82, afterSnapshot: import_zod.z.object({
   version: import_zod.z.literal(1),
   purpose: import_zod.z.literal("funding-delivery-prerequisite-review"),
-  actorId: text79,
+  actorId: text82,
   binding: import_zod.z.unknown(),
-  digest: text79,
+  digest: text82,
   snapshot: import_zod.z.unknown(),
-  policyReference: text79,
-  policyVersion: text79,
-  reviewerAuthorityReference: text79,
-  reviewReference: text79
+  policyReference: text82,
+  policyVersion: text82,
+  reviewerAuthorityReference: text82,
+  reviewReference: text82
 }) });
 async function assertReviewedPrerequisites(tx, deal, expected) {
   const binding = await fundingBinding(tx, deal);
@@ -12547,7 +13315,7 @@ async function manageAccountingBatch(_r, { data }, c) {
 }
 
 // features/keystone/mutations/crmIdentityWorkflows.ts
-var import_node_crypto9 = require("node:crypto");
+var import_node_crypto10 = require("node:crypto");
 
 // features/keystone/mutations/operatorProjections.ts
 function date2(value) {
@@ -12916,7 +13684,7 @@ async function configureLeadRoutingRule(_root, { data }, context) {
   const eventKey = `lead-route-rule:${commandKey(data.idempotencyKey)}`;
   const active = data.active !== false;
   const existingRuleId = data.ruleId ? String(data.ruleId) : null;
-  const ruleId = existingRuleId || (0, import_node_crypto9.randomUUID)();
+  const ruleId = existingRuleId || (0, import_node_crypto10.randomUUID)();
   return context.transaction(async (tx) => {
     await tx.prisma.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${`command:${eventKey}`}, 0))`;
     const replay = await tx.prisma.domainAuditEvent.findUnique({ where: { eventKey }, select: { metadata: true, afterSnapshot: true } });
@@ -13485,14 +14253,14 @@ var SERVICE_LINKED_TYPES = /* @__PURE__ */ new Set(["issue", "return", "commit",
 var PARTS_MOVEMENT_TYPES = ["receipt", "issue", "return", "adjustment", "count", "commit", "release", "po-order", "po-cancel"];
 var OPEN_ORDER_STATUSES = ["estimate", "approved", "in-progress"];
 function required3(value, label2, max = 1e3) {
-  const text84 = String(value ?? "").trim();
-  if (!text84 || text84.length > max) throw new Error(`${label2} is required`);
-  return text84;
+  const text87 = String(value ?? "").trim();
+  if (!text87 || text87.length > max) throw new Error(`${label2} is required`);
+  return text87;
 }
 function optionalText2(value, label2, max = 200) {
-  const text84 = String(value ?? "").trim();
-  if (text84.length > max) throw new Error(`${label2} is too long`);
-  return text84;
+  const text87 = String(value ?? "").trim();
+  if (text87.length > max) throw new Error(`${label2} is too long`);
+  return text87;
 }
 var idempotency = (value) => required3(value, "Idempotency key", 200);
 function assertServicePermission(context) {
@@ -14117,7 +14885,7 @@ function optionalLegacyVin(value) {
   if (!/^[A-Z0-9]{11,17}$/.test(vin)) throw new Error("Legacy VIN must be an 11\u201317 character identifier");
   return vin;
 }
-function integer44(value, label2, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
+function integer46(value, label2, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
   const result2 = Number(value);
   if (!Number.isInteger(result2) || result2 < minimum || result2 > maximum) {
     throw new Error(`${label2} must be an integer between ${minimum} and ${maximum}`);
@@ -14135,8 +14903,8 @@ function normalizeIntake(input2) {
   const vin = normalizeVin(input2.vin);
   const legacyVin = optionalLegacyVin(input2.legacyVin);
   const stockNumber = normalizeStockNumber(input2.stockNumber);
-  const year = integer44(input2.year, "Model year", 1900, 2200);
-  const mileage = input2.mileage == null ? null : integer44(input2.mileage, "Mileage");
+  const year = integer46(input2.year, "Model year", 1900, 2200);
+  const mileage = input2.mileage == null ? null : integer46(input2.mileage, "Mileage");
   const purchasePriceCents = nonNegativeCents(input2.purchasePriceCents, "Purchase price");
   const listPriceCents = nonNegativeCents(input2.listPriceCents, "List price");
   const priceCents = nonNegativeCents(input2.priceCents, "Retail price");
@@ -14589,11 +15357,11 @@ var PAYMENT_FUNCTION_FIELDS = [
   "generatePaymentLinkFunction",
   "handleWebhookFunction"
 ];
-function text80(value, fallback = "", max = 500) {
+function text83(value, fallback = "", max = 500) {
   return String(value ?? fallback).trim().slice(0, max);
 }
 function required4(value, label2, max = 200) {
-  const normalized = text80(value, "", max);
+  const normalized = text83(value, "", max);
   if (!normalized) throw new Error(`${label2} is required`);
   return normalized;
 }
@@ -14603,12 +15371,12 @@ function cents(value, label2) {
   return amount;
 }
 function slug(value, fallback, label2) {
-  const normalized = text80(value, fallback, 120).toLowerCase();
+  const normalized = text83(value, fallback, 120).toLowerCase();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalized)) throw new Error(`${label2} must use lowercase letters, numbers and hyphens`);
   return normalized;
 }
 function optionalEmail(value, label2) {
-  const email = text80(value, "", 320).toLowerCase();
+  const email = text83(value, "", 320).toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(`${label2} is invalid`);
   return email;
 }
@@ -14651,31 +15419,31 @@ var ROLE_PERMISSION_KEYS = [
 ];
 function profileData(input2) {
   const name = required4(input2.name, "Dealership name");
-  const currencyCode = text80(input2.currencyCode, "ARS", 3).toUpperCase();
+  const currencyCode = text83(input2.currencyCode, "ARS", 3).toUpperCase();
   if (!["ARS", "USD"].includes(currencyCode)) throw new Error("La moneda debe ser ARS o USD");
-  const websiteUrl = text80(input2.websiteUrl, "", 500);
+  const websiteUrl = text83(input2.websiteUrl, "", 500);
   if (websiteUrl && !/^https?:\/\//.test(websiteUrl)) throw new Error("Website URL must start with http:// or https://");
   return {
     name,
-    shortName: text80(input2.shortName, name, 200),
+    shortName: text83(input2.shortName, name, 200),
     salesEmail: optionalEmail(input2.salesEmail, "Sales email"),
     serviceEmail: optionalEmail(input2.serviceEmail, "Service email"),
-    phone: text80(input2.phone, "", 50),
-    whatsappNumber: text80(input2.whatsappNumber, "", 20).replace(/\D/g, ""),
-    addressLine1: text80(input2.addressLine1, "", 200),
-    addressLine2: text80(input2.addressLine2, "", 200),
-    city: text80(input2.city, "", 100),
-    state: text80(input2.state, "", 100),
-    postalCode: text80(input2.postalCode, "", 30),
-    hoursMonFri: text80(input2.hoursMonFri, "", 100),
-    hoursSaturday: text80(input2.hoursSaturday, "", 100),
-    hoursSunday: text80(input2.hoursSunday, "", 100),
+    phone: text83(input2.phone, "", 50),
+    whatsappNumber: text83(input2.whatsappNumber, "", 20).replace(/\D/g, ""),
+    addressLine1: text83(input2.addressLine1, "", 200),
+    addressLine2: text83(input2.addressLine2, "", 200),
+    city: text83(input2.city, "", 100),
+    state: text83(input2.state, "", 100),
+    postalCode: text83(input2.postalCode, "", 30),
+    hoursMonFri: text83(input2.hoursMonFri, "", 100),
+    hoursSaturday: text83(input2.hoursSaturday, "", 100),
+    hoursSunday: text83(input2.hoursSunday, "", 100),
     websiteUrl,
     currencyCode,
-    homepageTitle: text80(input2.homepageTitle, "", 200),
-    homepageDescription: text80(input2.homepageDescription, "", 1e3),
-    logoIcon: text80(input2.logoIcon, "", 2e4) || DEFAULT_STORE_LOGO_ICON,
-    logoColor: normalizeStoreLogoColor(text80(input2.logoColor, "", 100) || DEFAULT_STORE_LOGO_COLOR)
+    homepageTitle: text83(input2.homepageTitle, "", 200),
+    homepageDescription: text83(input2.homepageDescription, "", 1e3),
+    logoIcon: text83(input2.logoIcon, "", 2e4) || DEFAULT_STORE_LOGO_ICON,
+    logoColor: normalizeStoreLogoColor(text83(input2.logoColor, "", 100) || DEFAULT_STORE_LOGO_COLOR)
   };
 }
 async function ensureDealership(input2, context) {
@@ -14683,7 +15451,7 @@ async function ensureDealership(input2, context) {
   const profile = profileData(input2);
   const groupSlug = slug(input2.groupSlug, "sams-motor-company", "Dealer group slug");
   const rooftopSlug = slug(input2.rooftopSlug, "main", "Rooftop slug");
-  const rooftopCode = text80(input2.rooftopCode, "MAIN", 40).toUpperCase();
+  const rooftopCode = text83(input2.rooftopCode, "MAIN", 40).toUpperCase();
   if (!/^[A-Z0-9][A-Z0-9-]*$/.test(rooftopCode)) throw new Error("Rooftop code must use letters, numbers or hyphens");
   return context.transaction(async (tx) => {
     const sudo = tx.withSession(context.session).sudo();
@@ -14732,7 +15500,7 @@ async function ensureDealership(input2, context) {
         name: profile.name,
         publicSlug: rooftopSlug,
         status: "active",
-        timezone: text80(input2.timezone, "America/Argentina/Buenos_Aires", 100),
+        timezone: text83(input2.timezone, "America/Argentina/Buenos_Aires", 100),
         currencyCode: profile.currencyCode,
         dealerGroup: { connect: { id: dealerGroupId } }
       }
@@ -14791,7 +15559,7 @@ var BODY_STYLES = /* @__PURE__ */ new Set(["sedan", "suv", "truck", "coupe", "ha
 async function ensureModel(input2, context) {
   const name = required4(input2.name, "Model name", 100);
   const makeName = required4(input2.make, `Make for ${name}`, 100);
-  const bodyStyle = text80(input2.bodyStyle, "", 30);
+  const bodyStyle = text83(input2.bodyStyle, "", 30);
   if (bodyStyle && !BODY_STYLES.has(bodyStyle)) throw new Error(`Unsupported body style for ${name}`);
   const baseYear = input2.baseYear == null ? null : Number(input2.baseYear);
   if (baseYear !== null && (!Number.isInteger(baseYear) || baseYear < 1886 || baseYear > 2200)) throw new Error(`Invalid base year for ${name}`);
@@ -14811,36 +15579,36 @@ async function ensureVehicle(input2, context) {
   if (!permissions.canManageInventory({ session: context.session })) throw new Error("Inventory management permission is required");
   const rooftopId = await activeRooftopId(input2, context);
   const vin = required4(input2.vin, "VIN", 17).toUpperCase();
-  const name = `${text80(input2.year)} ${text80(input2.make)} ${text80(input2.model)}`.trim();
-  const features = Array.isArray(input2.features) ? input2.features.slice(0, 100).map((value) => text80(value, "", 200)) : [];
+  const name = `${text83(input2.year)} ${text83(input2.make)} ${text83(input2.model)}`.trim();
+  const features = Array.isArray(input2.features) ? input2.features.slice(0, 100).map((value) => text83(value, "", 200)) : [];
   const intake = await context.transaction(
     (tx) => intakeInventoryVehicleInTransaction(tx, {
       rooftopId,
       idempotencyKey: `onboarding:${vin}`,
       reason: "Onboarding",
-      acquisitionSource: text80(input2.acquisitionSource, "dealer-transfer", 40),
+      acquisitionSource: text83(input2.acquisitionSource, "dealer-transfer", 40),
       sourceReference: "onboarding",
       vin,
       stockNumber: required4(input2.stockNumber, `Stock number for ${vin}`, 100),
       year: Number(input2.year),
       make: required4(input2.make, `Make for ${vin}`, 100),
       model: required4(input2.model, `Model for ${vin}`, 100),
-      trim: text80(input2.trim, "", 100),
-      exteriorColor: text80(input2.exteriorColor, "", 100),
-      interiorColor: text80(input2.interiorColor, "", 100),
+      trim: text83(input2.trim, "", 100),
+      exteriorColor: text83(input2.exteriorColor, "", 100),
+      interiorColor: text83(input2.interiorColor, "", 100),
       mileage: Number(input2.mileage || 0),
       purchasePriceCents: cents(input2.purchasePriceCents, `Purchase price for ${vin}`),
       listPriceCents: cents(input2.listPriceCents, `List price for ${vin}`),
       priceCents: cents(input2.priceCents, `Price for ${vin}`),
-      condition: text80(input2.condition, "used", 30),
-      description: text80(input2.description, "", 4e3),
+      condition: text83(input2.condition, "used", 30),
+      description: text83(input2.description, "", 4e3),
       features,
-      imagePath: text80(input2.imagePath, "", 500),
-      fuelType: text80(input2.fuelType, "", 20) || null,
-      transmission: text80(input2.transmission, "", 20) || null,
-      engine: text80(input2.engine, "", 40),
-      locationCode: text80(input2.locationCode, "FRONTLINE", 80),
-      locationLabel: text80(input2.locationLabel, "Front line", 200)
+      imagePath: text83(input2.imagePath, "", 500),
+      fuelType: text83(input2.fuelType, "", 20) || null,
+      transmission: text83(input2.transmission, "", 20) || null,
+      engine: text83(input2.engine, "", 40),
+      locationCode: text83(input2.locationCode, "FRONTLINE", 80),
+      locationLabel: text83(input2.locationLabel, "Front line", 200)
     }, {
       actorId: context.session.itemId,
       mode: "onboarding-ready",
@@ -14859,7 +15627,7 @@ async function ensureServicePackage(input2, context) {
     take: 1
   });
   if (existing[0]) return { id: existing[0].id, name, reused: true };
-  const description = text80(input2.description, "", 2e3);
+  const description = text83(input2.description, "", 2e3);
   const estimatedDuration = Number(input2.estimatedDuration || 0);
   if (!Number.isInteger(estimatedDuration) || estimatedDuration < 0) throw new Error(`Invalid duration for ${name}`);
   const service = await context.db.ServicePackage.createOne({
@@ -14881,11 +15649,11 @@ async function ensurePart(input2, context) {
     rooftopId,
     partNumber,
     description: required4(input2.description, `Description for ${partNumber}`),
-    binLocation: text80(input2.binLocation, "", 100),
+    binLocation: text83(input2.binLocation, "", 100),
     minimumQuantity: Number(input2.minimumQuantity || 0),
     costCents: cents(input2.costCents, `Cost for ${partNumber}`),
     priceCents: cents(input2.priceCents, `Price for ${partNumber}`),
-    supplier: text80(input2.supplier, "", 200)
+    supplier: text83(input2.supplier, "", 200)
   };
   const part = await configurePart(null, { data: { ...config2, idempotencyKey: setupKey(rooftopId, "part", partNumber, config2) } }, context);
   const quantity = Number(input2.quantity || 0);
@@ -14912,7 +15680,7 @@ async function ensureFinanceProduct(input2, context) {
     code,
     name: required4(input2.name, `Name for ${code}`),
     category: required4(input2.category, `Category for ${code}`, 50),
-    providerKey: text80(input2.providerKey, "operator-recorded", 80),
+    providerKey: text83(input2.providerKey, "operator-recorded", 80),
     retailPriceCents: cents(input2.retailPriceCents, `Retail price for ${code}`),
     costCents: cents(input2.costCents, `Cost for ${code}`),
     active: input2.active !== false
@@ -14925,7 +15693,7 @@ async function ensureLeadRoutingRule(input2, context) {
   const config2 = {
     rooftopId,
     name: required4(input2.name, "Rule name"),
-    source: text80(input2.source, "any", 40),
+    source: text83(input2.source, "any", 40),
     assigneeId: String(context.session.itemId),
     priority: Number(input2.priority ?? 100),
     firstResponseMinutes: Number(input2.firstResponseMinutes ?? 30),
@@ -14944,7 +15712,7 @@ async function ensureAccountingMapping(input2, context) {
     sourceCode: required4(input2.sourceCode, "Source code", 80),
     debitAccount: required4(input2.debitAccount, "Debit account", 100),
     creditAccount: required4(input2.creditAccount, "Credit account", 100),
-    providerKey: text80(input2.providerKey, "operator-recorded", 80)
+    providerKey: text83(input2.providerKey, "operator-recorded", 80)
   };
   const mapping = await configureAccountingMapping(null, {
     data: { ...config2, idempotencyKey: setupKey(rooftopId, "accounting", `${config2.sourceType}-${config2.sourceCode}`, config2) }
@@ -14956,7 +15724,7 @@ async function ensurePaymentProvider(input2, context) {
   const code = required4(input2.code, `Code for ${name}`, 100);
   if (!/^pp_[A-Za-z0-9_-]+$/.test(code)) throw new Error(`Invalid payment provider code for ${name}`);
   const functions = Object.fromEntries(PAYMENT_FUNCTION_FIELDS.map((field) => {
-    const adapter = text80(input2[field], "", 50);
+    const adapter = text83(input2[field], "", 50);
     if (!PAYMENT_ADAPTERS.has(adapter)) throw new Error(`${name} must use a registered payment adapter`);
     return [field, adapter];
   }));
@@ -14971,7 +15739,7 @@ async function ensurePaymentProvider(input2, context) {
 async function ensureRole(input2, context) {
   if (!permissions.canManageRoles({ session: context.session })) throw new Error("Role management permission is required");
   const name = required4(input2.role, "Role name");
-  const code = text80(input2.code, name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), 100);
+  const code = text83(input2.code, name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), 100);
   const granted = rolePermissions(code);
   const data = {
     name,
@@ -15443,10 +16211,10 @@ async function changeDealerMembership(_root, { data }, context) {
 var RETENTION_CATEGORIES = ["customer-intake", "report-export", "provider-payload", "audit-evidence"];
 var MAX_RETENTION_DAYS = 36500;
 function requiredText2(value, label2, max) {
-  const text84 = String(value ?? "").trim();
-  if (!text84) throw new Error(`${label2} is required`);
-  if (text84.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
-  return text84;
+  const text87 = String(value ?? "").trim();
+  if (!text87) throw new Error(`${label2} is required`);
+  if (text87.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
+  return text87;
 }
 function parseExpected(value) {
   if (value == null || value === "") return null;
@@ -16664,7 +17432,7 @@ async function inventoryWorkspace(_root, args, context) {
 }
 
 // features/keystone/mutations/inventoryStockCommands.ts
-var import_node_crypto10 = require("node:crypto");
+var import_node_crypto11 = require("node:crypto");
 
 // features/keystone/mutations/inventoryActiveStatus.ts
 var INACTIVE_INVENTORY_MESSAGES = {
@@ -16678,7 +17446,7 @@ function assertActiveInventory(status) {
 }
 
 // features/keystone/mutations/inventoryStockCommands.ts
-function text81(value, label2, max = 500) {
+function text84(value, label2, max = 500) {
   const result2 = String(value || "").trim();
   if (!result2 || result2.length > max) throw new Error(`${label2} is required and must be at most ${max} characters`);
   return result2;
@@ -16744,10 +17512,10 @@ async function establishInventoryStockCommand(_root, { data }, context) {
   await assertSessionRooftopPermission(context, rooftopId, "canManageInventory");
   const stockNumber = normalizeStockNumber(data.stockNumber || vehicle.stockNumber);
   const stockKey = inventoryStockKey(rooftopId, stockNumber);
-  const locationCode = text81(data.locationCode, "Location code", 80).toUpperCase();
+  const locationCode = text84(data.locationCode, "Location code", 80).toUpperCase();
   const locationLabel = String(data.locationLabel || "").trim().slice(0, 200);
   const idempotencyKey6 = commandKey3(data.idempotencyKey);
-  const reason = text81(data.reason, "Audit reason");
+  const reason = text84(data.reason, "Audit reason");
   const acquisitionId = data.acquisitionId ? String(data.acquisitionId) : vehicle.acquisition?.id ?? null;
   if (data.acquisitionId && acquisitionId !== vehicle.acquisition?.id) throw new Error("Acquisition must be attached to the same vehicle");
   const purchaseCostCents = nonNegativeCents(data.purchaseCostCents ?? vehicle.acquisition?.purchaseCents ?? 0, "Purchase cost");
@@ -16762,7 +17530,7 @@ async function establishInventoryStockCommand(_root, { data }, context) {
     }
     const existing = await tx.prisma.inventoryStock.findFirst({ where: { OR: [{ stockKey }, { vehicleId }] }, select: { id: true } });
     if (existing) throw new Error("Vehicle or rooftop stock number already has an inventory stock record");
-    const id = (0, import_node_crypto10.randomUUID)();
+    const id = (0, import_node_crypto11.randomUUID)();
     const stockedAt = vehicle.acquisition?.arrivedAt ? new Date(vehicle.acquisition.arrivedAt) : /* @__PURE__ */ new Date();
     await tx.prisma.inventoryStock.create({ data: { id, rooftopId, vehicleId, stockNumber, stockKey, locationCode, locationLabel, stockedAt, frontlineAt: vehicle.acquisition?.frontlineAt ? new Date(vehicle.acquisition.frontlineAt) : null, purchaseCostCents, totalCostCents: purchaseCostCents } });
     await tx.prisma.vehicle.update({ where: { id: vehicleId }, data: { stockNumber } });
@@ -16785,10 +17553,10 @@ async function receiveAcquisitionIntoStock(data, context) {
   await assertSessionRooftopPermission(context, rooftopId, "canManageInventory");
   const stockNumber = normalizeStockNumber(data.stockNumber);
   const stockKey = inventoryStockKey(rooftopId, stockNumber);
-  const locationCode = text81(data.locationCode, "Location code", 80).toUpperCase();
+  const locationCode = text84(data.locationCode, "Location code", 80).toUpperCase();
   const locationLabel = String(data.locationLabel || "").trim().slice(0, 200);
   const idempotencyKey6 = commandKey3(data.idempotencyKey);
-  const reason = text81(data.reason, "Audit reason");
+  const reason = text84(data.reason, "Audit reason");
   const condition = String(data.condition || "used").trim();
   if (!VEHICLE_CONDITIONS.includes(condition)) throw new Error("Condition must be new, used or certified");
   const trim = optionalText3(data.trim, "Trim", 100);
@@ -16836,7 +17604,7 @@ async function receiveAcquisitionIntoStock(data, context) {
       },
       select: { id: true }
     });
-    const id = (0, import_node_crypto10.randomUUID)();
+    const id = (0, import_node_crypto11.randomUUID)();
     const stockedAt = current.arrivedAt ? new Date(current.arrivedAt) : /* @__PURE__ */ new Date();
     await tx.prisma.inventoryStock.create({ data: { id, rooftopId, vehicleId: vehicle.id, stockNumber, stockKey, locationCode, locationLabel, stockedAt, purchaseCostCents, totalCostCents: purchaseCostCents } });
     const attached = await tx.prisma.inventoryAcquisition.updateMany({ where: { id: acquisitionId, rooftopId, vehicleId: null, stockId: null }, data: { vehicleId: vehicle.id, stockId: id } });
@@ -16852,9 +17620,9 @@ async function receiveAcquisitionIntoStock(data, context) {
 async function moveInventoryStockCommand(_root, { data }, context) {
   requireInventory(context);
   const stock = await accessibleStock(context, String(data.stockId || ""));
-  const locationCode = text81(data.locationCode, "Location code", 80).toUpperCase();
+  const locationCode = text84(data.locationCode, "Location code", 80).toUpperCase();
   const locationLabel = String(data.locationLabel || "").trim().slice(0, 200);
-  const reason = text81(data.reason, "Audit reason");
+  const reason = text84(data.reason, "Audit reason");
   const expectedUpdatedAt = commandDate(data.expectedUpdatedAt);
   const eventKey = `inventory-stock-move:${commandKey3(data.idempotencyKey)}`;
   const evidence = { stockId: stock.id, toLocationCode: locationCode, locationLabel, expectedUpdatedAt: expectedUpdatedAt.toISOString(), reason };
@@ -16875,7 +17643,7 @@ async function recordInventoryCostCommand(_root, { data }, context) {
   if (!["reconditioning", "transport", "auction-fee", "detail", "other"].includes(costType)) throw new Error("Unsupported inventory cost type");
   const amountCents = nonNegativeCents(data.amountCents, "Cost amount");
   if (amountCents === 0) throw new Error("Cost amount must be greater than zero");
-  const reason = text81(data.reason, "Audit reason");
+  const reason = text84(data.reason, "Audit reason");
   const eventKey = `inventory-stock-cost:${commandKey3(data.idempotencyKey)}`;
   const evidence = { stockId: stock.id, costType, amountCents, reference: String(data.reference || "").trim().slice(0, 200) || null, reason };
   const reused = await context.transaction(async (tx) => {
@@ -16894,7 +17662,7 @@ async function openInventoryReconWorkItemCommand(_root, { data }, context) {
   requireInventory(context);
   const stock = await accessibleStock(context, String(data.stockId || ""));
   assertActiveInventory(stock.vehicle?.status);
-  const title = text81(data.title, "Work item title", 200);
+  const title = text84(data.title, "Work item title", 200);
   const category = String(data.category || "");
   if (!["mechanical", "body", "detail", "tires", "inspection", "other"].includes(category)) throw new Error("Unsupported reconditioning category");
   const estimatedCostCents = data.estimatedCostCents == null ? null : nonNegativeCents(data.estimatedCostCents, "Estimated cost");
@@ -16905,8 +17673,8 @@ async function openInventoryReconWorkItemCommand(_root, { data }, context) {
   if (dueAt && Number.isNaN(dueAt.getTime())) throw new Error("dueAt is invalid");
   const idempotencyKey6 = commandKey3(data.idempotencyKey);
   const eventKey = `inventory-recon-create:${idempotencyKey6}`;
-  const itemId = (0, import_node_crypto10.randomUUID)();
-  const reason = text81(data.reason, "Audit reason");
+  const itemId = (0, import_node_crypto11.randomUUID)();
+  const reason = text84(data.reason, "Audit reason");
   const evidence = { stockId: stock.id, title, category, estimatedCostCents, vendorName, assignedToId, dueAt: dueAt?.toISOString() ?? null, reason };
   const resolvedId = await context.transaction(async (tx) => {
     await tx.prisma.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${`command:${eventKey}`}, 0))`;
@@ -16935,7 +17703,7 @@ async function transitionInventoryReconWorkItemCommand(_root, { data }, context)
   const actualCostCents = data.actualCostCents == null ? null : nonNegativeCents(data.actualCostCents, "Actual cost");
   if (toStatus === "completed" && actualCostCents == null) throw new Error("Completed work requires actual cost evidence");
   const expectedUpdatedAt = commandDate(data.expectedUpdatedAt);
-  const reason = text81(data.reason, "Audit reason");
+  const reason = text84(data.reason, "Audit reason");
   const eventKey = `inventory-recon-transition:${commandKey3(data.idempotencyKey)}`;
   const evidence = { workItemId: item.id, stockId: item.stock.id, toStatus, actualCostCents, expectedUpdatedAt: expectedUpdatedAt.toISOString(), reason };
   const priorEvent2 = await context.sudo().prisma.domainAuditEvent.findUnique({ where: { eventKey }, select: { id: true } });
@@ -16961,7 +17729,7 @@ var openInventoryReconWorkItem = inventoryCommand(openInventoryReconWorkItemComm
 var transitionInventoryReconWorkItem = inventoryCommand(transitionInventoryReconWorkItemCommand);
 
 // features/keystone/mutations/inventoryPublishingCommands.ts
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 
 // features/keystone/lifecycle/inventoryPriceHistory.ts
 async function appendInventoryPriceHistory(tx, input2) {
@@ -17090,7 +17858,7 @@ async function submitInventoryMerchandisingCommand(_root, { data }, context) {
     const snapshot2 = assertMerchandisingContent(current);
     const eventEvidence2 = { snapshot: snapshot2, reason };
     const version = (current.merchandisingVersions[0]?.version ?? 0) + 1;
-    const versionId = (0, import_node_crypto11.randomUUID)();
+    const versionId = (0, import_node_crypto12.randomUUID)();
     await tx.prisma.inventoryMerchandisingVersion.create({ data: { id: versionId, rooftopId: stock.rooftop.id, stockId: stock.id, version, versionKey: `${stock.id}:${version}`, status: "submitted", snapshot: snapshot2, submittedById: context.session.itemId, submittedAt: /* @__PURE__ */ new Date() } });
     await tx.prisma.inventoryStock.update({ where: { id: stock.id }, data: { merchandisingStatus: "submitted", approvedRevisionHash: "", feedStatus: "not-published" } });
     const event2 = { eventKey, rooftopId: stock.rooftop.id, aggregateType: "InventoryStock", aggregateId: stock.id, action: "merchandising-submitted", actorId: context.session.itemId, afterSnapshot: eventEvidence2, metadata: { versionId, version } };
@@ -17212,7 +17980,7 @@ async function recordInventoryFeedRunCommand(_root, { data }, context) {
       if (current.rooftopId !== rooftopId) throw new Error("Inventory rooftop changed");
       if (channel.key === "public-inventory-feed") revisions.push({ stockId, ...assertPublishableInventory(current) });
     }
-    const runId = (0, import_node_crypto11.randomUUID)();
+    const runId = (0, import_node_crypto12.randomUUID)();
     await tx.prisma.inventoryFeedRun.create({ data: { id: runId, rooftopId, runKey: eventKey, channelKey: channel.key, status, attemptedCount: stockIds.length, succeededCount, failedCount, requestSnapshot: { stockIds, revisions }, responseSummary: { mode: channel.mode, externalRequestSent: channel.externalRequestSent }, startedAt, completedAt, recordedById: context.session.itemId } });
     if (errors.length) await tx.prisma.inventoryFeedError.createMany({ data: errors.map((error) => ({ rooftopId, runId, stockId: error.stockId, errorCode: error.errorCode, message: error.message, rowReference: error.rowReference, evidence: { source: "operator-recorded" } })) });
     const failedIds = [...failedStockIds];
@@ -17713,7 +18481,7 @@ async function fixedOpsWorkspace(_root, args, context) {
 }
 
 // features/keystone/mutations/operatorCommands.ts
-var import_node_crypto12 = require("node:crypto");
+var import_node_crypto13 = require("node:crypto");
 
 // features/keystone/lifecycle/leadClosure.ts
 var DELIVERY_CLOSE_WON_FROM = ["new", "contacted", "test-drive-scheduled", "negotiating", "closed-lost"];
@@ -18064,7 +18832,7 @@ async function openFinanceFollowUp(_root, { data }, context) {
   await assertSessionRooftopPermission(context, lead.rooftop.id, "canManageFinancing");
   const eventKey = `finance-follow-up:${idempotencyKey3(data.idempotencyKey)}`;
   const evidence = { leadId: lead.id, priority: "high", reason: required8(data.reason, "Follow-up reason") };
-  const taskId = (0, import_node_crypto12.randomUUID)();
+  const taskId = (0, import_node_crypto13.randomUUID)();
   const resolved = await context.transaction(async (tx) => {
     await tx.prisma.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${`command:${eventKey}`}, 0))`;
     const replay = await tx.prisma.domainAuditEvent.findUnique({ where: { eventKey }, select: { metadata: true } });
@@ -18102,7 +18870,7 @@ async function addServiceOrderLineItem(_root, { data }, context) {
   const expectedUpdatedAt = commandDate(data.expectedUpdatedAt);
   const eventKey = `service-line-add:${idempotencyKey3(data.idempotencyKey)}`;
   const evidence = { serviceOrderId: order2.id, itemType, description, partNumber: String(data.partNumber || "").trim().slice(0, 100), quantity, unitPriceCents, priceCents, costCents, expectedUpdatedAt: expectedUpdatedAt.toISOString() };
-  const lineId = (0, import_node_crypto12.randomUUID)();
+  const lineId = (0, import_node_crypto13.randomUUID)();
   const resolved = await context.transaction(async (tx) => {
     await tx.prisma.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${`command:${eventKey}`}, 0))`;
     const replay = await tx.prisma.domainAuditEvent.findUnique({ where: { eventKey }, select: { metadata: true } });
@@ -18125,7 +18893,7 @@ async function addServiceOrderLineItem(_root, { data }, context) {
 }
 
 // features/keystone/mutations/crmEngagementWorkflows.ts
-var import_node_crypto13 = require("node:crypto");
+var import_node_crypto14 = require("node:crypto");
 var CADENCES = {
   "internet-lead-first-response": [
     { step: "initial-response", channel: "email", delayMinutes: 0, taskTitle: "Respond to internet lead" },
@@ -18144,7 +18912,7 @@ var CADENCES = {
 function requireManager(context) {
   if (!context.session?.itemId || !permissions.canManageLeads({ session: context.session })) throw new Error("Lead management permission is required");
 }
-function text82(value, label2, max = 1e3) {
+function text85(value, label2, max = 1e3) {
   const result2 = String(value || "").trim();
   if (!result2 || result2.length > max) throw new Error(`${label2} is required and must be at most ${max} characters`);
   return result2;
@@ -18167,8 +18935,8 @@ async function updateCustomerCommunicationPreferences(_root, { data }, context) 
   requireManager(context);
   const customerId = String(data.customerId || "");
   const expectedUpdatedAt = date3(data.expectedUpdatedAt, "Customer expectedUpdatedAt");
-  const source = text82(data.source, "Preference source", 120);
-  const reason = text82(data.reason, "Preference reason", 1e3);
+  const source = text85(data.source, "Preference source", 120);
+  const reason = text85(data.reason, "Preference reason", 1e3);
   const preferredChannel = String(data.preferredChannel || "none");
   if (!["email", "sms", "phone", "none"].includes(preferredChannel)) throw new Error("Preferred channel is invalid");
   const snapshot2 = {
@@ -18244,7 +19012,7 @@ async function enrollLeadCadence(_root, { data }, context) {
   const cadenceKey = String(data.cadenceKey || "");
   const cadence = CADENCES[cadenceKey]?.[0];
   if (!cadence) throw new Error("Cadence key is not registered");
-  const campaignKey = text82(data.campaignKey, "Campaign key", 160).toLowerCase().replace(/[^a-z0-9:_-]+/g, "-");
+  const campaignKey = text85(data.campaignKey, "Campaign key", 160).toLowerCase().replace(/[^a-z0-9:_-]+/g, "-");
   const eventKey = `lead-cadence:${key7(data.idempotencyKey)}`;
   const lead = await context.query.Lead.findOne({
     where: { id: leadId },
@@ -18370,7 +19138,7 @@ async function linkCustomerHousehold(_root, { data }, context) {
   const customerIds = [String(data.primaryCustomerId || ""), String(data.memberCustomerId || "")];
   if (!customerIds[0] || !customerIds[1] || customerIds[0] === customerIds[1]) throw new Error("Two different customers are required");
   const expected = [date3(data.primaryExpectedUpdatedAt, "Primary expectedUpdatedAt"), date3(data.memberExpectedUpdatedAt, "Member expectedUpdatedAt")];
-  const displayName = text82(data.displayName, "Household display name", 200);
+  const displayName = text85(data.displayName, "Household display name", 200);
   const eventKey = `customer-household:${key7(data.idempotencyKey)}`;
   const customers = await context.query.Customer.findMany({ where: { id: { in: customerIds } }, query: "id status rooftop { id } household { id }" });
   if (customers.length !== 2 || customers.some((customer) => customer.status !== "active")) throw new Error("Customers not found or not accessible");
@@ -18397,7 +19165,7 @@ async function linkCustomerHousehold(_root, { data }, context) {
     if (rows.length !== 2 || rows.some((row, index) => row.updatedAt.getTime() !== expected[customerIds.indexOf(row.id)].getTime())) throw new Error("Customer changed concurrently; reload and retry");
     const existingHouseholds = [...new Set(rows.map((row) => row.householdId).filter(Boolean))];
     if (existingHouseholds.length > 1) throw new Error("Customers already belong to different households");
-    const household = existingHouseholds.length === 1 ? await tx.prisma.customerHousehold.update({ where: { id: existingHouseholds[0] }, data: { displayName } }) : await tx.prisma.customerHousehold.create({ data: { id: (0, import_node_crypto13.randomUUID)(), rooftopId, householdKey, displayName } });
+    const household = existingHouseholds.length === 1 ? await tx.prisma.customerHousehold.update({ where: { id: existingHouseholds[0] }, data: { displayName } }) : await tx.prisma.customerHousehold.create({ data: { id: (0, import_node_crypto14.randomUUID)(), rooftopId, householdKey, displayName } });
     await tx.prisma.customer.updateMany({ where: { id: { in: customerIds }, rooftopId }, data: { householdId: household.id } });
     await recordDomainEventInTransaction(tx, {
       eventKey,
@@ -18476,7 +19244,7 @@ async function manageSalesVisit(_root, { data }, context) {
       if (!["appointment", "showroom"].includes(kind)) throw new Error("Sales visit kind is invalid");
       const scheduledAt = date3(data.scheduledAt || now, "Scheduled time");
       visit = await tx.prisma.salesVisit.create({
-        data: { id: (0, import_node_crypto13.randomUUID)(), rooftopId, leadId, customerId: lead.customer.id, vehicleId: String(data.vehicleId || lead.interestedVehicle?.id || "") || null, assignedSalespersonId: lead.assignedSalesperson?.id || context.session.itemId, kind, status: kind === "showroom" ? "arrived" : "scheduled", scheduledAt, arrivedAt: kind === "showroom" ? now : null, notes: String(data.notes || "").trim().slice(0, 4e3) }
+        data: { id: (0, import_node_crypto14.randomUUID)(), rooftopId, leadId, customerId: lead.customer.id, vehicleId: String(data.vehicleId || lead.interestedVehicle?.id || "") || null, assignedSalespersonId: lead.assignedSalesperson?.id || context.session.itemId, kind, status: kind === "showroom" ? "arrived" : "scheduled", scheduledAt, arrivedAt: kind === "showroom" ? now : null, notes: String(data.notes || "").trim().slice(0, 4e3) }
       });
     } else {
       if (!visibleVisit || !expectedUpdatedAt) throw new Error("Sales visit is required");
@@ -18484,7 +19252,7 @@ async function manageSalesVisit(_root, { data }, context) {
       if (!VISIT_TRANSITIONS[visibleVisit.status]?.includes(target)) throw new Error(`Invalid sales visit transition: ${visibleVisit.status} -> ${target}`);
       const changed = await tx.prisma.salesVisit.updateMany({
         where: { id: requestedVisitId, rooftopId, status: visibleVisit.status, updatedAt: expectedUpdatedAt },
-        data: { status: target, ...target === "arrived" ? { arrivedAt: now } : {}, ...target === "manager-turn" ? { managerId: String(data.managerId || context.session.itemId), managerTurnAt: now } : {}, ...target === "completed" ? { completedAt: now, outcome: text82(data.outcome, "Visit outcome", 300) } : {}, notes: String(data.notes || "").trim().slice(0, 4e3) || void 0 }
+        data: { status: target, ...target === "arrived" ? { arrivedAt: now } : {}, ...target === "manager-turn" ? { managerId: String(data.managerId || context.session.itemId), managerTurnAt: now } : {}, ...target === "completed" ? { completedAt: now, outcome: text85(data.outcome, "Visit outcome", 300) } : {}, notes: String(data.notes || "").trim().slice(0, 4e3) || void 0 }
       });
       if (changed.count !== 1) throw new Error("Sales visit changed concurrently; reload and retry");
       visit = await tx.prisma.salesVisit.findUniqueOrThrow({ where: { id: requestedVisitId } });
@@ -18516,15 +19284,15 @@ function idempotencyKey4(value) {
   return key8;
 }
 function requiredText4(value, label2, max) {
-  const text84 = String(value ?? "").trim();
-  if (!text84) throw new Error(`${label2} is required`);
-  if (text84.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
-  return text84;
+  const text87 = String(value ?? "").trim();
+  if (!text87) throw new Error(`${label2} is required`);
+  if (text87.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
+  return text87;
 }
 function optionalText5(value, label2, max) {
-  const text84 = String(value ?? "").trim();
-  if (text84.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
-  return text84;
+  const text87 = String(value ?? "").trim();
+  if (text87.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
+  return text87;
 }
 function contactPoints(emailValue, phoneValue) {
   const email = optionalText5(emailValue, "Email", 320).toLowerCase();
@@ -18687,15 +19455,15 @@ function idempotencyKey5(value) {
   return key8;
 }
 function requiredText5(value, label2, max) {
-  const text84 = String(value ?? "").trim();
-  if (!text84) throw new Error(`${label2} is required`);
-  if (text84.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
-  return text84;
+  const text87 = String(value ?? "").trim();
+  if (!text87) throw new Error(`${label2} is required`);
+  if (text87.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
+  return text87;
 }
 function optionalText6(value, label2, max) {
-  const text84 = String(value ?? "").trim();
-  if (text84.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
-  return text84;
+  const text87 = String(value ?? "").trim();
+  if (text87.length > max) throw new Error(`${label2} must be ${max} characters or fewer`);
+  return text87;
 }
 async function lockAndReplay3(tx, eventKey) {
   await tx.prisma.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${`command:${eventKey}`}, 0))`;
@@ -19003,9 +19771,9 @@ async function recordReservationRefundInTransaction(tx, transactionId) {
 // features/keystone/mutations/paymentOperations.ts
 var paymentReturnSecret3 = () => process.env.SESSION_SECRET || "";
 var required9 = (value, name, max = 500) => {
-  const text84 = String(value || "").trim();
-  if (!text84 || text84.length > max) throw new Error(`${name} is required`);
-  return text84;
+  const text87 = String(value || "").trim();
+  if (!text87 || text87.length > max) throw new Error(`${name} is required`);
+  return text87;
 };
 var positiveCents = (value, name) => {
   const amount = Number(value);
@@ -19255,7 +20023,7 @@ async function processVerifiedPaymentWebhook(event2, context) {
 }
 
 // features/keystone/mutations/handlePaymentProviderWebhook.ts
-var import_node_crypto14 = require("node:crypto");
+var import_node_crypto15 = require("node:crypto");
 function normalizedHeaders(headers) {
   return Object.fromEntries(
     Object.entries(headers || {}).map(([key8, value]) => [
@@ -19265,8 +20033,8 @@ function normalizedHeaders(headers) {
   );
 }
 function signatureTimestamp(headers, fallbackSeconds) {
-  const timestamp58 = (headers["stripe-signature"] || "").split(",").map((part) => part.trim().split("=", 2)).find(([key8]) => key8 === "t")?.[1];
-  const seconds = timestamp58 && /^\d+$/.test(timestamp58) ? Number(timestamp58) : fallbackSeconds;
+  const timestamp59 = (headers["stripe-signature"] || "").split(",").map((part) => part.trim().split("=", 2)).find(([key8]) => key8 === "t")?.[1];
+  const seconds = timestamp59 && /^\d+$/.test(timestamp59) ? Number(timestamp59) : fallbackSeconds;
   return new Date(seconds * 1e3);
 }
 async function handlePaymentProviderWebhook(root, { providerId, event: event2, headers }, context) {
@@ -19308,7 +20076,7 @@ async function handlePaymentProviderWebhook(root, { providerId, event: event2, h
     providerRefundId: resource.object === "refund" ? String(resource.id) : void 0,
     amountCents: Number(resource.amount_received ?? resource.amount_total ?? resource.amount ?? 0) || void 0,
     providerStatus: resource.payment_status ? String(resource.payment_status) : resource.status ? String(resource.status) : void 0,
-    rawDigest: (0, import_node_crypto14.createHash)("sha256").update(requestHeaders.__rawBody || JSON.stringify(event2)).digest("hex")
+    rawDigest: (0, import_node_crypto15.createHash)("sha256").update(requestHeaders.__rawBody || JSON.stringify(event2)).digest("hex")
   }, sudo);
   return {
     success: true,
@@ -19318,11 +20086,11 @@ async function handlePaymentProviderWebhook(root, { providerId, event: event2, h
 var handlePaymentProviderWebhook_default = handlePaymentProviderWebhook;
 
 // features/keystone/mutations/reportingOperations.ts
-var import_node_crypto15 = require("node:crypto");
+var import_node_crypto16 = require("node:crypto");
 var required10 = (value, name, max = 500) => {
-  const text84 = String(value || "").trim();
-  if (!text84 || text84.length > max) throw new Error(`${name} is required`);
-  return text84;
+  const text87 = String(value || "").trim();
+  if (!text87 || text87.length > max) throw new Error(`${name} is required`);
+  return text87;
 };
 function canReport(context) {
   if (!context.session?.itemId || !permissions.canViewReports({ session: context.session })) throw new Error("Reporting permission is required");
@@ -19509,21 +20277,21 @@ function normalizeReportFilters(reportType, raw) {
   for (const [key8, value] of Object.entries(raw || {})) {
     if (value === void 0 || value === null || String(value).trim() === "") continue;
     if (!allowed.includes(key8)) throw new Error(allowed.length ? `${key8} is not a filter for ${reportType} reports` : `${reportType} reports do not take filters`);
-    const text84 = String(value).trim();
+    const text87 = String(value).trim();
     if (key8 === "sinceDays") {
-      const days = Number(text84);
+      const days = Number(text87);
       if (!Number.isInteger(days) || days < 1 || days > 366) throw new Error("Days must be a whole number from 1 to 366");
       filters.sinceDays = days;
     } else if (key8 === "status") {
       const options = reportType === "accounting-exceptions" ? ACCOUNTING_EXCEPTION_STATUSES : PAYMENT_STATUSES;
-      if (!options.includes(text84)) throw new Error("Status filter is invalid");
-      filters.status = text84;
+      if (!options.includes(text87)) throw new Error("Status filter is invalid");
+      filters.status = text87;
     } else if (key8 === "reconciled") {
-      if (!["yes", "no"].includes(text84)) throw new Error("Reconciled filter is invalid");
-      filters.reconciled = text84;
+      if (!["yes", "no"].includes(text87)) throw new Error("Reconciled filter is invalid");
+      filters.reconciled = text87;
     } else {
-      if (text84.length > 100) throw new Error(`${key8} filter is too long`);
-      filters[key8] = text84;
+      if (text87.length > 100) throw new Error(`${key8} filter is too long`);
+      filters[key8] = text87;
     }
   }
   return filters;
@@ -19592,14 +20360,14 @@ function reportCsv(value) {
     for (const [key8, item] of Object.entries(current)) visit(item, path ? `${path}.${key8}` : key8);
   };
   visit(value, "");
-  const quote = (text84) => `"${text84.replaceAll('"', '""')}"`;
+  const quote = (text87) => `"${text87.replaceAll('"', '""')}"`;
   return ["path,value", ...rows.map(([path, value2]) => `${quote(path)},${quote(value2)}`)].join("\n");
 }
 async function buildReportRunSnapshot(saved, context) {
   const report = await savedReportPayload(saved, context);
   const exportPayload = saved.exportFormat === "csv" ? { contentType: "text/csv", content: reportCsv(report) } : report;
   const snapshot2 = { schema: "elvis.report.v1", reportType: saved.reportType, exportFormat: saved.exportFormat, filters: normalizeReportFilters(saved.reportType, saved.filters || {}), report: exportPayload };
-  const digest = (0, import_node_crypto15.createHash)("sha256").update(JSON.stringify(snapshot2)).digest("hex");
+  const digest = (0, import_node_crypto16.createHash)("sha256").update(JSON.stringify(snapshot2)).digest("hex");
   return { snapshot: snapshot2, digest, expiresAt: new Date(Date.now() + 30 * 864e5) };
 }
 async function runSavedReport(_root, { data }, context) {
@@ -19953,14 +20721,14 @@ function commandKey4(value) {
   return key8;
 }
 function optionalText7(value, label2, max) {
-  const text84 = String(value ?? "").trim();
-  if (text84.length > max) throw new Error(`${label2} must be at most ${max} characters`);
-  return text84;
+  const text87 = String(value ?? "").trim();
+  if (text87.length > max) throw new Error(`${label2} must be at most ${max} characters`);
+  return text87;
 }
 function requiredText6(value, label2, max) {
-  const text84 = optionalText7(value, label2, max);
-  if (!text84) throw new Error(`${label2} is required`);
-  return text84;
+  const text87 = optionalText7(value, label2, max);
+  if (!text87) throw new Error(`${label2} is required`);
+  return text87;
 }
 function isUniqueViolation(error) {
   return Boolean(error && typeof error === "object" && error.code === "P2002");
@@ -20125,7 +20893,7 @@ function keystoneItemResult(listKey, command) {
 }
 
 // features/keystone/mutations/cashDealDeposits.ts
-function text83(value, label2, max) {
+function text86(value, label2, max) {
   const result2 = String(value ?? "").trim();
   if (!result2) throw new Error(`${label2} is required`);
   if (result2.length > max) throw new Error(`${label2} is too long`);
@@ -20136,12 +20904,12 @@ function failed2(result2) {
 }
 async function recordCashDealDepositCommand(_root, { data }, context) {
   if (!context.session?.itemId || !permissions.canManageFinancing({ session: context.session })) throw new Error("Financing permission is required");
-  const dealId = text83(data?.dealId, "Deal", 100);
-  const idempotencyKey6 = text83(data?.idempotencyKey, "Idempotency key", 200);
+  const dealId = text86(data?.dealId, "Deal", 100);
+  const idempotencyKey6 = text86(data?.idempotencyKey, "Idempotency key", 200);
   const amountCents = Number(data?.amountCents);
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0 || amountCents > Number.MAX_SAFE_INTEGER) throw new Error("Enter an amount greater than $0");
   const paymentMethod = dealPaymentMethod(data?.paymentMethod);
-  const receiptReference = text83(data?.receiptReference, "Receipt reference", 200);
+  const receiptReference = text86(data?.receiptReference, "Receipt reference", 200);
   const visible = await context.query.Deal.findOne({ where: { id: dealId }, query: "id rooftop { id }" });
   if (!visible?.rooftop?.id) throw new Error("Deal not found or not accessible");
   await assertSessionRooftopPermission(context, visible.rooftop.id, "canManageFinancing");
@@ -20227,12 +20995,12 @@ async function recordCashDealDepositCommand(_root, { data }, context) {
 var recordCashDealDeposit = operatorCommand(recordCashDealDepositCommand);
 async function recordServiceCounterPaymentCommand(_root, { data }, context) {
   if (!context.session?.itemId || !permissions.canManagePayments({ session: context.session })) throw new Error("Payment permission is required");
-  const serviceOrderId = text83(data?.serviceOrderId, "Repair order", 100);
-  const idempotencyKey6 = text83(data?.idempotencyKey, "Idempotency key", 200);
+  const serviceOrderId = text86(data?.serviceOrderId, "Repair order", 100);
+  const idempotencyKey6 = text86(data?.idempotencyKey, "Idempotency key", 200);
   const amountCents = Number(data?.amountCents);
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0 || amountCents > Number.MAX_SAFE_INTEGER) throw new Error("Enter an amount greater than $0");
   const paymentMethod = dealPaymentMethod(data?.paymentMethod);
-  const receiptReference = text83(data?.receiptReference, "Receipt reference", 200);
+  const receiptReference = text86(data?.receiptReference, "Receipt reference", 200);
   const visible = await context.query.ServiceOrder.findOne({ where: { id: serviceOrderId }, query: "id rooftop { id }" });
   if (!visible?.rooftop?.id) throw new Error("Repair order not found or not accessible");
   await assertSessionRooftopPermission(context, visible.rooftop.id, "canManagePayments");
@@ -20959,8 +21727,15 @@ function extendGraphqlSchema(baseSchema) {
         idempotencyKey: String!
         website: String
       }
-      type PublicTotemBoardEntry { id: ID!, code: String!, label: String!, reasonLabel: String!, advisor: String!, calledAt: DateTime, status: String! }
-      type PublicTotemBoard { active: Boolean!, title: String!, sound: Boolean!, now: DateTime!, called: [PublicTotemBoardEntry!]!, waiting: [PublicTotemBoardEntry!]!, waitingCount: Int! }
+      type PublicTotemBoardEntry { id: ID!, code: String!, label: String!, reasonLabel: String!, advisor: String!, location: String!, directions: String!, screenText: String!, announcement: String!, audioUrl: String!, calledAt: DateTime, status: String! }
+      type PublicTotemBoard { active: Boolean!, title: String!, sound: Boolean!, callSound: String!, callSoundUrl: String!, callVolume: Int!, callRepeat: Int!, voiceMode: String!, now: DateTime!, called: [PublicTotemBoardEntry!]!, waiting: [PublicTotemBoardEntry!]!, waitingCount: Int! }
+      input TotemCallInput { visitId: ID!, action: String!, locationId: ID }
+      input TotemAnnouncementPreviewInput {
+        screenTemplate: String, voiceTemplate: String, voiceMode: String, voiceTextMode: String, voiceAiInstructions: String,
+        ttsProvider: String, ttsBaseURL: String, ttsModel: String, ttsVoice: String, ttsRegion: String, ttsKey: String,
+        showDirections: Boolean, boardShowNames: Boolean, boardShowAdvisor: Boolean, locationId: ID
+      }
+      type TotemAnnouncementPreview { screenText: String!, voiceText: String!, audioUrl: String, warnings: [String!]! }
       type PublicTotemConfig {
         active: Boolean!
         welcomeTitle: String!
@@ -21512,6 +22287,7 @@ function extendGraphqlSchema(baseSchema) {
         publicProgressiveOffers: [PublicProgressiveOffer!]!
         publicTotemConfig: PublicTotemConfig!
         publicTotemBoard: PublicTotemBoard!
+        totemRouteInsights: JSON
         publicInventoryFeed(rooftop: String, condition: String, createdSince: String, updatedSince: String, take: Int, skip: Int): JSON!
         storefrontProfile(rooftopSlug: String): StorefrontProfilePayload!
         paymentReturnStatus(reference: String!): PaymentReturnStatus
@@ -21541,6 +22317,9 @@ function extendGraphqlSchema(baseSchema) {
         submitInquiry(data: SubmitInquiryInput!): SubmitInquiryPayload!
         submitPrecalification(data: SubmitPrecalificationInput!): SubmitPrecalificationPayload!
         submitTotemVisit(data: SubmitTotemVisitInput!): SubmitTotemVisitPayload!
+        totemCall(data: TotemCallInput!): TotemVisit
+        setMyTotemLocation(locationId: ID): ID
+        previewTotemAnnouncement(data: TotemAnnouncementPreviewInput!): TotemAnnouncementPreview!
         reserveVehicle(data: ReserveVehicleInput!): ReserveVehiclePayload!
         submitTestDrive(data: SubmitTestDriveInput!): SubmitTestDrivePayload!
         submitTradeIn(data: SubmitTradeInInput!): SubmitTradeInPayload!
@@ -21669,6 +22448,7 @@ function extendGraphqlSchema(baseSchema) {
         publicProgressiveOffers,
         publicTotemConfig,
         publicTotemBoard,
+        totemRouteInsights,
         publicInventoryFeed,
         storefrontProfile,
         paymentReturnStatus,
@@ -21697,6 +22477,9 @@ function extendGraphqlSchema(baseSchema) {
         submitInquiry: publicSubmissionResolver(submitInquiry),
         submitPrecalification: publicSubmissionResolver(submitPrecalification),
         submitTotemVisit: publicSubmissionResolver(submitTotemVisit),
+        totemCall,
+        setMyTotemLocation,
+        previewTotemAnnouncement,
         reserveVehicle: publicSubmissionResolver(reserveVehicle),
         submitTestDrive: publicSubmissionResolver(submitTestDrive),
         submitTradeIn: publicSubmissionResolver(submitTradeIn),
@@ -22120,7 +22903,7 @@ var { withAuth } = (0, import_auth.createAuth)({
   sessionData: sessionDataFields
 });
 var keystone_default = withAuth(
-  (0, import_core80.config)({
+  (0, import_core83.config)({
     db: {
       provider: "postgresql",
       url: pooledDatabaseUrl(databaseURL),

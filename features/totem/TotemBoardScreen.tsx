@@ -6,6 +6,7 @@ import { Volume2 } from 'lucide-react'
 import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
 import { getTotemBoard } from './actions'
 import type { TotemBoard, TotemBoardEntry } from './options'
+import { playAudioUrl, playCallSound } from './sounds'
 
 // Pantalla de turnos para la TV de la sala de espera (/totem/pantalla). Se actualiza sola cada pocos
 // segundos. Cuando el personal toca "Llamar" (o "Volver a llamar") en Panel → Tótem, el código aparece
@@ -24,24 +25,23 @@ function callKey(entry: TotemBoardEntry) {
   return `${entry.id}:${entry.calledAt}`
 }
 
-/** "PC-004" → "P, C, 0, 0, 4": letras y números de a uno, como en un banco. */
-function spokenCode(code: string) {
-  return code.replace(/[^A-Z0-9]/gi, '').split('').join(', ')
+function wait(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms))
 }
 
-function playChime(ctx: AudioContext) {
-  const start = ctx.currentTime + 0.02
-  ;[[880, 0], [660, 0.32]].forEach(([freq, offset]) => {
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = 'sine'
-    osc.frequency.value = freq
-    gain.gain.setValueAtTime(0.0001, start + offset)
-    gain.gain.exponentialRampToValueAtTime(0.35, start + offset + 0.03)
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.6)
-    osc.connect(gain).connect(ctx.destination)
-    osc.start(start + offset)
-    osc.stop(start + offset + 0.65)
+/** Voz del navegador (gratis). Espera a que termine de hablar. */
+function speak(text: string, volume: number) {
+  return new Promise<void>((resolve) => {
+    if (!('speechSynthesis' in window) || !text) return resolve()
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'es-AR'
+    utterance.rate = 0.92
+    utterance.volume = volume
+    const done = () => resolve()
+    utterance.onend = done
+    utterance.onerror = done
+    window.setTimeout(done, 15_000)
+    window.speechSynthesis.speak(utterance)
   })
 }
 
@@ -54,20 +54,32 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
   const audio = useRef<AudioContext | null>(null)
   // Llamados ya anunciados: los que estaban al abrir la pantalla no se vuelven a anunciar.
   const announced = useRef(new Set(initialBoard.called.map(callKey)))
+  // Los anuncios van de a uno: si llaman a dos seguidos, el segundo espera al primero.
+  const queue = useRef<Promise<void>>(Promise.resolve())
 
-  const announce = useCallback((entry: TotemBoardEntry) => {
+  const playSound = useCallback(async (b: TotemBoard) => {
+    const volume = b.callVolume / 100
+    if (b.callSound === 'custom' && b.callSoundUrl) return playAudioUrl(b.callSoundUrl, volume)
+    if (!audio.current || b.callSound === 'none') return
+    const seconds = playCallSound(audio.current, b.callSound, volume)
+    await wait(seconds * 1000 + 250)
+  }, [])
+
+  const announce = useCallback((entry: TotemBoardEntry, b: TotemBoard) => {
     setFlashKey(callKey(entry))
-    if (!soundOn || !board.sound) return
-    if (audio.current) playChime(audio.current)
-    if ('speechSynthesis' in window) {
-      const who = entry.label ? `${entry.label}. ` : ''
-      const where = entry.advisor ? `Te atiende ${entry.advisor}.` : 'Acercate, por favor.'
-      const utterance = new SpeechSynthesisUtterance(`Turno ${spokenCode(entry.code)}. ${who}${where}`)
-      utterance.lang = 'es-AR'
-      utterance.rate = 0.9
-      window.setTimeout(() => window.speechSynthesis.speak(utterance), 900)
-    }
-  }, [soundOn, board.sound])
+    if (!soundOn || !b.sound) return
+    const volume = b.callVolume / 100
+    queue.current = queue.current.then(async () => {
+      // El mismo llamado (sonido + frase) se repite las veces elegidas; el audio de IA es siempre el mismo.
+      for (let round = 0; round < b.callRepeat; round++) {
+        if (round > 0) await wait(1200)
+        await playSound(b)
+        if (b.voiceMode === 'ai' && entry.audioUrl) await playAudioUrl(entry.audioUrl, volume)
+        else if (b.voiceMode !== 'off') await speak(entry.announcement, volume)
+      }
+      await wait(600)
+    })
+  }, [soundOn, playSound])
 
   const refresh = useCallback(async () => {
     const next = await getTotemBoard()
@@ -76,9 +88,9 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
     setBoard(next)
     // El llamado más viejo primero, así el último queda en pantalla.
     const fresh = next.called.filter((c) => !announced.current.has(callKey(c))).reverse()
-    fresh.forEach((entry, index) => {
+    fresh.forEach((entry) => {
       announced.current.add(callKey(entry))
-      window.setTimeout(() => announce(entry), index * 5000)
+      announce(entry, next)
     })
   }, [announce])
 
@@ -104,7 +116,7 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
     try {
       audio.current = audio.current ?? new AudioContext()
       void audio.current.resume()
-      playChime(audio.current)
+      if (board.callSound !== 'custom') playCallSound(audio.current, board.callSound, board.callVolume / 100)
     } catch { /* sin audio: la pantalla funciona igual */ }
     setSoundOn(true)
   }
@@ -142,7 +154,8 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
             <div key={callKey(spotlight)} className={`tvb-call ${flashKey === callKey(spotlight) ? 'is-new' : ''}`}>
               <div className="tvb-call-code">{spotlight.code}</div>
               {spotlight.label && <div className="tvb-call-name">{spotlight.label}</div>}
-              <div className="tvb-call-where">{spotlight.advisor ? <>Te atiende <b>{spotlight.advisor}</b></> : 'Acercate, por favor'}</div>
+              <div className="tvb-call-where">{spotlight.screenText}</div>
+              {spotlight.directions && <div className="tvb-call-directions">{spotlight.directions}</div>}
             </div>
           ) : (
             <div className="tvb-call tvb-call-idle">
@@ -160,7 +173,7 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
                   <span className="tvb-code">{c.code}</span>
                   <span className="tvb-recent-meta">
                     {c.label && <span>{c.label}</span>}
-                    <span>{[c.advisor, c.calledAt ? clock(new Date(c.calledAt)) : ''].filter(Boolean).join(' · ')}</span>
+                    <span>{[c.location || c.advisor, c.calledAt ? clock(new Date(c.calledAt)) : ''].filter(Boolean).join(' · ')}</span>
                   </span>
                 </li>
               ))}
@@ -178,7 +191,7 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
                 <li key={w.id} className={index === 0 ? 'is-next' : ''}>
                   <span className="tvb-pos">{index + 1}</span>
                   <span className="tvb-code">{w.code}</span>
-                  <span className="tvb-queue-meta">{w.label || w.reasonLabel}</span>
+                  <span className="tvb-queue-meta">{w.label || w.reasonLabel}{w.location && <small> · para {w.location}</small>}</span>
                 </li>
               ))}
             </ol>

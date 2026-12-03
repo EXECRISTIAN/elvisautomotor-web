@@ -29,6 +29,9 @@ export const ELVIS_LIST_ES: Record<string, [string, string]> = {
   Rooftop: ['Sucursales', 'sucursal'],
   TotemConfig: ['Configuración del tótem', 'configuración del tótem'],
   TotemVisit: ['Visitas del tótem', 'visita del tótem'],
+  TotemLocation: ['Lugares de atención', 'lugar de atención'],
+  TotemVisitStep: ['Recorrido de visitas', 'paso de una visita'],
+  TotemVoiceClip: ['Audios de llamado (IA)', 'audio de llamado'],
   WebhookEndpoint: ['Conexiones (webhooks)', 'conexión'],
   AiProviderConfig: ['Inteligencia artificial', 'inteligencia artificial'],
   ApiKey: ['Claves de API', 'clave de API'],
@@ -38,7 +41,7 @@ export const ELVIS_LIST_ES: Record<string, [string, string]> = {
 export const ELVIS_VISIBLE_LISTS = new Set([
   'Vehicle', 'VehicleImage', 'Make', 'Model', 'ProgressiveOffer', 'Bank', 'FinancingPlan', 'FinancingApplication',
   'Lead', 'Customer', 'TestDrive', 'TradeIn', 'TradeInPhoto', 'Deal', 'Task', 'User', 'Role',
-  'TotemVisit', 'TotemConfig',
+  'TotemVisit', 'TotemConfig', 'TotemLocation',
 ])
 
 export function elvisListLabels<T extends { key: string; label?: string; singular?: string }>(list: T): T {
@@ -47,7 +50,7 @@ export function elvisListLabels<T extends { key: string; label?: string; singula
 }
 
 /** Tablas internas del sistema original que se ocultan del menú (siguen existiendo y accesibles por URL). */
-const ALL_MODELS: string[] = ['AccountingBatch', 'AccountingMapping', 'AccountingProviderResponse', 'ApiKey', 'AuthenticationThrottle', 'Bank', 'Customer', 'CustomerContactPreferenceEvent', 'CustomerHousehold', 'CustomerInteraction', 'CustomerMergeEvent', 'Deal', 'DealApproval', 'DealerGroup', 'DealerGroupMembership', 'DealershipProfile', 'DeliveryCase', 'DomainAuditEvent', 'FinanceComplianceCheck', 'FinanceContractPackage', 'FinanceFundingCase', 'FinanceMenuVersion', 'FinanceProduct', 'FinanceProductCancellation', 'FinanceProductQuote', 'FinancingApplication', 'FinancingPlan', 'InventoryAcquisition', 'InventoryAcquisitionEvent', 'InventoryFeedError', 'InventoryFeedRun', 'InventoryMerchandisingVersion', 'InventoryReconWorkItem', 'InventoryStock', 'InventoryStockEvent', 'Lead', 'LeadAssignmentEvent', 'LeadRoutingRule', 'LenderDecision', 'LenderSubmission', 'Make', 'MembershipAuditEvent', 'Model', 'PartsInventory', 'PartsMovement', 'PartsPurchaseOrder', 'PaymentProvider', 'PaymentProviderEvent', 'PaymentRefund', 'PaymentTransaction', 'PriceHistory', 'ProgressiveOffer', 'RepairOrderLineItem', 'ReportRun', 'RetentionPolicy', 'Role', 'Rooftop', 'RooftopMembership', 'SalesVisit', 'SavedReport', 'ServiceAppointment', 'ServiceLaborOperation', 'ServiceOrder', 'ServicePackage', 'Task', 'TestDrive', 'TotemConfig', 'TotemVisit', 'TradeIn', 'TradeInPhoto', 'User', 'Vehicle', 'VehicleConditionReport', 'VehicleHistory', 'VehicleImage', 'WeOweItem', 'WebhookEndpoint', 'AiProviderConfig']
+const ALL_MODELS: string[] = ['AccountingBatch', 'AccountingMapping', 'AccountingProviderResponse', 'ApiKey', 'AuthenticationThrottle', 'Bank', 'Customer', 'CustomerContactPreferenceEvent', 'CustomerHousehold', 'CustomerInteraction', 'CustomerMergeEvent', 'Deal', 'DealApproval', 'DealerGroup', 'DealerGroupMembership', 'DealershipProfile', 'DeliveryCase', 'DomainAuditEvent', 'FinanceComplianceCheck', 'FinanceContractPackage', 'FinanceFundingCase', 'FinanceMenuVersion', 'FinanceProduct', 'FinanceProductCancellation', 'FinanceProductQuote', 'FinancingApplication', 'FinancingPlan', 'InventoryAcquisition', 'InventoryAcquisitionEvent', 'InventoryFeedError', 'InventoryFeedRun', 'InventoryMerchandisingVersion', 'InventoryReconWorkItem', 'InventoryStock', 'InventoryStockEvent', 'Lead', 'LeadAssignmentEvent', 'LeadRoutingRule', 'LenderDecision', 'LenderSubmission', 'Make', 'MembershipAuditEvent', 'Model', 'PartsInventory', 'PartsMovement', 'PartsPurchaseOrder', 'PaymentProvider', 'PaymentProviderEvent', 'PaymentRefund', 'PaymentTransaction', 'PriceHistory', 'ProgressiveOffer', 'RepairOrderLineItem', 'ReportRun', 'RetentionPolicy', 'Role', 'Rooftop', 'RooftopMembership', 'SalesVisit', 'SavedReport', 'ServiceAppointment', 'ServiceLaborOperation', 'ServiceOrder', 'ServicePackage', 'Task', 'TestDrive', 'TotemConfig', 'TotemVisit', 'TotemLocation', 'TotemVisitStep', 'TotemVoiceClip', 'TradeIn', 'TradeInPhoto', 'User', 'Vehicle', 'VehicleConditionReport', 'VehicleHistory', 'VehicleImage', 'WeOweItem', 'WebhookEndpoint', 'AiProviderConfig']
 export const ELVIS_HIDDEN_LISTS = new Set(ALL_MODELS.filter((key) => !ELVIS_VISIBLE_LISTS.has(key)))
 
 export function isElvisVisibleList(list: { key?: string }) {

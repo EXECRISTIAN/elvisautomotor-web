@@ -278,3 +278,15 @@ Panel → Administración → **Integraciones** (solo Administrador). Capturas: 
 - El sonido: el navegador del TV pide tocar una vez "Activar el sonido" al abrir la pantalla (o configurar Chrome en modo quiosco con reproducción automática permitida).
 - Capturas: `docs/elvis/totem/15` (TV), `16` (botones Llamar), `17` (opciones), `18` (TV vertical).
 - **A confirmar con Elvis:** qué TV usa (horizontal o vertical) y si quiere que se vean los nombres o solo los códigos.
+
+## Lugares, recorridos y llamados con voz (03/12/2026)
+Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
+- **Lugares de atención** (pestaña *Lugares*): Recepción, Box 1, Financiación, Caja… con nombre o número, **cómo llegar** (opcional, se muestra y se dice solo si se activa) y quién atiende ahí. **Cada usuario tiene su lugar** ("Mi lugar"): al tocar *Llamar* sin elegir, el cliente va a ese lugar.
+- **Pasar al siguiente punto**: en la fila, a quien está en atención se lo puede *Llamar ahí* (al siguiente lugar, ya) o *Pasar a la fila* de ese lugar: queda "Espera para Financiación" hasta que lo llamen desde ahí. En la TV se ve "para Financiación" en Próximos.
+- **Recorridos aprendidos**: cada llamado queda registrado. Con 3 o más casos, el panel sugiere a dónde llamar o mandar a cada cliente según su motivo ("Sugerido: Financiación (7 de 10)") y muestra los recorridos habituales (ej.: Plan canje → Recepción → Box 1 → Financiación).
+- **Frase del llamado** personalizable completa, en pantalla y en voz alta, con datos ({codigo}, {nombre}, {asesor}, {lugar}, {indicaciones}, {motivo}) y partes opcionales entre corchetes.
+- **Sonido de llamado**: campanita, ding-dong, campana, aeropuerto, suave, un MP3 propio o ninguno; volumen y repetir 1, 2 o 3 veces. Botón "Probar sonido".
+- **Voz**: sin voz, voz del navegador (gratis) o **voz con IA** (OpenAI o compatible, Google, Azure —voces argentinas— o ElevenLabs). El texto puede ser la frase fija o **redactado por la IA** explicando a dónde ir. Cada frase nueva crea un audio nuevo **una sola vez**; si el texto no cambia, se repite siempre el mismo audio. Botón "Probar anuncio".
+- API: `PATCH /api/v1/totem/visits/{id}` acepta `action` (call, recall, transfer, done, left, requeue) y `locationId`.
+- Capturas: `docs/elvis/totem/19` (fila con lugares y sugerencias), `20` (TV con lugar y cómo llegar), `21` (lugares y recorridos), `22`–`25` (opciones: lugares, frase, sonido, voz con IA).
+- **A confirmar con Elvis:** la lista real de lugares del salón (boxes, escritorios, caja) y cómo llegar a cada uno; qué voz le gusta (probar la del navegador gratis y una con IA). Para la voz con IA hace falta una clave del servicio elegido.

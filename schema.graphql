@@ -3403,6 +3403,25 @@ type TotemConfig {
   boardShowAdvisor: Boolean
   boardSound: Boolean
   boardRecentMinutes: Int
+  locationsEnabled: Boolean
+  showDirections: Boolean
+  learnRoutes: Boolean
+  screenTemplate: String
+  voiceTemplate: String
+  callSound: String
+  callSoundUrl: String
+  callVolume: Int
+  callRepeat: Int
+  voiceMode: String
+  voiceTextMode: String
+  voiceAiInstructions: String
+  ttsProvider: String
+  ttsBaseURL: String
+  ttsModel: String
+  ttsVoice: String
+  ttsRegion: String
+  ttsKeySealed: String
+  ttsKeyPreview: String
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3450,6 +3469,25 @@ input TotemConfigWhereInput {
   boardShowAdvisor: BooleanFilter
   boardSound: BooleanFilter
   boardRecentMinutes: IntNullableFilter
+  locationsEnabled: BooleanFilter
+  showDirections: BooleanFilter
+  learnRoutes: BooleanFilter
+  screenTemplate: StringFilter
+  voiceTemplate: StringFilter
+  callSound: StringNullableFilter
+  callSoundUrl: StringFilter
+  callVolume: IntNullableFilter
+  callRepeat: IntNullableFilter
+  voiceMode: StringNullableFilter
+  voiceTextMode: StringNullableFilter
+  voiceAiInstructions: StringFilter
+  ttsProvider: StringNullableFilter
+  ttsBaseURL: StringFilter
+  ttsModel: StringFilter
+  ttsVoice: StringFilter
+  ttsRegion: StringFilter
+  ttsKeySealed: StringFilter
+  ttsKeyPreview: StringFilter
   showTurnNumber: BooleanFilter
   ticketType: StringFilter
   ticketFormat: StringFilter
@@ -3488,6 +3526,25 @@ input TotemConfigOrderByInput {
   boardShowAdvisor: OrderDirection
   boardSound: OrderDirection
   boardRecentMinutes: OrderDirection
+  locationsEnabled: OrderDirection
+  showDirections: OrderDirection
+  learnRoutes: OrderDirection
+  screenTemplate: OrderDirection
+  voiceTemplate: OrderDirection
+  callSound: OrderDirection
+  callSoundUrl: OrderDirection
+  callVolume: OrderDirection
+  callRepeat: OrderDirection
+  voiceMode: OrderDirection
+  voiceTextMode: OrderDirection
+  voiceAiInstructions: OrderDirection
+  ttsProvider: OrderDirection
+  ttsBaseURL: OrderDirection
+  ttsModel: OrderDirection
+  ttsVoice: OrderDirection
+  ttsRegion: OrderDirection
+  ttsKeySealed: OrderDirection
+  ttsKeyPreview: OrderDirection
   showTurnNumber: OrderDirection
   ticketType: OrderDirection
   ticketFormat: OrderDirection
@@ -3525,6 +3582,25 @@ input TotemConfigUpdateInput {
   boardShowAdvisor: Boolean
   boardSound: Boolean
   boardRecentMinutes: Int
+  locationsEnabled: Boolean
+  showDirections: Boolean
+  learnRoutes: Boolean
+  screenTemplate: String
+  voiceTemplate: String
+  callSound: String
+  callSoundUrl: String
+  callVolume: Int
+  callRepeat: Int
+  voiceMode: String
+  voiceTextMode: String
+  voiceAiInstructions: String
+  ttsProvider: String
+  ttsBaseURL: String
+  ttsModel: String
+  ttsVoice: String
+  ttsRegion: String
+  ttsKeySealed: String
+  ttsKeyPreview: String
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3569,6 +3645,25 @@ input TotemConfigCreateInput {
   boardShowAdvisor: Boolean
   boardSound: Boolean
   boardRecentMinutes: Int
+  locationsEnabled: Boolean
+  showDirections: Boolean
+  learnRoutes: Boolean
+  screenTemplate: String
+  voiceTemplate: String
+  callSound: String
+  callSoundUrl: String
+  callVolume: Int
+  callRepeat: Int
+  voiceMode: String
+  voiceTextMode: String
+  voiceAiInstructions: String
+  ttsProvider: String
+  ttsBaseURL: String
+  ttsModel: String
+  ttsVoice: String
+  ttsRegion: String
+  ttsKeySealed: String
+  ttsKeyPreview: String
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3609,6 +3704,9 @@ type TotemVisit {
   attendedBy: User
   calledAt: DateTime
   attendedAt: DateTime
+  location: TotemLocation
+  announcementText: String
+  announcementAudioKey: String
   notes: String
 }
 
@@ -3639,6 +3737,9 @@ input TotemVisitWhereInput {
   attendedBy: UserWhereInput
   calledAt: DateTimeNullableFilter
   attendedAt: DateTimeNullableFilter
+  location: TotemLocationWhereInput
+  announcementText: StringFilter
+  announcementAudioKey: StringFilter
   notes: StringFilter
 }
 
@@ -3659,6 +3760,8 @@ input TotemVisitOrderByInput {
   status: OrderDirection
   calledAt: OrderDirection
   attendedAt: OrderDirection
+  announcementText: OrderDirection
+  announcementAudioKey: OrderDirection
   notes: OrderDirection
 }
 
@@ -3681,7 +3784,16 @@ input TotemVisitUpdateInput {
   attendedBy: UserRelateToOneForUpdateInput
   calledAt: DateTime
   attendedAt: DateTime
+  location: TotemLocationRelateToOneForUpdateInput
+  announcementText: String
+  announcementAudioKey: String
   notes: String
+}
+
+input TotemLocationRelateToOneForUpdateInput {
+  create: TotemLocationCreateInput
+  connect: TotemLocationWhereUniqueInput
+  disconnect: Boolean
 }
 
 input TotemVisitUpdateArgs {
@@ -3708,7 +3820,249 @@ input TotemVisitCreateInput {
   attendedBy: UserRelateToOneForCreateInput
   calledAt: DateTime
   attendedAt: DateTime
+  location: TotemLocationRelateToOneForCreateInput
+  announcementText: String
+  announcementAudioKey: String
   notes: String
+}
+
+input TotemLocationRelateToOneForCreateInput {
+  create: TotemLocationCreateInput
+  connect: TotemLocationWhereUniqueInput
+}
+
+type TotemLocation {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  directions: String
+  showDirections: Boolean
+  active: Boolean
+  sortOrder: Int
+  staff(where: UserWhereInput! = {}, orderBy: [UserOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: UserWhereUniqueInput): [User!]
+  staffCount(where: UserWhereInput! = {}): Int
+}
+
+input TotemLocationWhereUniqueInput {
+  id: ID
+}
+
+input TotemLocationWhereInput {
+  AND: [TotemLocationWhereInput!]
+  OR: [TotemLocationWhereInput!]
+  NOT: [TotemLocationWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  name: StringFilter
+  directions: StringFilter
+  showDirections: BooleanFilter
+  active: BooleanFilter
+  sortOrder: IntNullableFilter
+  staff: UserManyRelationFilter
+}
+
+input TotemLocationOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  name: OrderDirection
+  directions: OrderDirection
+  showDirections: OrderDirection
+  active: OrderDirection
+  sortOrder: OrderDirection
+}
+
+input TotemLocationUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  directions: String
+  showDirections: Boolean
+  active: Boolean
+  sortOrder: Int
+  staff: UserRelateToManyForUpdateInput
+}
+
+input TotemLocationUpdateArgs {
+  where: TotemLocationWhereUniqueInput!
+  data: TotemLocationUpdateInput!
+}
+
+input TotemLocationCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  directions: String
+  showDirections: Boolean
+  active: Boolean
+  sortOrder: Int
+  staff: UserRelateToManyForCreateInput
+}
+
+type TotemVisitStep {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  visit: TotemVisit
+  location: TotemLocation
+  locationName: String
+  reason: String
+  calledBy: User
+  calledAt: DateTime
+  finishedAt: DateTime
+  outcome: String
+}
+
+input TotemVisitStepWhereUniqueInput {
+  id: ID
+}
+
+input TotemVisitStepWhereInput {
+  AND: [TotemVisitStepWhereInput!]
+  OR: [TotemVisitStepWhereInput!]
+  NOT: [TotemVisitStepWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  visit: TotemVisitWhereInput
+  location: TotemLocationWhereInput
+  locationName: StringFilter
+  reason: StringFilter
+  calledBy: UserWhereInput
+  calledAt: DateTimeNullableFilter
+  finishedAt: DateTimeNullableFilter
+  outcome: StringNullableFilter
+}
+
+input TotemVisitStepOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  locationName: OrderDirection
+  reason: OrderDirection
+  calledAt: OrderDirection
+  finishedAt: OrderDirection
+  outcome: OrderDirection
+}
+
+input TotemVisitStepUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  visit: TotemVisitRelateToOneForUpdateInput
+  location: TotemLocationRelateToOneForUpdateInput
+  locationName: String
+  reason: String
+  calledBy: UserRelateToOneForUpdateInput
+  calledAt: DateTime
+  finishedAt: DateTime
+  outcome: String
+}
+
+input TotemVisitRelateToOneForUpdateInput {
+  create: TotemVisitCreateInput
+  connect: TotemVisitWhereUniqueInput
+  disconnect: Boolean
+}
+
+input TotemVisitStepUpdateArgs {
+  where: TotemVisitStepWhereUniqueInput!
+  data: TotemVisitStepUpdateInput!
+}
+
+input TotemVisitStepCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  visit: TotemVisitRelateToOneForCreateInput
+  location: TotemLocationRelateToOneForCreateInput
+  locationName: String
+  reason: String
+  calledBy: UserRelateToOneForCreateInput
+  calledAt: DateTime
+  finishedAt: DateTime
+  outcome: String
+}
+
+input TotemVisitRelateToOneForCreateInput {
+  create: TotemVisitCreateInput
+  connect: TotemVisitWhereUniqueInput
+}
+
+type TotemVoiceClip {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  key: String
+  kind: String
+  text: String
+  provider: String
+  mime: String
+  audioBase64: String
+  uses: Int
+}
+
+input TotemVoiceClipWhereUniqueInput {
+  id: ID
+  key: String
+}
+
+input TotemVoiceClipWhereInput {
+  AND: [TotemVoiceClipWhereInput!]
+  OR: [TotemVoiceClipWhereInput!]
+  NOT: [TotemVoiceClipWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  key: StringFilter
+  kind: StringNullableFilter
+  text: StringFilter
+  provider: StringFilter
+  mime: StringFilter
+  audioBase64: StringFilter
+  uses: IntNullableFilter
+}
+
+input TotemVoiceClipOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  key: OrderDirection
+  kind: OrderDirection
+  text: OrderDirection
+  provider: OrderDirection
+  mime: OrderDirection
+  audioBase64: OrderDirection
+  uses: OrderDirection
+}
+
+input TotemVoiceClipUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  key: String
+  kind: String
+  text: String
+  provider: String
+  mime: String
+  audioBase64: String
+  uses: Int
+}
+
+input TotemVoiceClipUpdateArgs {
+  where: TotemVoiceClipWhereUniqueInput!
+  data: TotemVoiceClipUpdateInput!
+}
+
+input TotemVoiceClipCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  key: String
+  kind: String
+  text: String
+  provider: String
+  mime: String
+  audioBase64: String
+  uses: Int
 }
 
 type WebhookEndpoint {
@@ -9529,6 +9883,24 @@ type Mutation {
   updateTotemVisits(data: [TotemVisitUpdateArgs!]!): [TotemVisit]
   deleteTotemVisit(where: TotemVisitWhereUniqueInput!): TotemVisit
   deleteTotemVisits(where: [TotemVisitWhereUniqueInput!]!): [TotemVisit]
+  createTotemLocation(data: TotemLocationCreateInput!): TotemLocation
+  createTotemLocations(data: [TotemLocationCreateInput!]!): [TotemLocation]
+  updateTotemLocation(where: TotemLocationWhereUniqueInput!, data: TotemLocationUpdateInput!): TotemLocation
+  updateTotemLocations(data: [TotemLocationUpdateArgs!]!): [TotemLocation]
+  deleteTotemLocation(where: TotemLocationWhereUniqueInput!): TotemLocation
+  deleteTotemLocations(where: [TotemLocationWhereUniqueInput!]!): [TotemLocation]
+  createTotemVisitStep(data: TotemVisitStepCreateInput!): TotemVisitStep
+  createTotemVisitSteps(data: [TotemVisitStepCreateInput!]!): [TotemVisitStep]
+  updateTotemVisitStep(where: TotemVisitStepWhereUniqueInput!, data: TotemVisitStepUpdateInput!): TotemVisitStep
+  updateTotemVisitSteps(data: [TotemVisitStepUpdateArgs!]!): [TotemVisitStep]
+  deleteTotemVisitStep(where: TotemVisitStepWhereUniqueInput!): TotemVisitStep
+  deleteTotemVisitSteps(where: [TotemVisitStepWhereUniqueInput!]!): [TotemVisitStep]
+  createTotemVoiceClip(data: TotemVoiceClipCreateInput!): TotemVoiceClip
+  createTotemVoiceClips(data: [TotemVoiceClipCreateInput!]!): [TotemVoiceClip]
+  updateTotemVoiceClip(where: TotemVoiceClipWhereUniqueInput!, data: TotemVoiceClipUpdateInput!): TotemVoiceClip
+  updateTotemVoiceClips(data: [TotemVoiceClipUpdateArgs!]!): [TotemVoiceClip]
+  deleteTotemVoiceClip(where: TotemVoiceClipWhereUniqueInput!): TotemVoiceClip
+  deleteTotemVoiceClips(where: [TotemVoiceClipWhereUniqueInput!]!): [TotemVoiceClip]
   createWebhookEndpoint(data: WebhookEndpointCreateInput!): WebhookEndpoint
   createWebhookEndpoints(data: [WebhookEndpointCreateInput!]!): [WebhookEndpoint]
   updateWebhookEndpoint(where: WebhookEndpointWhereUniqueInput!, data: WebhookEndpointUpdateInput!): WebhookEndpoint
@@ -9874,6 +10246,9 @@ type Mutation {
   submitInquiry(data: SubmitInquiryInput!): SubmitInquiryPayload!
   submitPrecalification(data: SubmitPrecalificationInput!): SubmitPrecalificationPayload!
   submitTotemVisit(data: SubmitTotemVisitInput!): SubmitTotemVisitPayload!
+  totemCall(data: TotemCallInput!): TotemVisit
+  setMyTotemLocation(locationId: ID): ID
+  previewTotemAnnouncement(data: TotemAnnouncementPreviewInput!): TotemAnnouncementPreview!
   reserveVehicle(data: ReserveVehicleInput!): ReserveVehiclePayload!
   submitTestDrive(data: SubmitTestDriveInput!): SubmitTestDrivePayload!
   submitTradeIn(data: SubmitTradeInInput!): SubmitTradeInPayload!
@@ -10066,6 +10441,15 @@ type Query {
   totemVisit(where: TotemVisitWhereUniqueInput!): TotemVisit
   totemVisits(where: TotemVisitWhereInput! = {}, orderBy: [TotemVisitOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemVisitWhereUniqueInput): [TotemVisit!]
   totemVisitsCount(where: TotemVisitWhereInput! = {}): Int
+  totemLocation(where: TotemLocationWhereUniqueInput!): TotemLocation
+  totemLocations(where: TotemLocationWhereInput! = {}, orderBy: [TotemLocationOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemLocationWhereUniqueInput): [TotemLocation!]
+  totemLocationsCount(where: TotemLocationWhereInput! = {}): Int
+  totemVisitStep(where: TotemVisitStepWhereUniqueInput!): TotemVisitStep
+  totemVisitSteps(where: TotemVisitStepWhereInput! = {}, orderBy: [TotemVisitStepOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemVisitStepWhereUniqueInput): [TotemVisitStep!]
+  totemVisitStepsCount(where: TotemVisitStepWhereInput! = {}): Int
+  totemVoiceClip(where: TotemVoiceClipWhereUniqueInput!): TotemVoiceClip
+  totemVoiceClips(where: TotemVoiceClipWhereInput! = {}, orderBy: [TotemVoiceClipOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemVoiceClipWhereUniqueInput): [TotemVoiceClip!]
+  totemVoiceClipsCount(where: TotemVoiceClipWhereInput! = {}): Int
   webhookEndpoint(where: WebhookEndpointWhereUniqueInput!): WebhookEndpoint
   webhookEndpoints(where: WebhookEndpointWhereInput! = {}, orderBy: [WebhookEndpointOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: WebhookEndpointWhereUniqueInput): [WebhookEndpoint!]
   webhookEndpointsCount(where: WebhookEndpointWhereInput! = {}): Int
@@ -10250,6 +10634,7 @@ type Query {
   publicProgressiveOffers: [PublicProgressiveOffer!]!
   publicTotemConfig: PublicTotemConfig!
   publicTotemBoard: PublicTotemBoard!
+  totemRouteInsights: JSON
   publicInventoryFeed(rooftop: String, condition: String, createdSince: String, updatedSince: String, take: Int, skip: Int): JSON!
   storefrontProfile(rooftopSlug: String): StorefrontProfilePayload!
   paymentReturnStatus(reference: String!): PaymentReturnStatus
@@ -10536,6 +10921,11 @@ type PublicTotemBoardEntry {
   label: String!
   reasonLabel: String!
   advisor: String!
+  location: String!
+  directions: String!
+  screenText: String!
+  announcement: String!
+  audioUrl: String!
   calledAt: DateTime
   status: String!
 }
@@ -10544,10 +10934,46 @@ type PublicTotemBoard {
   active: Boolean!
   title: String!
   sound: Boolean!
+  callSound: String!
+  callSoundUrl: String!
+  callVolume: Int!
+  callRepeat: Int!
+  voiceMode: String!
   now: DateTime!
   called: [PublicTotemBoardEntry!]!
   waiting: [PublicTotemBoardEntry!]!
   waitingCount: Int!
+}
+
+input TotemCallInput {
+  visitId: ID!
+  action: String!
+  locationId: ID
+}
+
+input TotemAnnouncementPreviewInput {
+  screenTemplate: String
+  voiceTemplate: String
+  voiceMode: String
+  voiceTextMode: String
+  voiceAiInstructions: String
+  ttsProvider: String
+  ttsBaseURL: String
+  ttsModel: String
+  ttsVoice: String
+  ttsRegion: String
+  ttsKey: String
+  showDirections: Boolean
+  boardShowNames: Boolean
+  boardShowAdvisor: Boolean
+  locationId: ID
+}
+
+type TotemAnnouncementPreview {
+  screenText: String!
+  voiceText: String!
+  audioUrl: String
+  warnings: [String!]!
 }
 
 type PublicTotemConfig {

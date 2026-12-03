@@ -7,6 +7,10 @@ export async function TotemDeskPage() {
     <TotemDeskPageClient
       initialSettings={response.success ? response.data.settings : {}}
       initialVisits={response.success ? response.data.visits : []}
+      initialLocations={response.success ? response.data.locations : []}
+      initialInsights={response.success ? response.data.insights : null}
+      users={response.success ? response.data.users : []}
+      me={response.success ? response.data.me : null}
       canEdit={response.success ? response.data.canEdit : false}
       initialError={response.success ? null : response.error}
     />

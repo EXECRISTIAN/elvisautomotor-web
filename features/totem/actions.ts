@@ -20,9 +20,9 @@ export async function getTotemConfig(): Promise<PublicTotemConfig> {
 
 const BOARD_QUERY = `query PublicTotemBoard {
   publicTotemBoard {
-    active title sound now waitingCount
-    called { id code label reasonLabel advisor calledAt status }
-    waiting { id code label reasonLabel advisor calledAt status }
+    active title sound callSound callSoundUrl callVolume callRepeat voiceMode now waitingCount
+    called { id code label reasonLabel advisor location directions screenText announcement audioUrl calledAt status }
+    waiting { id code label reasonLabel advisor location directions screenText announcement audioUrl calledAt status }
   }
 }`
 

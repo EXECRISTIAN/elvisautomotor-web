@@ -1,10 +1,13 @@
 import { randomInt } from 'node:crypto'
 
 import {
-  buildTicketCode, cleanCellphone, shortPublicName, TOTEM_DEFAULTS, cleanDni, ticketSeries, ticketSettingsFrom,
+  buildTicketCode, cleanCellphone, TOTEM_DEFAULTS, cleanDni, ticketSeries, ticketSettingsFrom,
   TOTEM_REASONS, TOTEM_TICKET_FORMATS, toPublicTotemConfig, type TotemReasonKey,
 } from '../../totem/options'
+import { renderAnnouncement } from '../../totem/announce'
+import { cleanCallSound } from '../../totem/sounds'
 import { resolveCustomerInTransaction } from './customerIdentity'
+import { announceVars, screenText, totemSetting } from './totemCall'
 import { runPublicSubmission } from './publicSubmissionPolicy'
 import { SubmissionError } from './submissionErrors'
 import { optionalText } from './submissionUtils'
@@ -16,9 +19,11 @@ import { optionalText } from './submissionUtils'
 const CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(' ') +
   ' active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds' +
   ' ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes' +
-  ' boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes'
+  ' boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes' +
+  ' locationsEnabled learnRoutes showDirections screenTemplate voiceTemplate callSound callSoundUrl callVolume callRepeat' +
+  ' voiceMode voiceTextMode voiceAiInstructions ttsProvider ttsBaseURL ttsModel ttsVoice ttsRegion'
 
-async function loadTotemRow(context: any) {
+export async function loadTotemRow(context: any) {
   return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null)
 }
 
@@ -54,7 +59,7 @@ export async function publicTotemConfig(_root: unknown, _args: unknown, context:
 }
 
 /** Inicio del día en Buenos Aires (UTC-3, sin horario de verano). */
-function startOfBuenosAiresDay(now = new Date()) {
+export function startOfBuenosAiresDay(now = new Date()) {
   const local = new Date(now.getTime() - 3 * 60 * 60 * 1000)
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), 3, 0, 0))
 }
@@ -173,23 +178,37 @@ async function createTotemLead(tx: any, input: {
 }
 
 /**
- * Pantalla de turnos para TV. Pública (se ve en la sala), así que solo devuelve códigos, motivo y,
- * si el administrador lo activa, nombre corto ("Marta G.") y el nombre del asesor. Nunca DNI ni celular.
+ * Pantalla de turnos para TV. Pública (se ve en la sala), así que solo devuelve códigos, motivo, lugar
+ * y, si el administrador lo activa, nombre corto ("Marta G.") y el nombre del asesor. Nunca DNI ni celular.
  */
 export async function publicTotemBoard(_root: unknown, _args: unknown, context: any) {
   const row = await loadTotemRow(context)
-  const pick = (field: keyof typeof TOTEM_DEFAULTS) => (row && row[field] !== null && row[field] !== undefined && row[field] !== '' ? row[field] : TOTEM_DEFAULTS[field])
+  const pick = <K extends keyof typeof TOTEM_DEFAULTS>(field: K) => totemSetting(row, field)
   const active = Boolean(pick('boardActive'))
-  const showNames = Boolean(pick('boardShowNames'))
-  const showAdvisor = Boolean(pick('boardShowAdvisor'))
   const recentMinutes = Math.min(120, Math.max(5, Number(pick('boardRecentMinutes')) || 20))
+  const voiceMode = String(pick('voiceMode'))
   const now = new Date()
-  const base = { active, title: String(pick('boardTitle')), sound: Boolean(pick('boardSound')), now }
+  const base = {
+    active,
+    title: String(pick('boardTitle')),
+    sound: Boolean(pick('boardSound')),
+    callSound: cleanCallSound(pick('callSound')),
+    callSoundUrl: /^https:\/\//i.test(String(row?.callSoundUrl || '')) ? String(row?.callSoundUrl) : '',
+    callVolume: Math.min(100, Math.max(5, Number(pick('callVolume')) || 80)),
+    callRepeat: Math.min(3, Math.max(1, Number(pick('callRepeat')) || 1)),
+    voiceMode,
+    now,
+  }
   if (!active) return { ...base, called: [], waiting: [], waitingCount: 0 }
 
   const prisma = context.sudo().prisma
   const since = startOfBuenosAiresDay(now)
-  const select = { id: true, ticketCode: true, turnNumber: true, name: true, reason: true, status: true, calledAt: true, attendedBy: { select: { name: true } } }
+  const select = {
+    id: true, ticketCode: true, turnNumber: true, name: true, reason: true, status: true, calledAt: true,
+    announcementText: true, announcementAudioKey: true,
+    attendedBy: { select: { name: true } },
+    location: { select: { name: true, directions: true, showDirections: true } },
+  }
   const [called, waiting, waitingCount] = await Promise.all([
     prisma.totemVisit.findMany({
       where: { createdAt: { gte: since }, status: { in: ['attending', 'done'] }, calledAt: { gte: new Date(now.getTime() - recentMinutes * 60_000) } },
@@ -200,14 +219,22 @@ export async function publicTotemBoard(_root: unknown, _args: unknown, context: 
     prisma.totemVisit.findMany({ where: { createdAt: { gte: since }, status: 'waiting' }, orderBy: { createdAt: 'asc' }, take: 24, select }),
     prisma.totemVisit.count({ where: { createdAt: { gte: since }, status: 'waiting' } }),
   ])
-  const entry = (v: any) => ({
-    id: v.id,
-    code: v.ticketCode || String(v.turnNumber ?? ''),
-    label: showNames ? shortPublicName(v.name || '') : '',
-    reasonLabel: (TOTEM_REASONS.find((r) => r.key === v.reason)?.label ?? '').replace(/\u00a0/g, ' '),
-    advisor: showAdvisor ? String(v.attendedBy?.name || '').split(' ')[0] : '',
-    calledAt: v.calledAt ?? null,
-    status: v.status,
-  })
+  const entry = (v: any) => {
+    const { screen, voice } = announceVars(row, v)
+    return {
+      id: v.id,
+      code: screen.codigo || '',
+      label: screen.nombre || '',
+      reasonLabel: screen.motivo || '',
+      advisor: screen.asesor || '',
+      location: screen.lugar || '',
+      directions: screen.indicaciones || '',
+      screenText: screenText(row, screen),
+      announcement: voiceMode === 'off' ? '' : v.announcementText || renderAnnouncement(String(pick('voiceTemplate')), voice),
+      audioUrl: voiceMode === 'ai' && v.announcementAudioKey ? `/api/totem/audio/${v.announcementAudioKey}` : '',
+      calledAt: v.calledAt ?? null,
+      status: v.status,
+    }
+  }
   return { ...base, called: called.map(entry), waiting: waiting.map(entry), waitingCount }
 }

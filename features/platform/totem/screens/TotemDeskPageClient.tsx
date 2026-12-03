@@ -7,7 +7,6 @@ import { toast } from 'sonner'
 
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
 import { PageContainer } from '@/features/dashboard/components/PageContainer'
 import { basePath } from '@/features/dashboard/lib/config'
 import { DeskHeader, DeskSection, DeskTable, Notice, Pill, Segmented, Status, Td, Th, Tr, type DeskTone } from '@/features/platform/components/desk'
@@ -15,7 +14,11 @@ import {
   TOTEM_ID_LABELS, TOTEM_ID_OPTIONS, TOTEM_REASON_LABELS, TOTEM_REASONS, TOTEM_STATUS_LABELS,
   TOTEM_TICKET_FORMATS, TOTEM_TICKET_SEPARATORS, TOTEM_TICKET_TYPES, ticketExample, ticketSettingsFrom, type TotemTicketFormat, type TotemTicketType,
 } from '@/features/totem/options'
-import { getTotemDesk, saveTotemSettings, setTotemVisitStatus, type TotemSettings, type TotemVisitRow } from '../actions'
+import { suggestNext, type RouteInsights } from '@/features/totem/routes'
+import { getTotemDesk, saveTotemSettings, setMyTotemLocation, totemAction, type TotemAction, type TotemLocationRow, type TotemSettings, type TotemVisitRow } from '../actions'
+import { ChoiceGroup, NativeSelect, TextRow, ToggleRow } from './deskFields'
+import { TotemCallSettings } from './TotemCallSettings'
+import { MyPlaceSelect, suggestionLabel, TotemPlaces } from './TotemPlaces'
 
 const STATUS_TONE: Record<string, DeskTone> = { waiting: 'warn', attending: 'info', done: 'ok', left: 'idle' }
 const REFRESH_MS = 20_000
@@ -41,17 +44,25 @@ function dniLabel(digits: string) {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-type Tab = 'queue' | 'settings'
+type Tab = 'queue' | 'places' | 'settings'
 type Range = '1' | '7' | '30'
 
 export function TotemDeskPageClient({
   initialSettings,
   initialVisits,
+  initialLocations,
+  initialInsights,
+  users,
+  me,
   canEdit,
   initialError,
 }: {
   initialSettings: TotemSettings
   initialVisits: TotemVisitRow[]
+  initialLocations: TotemLocationRow[]
+  initialInsights: RouteInsights | null
+  users: { id: string; name: string }[]
+  me: { id: string; name: string; locationId: string | null } | null
   canEdit: boolean
   initialError: string | null
 }) {
@@ -64,6 +75,11 @@ export function TotemDeskPageClient({
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [locations, setLocations] = useState(initialLocations)
+  const [insights, setInsights] = useState(initialInsights)
+  const [myLocationId, setMyLocationId] = useState(me?.locationId ?? null)
+  // Lugar elegido en cada fila (si no se elige, se usa el sugerido).
+  const [targets, setTargets] = useState<Record<string, string>>({})
   const [mounted, setMounted] = useState(false)
   const [, setTick] = useState(0)
 
@@ -76,6 +92,8 @@ export function TotemDeskPageClient({
     if (!response.success) { setError(response.error); return }
     setError(null)
     setVisits(response.data.visits)
+    setLocations(response.data.locations)
+    setInsights(response.data.insights)
   }, [range])
 
   // La fila de espera se actualiza sola mientras el panel está abierto.
@@ -103,12 +121,49 @@ export function TotemDeskPageClient({
       (a.status === 'waiting' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt)))
   }, [visits])
 
-  async function changeStatus(visit: TotemVisitRow, status: string) {
+  const placesOn = Boolean(saved.locationsEnabled) && locations.some((l) => l.active)
+  const activePlaces = locations.filter((l) => l.active)
+  const placeNames = useMemo(() => Object.fromEntries(locations.map((l) => [l.id, l.name])), [locations])
+
+  /** A dónde se sugiere llamar (en espera) o mandar (en atención) a cada visita. */
+  function suggestionFor(v: TotemVisitRow) {
+    if (!saved.learnRoutes) return null
+    const from = v.status === 'attending' ? v.location?.id ?? null : null
+    if (v.status === 'waiting' && v.location) return null
+    const hint = suggestNext(insights, v.reason, from)
+    if (!hint) return null
+    if (hint.to !== 'done' && !activePlaces.some((l) => l.id === hint.to)) return null
+    return hint
+  }
+  function defaultTarget(v: TotemVisitRow) {
+    if (targets[v.id] !== undefined) return targets[v.id]
+    const hint = suggestionFor(v)
+    if (v.status === 'waiting') return v.location?.id || (hint && hint.to !== 'done' ? hint.to : '') || myLocationId || ''
+    return hint && hint.to !== 'done' ? hint.to : ''
+  }
+
+  async function act(visit: TotemVisitRow, action: TotemAction, locationId?: string | null) {
     setBusyId(visit.id)
-    const response = await setTotemVisitStatus(visit.id, status, { calledAt: visit.calledAt })
+    const response = await totemAction(visit.id, action, locationId)
     setBusyId(null)
     if (!response.success) { toast.error(response.error); return }
     setVisits((list) => list.map((v) => (v.id === visit.id ? response.data : v)))
+    setTargets(({ [visit.id]: _drop, ...rest }) => rest)
+    if (action === 'transfer') toast.success(locationId ? `Queda esperando para ${placeNames[locationId] ?? 'el siguiente lugar'}. Lo llaman desde ahí.` : 'Volvió a la fila general.')
+  }
+
+  async function changeMyLocation(id: string | null) {
+    const previous = myLocationId
+    setMyLocationId(id)
+    const response = await setMyTotemLocation(id)
+    if (!response.success) { setMyLocationId(previous); toast.error(response.error); return }
+    setLocations((list) => list.map((l) => ({
+      ...l,
+      staff: l.id === id
+        ? (l.staff.some((u) => u.id === me?.id) ? l.staff : [...l.staff, { id: me!.id, name: me!.name }])
+        : l.staff.filter((u) => u.id !== me?.id),
+    })))
+    toast.success(id ? `Tu lugar: ${placeNames[id]}.` : 'Sin lugar fijo.')
   }
 
   const dirty = JSON.stringify(settings) !== JSON.stringify(saved)
@@ -118,8 +173,8 @@ export function TotemDeskPageClient({
     const response = await saveTotemSettings(settings)
     setSaving(false)
     if (!response.success) { toast.error(response.error || 'No se pudo guardar.'); return }
-    setSettings(response.data)
-    setSaved(response.data)
+    setSettings({ ...response.data, ttsKey: '' })
+    setSaved({ ...response.data, ttsKey: '' })
     toast.success('Configuración del tótem guardada. La pantalla la toma en menos de un minuto.')
   }
 
@@ -182,6 +237,7 @@ export function TotemDeskPageClient({
           onChange={setTab}
           options={[
             { value: 'queue', label: 'Fila de espera', count: counts.waiting, tone: counts.waiting ? 'warn' : undefined },
+            { value: 'places', label: 'Lugares', count: activePlaces.length },
             { value: 'settings', label: 'Opciones del tótem' },
           ]}
         />
@@ -198,6 +254,7 @@ export function TotemDeskPageClient({
                 onChange={(value) => { setRange(value); void load(value) }}
                 options={[{ value: '1', label: 'Hoy' }, { value: '7', label: '7 días' }, { value: '30', label: '30 días' }]}
               />
+              {placesOn && me && <MyPlaceSelect locations={locations} value={myLocationId} onChange={(id) => void changeMyLocation(id)} />}
               {byReason.length > 0 && (
                 <p className="text-[13px] text-muted-foreground">
                   {byReason.map(([key, n]) => `${TOTEM_REASON_LABELS[key] ?? key}: ${n}`).join(' · ')}
@@ -216,7 +273,7 @@ export function TotemDeskPageClient({
                       <Th>Llegó</Th>
                       <Th>Cliente</Th>
                       <Th>Motivo</Th>
-                      <Th priority={2}>Atendió</Th>
+                      <Th priority={2}>{placesOn ? 'Lugar · atendió' : 'Atendió'}</Th>
                       <Th>Estado</Th>
                       <Th align="right">Acciones</Th>
                     </tr>
@@ -249,17 +306,20 @@ export function TotemDeskPageClient({
                             {v.vehicleDetail && <div className="text-[12px] text-muted-foreground">Trae: {v.vehicleDetail}</div>}
                           </Td>
                           <Td priority={2} className="text-muted-foreground">
-                            {v.attendedBy?.name ?? '—'}{v.attendedAt && v.attendedBy ? ` · ${hour(v.attendedAt)}` : ''}
+                            {placesOn && v.location && <div className="font-medium text-foreground">{v.status === 'waiting' ? `Espera para ${v.location.name}` : v.location.name}</div>}
+                            {v.attendedBy?.name ?? (v.location ? '' : '—')}{v.attendedAt && v.attendedBy ? ` · ${hour(v.attendedAt)}` : ''}
                           </Td>
                           <Td><Status tone={STATUS_TONE[v.status] ?? 'idle'}>{TOTEM_STATUS_LABELS[v.status] ?? v.status}</Status></Td>
                           <Td align="right">
-                            <div className="flex flex-wrap justify-end gap-2">
-                              {v.status === 'waiting' && <Pill size="sm" variant="primary" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'attending')}>Llamar</Pill>}
-                              {v.status === 'attending' && <Pill size="sm" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'recall')} title="Vuelve a mostrar el código en la pantalla de turnos">Volver a llamar</Pill>}
-                              {(v.status === 'waiting' || v.status === 'attending') && <Pill size="sm" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'done')}>Atendido</Pill>}
-                              {v.status === 'waiting' && <Pill size="sm" variant="plain" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'left')}>Se fue</Pill>}
-                              {(v.status === 'done' || v.status === 'left' || v.status === 'attending') && <Pill size="sm" variant="plain" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'waiting')}>Volver a la fila</Pill>}
-                            </div>
+                            <RowActions
+                              visit={v}
+                              busy={busyId === v.id}
+                              places={placesOn ? activePlaces : []}
+                              target={defaultTarget(v)}
+                              setTarget={(id) => setTargets((t) => ({ ...t, [v.id]: id }))}
+                              hint={(() => { const h = suggestionFor(v); return h ? suggestionLabel(h.to, h.count, h.total, placeNames) : '' })()}
+                              onAction={(action, locationId) => void act(v, action, locationId)}
+                            />
                           </Td>
                         </Tr>
                       )
@@ -269,6 +329,21 @@ export function TotemDeskPageClient({
               )}
             </DeskSection>
           </>
+        )}
+
+        {tab === 'places' && (
+          <TotemPlaces
+            locations={locations}
+            setLocations={setLocations}
+            users={users}
+            insights={insights}
+            canEdit={canEdit}
+            enabled={Boolean(saved.locationsEnabled)}
+            learn={Boolean(saved.learnRoutes)}
+            showDirections={Boolean(saved.showDirections)}
+            myLocationId={myLocationId}
+            onMyLocation={(id) => void changeMyLocation(id)}
+          />
         )}
 
         {tab === 'settings' && (
@@ -422,6 +497,8 @@ export function TotemDeskPageClient({
               </div>
             </DeskSection>
 
+            <TotemCallSettings settings={settings} set={set} canEdit={canEdit} />
+
             {canEdit && (
               <div className="sticky bottom-4 flex flex-wrap items-center justify-end gap-3 rounded-md border bg-background/95 p-3 backdrop-blur">
                 <span className="mr-auto text-[13px] text-muted-foreground">{dirty ? 'Hay cambios sin guardar.' : 'Sin cambios.'}</span>
@@ -436,51 +513,40 @@ export function TotemDeskPageClient({
   )
 }
 
-function ToggleRow({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
-  return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
-      <span className="min-w-0">
-        <span className="block text-[14px] font-medium">{label}</span>
-        {hint && <span className="block text-[12px] text-muted-foreground">{hint}</span>}
-      </span>
-      <span className="flex shrink-0 items-center gap-2 text-[12px] text-muted-foreground">
-        {checked ? 'Activo' : 'Inactivo'}
-        <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} />
-      </span>
-    </label>
-  )
-}
 
-function TextRow({ label, value, max, onChange, disabled }: { label: string; value: string; max: number; onChange: (v: string) => void; disabled?: boolean }) {
-  return (
-    <div className="grid gap-1.5">
-      <Label>{label}</Label>
-      <Input value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
-    </div>
-  )
-}
-
-function ChoiceGroup<T extends string>({ label, value, options, onChange, disabled }: {
-  label: string
-  value: T
-  options: ReadonlyArray<{ value: T; label: string; hint: string }>
-  onChange: (v: T) => void
-  disabled?: boolean
+function RowActions({ visit: v, busy, places, target, setTarget, hint, onAction }: {
+  visit: TotemVisitRow
+  busy: boolean
+  places: TotemLocationRow[]
+  target: string
+  setTarget: (id: string) => void
+  hint: string
+  onAction: (action: TotemAction, locationId?: string | null) => void
 }) {
+  const btn = 'h-9 md:h-7'
+  const choose = places.length > 0 && (v.status === 'waiting' || v.status === 'attending')
   return (
-    <fieldset className="grid gap-2" disabled={disabled}>
-      <legend className="mb-2 text-sm font-medium">{label}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {options.map((o) => (
-          <label key={o.value} className={`flex cursor-pointer gap-3 rounded-md border bg-card px-4 py-3 ${value === o.value ? 'border-foreground ring-1 ring-foreground' : ''}`}>
-            <input type="radio" className="mt-1 accent-current" checked={value === o.value} onChange={() => onChange(o.value)} />
-            <span>
-              <span className="block text-[14px] font-medium">{o.label}</span>
-              <span className="block text-[12px] text-muted-foreground">{o.hint}</span>
-            </span>
-          </label>
-        ))}
+    <div className="flex flex-col items-end gap-1.5">
+      {choose && (
+        <NativeSelect label={v.status === 'waiting' ? 'Llamar a' : 'Siguiente lugar'} value={target} onChange={setTarget} disabled={busy}>
+          <option value="">{v.status === 'waiting' ? 'Mi lugar / sin lugar' : 'Siguiente: elegí un lugar'}</option>
+          {places.map((l) => <option key={l.id} value={l.id}>{v.status === 'attending' && l.id === v.location?.id ? `${l.name} (acá)` : l.name}</option>)}
+        </NativeSelect>
+      )}
+      {choose && hint && <span className="text-[11px] text-sky-700 dark:text-sky-300">{hint}</span>}
+      <div className="flex flex-wrap justify-end gap-2">
+        {v.status === 'waiting' && <Pill size="sm" variant="primary" className={btn} disabled={busy} onClick={() => onAction('call', target || null)}>Llamar</Pill>}
+        {v.status === 'attending' && <Pill size="sm" className={btn} disabled={busy} onClick={() => onAction('recall')} title="Vuelve a mostrar el código y a anunciarlo en la pantalla de turnos">Volver a llamar</Pill>}
+        {v.status === 'attending' && choose && target && target !== v.location?.id && (
+          <>
+            <Pill size="sm" variant="primary" className={btn} disabled={busy} onClick={() => onAction('call', target)} title="Lo llama ahora al siguiente lugar">Llamar ahí</Pill>
+            <Pill size="sm" className={btn} disabled={busy} onClick={() => onAction('transfer', target)} title="Terminó en este punto: queda esperando hasta que lo llamen del siguiente lugar">Pasar a la fila</Pill>
+          </>
+        )}
+        {(v.status === 'waiting' || v.status === 'attending') && <Pill size="sm" className={btn} disabled={busy} onClick={() => onAction('done')}>Atendido</Pill>}
+        {v.status === 'waiting' && <Pill size="sm" variant="plain" className={btn} disabled={busy} onClick={() => onAction('left')}>Se fue</Pill>}
+        {(v.status === 'done' || v.status === 'left' || v.status === 'attending') && <Pill size="sm" variant="plain" className={btn} disabled={busy} onClick={() => onAction('requeue')}>Volver a la fila</Pill>}
       </div>
-    </fieldset>
+    </div>
   )
 }

@@ -20,6 +20,9 @@ import { FinancingPlan } from './FinancingPlan';
 import { ProgressiveOffer } from './ProgressiveOffer';
 import { TotemConfig } from './TotemConfig';
 import { TotemVisit } from './TotemVisit';
+import { TotemLocation } from './TotemLocation';
+import { TotemVisitStep } from './TotemVisitStep';
+import { TotemVoiceClip } from './TotemVoiceClip';
 import { WebhookEndpoint } from './WebhookEndpoint';
 import { AiProviderConfig } from './AiProviderConfig';
 import { ServiceAppointment } from './ServiceAppointment';
@@ -100,6 +103,9 @@ const rawModels = {
   ProgressiveOffer,
   TotemConfig,
   TotemVisit,
+  TotemLocation,
+  TotemVisitStep,
+  TotemVoiceClip,
   WebhookEndpoint,
   AiProviderConfig,
   ServiceAppointment,

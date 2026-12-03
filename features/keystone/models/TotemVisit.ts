@@ -72,6 +72,10 @@ export const TotemVisit = list({
     // Hora del último llamado (lo que muestra la pantalla de turnos). "Volver a llamar" la renueva.
     calledAt: timestamp({ label: 'Llamado a las' }),
     attendedAt: timestamp({ label: 'Atendido a las' }),
+    // Lugar al que se lo llamó (o al que tiene que ir cuando lo llamen, si se lo pasó a otro punto).
+    location: relationship({ ref: 'TotemLocation', label: 'Lugar', ui: { displayMode: 'select', labelField: 'name' } }),
+    announcementText: text({ label: 'Frase del último llamado', access: { update: () => false } }),
+    announcementAudioKey: text({ label: 'Audio del último llamado', access: { update: () => false }, ui: { itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     notes: text({ label: 'Notas', ui: { displayMode: 'textarea' } }),
   },
 })

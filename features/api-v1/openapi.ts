@@ -84,7 +84,12 @@ export function openApiSpec(origin: string) {
           operationId: 'updateTotemVisit',
           summary: 'Cambiar el estado de una visita',
           parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-          requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['status'], properties: { status: { type: 'string', enum: Object.keys(TOTEM_STATUS_LABELS) }, notes: { type: 'string' } } } } } },
+          requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: {
+            action: { type: 'string', enum: ['call', 'recall', 'transfer', 'done', 'left', 'requeue'], description: 'call: llamar (a locationId, o al lugar asignado); recall: volver a llamar; transfer: terminó en este punto y espera para locationId; done, left, requeue.' },
+            locationId: { type: 'string', description: 'Lugar de atención (Panel → Tótem → Lugares).' },
+            status: { type: 'string', enum: Object.keys(TOTEM_STATUS_LABELS), description: 'Forma anterior: attending = call, waiting = requeue.' },
+            notes: { type: 'string' },
+          } } } } },
           responses: { 200: { description: 'Actualizada', content: { 'application/json': { schema: { type: 'object', properties: { data: { $ref: '#/components/schemas/TotemVisit' } } } } } } },
         },
       },

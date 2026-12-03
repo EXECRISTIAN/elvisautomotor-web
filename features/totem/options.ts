@@ -1,3 +1,4 @@
+import { DEFAULT_SCREEN_TEMPLATE, DEFAULT_VOICE_TEMPLATE } from './announce'
 // Tótem de bienvenida: motivos de visita y formas de identificarse.
 // Módulo plano (sin imports de servidor): lo usan el modelo, la mutación pública, la pantalla
 // táctil (/totem) y el panel. Cada opción se activa o desactiva desde Panel → Tótem.
@@ -81,6 +82,23 @@ export const TOTEM_DEFAULTS = {
   boardSound: true,
   boardRecentMinutes: 20,
   boardTitle: 'Turnos',
+  locationsEnabled: true,
+  learnRoutes: true,
+  showDirections: true,
+  screenTemplate: DEFAULT_SCREEN_TEMPLATE,
+  voiceTemplate: DEFAULT_VOICE_TEMPLATE,
+  callSound: 'chime',
+  callSoundUrl: '',
+  callVolume: 80,
+  callRepeat: 1,
+  voiceMode: 'browser',
+  voiceTextMode: 'template',
+  voiceAiInstructions: '',
+  ttsProvider: 'openai',
+  ttsBaseURL: '',
+  ttsModel: '',
+  ttsVoice: '',
+  ttsRegion: '',
   idleSeconds: 45,
   ticketType: 'alphanumeric' as TotemTicketType,
   ticketFormat: 'reason-letter' as TotemTicketFormat,
@@ -311,9 +329,28 @@ export function ticketExample(settings: TicketSettings, reason: TotemReasonKey =
 }
 
 /** Pantalla de turnos para TV (/totem/pantalla): lo que ve la sala de espera. */
+export const TOTEM_VOICE_MODES = [
+  { value: 'off', label: 'Sin voz', hint: 'Solo el sonido de llamado.' },
+  { value: 'browser', label: 'Voz del navegador', hint: 'Gratis. La voz depende del TV o la computadora.' },
+  { value: 'ai', label: 'Voz con IA', hint: 'Audio natural creado por un servicio de voz. Cada frase nueva se crea una vez y después se repite igual.' },
+] as const
+
+export const TOTEM_VOICE_TEXT_MODES = [
+  { value: 'template', label: 'Frase fija (plantilla)', hint: 'Siempre la frase de abajo, completada con los datos del llamado.' },
+  { value: 'ai', label: 'Redactada por IA', hint: 'La IA arma una frase natural explicando a dónde ir. La misma situación repite el mismo texto.' },
+] as const
+
 export type TotemBoardEntry = {
   id: string
   code: string
+  location: string
+  directions: string
+  /** Frase de la pantalla ya armada con la plantilla. */
+  screenText: string
+  /** Lo que se dice en voz alta (plantilla o IA). */
+  announcement: string
+  /** Audio creado por IA para este llamado, o vacío si se usa la voz del navegador. */
+  audioUrl: string
   /** Nombre corto ("Marta G.") solo si el administrador lo activó. */
   label: string
   reasonLabel: string
@@ -326,6 +363,11 @@ export type TotemBoard = {
   active: boolean
   title: string
   sound: boolean
+  callSound: string
+  callSoundUrl: string
+  callVolume: number
+  callRepeat: number
+  voiceMode: string
   now: string
   called: TotemBoardEntry[]
   waiting: TotemBoardEntry[]

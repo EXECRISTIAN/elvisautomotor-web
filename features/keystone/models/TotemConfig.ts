@@ -1,9 +1,13 @@
 import { list } from '@keystone-6/core'
-import { checkbox, integer, json, select, text } from '@keystone-6/core/fields'
+import { checkbox, integer, json, password, select, text } from '@keystone-6/core/fields'
 
 import { permissions } from '../access'
-import { TOTEM_DEFAULT_PREFIXES, TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS, TOTEM_TICKET_FORMATS, TOTEM_TICKET_SEPARATORS, TOTEM_TICKET_TYPES } from '../../totem/options'
+import { TOTEM_DEFAULT_PREFIXES, TOTEM_DEFAULTS, TOTEM_ID_OPTIONS, TOTEM_REASONS, TOTEM_TICKET_FORMATS, TOTEM_TICKET_SEPARATORS, TOTEM_TICKET_TYPES, TOTEM_VOICE_MODES, TOTEM_VOICE_TEXT_MODES } from '../../totem/options'
 import { trackingFields } from './trackingFields'
+import { CALL_SOUNDS } from '../../totem/sounds'
+import { TTS_PRESETS } from '../../ai/ttsPresets'
+import { sealSecret, secretPreview } from '../../ai/secretBox'
+import { aiBaseUrlProblem } from '../../ai/providers'
 
 // Configuración del tótem de bienvenida (pantalla táctil del salón, /totem).
 // Registro único: cada forma de identificarse y cada motivo de visita se activa o desactiva acá
@@ -25,6 +29,25 @@ export const TotemConfig = list({
       create: permissions.canManageSettings,
       update: permissions.canManageSettings,
       delete: () => false,
+    },
+  },
+  hooks: {
+    // La clave del servicio de voz se guarda cifrada; nunca se devuelve, solo los últimos caracteres.
+    resolveInput: async ({ resolvedData }: any) => {
+      if (typeof resolvedData.ttsKeySealed === 'string') {
+        const key = resolvedData.ttsKeySealed.trim()
+        resolvedData.ttsKeySealed = key ? sealSecret(key) : ''
+        resolvedData.ttsKeyPreview = secretPreview(key)
+      }
+      if (typeof resolvedData.ttsBaseURL === 'string') resolvedData.ttsBaseURL = resolvedData.ttsBaseURL.trim().replace(/\/+$/, '')
+      return resolvedData
+    },
+    validate: async ({ resolvedData, addValidationError }: any) => {
+      if (resolvedData.ttsBaseURL) {
+        const problem = aiBaseUrlProblem(resolvedData.ttsBaseURL)
+        if (problem) addValidationError(`Servicio de voz: ${problem}`)
+      }
+      if (resolvedData.callSoundUrl && !/^https:\/\/\S+$/i.test(resolvedData.callSoundUrl)) addValidationError('El sonido propio tiene que ser una dirección https://')
     },
   },
   ui: {
@@ -49,6 +72,27 @@ export const TotemConfig = list({
     boardShowAdvisor: checkbox({ label: 'Pantalla de turnos: mostrar qué asesor llama', defaultValue: TOTEM_DEFAULTS.boardShowAdvisor }),
     boardSound: checkbox({ label: 'Pantalla de turnos: sonido y voz al llamar', defaultValue: TOTEM_DEFAULTS.boardSound }),
     boardRecentMinutes: integer({ label: 'Pantalla de turnos: minutos que se ven los ya llamados', defaultValue: TOTEM_DEFAULTS.boardRecentMinutes, validation: { min: 5, max: 120 } }),
+    // Lugares, recorridos y llamados.
+    locationsEnabled: checkbox({ label: 'Llamar a un lugar (box, escritorio, caja…)', defaultValue: TOTEM_DEFAULTS.locationsEnabled }),
+    showDirections: checkbox({ label: 'Mostrar y decir cómo llegar (en los lugares que lo tengan)', defaultValue: TOTEM_DEFAULTS.showDirections }),
+    learnRoutes: checkbox({ label: 'Aprender el recorrido de los clientes y sugerir el siguiente lugar', defaultValue: TOTEM_DEFAULTS.learnRoutes }),
+    screenTemplate: text({ label: 'Frase en pantalla', defaultValue: TOTEM_DEFAULTS.screenTemplate, validation: { length: { max: 240 } } }),
+    voiceTemplate: text({ label: 'Frase en voz alta', defaultValue: TOTEM_DEFAULTS.voiceTemplate, validation: { length: { max: 400 } } }),
+    callSound: select({ label: 'Sonido de llamado', type: 'string', options: CALL_SOUNDS.map((s) => ({ label: s.label, value: s.value })), defaultValue: TOTEM_DEFAULTS.callSound }),
+    callSoundUrl: text({ label: 'Sonido propio (https://…mp3)', defaultValue: '', validation: { length: { max: 500 } } }),
+    callVolume: integer({ label: 'Volumen (%)', defaultValue: TOTEM_DEFAULTS.callVolume, validation: { min: 5, max: 100 } }),
+    callRepeat: integer({ label: 'Veces que se repite el llamado', defaultValue: TOTEM_DEFAULTS.callRepeat, validation: { min: 1, max: 3 } }),
+    voiceMode: select({ label: 'Voz del llamado', type: 'string', options: TOTEM_VOICE_MODES.map((m) => ({ label: m.label, value: m.value })), defaultValue: TOTEM_DEFAULTS.voiceMode }),
+    voiceTextMode: select({ label: 'Qué dice la voz', type: 'string', options: TOTEM_VOICE_TEXT_MODES.map((m) => ({ label: m.label, value: m.value })), defaultValue: TOTEM_DEFAULTS.voiceTextMode }),
+    voiceAiInstructions: text({ label: 'Indicaciones para la IA', defaultValue: '', validation: { length: { max: 600 } }, ui: { displayMode: 'textarea' } }),
+    ttsProvider: select({ label: 'Servicio de voz', type: 'string', options: TTS_PRESETS.map((p) => ({ label: p.label, value: p.value })), defaultValue: TOTEM_DEFAULTS.ttsProvider }),
+    ttsBaseURL: text({ label: 'Dirección del servicio de voz', defaultValue: '', validation: { length: { max: 300 } } }),
+    ttsModel: text({ label: 'Modelo de voz', defaultValue: '', validation: { length: { max: 80 } } }),
+    ttsVoice: text({ label: 'Voz', defaultValue: '', validation: { length: { max: 80 } } }),
+    ttsRegion: text({ label: 'Región (Azure)', defaultValue: '', validation: { length: { max: 40 } } }),
+    // Se escribe la clave en texto y el hook la guarda cifrada. Nunca se lee por la API.
+    ttsKeySealed: text({ label: 'Clave del servicio de voz', defaultValue: '', access: { read: () => false }, ui: { itemView: { fieldMode: 'edit' }, listView: { fieldMode: 'hidden' } } }),
+    ttsKeyPreview: text({ label: 'Clave del servicio de voz', defaultValue: '', access: { update: () => false, create: () => false }, ui: { itemView: { fieldMode: 'read' } } }),
     showTurnNumber: checkbox({ label: 'Mostrar código de turno', defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
     ticketType: select({
       label: 'Tipo de turno',
