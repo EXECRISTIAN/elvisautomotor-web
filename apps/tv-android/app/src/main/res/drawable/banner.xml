@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banner del launcher de Android TV (320x180). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#070707" android:pathData="M0,0h320v180h-320z" />
+    <path android:strokeColor="#FFF459" android:strokeWidth="4" android:fillColor="#00000000" android:pathData="M30,50h80v80h-80z" />
+    <path android:fillColor="#FFF459" android:pathData="M40,118l13,-54h10l13,54h-9l-2.5,-12h-13l-2.5,12zM54,98h9.5l-4.75,-21z" />
+    <path android:fillColor="#FFF459" android:pathData="M80,64h22v9h-12v12h11v9h-11v15h12v9h-22z" />
+    <!-- Barra de acento -->
+    <path android:fillColor="#E83000" android:pathData="M130,112h160v6h-160z" />
+    <!-- "ELVIS TV" en bloques simples -->
+    <path android:fillColor="#F5F3EE" android:pathData="M130,62h20v6h-14v8h12v6h-12v8h14v6h-20zM156,62h6v28h14v6h-20zM180,62h6l7,24l7,-24h6l-10,34h-6zM212,62h6v34h-6zM224,62h20v6h-14v8h14v20h-20v-6h14v-8h-14zM258,62h22v6h-8v28h-6v-28h-8zM282,62h6l5,22l5,-22h6l-8,34h-6z" />
+</vector>

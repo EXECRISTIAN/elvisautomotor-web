@@ -19,6 +19,7 @@ import { getTotemDesk, saveTotemSettings, setMyTotemLocation, totemAction, type 
 import { ChoiceGroup, NativeSelect, TextRow, ToggleRow } from './deskFields'
 import { TotemCallSettings } from './TotemCallSettings'
 import { MyPlaceSelect, suggestionLabel, TotemPlaces } from './TotemPlaces'
+import { TotemScreens } from './TotemScreens'
 
 const STATUS_TONE: Record<string, DeskTone> = { waiting: 'warn', attending: 'info', done: 'ok', left: 'idle' }
 const REFRESH_MS = 20_000
@@ -44,7 +45,7 @@ function dniLabel(digits: string) {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-type Tab = 'queue' | 'places' | 'settings'
+type Tab = 'queue' | 'places' | 'screens' | 'settings'
 type Range = '1' | '7' | '30'
 
 export function TotemDeskPageClient({
@@ -238,6 +239,7 @@ export function TotemDeskPageClient({
           options={[
             { value: 'queue', label: 'Fila de espera', count: counts.waiting, tone: counts.waiting ? 'warn' : undefined },
             { value: 'places', label: 'Lugares', count: activePlaces.length },
+            { value: 'screens', label: 'Pantallas (TV)' },
             { value: 'settings', label: 'Opciones del tótem' },
           ]}
         />
@@ -345,6 +347,8 @@ export function TotemDeskPageClient({
             onMyLocation={(id) => void changeMyLocation(id)}
           />
         )}
+
+        {tab === 'screens' && <TotemScreens canEdit={canEdit} />}
 
         {tab === 'settings' && (
           <div className="max-w-3xl space-y-8">

@@ -1,0 +1,63 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Dirección del sistema y punto de configuración "de fábrica". Se pueden pasar al compilar:
+//   gradle assembleRelease -PelvisServer=https://elvisautomotores.com -PelvisProvisioning=https://…/elvis-tv.json
+def elvisServer = (project.findProperty('elvisServer') ?: '').toString()
+def elvisProvisioning = (project.findProperty('elvisProvisioning') ?: '').toString()
+def appVersionCode = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+def appVersionName = (project.findProperty('versionName') ?: '1.0.0').toString()
+
+android {
+    namespace 'com.elvisautomotores.tv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.elvisautomotores.tv'
+        minSdk 21
+        targetSdk 34
+        versionCode appVersionCode
+        versionName appVersionName
+        buildConfigField 'String', 'DEFAULT_SERVER', "\"${elvisServer}\""
+        buildConfigField 'String', 'PROVISIONING_URL', "\"${elvisProvisioning}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        release {
+            // Firma: variables de entorno (en CI, secretos del repositorio). Sin ellas se firma con la clave de debug.
+            def ks = System.getenv('ELVIS_TV_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ELVIS_TV_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ELVIS_TV_KEY_ALIAS')
+                keyPassword System.getenv('ELVIS_TV_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('ELVIS_TV_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // El asistente de configuración es el mismo de /tv-app/ del sistema: se copia al compilar.
+    sourceSets {
+        main.assets.srcDirs += ["$buildDir/generated/tvapp"]
+    }
+}
+
+tasks.register('copyTvApp', Copy) {
+    from "${rootDir}/../../public/tv-app"
+    into "$buildDir/generated/tvapp/tv-app"
+}
+preBuild.dependsOn copyTvApp

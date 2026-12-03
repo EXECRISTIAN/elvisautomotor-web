@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
   // typescript: {
   //   ignoreBuildErrors: true,
   // },
+  // Asistente del Smart TV (archivos estáticos en public/tv-app): "/tv-app" o "/tv-app/" abren el index.
+  async redirects() {
+    return [{ source: '/tv-app', destination: '/tv-app/index.html', permanent: false }]
+  },
   images: {
     remotePatterns: [
       {

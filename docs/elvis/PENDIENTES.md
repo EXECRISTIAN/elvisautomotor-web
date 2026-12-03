@@ -290,3 +290,18 @@ Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
 - API: `PATCH /api/v1/totem/visits/{id}` acepta `action` (call, recall, transfer, done, left, requeue) y `locationId`.
 - Capturas: `docs/elvis/totem/19` (fila con lugares y sugerencias), `20` (TV con lugar y cómo llegar), `21` (lugares y recorridos), `22`–`25` (opciones: lugares, frase, sonido, voz con IA).
 - **A confirmar con Elvis:** la lista real de lugares del salón (boxes, escritorios, caja) y cómo llegar a cada uno; qué voz le gusta (probar la del navegador gratis y una con IA). Para la voz con IA hace falta una clave del servicio elegido.
+
+## Versión para Smart TV — Elvis TV (03/12/2026)
+- **App de Android TV** (`apps/tv-android/`) y **asistente web** para cualquier Smart TV (`/tv-app`), conectados por Wi-Fi o cable.
+- Conexión **automática** (busca el sistema en la red del local o en el punto de configuración) o **manual** (se escribe la dirección).
+- Pasos de configuración en el TV: conexión, vincular con código, **horizontal o vertical**, qué muestra (turnos o tótem), **tema oscuro, claro, amarillo o personalizado**, **imagen de fondo**, nombre y bordes, actualizaciones.
+- Se maneja con **control remoto, teclado o mouse**; **teclado en pantalla** para textos, números y direcciones.
+- Panel → Tótem → **Pantallas (TV)**: vincular, ver en línea, editar cada pantalla, desactivar. Opción de vincular solos los TV del local.
+- **Configuración automática**: un archivo JSON en una dirección que se define más adelante. De ahí los TV toman la dirección del sistema, las versiones nuevas de la app (se descargan, verifican e instalan solas) y la apariencia.
+- Guía y formato del archivo: `docs/elvis/tv/README.md`. Capturas: `docs/elvis/tv/01`–`22`.
+- **Falta**:
+  - Compilar el APK: correr la acción *App Elvis TV (Android)* en GitHub (acepta las licencias del SDK de Android). Aquí no se pudo compilar sin aceptar esas licencias.
+  - Crear y guardar la **clave de firma** de la app (secretos del repositorio); sin la misma clave no se puede actualizar sola.
+  - Definir la **dirección del punto de configuración** y del sistema publicado.
+  - Para instalar sin confirmar en el TV: dejar el TV en **modo kiosco** (propietario del dispositivo).
+  - **A confirmar con Elvis:** marca y modelo de los TV (Android TV / Google TV u otro) y cómo van colgados.

@@ -93,6 +93,10 @@ export const TotemConfig = list({
     // Se escribe la clave en texto y el hook la guarda cifrada. Nunca se lee por la API.
     ttsKeySealed: text({ label: 'Clave del servicio de voz', defaultValue: '', access: { read: () => false }, ui: { itemView: { fieldMode: 'edit' }, listView: { fieldMode: 'hidden' } } }),
     ttsKeyPreview: text({ label: 'Clave del servicio de voz', defaultValue: '', access: { update: () => false, create: () => false }, ui: { itemView: { fieldMode: 'read' } } }),
+    // Smart TV
+    tvAutoApprove: checkbox({ label: 'Vincular solos los TV de la red local (sin código)', defaultValue: false }),
+    tvAppUpdates: checkbox({ label: 'Actualizar sola la app de los TV', defaultValue: true }),
+    tvManifestUrl: text({ label: 'Punto de configuración automática (https://…json)', defaultValue: '', validation: { length: { max: 500 } } }),
     showTurnNumber: checkbox({ label: 'Mostrar código de turno', defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
     ticketType: select({
       label: 'Tipo de turno',

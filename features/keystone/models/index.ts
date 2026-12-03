@@ -23,6 +23,7 @@ import { TotemVisit } from './TotemVisit';
 import { TotemLocation } from './TotemLocation';
 import { TotemVisitStep } from './TotemVisitStep';
 import { TotemVoiceClip } from './TotemVoiceClip';
+import { TvScreen } from './TvScreen';
 import { WebhookEndpoint } from './WebhookEndpoint';
 import { AiProviderConfig } from './AiProviderConfig';
 import { ServiceAppointment } from './ServiceAppointment';
@@ -106,6 +107,7 @@ const rawModels = {
   TotemLocation,
   TotemVisitStep,
   TotemVoiceClip,
+  TvScreen,
   WebhookEndpoint,
   AiProviderConfig,
   ServiceAppointment,

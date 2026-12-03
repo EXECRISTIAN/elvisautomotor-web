@@ -656,6 +656,9 @@ model TotemConfig {
   ttsRegion           String   @default("")
   ttsKeySealed        String   @default("")
   ttsKeyPreview       String   @default("")
+  tvAutoApprove       Boolean  @default(false)
+  tvAppUpdates        Boolean  @default(true)
+  tvManifestUrl       String   @default("")
   showTurnNumber      Boolean  @default(true)
   ticketType          String   @default("alphanumeric")
   ticketFormat        String   @default("reason-letter")
@@ -760,6 +763,43 @@ model TotemVoiceClip {
   mime        String   @default("")
   audioBase64 String   @default("")
   uses        Int?     @default(0)
+}
+
+model TvScreen {
+  id                String    @id @default(cuid())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @default(now()) @updatedAt
+  name              String    @default("Pantalla")
+  status            String?   @default("pending")
+  deviceId          String    @unique @default("")
+  pairCode          String    @default("")
+  pairExpiresAt     DateTime?
+  pairSecretHash    String    @default("")
+  tokenHash         String    @default("")
+  view              String?   @default("board")
+  orientation       String?   @default("landscape")
+  theme             String?   @default("dark")
+  colorBg           String    @default("#070707")
+  colorPanel        String    @default("#121212")
+  colorText         String    @default("#f5f3ee")
+  colorAccent       String    @default("#fff459")
+  backgroundMode    String?   @default("none")
+  backgroundUrl     String    @default("")
+  backgroundData    String    @default("")
+  backgroundMime    String    @default("")
+  backgroundDim     Int?      @default(55)
+  overscan          Int?      @default(0)
+  followAuto        Boolean   @default(true)
+  autoConfigVersion String    @default("")
+  configVersion     Int?      @default(1)
+  lastSeenAt        DateTime?
+  lastIp            String    @default("")
+  platform          String    @default("")
+  model             String    @default("")
+  appVersion        String    @default("")
+
+  @@index([pairCode])
+  @@index([tokenHash])
 }
 
 model WebhookEndpoint {
