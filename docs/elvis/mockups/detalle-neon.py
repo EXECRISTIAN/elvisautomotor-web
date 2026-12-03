@@ -107,8 +107,8 @@ out = out * (1 - prof_a[..., None]) + prof_col * prof_a[..., None]
 # Costado del tubo: la silicona deja pasar la luz, más saturada y algo menos intensa; tapas a la sombra.
 side = 1 - np.exp(-3.2 * (side_l / np.maximum(side_a, 1e-3))[..., None] * np.array([1, .66, .18]))
 out = out * (1 - side_a[..., None]) + side * np.clip(side_a - side_c, 0, 1)[..., None] + np.array([150, 148, 140]) / 255 * side_c[..., None]
-# Frente: centro casi blanco (satura la cámara), bordes amarillo intenso; tapas de silicona lechosa.
-front = 1 - np.exp(-4.6 * (tube_l / np.maximum(tube_a, 1e-3))[..., None] * np.array([1, .82, .26]))
+# Frente: amarillo del logo (#FFF459), apenas más claro en el centro; tapas de silicona lechosa.
+front = 1 - np.exp(-3.6 * (tube_l / np.maximum(tube_a, 1e-3))[..., None] * np.array([1, .90, .13]))
 out = out * (1 - tube_a[..., None]) + front * np.clip(tube_a - cap_a, 0, 1)[..., None] + np.array([196, 193, 182]) / 255 * cap_a[..., None]
 
 # Letras de contexto encima (lejos del neón, no reciben su luz).

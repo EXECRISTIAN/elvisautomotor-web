@@ -1,16 +1,15 @@
 # Geometría y dibujo del AE como neón LED flexible real (tubo de silicona con LED adentro).
 # Cómo se fabrica un neón LED, y por eso cómo se ve:
-#  - es un tubo continuo: no hace esquinas vivas, las curvas tienen radio;
+#  - es un tubo continuo: la A (pata, arco, pata) y la E (arriba, lomo, abajo) son un solo tramo cada una;
+#    las esquinas de la E se hacen a inglete, en escuadra como en el logo;
 #  - se corta en recto y cada extremo lleva una tapa de silicona que casi no ilumina;
-#  - donde dos trazos se cruzan, la barra sigue entera por delante y el otro trazo se corta
-#    a cada lado con su tapa, dejando una luz mínima (~1 cm);
+#  - las barras horizontales van montadas apenas por delante y las patas pasan enteras por detrás,
+#    así el cruce se ve igual que en el logo (sin cortes);
 #  - la luz es pareja a lo largo del tubo, más intensa en el centro, y tiñe la superficie de atrás.
 import numpy as np
 
 W = 2.35              # ancho del tubo, en unidades del SVG del AE (igual que el trazo del logo)
-GAP = 0.3             # luz entre el tramo cortado y el borde de la barra
-CROSS = W / 2 + GAP   # distancia del eje de la barra al extremo del tramo cortado
-R_CORNER = 3.2        # radio de las curvas del tubo en los quiebres de la E
+R_CORNER = 0.15       # esquinas de la E a inglete (casi vivas, como en el logo)
 Y_BAR = 86.7
 CAP, FADE = .20, .15  # largo de la tapa que no ilumina y de la transición, en anchos de tubo
 ROUND = .18           # radio de las aristas de la tapa, en anchos de tubo
@@ -36,15 +35,11 @@ def _fillet(points, r):
 
 def ae_tubes():
     """Tramos de tubo del AE (coordenadas del SVG; los extremos son los del trazo del logo)."""
-    up, dn = Y_BAR - CROSS, Y_BAR + CROSS
-    a_top = np.concatenate([[(60.58, up), (60.58, 53)], _arc(68.58, 53, 8, 180, 360)[1:-1], [(76.58, 53), (76.58, up)]])
+    a = np.concatenate([[(60.58, 118), (60.58, 53)], _arc(68.58, 53, 8, 180, 360)[1:-1], [(76.58, 53), (76.58, 118)]])
     return [
-        np.array([(60.58, 118), (60.58, dn)]),                               # A, pata izquierda
-        a_top,                                                               # A, arco
-        np.array([(76.58, dn), (76.58, 118)]),                               # A, pata derecha
+        a,                                                                   # A: pata, arco y pata
+        _fillet([(105.6, 45.6), (88.58, 45.6), (88.58, 116.6), (105.6, 116.6)], R_CORNER),  # E
         np.array([(53.4, Y_BAR), (77.95, Y_BAR)]),                           # A, barra (por delante)
-        _fillet([(105.6, 45.6), (88.58, 45.6), (88.58, up)], R_CORNER),      # E, arriba
-        _fillet([(88.58, dn), (88.58, 116.6), (105.6, 116.6)], R_CORNER),    # E, abajo
         np.array([(81.2, Y_BAR), (105.6, Y_BAR)]),                           # E, barra (por delante)
     ]
 

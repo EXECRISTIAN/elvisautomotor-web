@@ -129,7 +129,7 @@ ret = {k: np.clip(extrude(M[k], DEPTH[k]) - M[k], 0, 1) for k in ('elvis', 'auto
 over(WHITE_RET, ret['elvis']); over(GOLD_RET, ret['auto']); over(WHITE_RET, ret['linea'])
 over(LINE, M['linea']); over(GOLD, M['auto']); over(WHITE, M['elvis'])
 
-# AE en neón LED flexible: tramos de tubo con curvas, cortes rectos con tapa y cruces (ver neon.py).
+# AE en neón LED flexible, con la forma exacta del logo (ver neon.py).
 SPX = 1.25 * 14 * scale  # px del plano por unidad del SVG del AE
 
 def svg_to_flat(x, y):
@@ -175,14 +175,14 @@ out = out * (1 + 2.6 * spill[..., None] * np.array([1, .70, .26]) * solid)
 Lp = Lp * factor ** .85
 Lp = Lp * .93 + .07 * lmap * La[..., None]          # velo de la lente / aire
 out = Lp + out * (1 - La[..., None])
-# Tubo encendido: centro casi blanco (la cámara lo satura) y bordes amarillos; tapas de silicona lechosa
+# Tubo encendido: amarillo del logo (#FFF459), apenas más claro en el centro; tapas de silicona lechosa
 # (a la sombra, con un poco de la luz del tubo que se filtra).
 I = Nl / np.maximum(Na, 1e-3)
-tube = 1 - np.exp(-4.6 * I[..., None] * np.array([1, .80, .24]))
+tube = 1 - np.exp(-3.6 * I[..., None] * np.array([1, .90, .13]))
 lit_a = np.clip(Na - Nc, 0, 1)[..., None]
 out = out * (1 - Na[..., None]) + tube * lit_a + np.array([172, 168, 150]) / 255 * Nc[..., None]
-# Resplandor (en la lente): cerca, amarillo; más lejos, ámbar.
-glow = gblur(Nl, 1.2 * OUT)[..., None] * np.array([1, .88, .42]) * 1.1 + gblur(Nl, 4 * OUT)[..., None] * np.array([1, .58, .15]) * 1.5
+# Resplandor (en la lente): cerca, amarillo; más lejos, anaranjado como el halo del logo.
+glow = gblur(Nl, 1.2 * OUT)[..., None] * np.array([1, .88, .42]) * 1.1 + gblur(Nl, 4 * OUT)[..., None] * np.array([1, .42, .08]) * 1.5
 out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(glow, 0, 1))
 
 # Grano y compresión iguales a los de la foto.
