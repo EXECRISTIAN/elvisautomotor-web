@@ -321,3 +321,9 @@ Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
   - Definir la **dirección del punto de configuración** y del sistema publicado.
   - Para instalar sin confirmar en el TV: dejar el TV en **modo kiosco** (propietario del dispositivo).
   - **A confirmar con Elvis:** marca y modelo de los TV (Android TV / Google TV u otro) y cómo van colgados.
+
+## App del celular y la tablet — Elvis Clientes (03/12/2026)
+
+- Lista: `/movil`. Se instala desde el navegador en Android, iPhone y iPad (sin tienda), se actualiza sola, funciona sin internet y sincroniza con el panel. Guía y capturas: `docs/elvis/movil/README.md`.
+- Para mostrar al dueño: abrir `/movil` en un celular, instalarla, cargar un cliente con el modo avión activado y ver cómo aparece en el panel al volver la conexión.
+- Opcional (depende de Elvis): publicarla también en Google Play / App Store. Requiere cuenta de Google Play Console (pago único) y Apple Developer (anual). No hace falta para usarla.

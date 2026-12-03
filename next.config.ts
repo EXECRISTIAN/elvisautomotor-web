@@ -4,6 +4,8 @@ import { s3ForcePathStyle } from './features/keystone/lib/s3-storage';
 const s3Hostname = process.env.S3_ENDPOINT ? process.env.S3_ENDPOINT.replace(/^https?:\/\//, '').replace(/:\d+$/, '') : '/';
 
 const nextConfig: NextConfig = {
+  // Marca de cada compilación: la app del celular (/movil) se actualiza sola cuando cambia.
+  env: { ELVIS_APP_BUILD: process.env.ELVIS_APP_BUILD || new Date().toISOString().replace(/\D/g, '').slice(0, 14) },
   reactCompiler: true,
   serverExternalPackages: ['graphql'],
   experimental: {
