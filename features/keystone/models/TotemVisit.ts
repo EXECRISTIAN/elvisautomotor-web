@@ -69,6 +69,8 @@ export const TotemVisit = list({
       validation: { isRequired: true },
     }),
     attendedBy: relationship({ ref: 'User', label: 'Atendido por', ui: { displayMode: 'select', labelField: 'name' } }),
+    // Hora del último llamado (lo que muestra la pantalla de turnos). "Volver a llamar" la renueva.
+    calledAt: timestamp({ label: 'Llamado a las' }),
     attendedAt: timestamp({ label: 'Atendido a las' }),
     notes: text({ label: 'Notas', ui: { displayMode: 'textarea' } }),
   },

@@ -3397,6 +3397,12 @@ type TotemConfig {
   askName: Boolean
   askVehicle: Boolean
   createLead: Boolean
+  boardActive: Boolean
+  boardTitle: String
+  boardShowNames: Boolean
+  boardShowAdvisor: Boolean
+  boardSound: Boolean
+  boardRecentMinutes: Int
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3438,6 +3444,12 @@ input TotemConfigWhereInput {
   askName: BooleanFilter
   askVehicle: BooleanFilter
   createLead: BooleanFilter
+  boardActive: BooleanFilter
+  boardTitle: StringFilter
+  boardShowNames: BooleanFilter
+  boardShowAdvisor: BooleanFilter
+  boardSound: BooleanFilter
+  boardRecentMinutes: IntNullableFilter
   showTurnNumber: BooleanFilter
   ticketType: StringFilter
   ticketFormat: StringFilter
@@ -3470,6 +3482,12 @@ input TotemConfigOrderByInput {
   askName: OrderDirection
   askVehicle: OrderDirection
   createLead: OrderDirection
+  boardActive: OrderDirection
+  boardTitle: OrderDirection
+  boardShowNames: OrderDirection
+  boardShowAdvisor: OrderDirection
+  boardSound: OrderDirection
+  boardRecentMinutes: OrderDirection
   showTurnNumber: OrderDirection
   ticketType: OrderDirection
   ticketFormat: OrderDirection
@@ -3501,6 +3519,12 @@ input TotemConfigUpdateInput {
   askName: Boolean
   askVehicle: Boolean
   createLead: Boolean
+  boardActive: Boolean
+  boardTitle: String
+  boardShowNames: Boolean
+  boardShowAdvisor: Boolean
+  boardSound: Boolean
+  boardRecentMinutes: Int
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3539,6 +3563,12 @@ input TotemConfigCreateInput {
   askName: Boolean
   askVehicle: Boolean
   createLead: Boolean
+  boardActive: Boolean
+  boardTitle: String
+  boardShowNames: Boolean
+  boardShowAdvisor: Boolean
+  boardSound: Boolean
+  boardRecentMinutes: Int
   showTurnNumber: Boolean
   ticketType: String
   ticketFormat: String
@@ -3577,6 +3607,7 @@ type TotemVisit {
   previousVisits: Int
   status: String
   attendedBy: User
+  calledAt: DateTime
   attendedAt: DateTime
   notes: String
 }
@@ -3606,6 +3637,7 @@ input TotemVisitWhereInput {
   previousVisits: IntNullableFilter
   status: StringFilter
   attendedBy: UserWhereInput
+  calledAt: DateTimeNullableFilter
   attendedAt: DateTimeNullableFilter
   notes: StringFilter
 }
@@ -3625,6 +3657,7 @@ input TotemVisitOrderByInput {
   vehicleDetail: OrderDirection
   previousVisits: OrderDirection
   status: OrderDirection
+  calledAt: OrderDirection
   attendedAt: OrderDirection
   notes: OrderDirection
 }
@@ -3646,6 +3679,7 @@ input TotemVisitUpdateInput {
   previousVisits: Int
   status: String
   attendedBy: UserRelateToOneForUpdateInput
+  calledAt: DateTime
   attendedAt: DateTime
   notes: String
 }
@@ -3672,6 +3706,7 @@ input TotemVisitCreateInput {
   previousVisits: Int
   status: String
   attendedBy: UserRelateToOneForCreateInput
+  calledAt: DateTime
   attendedAt: DateTime
   notes: String
 }
@@ -10214,6 +10249,7 @@ type Query {
   publicFinancingPlans: [PublicFinancingPlan!]!
   publicProgressiveOffers: [PublicProgressiveOffer!]!
   publicTotemConfig: PublicTotemConfig!
+  publicTotemBoard: PublicTotemBoard!
   publicInventoryFeed(rooftop: String, condition: String, createdSince: String, updatedSince: String, take: Int, skip: Int): JSON!
   storefrontProfile(rooftopSlug: String): StorefrontProfilePayload!
   paymentReturnStatus(reference: String!): PaymentReturnStatus
@@ -10492,6 +10528,26 @@ input SubmitPrecalificationInput {
   rooftopSlug: String
   idempotencyKey: String!
   website: String
+}
+
+type PublicTotemBoardEntry {
+  id: ID!
+  code: String!
+  label: String!
+  reasonLabel: String!
+  advisor: String!
+  calledAt: DateTime
+  status: String!
+}
+
+type PublicTotemBoard {
+  active: Boolean!
+  title: String!
+  sound: Boolean!
+  now: DateTime!
+  called: [PublicTotemBoardEntry!]!
+  waiting: [PublicTotemBoardEntry!]!
+  waitingCount: Int!
 }
 
 type PublicTotemConfig {

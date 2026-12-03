@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ExternalLink, RefreshCw, Save } from 'lucide-react'
+import { ExternalLink, RefreshCw, Save, Tv } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Input } from '@/components/ui/input'
@@ -105,7 +105,7 @@ export function TotemDeskPageClient({
 
   async function changeStatus(visit: TotemVisitRow, status: string) {
     setBusyId(visit.id)
-    const response = await setTotemVisitStatus(visit.id, status)
+    const response = await setTotemVisitStatus(visit.id, status, { calledAt: visit.calledAt })
     setBusyId(null)
     if (!response.success) { toast.error(response.error); return }
     setVisits((list) => list.map((v) => (v.id === visit.id ? response.data : v)))
@@ -167,6 +167,7 @@ export function TotemDeskPageClient({
         <>
           <Pill variant="plain" onClick={() => void load()} disabled={loading}><RefreshCw className={loading ? 'animate-spin' : ''} /> Actualizar</Pill>
           <Pill asChild><Link href="/totem" target="_blank"><ExternalLink /> Abrir pantalla del tótem</Link></Pill>
+          <Pill asChild><Link href="/totem/pantalla" target="_blank"><Tv /> Abrir pantalla de turnos (TV)</Link></Pill>
         </>
       }
     />
@@ -253,7 +254,8 @@ export function TotemDeskPageClient({
                           <Td><Status tone={STATUS_TONE[v.status] ?? 'idle'}>{TOTEM_STATUS_LABELS[v.status] ?? v.status}</Status></Td>
                           <Td align="right">
                             <div className="flex flex-wrap justify-end gap-2">
-                              {v.status === 'waiting' && <Pill size="sm" variant="primary" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'attending')}>Atender</Pill>}
+                              {v.status === 'waiting' && <Pill size="sm" variant="primary" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'attending')}>Llamar</Pill>}
+                              {v.status === 'attending' && <Pill size="sm" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'recall')} title="Vuelve a mostrar el código en la pantalla de turnos">Volver a llamar</Pill>}
                               {(v.status === 'waiting' || v.status === 'attending') && <Pill size="sm" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'done')}>Atendido</Pill>}
                               {v.status === 'waiting' && <Pill size="sm" variant="plain" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'left')}>Se fue</Pill>}
                               {(v.status === 'done' || v.status === 'left' || v.status === 'attending') && <Pill size="sm" variant="plain" className="h-9 md:h-7" disabled={busyId === v.id} onClick={() => changeStatus(v, 'waiting')}>Volver a la fila</Pill>}
@@ -395,6 +397,27 @@ export function TotemDeskPageClient({
                 <div className="grid gap-1.5">
                   <Label htmlFor="totem-idle">Volver al inicio si nadie toca la pantalla (segundos)</Label>
                   <Input id="totem-idle" type="number" min={15} max={300} className="w-32" value={String(settings.idleSeconds ?? 45)} onChange={(e) => set('idleSeconds', Number(e.target.value))} disabled={!canEdit} />
+                </div>
+              </div>
+            </DeskSection>
+
+            <DeskSection title="Pantalla de turnos (TV)" actions={<Link className="text-[13px] underline underline-offset-2" href="/totem/pantalla" target="_blank">Abrir /totem/pantalla</Link>}>
+              <p className="mb-3 text-[13px] text-muted-foreground">
+                Para un televisor de la sala de espera: muestra quién sigue en la fila y a quién se llamó. Al tocar <b>Llamar</b> en la fila de espera, el código aparece en grande y suena un aviso.
+                Abrí <span className="font-mono">/totem/pantalla</span> en el navegador del TV a pantalla completa.
+              </p>
+              {!settings.showTurnNumber && !settings.boardShowNames && <Notice tone="warn" className="mb-3">El cliente no ve su código (está apagado en Código de turno) y la pantalla no muestra nombres: nadie va a reconocer su turno.</Notice>}
+              <div className="divide-y rounded-md border bg-card">
+                <ToggleRow label="Pantalla de turnos encendida" hint="Apagada, el TV muestra solo el logo y un saludo." checked={Boolean(settings.boardActive)} onChange={(v) => set('boardActive', v)} disabled={!canEdit} />
+                <ToggleRow label="Mostrar nombre" hint="Nombre y la inicial del apellido (Marta G.), solo si el cliente lo escribió. Apagado, solo se ven los códigos." checked={Boolean(settings.boardShowNames)} onChange={(v) => set('boardShowNames', v)} disabled={!canEdit} />
+                <ToggleRow label="Mostrar qué asesor llama" hint="Ej.: “Te atiende Juan”. Usa el primer nombre del usuario que tocó Llamar." checked={Boolean(settings.boardShowAdvisor)} onChange={(v) => set('boardShowAdvisor', v)} disabled={!canEdit} />
+                <ToggleRow label="Sonido y voz al llamar" hint="Un aviso sonoro y el código en voz alta. En el TV hay que tocar una vez “Activar el sonido”." checked={Boolean(settings.boardSound)} onChange={(v) => set('boardSound', v)} disabled={!canEdit} />
+              </div>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <TextRow label="Título de la pantalla" value={String(settings.boardTitle ?? '')} max={60} onChange={(v) => set('boardTitle', v)} disabled={!canEdit} />
+                <div className="grid gap-1.5">
+                  <Label htmlFor="board-recent">Minutos que se ven los ya llamados</Label>
+                  <Input id="board-recent" type="number" min={5} max={120} className="w-32" value={String(settings.boardRecentMinutes ?? 20)} onChange={(e) => set('boardRecentMinutes', Number(e.target.value))} disabled={!canEdit} />
                 </div>
               </div>
             </DeskSection>

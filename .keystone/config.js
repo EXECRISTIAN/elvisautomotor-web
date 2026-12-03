@@ -4165,6 +4165,12 @@ var TOTEM_DEFAULTS = {
   askVehicle: true,
   showTurnNumber: true,
   createLead: true,
+  boardActive: true,
+  boardShowNames: false,
+  boardShowAdvisor: true,
+  boardSound: true,
+  boardRecentMinutes: 20,
+  boardTitle: "Turnos",
   idleSeconds: 45,
   ticketType: "alphanumeric",
   ticketFormat: "reason-letter",
@@ -4335,6 +4341,10 @@ function buildTicketCode(settings, reason, order2, random = Math.random) {
     }
   }
 }
+function shortPublicName(name) {
+  const [first = "", second = ""] = name.trim().split(/\s+/);
+  return first ? `${first}${second ? ` ${second[0].toUpperCase()}.` : ""}` : "";
+}
 
 // features/keystone/models/TotemConfig.ts
 var idFields = Object.fromEntries(TOTEM_ID_OPTIONS.map((o) => [
@@ -4371,6 +4381,12 @@ var TotemConfig = (0, import_core22.list)({
     askName: (0, import_fields26.checkbox)({ label: "Pedir el nombre (opcional para el cliente)", defaultValue: TOTEM_DEFAULTS.askName }),
     askVehicle: (0, import_fields26.checkbox)({ label: "Preguntar qu\xE9 auto trae (venta, plan canje, 0 km)", defaultValue: TOTEM_DEFAULTS.askVehicle }),
     createLead: (0, import_fields26.checkbox)({ label: "Crear una consulta en el CRM cuando el cliente deja su celular", defaultValue: TOTEM_DEFAULTS.createLead }),
+    boardActive: (0, import_fields26.checkbox)({ label: "Pantalla de turnos (TV) encendida", defaultValue: TOTEM_DEFAULTS.boardActive }),
+    boardTitle: (0, import_fields26.text)({ label: "T\xEDtulo de la pantalla de turnos", defaultValue: TOTEM_DEFAULTS.boardTitle, validation: { length: { max: 60 } } }),
+    boardShowNames: (0, import_fields26.checkbox)({ label: "Pantalla de turnos: mostrar nombre y la inicial del apellido", defaultValue: TOTEM_DEFAULTS.boardShowNames }),
+    boardShowAdvisor: (0, import_fields26.checkbox)({ label: "Pantalla de turnos: mostrar qu\xE9 asesor llama", defaultValue: TOTEM_DEFAULTS.boardShowAdvisor }),
+    boardSound: (0, import_fields26.checkbox)({ label: "Pantalla de turnos: sonido y voz al llamar", defaultValue: TOTEM_DEFAULTS.boardSound }),
+    boardRecentMinutes: (0, import_fields26.integer)({ label: "Pantalla de turnos: minutos que se ven los ya llamados", defaultValue: TOTEM_DEFAULTS.boardRecentMinutes, validation: { min: 5, max: 120 } }),
     showTurnNumber: (0, import_fields26.checkbox)({ label: "Mostrar c\xF3digo de turno", defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
     ticketType: (0, import_fields26.select)({
       label: "Tipo de turno",
@@ -4483,6 +4499,9 @@ function privateAddress(address) {
   }
   return ip === "::1" || ip === "::" || ip.startsWith("fc") || ip.startsWith("fd") || ip.startsWith("fe80");
 }
+function localAllowed(url) {
+  return process.env.NODE_ENV !== "production" && process.env.WEBHOOKS_ALLOW_LOCAL === "true" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+}
 function webhookUrlProblem(raw) {
   let url;
   try {
@@ -4490,6 +4509,7 @@ function webhookUrlProblem(raw) {
   } catch {
     return "La direcci\xF3n no es v\xE1lida.";
   }
+  if (localAllowed(url)) return null;
   if (url.protocol !== "https:") return "La direcci\xF3n tiene que empezar con https://";
   if (url.username || url.password) return "La direcci\xF3n no puede llevar usuario ni contrase\xF1a.";
   const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
@@ -4500,6 +4520,7 @@ function webhookUrlProblem(raw) {
 async function assertDeliverableUrl(raw) {
   const problem = webhookUrlProblem(raw);
   if (problem) throw new Error(problem);
+  if (localAllowed(new URL(raw))) return;
   const host = new URL(raw).hostname.replace(/^\[|\]$/g, "");
   if ((0, import_node_net2.isIP)(host)) return;
   const addresses = await (0, import_promises.lookup)(host, { all: true });
@@ -4705,6 +4726,8 @@ var TotemVisit = (0, import_core23.list)({
       validation: { isRequired: true }
     }),
     attendedBy: (0, import_fields27.relationship)({ ref: "User", label: "Atendido por", ui: { displayMode: "select", labelField: "name" } }),
+    // Hora del último llamado (lo que muestra la pantalla de turnos). "Volver a llamar" la renueva.
+    calledAt: (0, import_fields27.timestamp)({ label: "Llamado a las" }),
     attendedAt: (0, import_fields27.timestamp)({ label: "Atendido a las" }),
     notes: (0, import_fields27.text)({ label: "Notas", ui: { displayMode: "textarea" } })
   }
@@ -10063,7 +10086,7 @@ async function submitPrecalification(_root, { data }, context) {
 
 // features/keystone/mutations/totem.ts
 var import_node_crypto6 = require("node:crypto");
-var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes";
+var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes";
 async function loadTotemRow(context) {
   return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null);
 }
@@ -10189,6 +10212,40 @@ async function createTotemLead(tx, input2) {
   });
   await tx.sudo().prisma.totemVisit.update({ where: { id: input2.visitId }, data: { lead: { connect: { id: lead.id } } } });
   return String(lead.id);
+}
+async function publicTotemBoard(_root, _args, context) {
+  const row = await loadTotemRow(context);
+  const pick = (field) => row && row[field] !== null && row[field] !== void 0 && row[field] !== "" ? row[field] : TOTEM_DEFAULTS[field];
+  const active = Boolean(pick("boardActive"));
+  const showNames = Boolean(pick("boardShowNames"));
+  const showAdvisor = Boolean(pick("boardShowAdvisor"));
+  const recentMinutes = Math.min(120, Math.max(5, Number(pick("boardRecentMinutes")) || 20));
+  const now = /* @__PURE__ */ new Date();
+  const base = { active, title: String(pick("boardTitle")), sound: Boolean(pick("boardSound")), now: now.toISOString() };
+  if (!active) return { ...base, called: [], waiting: [], waitingCount: 0 };
+  const prisma = context.sudo().prisma;
+  const since = startOfBuenosAiresDay(now);
+  const select58 = { id: true, ticketCode: true, turnNumber: true, name: true, reason: true, status: true, calledAt: true, attendedBy: { select: { name: true } } };
+  const [called, waiting, waitingCount] = await Promise.all([
+    prisma.totemVisit.findMany({
+      where: { createdAt: { gte: since }, status: { in: ["attending", "done"] }, calledAt: { gte: new Date(now.getTime() - recentMinutes * 6e4) } },
+      orderBy: { calledAt: "desc" },
+      take: 12,
+      select: select58
+    }),
+    prisma.totemVisit.findMany({ where: { createdAt: { gte: since }, status: "waiting" }, orderBy: { createdAt: "asc" }, take: 24, select: select58 }),
+    prisma.totemVisit.count({ where: { createdAt: { gte: since }, status: "waiting" } })
+  ]);
+  const entry = (v) => ({
+    id: v.id,
+    code: v.ticketCode || String(v.turnNumber ?? ""),
+    label: showNames ? shortPublicName(v.name || "") : "",
+    reasonLabel: (TOTEM_REASONS.find((r) => r.key === v.reason)?.label ?? "").replace(/\u00a0/g, " "),
+    advisor: showAdvisor ? String(v.attendedBy?.name || "").split(" ")[0] : "",
+    calledAt: v.calledAt ? v.calledAt.toISOString() : null,
+    status: v.status
+  });
+  return { ...base, called: called.map(entry), waiting: waiting.map(entry), waitingCount };
 }
 
 // features/integrations/payment/index.ts
@@ -18255,7 +18312,7 @@ async function advanceLeadCadence(_root, { data }, context) {
     const replay = await lockAndReplay(tx, eventKey);
     if (replay) {
       const prior = replay.afterSnapshot;
-      if (JSON.stringify(prior?.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error("Cadence idempotency key was reused with different evidence");
+      if (stableJson(prior?.requestEvidence) !== stableJson(requestEvidence)) throw new Error("Cadence idempotency key was reused with different evidence");
       await recordDomainEventInTransaction(tx, {
         eventKey,
         rooftopId: visible.rooftop.id,
@@ -18398,7 +18455,7 @@ async function manageSalesVisit(_root, { data }, context) {
     const replay = await lockAndReplay(tx, eventKey);
     if (replay) {
       const prior = replay.afterSnapshot;
-      if (JSON.stringify(prior?.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error("Sales visit idempotency key was reused with different evidence");
+      if (stableJson(prior?.requestEvidence) !== stableJson(requestEvidence)) throw new Error("Sales visit idempotency key was reused with different evidence");
       await recordDomainEventInTransaction(tx, {
         eventKey,
         rooftopId,
@@ -18515,7 +18572,7 @@ async function createLead(_root, { data }, context) {
     const replay = await lockAndReplay2(tx, eventKey);
     if (replay) {
       const prior = replay.afterSnapshot || {};
-      if (JSON.stringify(prior.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error("Lead intake idempotency key was reused with different details");
+      if (stableJson(prior.requestEvidence) !== stableJson(requestEvidence)) throw new Error("Lead intake idempotency key was reused with different details");
       return { id: replay.aggregateId, customerId: prior.customerId, assignedToId: prior.assigneeId, routeKey: prior.routeKey, firstResponseDueAt: prior.firstResponseDueAt ? new Date(prior.firstResponseDueAt) : null, reused: true };
     }
     const { customer } = await resolveCustomerInTransaction(tx, { rooftopId, firstName, lastName, email, phone });
@@ -18594,7 +18651,7 @@ async function updateLeadDetails(_root, { data }, context) {
     const replay = await lockAndReplay2(tx, eventKey);
     if (replay) {
       const prior = replay.afterSnapshot || {};
-      if (JSON.stringify(prior.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error("Lead edit idempotency key was reused with different details");
+      if (stableJson(prior.requestEvidence) !== stableJson(requestEvidence)) throw new Error("Lead edit idempotency key was reused with different details");
       return { id: leadId, status: String(prior.status || ""), updatedAt: /* @__PURE__ */ new Date(), reused: true };
     }
     const before = await tx.prisma.lead.findFirst({
@@ -18672,7 +18729,7 @@ async function updateCustomerContact(_root, { data }, context) {
     const replay = await lockAndReplay3(tx, eventKey);
     if (replay) {
       const prior = replay.afterSnapshot || {};
-      if (JSON.stringify(prior.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error("Customer edit idempotency key was reused with different details");
+      if (stableJson(prior.requestEvidence) !== stableJson(requestEvidence)) throw new Error("Customer edit idempotency key was reused with different details");
       return { id: customerId, status: "active", updatedAt: /* @__PURE__ */ new Date(), reused: true };
     }
     const before = await tx.prisma.customer.findFirst({
@@ -18730,7 +18787,7 @@ async function unlinkCustomerHousehold(_root, { data }, context) {
     const replay = await lockAndReplay3(tx, eventKey);
     if (replay) {
       const prior = replay.afterSnapshot || {};
-      if (JSON.stringify(prior.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error("Household unlink idempotency key was reused with different details");
+      if (stableJson(prior.requestEvidence) !== stableJson(requestEvidence)) throw new Error("Household unlink idempotency key was reused with different details");
       return { id: customerId, status: "unlinked", updatedAt: /* @__PURE__ */ new Date(), reused: true };
     }
     const current = await tx.prisma.customer.findFirst({ where: { id: customerId, rooftopId, status: "active", updatedAt: expectedUpdatedAt }, select: { householdId: true } });
@@ -20902,6 +20959,8 @@ function extendGraphqlSchema(baseSchema) {
         idempotencyKey: String!
         website: String
       }
+      type PublicTotemBoardEntry { id: ID!, code: String!, label: String!, reasonLabel: String!, advisor: String!, calledAt: DateTime, status: String! }
+      type PublicTotemBoard { active: Boolean!, title: String!, sound: Boolean!, now: DateTime!, called: [PublicTotemBoardEntry!]!, waiting: [PublicTotemBoardEntry!]!, waitingCount: Int! }
       type PublicTotemConfig {
         active: Boolean!
         welcomeTitle: String!
@@ -21452,6 +21511,7 @@ function extendGraphqlSchema(baseSchema) {
         publicFinancingPlans: [PublicFinancingPlan!]!
         publicProgressiveOffers: [PublicProgressiveOffer!]!
         publicTotemConfig: PublicTotemConfig!
+        publicTotemBoard: PublicTotemBoard!
         publicInventoryFeed(rooftop: String, condition: String, createdSince: String, updatedSince: String, take: Int, skip: Int): JSON!
         storefrontProfile(rooftopSlug: String): StorefrontProfilePayload!
         paymentReturnStatus(reference: String!): PaymentReturnStatus
@@ -21608,6 +21668,7 @@ function extendGraphqlSchema(baseSchema) {
         publicFinancingPlans,
         publicProgressiveOffers,
         publicTotemConfig,
+        publicTotemBoard,
         publicInventoryFeed,
         storefrontProfile,
         paymentReturnStatus,

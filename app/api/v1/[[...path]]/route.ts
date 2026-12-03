@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
 
 const VEHICLE_FIELDS = 'id stockNumber vin year make model trim condition status mileage priceCents exteriorColor fuelType transmission createdAt updatedAt'
 const LEAD_FIELDS = 'id createdAt firstName lastName email phone source status timeframe notes interestedVehicle { id year make model } assignedSalesperson { id name }'
-const VISIT_FIELDS = 'id createdAt ticketCode identification phone name reason vehicleDetail status attendedAt notes lead { id }'
+const VISIT_FIELDS = 'id createdAt ticketCode identification phone name reason vehicleDetail status calledAt attendedAt notes lead { id }'
 
 // Límite simple por clave dentro del proceso (sin tareas en segundo plano).
 const WINDOW_MS = 60_000
@@ -174,6 +174,8 @@ async function handle(req: Request, segments: string[]) {
       if (!(status in TOTEM_STATUS_LABELS)) return fail(400, 'INVALID_STATUS', `Estado inválido. Opciones: ${Object.keys(TOTEM_STATUS_LABELS).join(', ')}.`)
       const update: Record<string, unknown> = { status }
       if (status === 'attending' || status === 'done') update.attendedAt = new Date().toISOString()
+      if (status === 'attending') update.calledAt = new Date().toISOString()
+      if (status === 'waiting') { update.attendedAt = null; update.calledAt = null }
       if (typeof body.notes === 'string') update.notes = body.notes.slice(0, 2000)
       const data = await run(context, `mutation ($id: ID!, $data: TotemVisitUpdateInput!) { updateTotemVisit(where: { id: $id }, data: $data) { ${VISIT_FIELDS} } }`, { id: segments[2], data: update })
       return data.updateTotemVisit ? ok(data.updateTotemVisit) : fail(404, 'NOT_FOUND', 'No existe esa visita.')

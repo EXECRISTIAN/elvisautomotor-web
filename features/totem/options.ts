@@ -75,6 +75,12 @@ export const TOTEM_DEFAULTS = {
   askVehicle: true,
   showTurnNumber: true,
   createLead: true,
+  boardActive: true,
+  boardShowNames: false,
+  boardShowAdvisor: true,
+  boardSound: true,
+  boardRecentMinutes: 20,
+  boardTitle: 'Turnos',
   idleSeconds: 45,
   ticketType: 'alphanumeric' as TotemTicketType,
   ticketFormat: 'reason-letter' as TotemTicketFormat,
@@ -302,4 +308,32 @@ export function ticketExample(settings: TicketSettings, reason: TotemReasonKey =
   const fixed = [0.42, 0.13, 0.77, 0.58, 0.1, 0.95, 0.2, 0.66]
   let i = 0
   return buildTicketCode(settings, reason, order, () => fixed[i++ % fixed.length])
+}
+
+/** Pantalla de turnos para TV (/totem/pantalla): lo que ve la sala de espera. */
+export type TotemBoardEntry = {
+  id: string
+  code: string
+  /** Nombre corto ("Marta G.") solo si el administrador lo activó. */
+  label: string
+  reasonLabel: string
+  advisor: string
+  calledAt: string | null
+  status: string
+}
+
+export type TotemBoard = {
+  active: boolean
+  title: string
+  sound: boolean
+  now: string
+  called: TotemBoardEntry[]
+  waiting: TotemBoardEntry[]
+  waitingCount: number
+}
+
+/** "Marta Gómez Pérez" → "Marta G." para mostrar en público sin el apellido completo. */
+export function shortPublicName(name: string) {
+  const [first = '', second = ''] = name.trim().split(/\s+/)
+  return first ? `${first}${second ? ` ${second[0].toUpperCase()}.` : ''}` : ''
 }

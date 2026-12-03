@@ -267,3 +267,14 @@ Panel → Administración → **Integraciones** (solo Administrador). Capturas: 
 - **API para servicios propios**: `/api/v1` con documentación OpenAPI en `/api/v1/openapi.json` (sirve para Postman, Power Automate, n8n, Make y para darle acceso a una IA como ChatGPT, Gemini o Claude). Autos (`/vehicles`), consultas (`/leads`, leer y cargar) y visitas del tótem (`/totem/visits`). Se usa con las **Claves de API** (ahora visibles en el menú), cada una solo con los permisos que necesita.
 - **Inteligencia artificial, cualquier proveedor**: el asistente del panel puede usar OpenAI (ChatGPT), Anthropic (Claude), Google Gemini, Microsoft Azure OpenAI, Mistral, Groq, DeepSeek, xAI (Grok), OpenRouter, un modelo propio con Ollama/LM Studio, o cualquier otro compatible con OpenAI ("Personalizado"). La clave se guarda cifrada; botón "Probar conexión". Si no se configura nada, sigue usando OpenRouter con las variables del servidor como antes.
 - **A definir con Elvis:** qué usan en la agencia (¿Google Workspace o Microsoft 365?) para conectar el canal donde los vendedores reciben los avisos, y qué proveedor de IA quiere pagar (hace falta su clave).
+
+## Pantalla de turnos para TV (03/12/2026)
+- Un televisor en la sala de espera abre **`/totem/pantalla`** (navegador a pantalla completa; sirve horizontal o vertical). Muestra:
+  - **Llamando ahora**: el código en grande (y "Te atiende Juan"), con destello, aviso sonoro y el código dicho en voz alta.
+  - **Llamados recientemente**: los últimos llamados (por defecto los de los últimos 20 minutos).
+  - **Próximos**: quién sigue en la fila, en orden, con el motivo.
+- En Panel → Tótem → Fila de espera, el botón **Llamar** (antes "Atender") pone el código en la TV y **Volver a llamar** lo repite.
+- Opciones del tótem → *Pantalla de turnos (TV)*: encenderla, mostrar nombre (Marta G.) o solo códigos (por defecto, por privacidad), mostrar el asesor, sonido y voz, título y minutos que se ven los llamados. Nunca muestra DNI ni celular.
+- El sonido: el navegador del TV pide tocar una vez "Activar el sonido" al abrir la pantalla (o configurar Chrome en modo quiosco con reproducción automática permitida).
+- Capturas: `docs/elvis/totem/15` (TV), `16` (botones Llamar), `17` (opciones), `18` (TV vertical).
+- **A confirmar con Elvis:** qué TV usa (horizontal o vertical) y si quiere que se vean los nombres o solo los códigos.

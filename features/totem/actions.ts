@@ -2,7 +2,7 @@
 
 import { apiClient } from '@/features/storefront/lib/config'
 import { DEMO_SUBMISSION_MESSAGE, isDemoMode } from '@/features/lib/demoMode'
-import { toPublicTotemConfig, type PublicTotemConfig } from './options'
+import { toPublicTotemConfig, type PublicTotemConfig, type TotemBoard } from './options'
 
 const CONFIG_QUERY = `query PublicTotemConfig {
   publicTotemConfig { active welcomeTitle welcomeSubtitle thankYouMessage askName askVehicle showTurnNumber idleSeconds ticketType idOptions reasons }
@@ -15,6 +15,24 @@ export async function getTotemConfig(): Promise<PublicTotemConfig> {
     return data.publicTotemConfig
   } catch {
     return toPublicTotemConfig(null)
+  }
+}
+
+const BOARD_QUERY = `query PublicTotemBoard {
+  publicTotemBoard {
+    active title sound now waitingCount
+    called { id code label reasonLabel advisor calledAt status }
+    waiting { id code label reasonLabel advisor calledAt status }
+  }
+}`
+
+/** Estado de la pantalla de turnos (TV). null si el servidor no respondió: la pantalla conserva lo último. */
+export async function getTotemBoard(): Promise<TotemBoard | null> {
+  try {
+    const data = await apiClient.request<{ publicTotemBoard: TotemBoard }>(BOARD_QUERY)
+    return data.publicTotemBoard
+  } catch {
+    return null
   }
 }
 

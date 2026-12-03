@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto'
 
 import {
-  buildTicketCode, cleanCellphone, cleanDni, ticketSeries, ticketSettingsFrom,
+  buildTicketCode, cleanCellphone, shortPublicName, TOTEM_DEFAULTS, cleanDni, ticketSeries, ticketSettingsFrom,
   TOTEM_REASONS, TOTEM_TICKET_FORMATS, toPublicTotemConfig, type TotemReasonKey,
 } from '../../totem/options'
 import { resolveCustomerInTransaction } from './customerIdentity'
@@ -15,7 +15,8 @@ import { optionalText } from './submissionUtils'
 
 const CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(' ') +
   ' active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds' +
-  ' ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes'
+  ' ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes' +
+  ' boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes'
 
 async function loadTotemRow(context: any) {
   return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null)
@@ -169,4 +170,44 @@ async function createTotemLead(tx: any, input: {
   })
   await tx.sudo().prisma.totemVisit.update({ where: { id: input.visitId }, data: { lead: { connect: { id: lead.id } } } })
   return String(lead.id)
+}
+
+/**
+ * Pantalla de turnos para TV. Pública (se ve en la sala), así que solo devuelve códigos, motivo y,
+ * si el administrador lo activa, nombre corto ("Marta G.") y el nombre del asesor. Nunca DNI ni celular.
+ */
+export async function publicTotemBoard(_root: unknown, _args: unknown, context: any) {
+  const row = await loadTotemRow(context)
+  const pick = (field: keyof typeof TOTEM_DEFAULTS) => (row && row[field] !== null && row[field] !== undefined && row[field] !== '' ? row[field] : TOTEM_DEFAULTS[field])
+  const active = Boolean(pick('boardActive'))
+  const showNames = Boolean(pick('boardShowNames'))
+  const showAdvisor = Boolean(pick('boardShowAdvisor'))
+  const recentMinutes = Math.min(120, Math.max(5, Number(pick('boardRecentMinutes')) || 20))
+  const now = new Date()
+  const base = { active, title: String(pick('boardTitle')), sound: Boolean(pick('boardSound')), now }
+  if (!active) return { ...base, called: [], waiting: [], waitingCount: 0 }
+
+  const prisma = context.sudo().prisma
+  const since = startOfBuenosAiresDay(now)
+  const select = { id: true, ticketCode: true, turnNumber: true, name: true, reason: true, status: true, calledAt: true, attendedBy: { select: { name: true } } }
+  const [called, waiting, waitingCount] = await Promise.all([
+    prisma.totemVisit.findMany({
+      where: { createdAt: { gte: since }, status: { in: ['attending', 'done'] }, calledAt: { gte: new Date(now.getTime() - recentMinutes * 60_000) } },
+      orderBy: { calledAt: 'desc' },
+      take: 12,
+      select,
+    }),
+    prisma.totemVisit.findMany({ where: { createdAt: { gte: since }, status: 'waiting' }, orderBy: { createdAt: 'asc' }, take: 24, select }),
+    prisma.totemVisit.count({ where: { createdAt: { gte: since }, status: 'waiting' } }),
+  ])
+  const entry = (v: any) => ({
+    id: v.id,
+    code: v.ticketCode || String(v.turnNumber ?? ''),
+    label: showNames ? shortPublicName(v.name || '') : '',
+    reasonLabel: (TOTEM_REASONS.find((r) => r.key === v.reason)?.label ?? '').replace(/\u00a0/g, ' '),
+    advisor: showAdvisor ? String(v.attendedBy?.name || '').split(' ')[0] : '',
+    calledAt: v.calledAt ?? null,
+    status: v.status,
+  })
+  return { ...base, called: called.map(entry), waiting: waiting.map(entry), waitingCount }
 }

@@ -43,6 +43,12 @@ export const TotemConfig = list({
     askName: checkbox({ label: 'Pedir el nombre (opcional para el cliente)', defaultValue: TOTEM_DEFAULTS.askName }),
     askVehicle: checkbox({ label: 'Preguntar qué auto trae (venta, plan canje, 0 km)', defaultValue: TOTEM_DEFAULTS.askVehicle }),
     createLead: checkbox({ label: 'Crear una consulta en el CRM cuando el cliente deja su celular', defaultValue: TOTEM_DEFAULTS.createLead }),
+    boardActive: checkbox({ label: 'Pantalla de turnos (TV) encendida', defaultValue: TOTEM_DEFAULTS.boardActive }),
+    boardTitle: text({ label: 'Título de la pantalla de turnos', defaultValue: TOTEM_DEFAULTS.boardTitle, validation: { length: { max: 60 } } }),
+    boardShowNames: checkbox({ label: 'Pantalla de turnos: mostrar nombre y la inicial del apellido', defaultValue: TOTEM_DEFAULTS.boardShowNames }),
+    boardShowAdvisor: checkbox({ label: 'Pantalla de turnos: mostrar qué asesor llama', defaultValue: TOTEM_DEFAULTS.boardShowAdvisor }),
+    boardSound: checkbox({ label: 'Pantalla de turnos: sonido y voz al llamar', defaultValue: TOTEM_DEFAULTS.boardSound }),
+    boardRecentMinutes: integer({ label: 'Pantalla de turnos: minutos que se ven los ya llamados', defaultValue: TOTEM_DEFAULTS.boardRecentMinutes, validation: { min: 5, max: 120 } }),
     showTurnNumber: checkbox({ label: 'Mostrar código de turno', defaultValue: TOTEM_DEFAULTS.showTurnNumber }),
     ticketType: select({
       label: 'Tipo de turno',
