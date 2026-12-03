@@ -7,6 +7,14 @@
   - `elvis-ae-monograma.svg` / `elvis-ae-monograma.png` (solo AE, fondo transparente)
   - `elvis-texto.svg` / `elvis-texto-fondo-negro.png` / `elvis-texto-transparente.png` (solo "ELVIS AUTOMOTORES" con la línea divisoria)
   - `elementos/`: cada pieza por separado (monograma AE, línea divisoria, "ELVIS", "AUTOMOTORES") en SVG y PNG (fondo negro y transparente)
+- **Mockup de la fachada con el logo instalado** (sobre la foto real del frente, con su perspectiva y su luz): `docs/elvis/mockups/`
+  - `fachada-logo.jpg` (foto completa, 2720×2040), `fachada-logo-detalle.jpg` (recorte del cartel a resolución completa), `fachada-logo-nativo.jpg` (al tamaño de la foto original) y `fachada-original.webp` (la foto sin tocar).
+  - El AE va en **neón LED** encendido; "ELVIS" en letras corpóreas blancas, "AUTOMOTORES" en chapa calada dorada; el separador "|" es un caño cuadrado de acero inoxidable pulido de 40 × 40 mm con las puntas tapadas.
+  - Todas las piezas (incluidos el neón y el caño) van montadas con separadores, a ~3 cm de la chapa (los separadores quedan ocultos detrás de cada pieza; la sombra arranca casi pegada y se esfuma hacia abajo, sin que parezca flotando).
+  - **Luz y sombras calculadas con la luz real de la foto** (`analisis-luz.jpg` lo explica): el sol está detrás del edificio, así que el frente está a la sombra y lo iluminan el cielo (de arriba, frío) y la calle al sol (de abajo, cálida). Por eso cada letra tira una sombra suave y casi centrada, los cantos de abajo quedan más oscuros, el caño pulido refleja el cielo y el neón casi no hace halo de día.
+  - **Versión de noche**: `fachada-logo-noche.jpg`, `fachada-logo-noche-detalle.jpg` y `fachada-logo-noche-nativo.jpg`. Supone ELVIS con frente de acrílico iluminado por dentro y AUTOMOTORES en contraluz (LED detrás, halo cálido sobre la chapa); **confirmar con el dueño y el fabricante** qué letras llevan luz. El salón aparece encendido por dentro. A la foto se le saca el sol (no quedan las sombras de los postes ni el borde de la sombra del edificio) y el cartel ilumina la explanada.
+  - `neon-ae-de-cerca.jpg`: cómo se vería el neón de cerca (con la forma exacta del logo: A y E de un solo tramo, barras por delante, esquinas en escuadra; tapas en los extremos y perfil de aluminio).
+  - Medidas estimadas desde la foto (confirmar en el lugar): panel de ~4,5 m de alto, AE de ~2,2 m, tubo de ~7 cm (neón LED de formato grande).
 - Capturas de cada etapa: `docs/elvis/etapa*.png`, `docs/elvis/demo-nosotros.png`
 - Demo con contraseña: ver `docs/elvis/DEMO.md`
 
@@ -18,7 +26,15 @@
   - Su formulario de precalificación: https://formularioatenciononline.netlify.app/ (no se pudo leer: dominio bloqueado en esta sesión).
 - Tasas y condiciones reales de Banco Nación y Banco Provincia (los bancos ya están creados, sin planes).
 - Fotos reales de autos y del salón (la foto del hero es de demostración).
+- Foto del frente en alta resolución: la actual es de 680×510. El mockup ya se agranda ×4 con superresolución (IA) y la chapa perforada se reconstruye nítida, pero con una foto original de más resolución el resultado sería más fiel.
 - Publicar la URL temporal (Railway) — ver `docs/elvis/DEMO.md`.
+
+## Versión premium "El Rey" (`/rey`)
+- Etapa 1 hecha: portada, El Salón y El Club (beneficios bloqueados, precio de ejemplo $ 1.500/mes, "Quiero entrar" → "Muy pronto").
+- Etapa 2: registro de socios + suscripción mensual con Mercado Pago (modo prueba); alta y suspensión automáticas por webhook (pago rechazado, cancelación, reembolso, contracargo).
+- Etapa 3: área de socios con sorteos, subastas y beneficios. Los sorteos solo para suscriptos pagos necesitan autorización de Lotería de la Provincia (IPLyC): quedan apagados hasta tenerla.
+- Etapa 4: facturación automática (hace falta CUIT, condición fiscal y punto de venta de Elvis).
+- Etapa 5: publicarla online (cuenta del dueño en el hosting).
 
 ## Hecho recientemente (sitio público)
 - Precios en pesos sin límite práctico (antes el máximo era $21.474.836).
