@@ -3383,6 +3383,1072 @@ input ProgressiveOfferCreateInput {
   noAppointment: String
 }
 
+type TotemConfig {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  welcomeTitle: String
+  welcomeSubtitle: String
+  thankYouMessage: String
+  allowDni: Boolean
+  allowPhone: Boolean
+  allowAnonymous: Boolean
+  askName: Boolean
+  askVehicle: Boolean
+  createLead: Boolean
+  boardActive: Boolean
+  boardTitle: String
+  boardShowNames: Boolean
+  boardShowAdvisor: Boolean
+  boardSound: Boolean
+  boardRecentMinutes: Int
+  locationsEnabled: Boolean
+  showDirections: Boolean
+  learnRoutes: Boolean
+  screenTemplate: String
+  voiceTemplate: String
+  callSound: String
+  callSoundUrl: String
+  callVolume: Int
+  callRepeat: Int
+  voiceMode: String
+  voiceTextMode: String
+  voiceAiInstructions: String
+  ttsProvider: String
+  ttsBaseURL: String
+  ttsModel: String
+  ttsVoice: String
+  ttsRegion: String
+  ttsKeySealed: String
+  ttsKeyPreview: String
+  tvAutoApprove: Boolean
+  tvAppUpdates: Boolean
+  tvManifestUrl: String
+  showTurnNumber: Boolean
+  ticketType: String
+  ticketFormat: String
+  ticketDigits: Int
+  ticketSeparator: String
+  ticketPrefixes: JSON
+  ticketLetters: JSON
+  reasonBuyNew: Boolean
+  reasonBuyUsed: Boolean
+  reasonSellUsed: Boolean
+  reasonPlanCanje: Boolean
+  reasonTradeNew: Boolean
+  reasonFinancing: Boolean
+  reasonPickup: Boolean
+  reasonAppointment: Boolean
+  reasonPaperwork: Boolean
+  reasonOther: Boolean
+  idleSeconds: Int
+}
+
+input TotemConfigWhereUniqueInput {
+  id: ID
+}
+
+input TotemConfigWhereInput {
+  AND: [TotemConfigWhereInput!]
+  OR: [TotemConfigWhereInput!]
+  NOT: [TotemConfigWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  active: BooleanFilter
+  welcomeTitle: StringFilter
+  welcomeSubtitle: StringFilter
+  thankYouMessage: StringFilter
+  allowDni: BooleanFilter
+  allowPhone: BooleanFilter
+  allowAnonymous: BooleanFilter
+  askName: BooleanFilter
+  askVehicle: BooleanFilter
+  createLead: BooleanFilter
+  boardActive: BooleanFilter
+  boardTitle: StringFilter
+  boardShowNames: BooleanFilter
+  boardShowAdvisor: BooleanFilter
+  boardSound: BooleanFilter
+  boardRecentMinutes: IntNullableFilter
+  locationsEnabled: BooleanFilter
+  showDirections: BooleanFilter
+  learnRoutes: BooleanFilter
+  screenTemplate: StringFilter
+  voiceTemplate: StringFilter
+  callSound: StringNullableFilter
+  callSoundUrl: StringFilter
+  callVolume: IntNullableFilter
+  callRepeat: IntNullableFilter
+  voiceMode: StringNullableFilter
+  voiceTextMode: StringNullableFilter
+  voiceAiInstructions: StringFilter
+  ttsProvider: StringNullableFilter
+  ttsBaseURL: StringFilter
+  ttsModel: StringFilter
+  ttsVoice: StringFilter
+  ttsRegion: StringFilter
+  ttsKeySealed: StringFilter
+  ttsKeyPreview: StringFilter
+  tvAutoApprove: BooleanFilter
+  tvAppUpdates: BooleanFilter
+  tvManifestUrl: StringFilter
+  showTurnNumber: BooleanFilter
+  ticketType: StringFilter
+  ticketFormat: StringFilter
+  ticketDigits: IntNullableFilter
+  ticketSeparator: StringFilter
+  reasonBuyNew: BooleanFilter
+  reasonBuyUsed: BooleanFilter
+  reasonSellUsed: BooleanFilter
+  reasonPlanCanje: BooleanFilter
+  reasonTradeNew: BooleanFilter
+  reasonFinancing: BooleanFilter
+  reasonPickup: BooleanFilter
+  reasonAppointment: BooleanFilter
+  reasonPaperwork: BooleanFilter
+  reasonOther: BooleanFilter
+  idleSeconds: IntNullableFilter
+}
+
+input TotemConfigOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  active: OrderDirection
+  welcomeTitle: OrderDirection
+  welcomeSubtitle: OrderDirection
+  thankYouMessage: OrderDirection
+  allowDni: OrderDirection
+  allowPhone: OrderDirection
+  allowAnonymous: OrderDirection
+  askName: OrderDirection
+  askVehicle: OrderDirection
+  createLead: OrderDirection
+  boardActive: OrderDirection
+  boardTitle: OrderDirection
+  boardShowNames: OrderDirection
+  boardShowAdvisor: OrderDirection
+  boardSound: OrderDirection
+  boardRecentMinutes: OrderDirection
+  locationsEnabled: OrderDirection
+  showDirections: OrderDirection
+  learnRoutes: OrderDirection
+  screenTemplate: OrderDirection
+  voiceTemplate: OrderDirection
+  callSound: OrderDirection
+  callSoundUrl: OrderDirection
+  callVolume: OrderDirection
+  callRepeat: OrderDirection
+  voiceMode: OrderDirection
+  voiceTextMode: OrderDirection
+  voiceAiInstructions: OrderDirection
+  ttsProvider: OrderDirection
+  ttsBaseURL: OrderDirection
+  ttsModel: OrderDirection
+  ttsVoice: OrderDirection
+  ttsRegion: OrderDirection
+  ttsKeySealed: OrderDirection
+  ttsKeyPreview: OrderDirection
+  tvAutoApprove: OrderDirection
+  tvAppUpdates: OrderDirection
+  tvManifestUrl: OrderDirection
+  showTurnNumber: OrderDirection
+  ticketType: OrderDirection
+  ticketFormat: OrderDirection
+  ticketDigits: OrderDirection
+  ticketSeparator: OrderDirection
+  reasonBuyNew: OrderDirection
+  reasonBuyUsed: OrderDirection
+  reasonSellUsed: OrderDirection
+  reasonPlanCanje: OrderDirection
+  reasonTradeNew: OrderDirection
+  reasonFinancing: OrderDirection
+  reasonPickup: OrderDirection
+  reasonAppointment: OrderDirection
+  reasonPaperwork: OrderDirection
+  reasonOther: OrderDirection
+  idleSeconds: OrderDirection
+}
+
+input TotemConfigUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  welcomeTitle: String
+  welcomeSubtitle: String
+  thankYouMessage: String
+  allowDni: Boolean
+  allowPhone: Boolean
+  allowAnonymous: Boolean
+  askName: Boolean
+  askVehicle: Boolean
+  createLead: Boolean
+  boardActive: Boolean
+  boardTitle: String
+  boardShowNames: Boolean
+  boardShowAdvisor: Boolean
+  boardSound: Boolean
+  boardRecentMinutes: Int
+  locationsEnabled: Boolean
+  showDirections: Boolean
+  learnRoutes: Boolean
+  screenTemplate: String
+  voiceTemplate: String
+  callSound: String
+  callSoundUrl: String
+  callVolume: Int
+  callRepeat: Int
+  voiceMode: String
+  voiceTextMode: String
+  voiceAiInstructions: String
+  ttsProvider: String
+  ttsBaseURL: String
+  ttsModel: String
+  ttsVoice: String
+  ttsRegion: String
+  ttsKeySealed: String
+  ttsKeyPreview: String
+  tvAutoApprove: Boolean
+  tvAppUpdates: Boolean
+  tvManifestUrl: String
+  showTurnNumber: Boolean
+  ticketType: String
+  ticketFormat: String
+  ticketDigits: Int
+  ticketSeparator: String
+  ticketPrefixes: JSON
+  ticketLetters: JSON
+  reasonBuyNew: Boolean
+  reasonBuyUsed: Boolean
+  reasonSellUsed: Boolean
+  reasonPlanCanje: Boolean
+  reasonTradeNew: Boolean
+  reasonFinancing: Boolean
+  reasonPickup: Boolean
+  reasonAppointment: Boolean
+  reasonPaperwork: Boolean
+  reasonOther: Boolean
+  idleSeconds: Int
+}
+
+input TotemConfigUpdateArgs {
+  where: TotemConfigWhereUniqueInput! = {id: 1}
+  data: TotemConfigUpdateInput!
+}
+
+input TotemConfigCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  welcomeTitle: String
+  welcomeSubtitle: String
+  thankYouMessage: String
+  allowDni: Boolean
+  allowPhone: Boolean
+  allowAnonymous: Boolean
+  askName: Boolean
+  askVehicle: Boolean
+  createLead: Boolean
+  boardActive: Boolean
+  boardTitle: String
+  boardShowNames: Boolean
+  boardShowAdvisor: Boolean
+  boardSound: Boolean
+  boardRecentMinutes: Int
+  locationsEnabled: Boolean
+  showDirections: Boolean
+  learnRoutes: Boolean
+  screenTemplate: String
+  voiceTemplate: String
+  callSound: String
+  callSoundUrl: String
+  callVolume: Int
+  callRepeat: Int
+  voiceMode: String
+  voiceTextMode: String
+  voiceAiInstructions: String
+  ttsProvider: String
+  ttsBaseURL: String
+  ttsModel: String
+  ttsVoice: String
+  ttsRegion: String
+  ttsKeySealed: String
+  ttsKeyPreview: String
+  tvAutoApprove: Boolean
+  tvAppUpdates: Boolean
+  tvManifestUrl: String
+  showTurnNumber: Boolean
+  ticketType: String
+  ticketFormat: String
+  ticketDigits: Int
+  ticketSeparator: String
+  ticketPrefixes: JSON
+  ticketLetters: JSON
+  reasonBuyNew: Boolean
+  reasonBuyUsed: Boolean
+  reasonSellUsed: Boolean
+  reasonPlanCanje: Boolean
+  reasonTradeNew: Boolean
+  reasonFinancing: Boolean
+  reasonPickup: Boolean
+  reasonAppointment: Boolean
+  reasonPaperwork: Boolean
+  reasonOther: Boolean
+  idleSeconds: Int
+}
+
+type TotemVisit {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  ticketCode: String
+  ticketSeries: String
+  turnNumber: Int
+  identification: String
+  dni: String
+  phone: String
+  name: String
+  reason: String
+  vehicleDetail: String
+  customer: Customer
+  lead: Lead
+  previousVisits: Int
+  status: String
+  attendedBy: User
+  calledAt: DateTime
+  attendedAt: DateTime
+  location: TotemLocation
+  announcementText: String
+  announcementAudioKey: String
+  notes: String
+}
+
+input TotemVisitWhereUniqueInput {
+  id: ID
+}
+
+input TotemVisitWhereInput {
+  AND: [TotemVisitWhereInput!]
+  OR: [TotemVisitWhereInput!]
+  NOT: [TotemVisitWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  ticketCode: StringFilter
+  ticketSeries: StringFilter
+  turnNumber: IntNullableFilter
+  identification: StringFilter
+  dni: StringFilter
+  phone: StringFilter
+  name: StringFilter
+  reason: StringFilter
+  vehicleDetail: StringFilter
+  customer: CustomerWhereInput
+  lead: LeadWhereInput
+  previousVisits: IntNullableFilter
+  status: StringFilter
+  attendedBy: UserWhereInput
+  calledAt: DateTimeNullableFilter
+  attendedAt: DateTimeNullableFilter
+  location: TotemLocationWhereInput
+  announcementText: StringFilter
+  announcementAudioKey: StringFilter
+  notes: StringFilter
+}
+
+input TotemVisitOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  ticketCode: OrderDirection
+  ticketSeries: OrderDirection
+  turnNumber: OrderDirection
+  identification: OrderDirection
+  dni: OrderDirection
+  phone: OrderDirection
+  name: OrderDirection
+  reason: OrderDirection
+  vehicleDetail: OrderDirection
+  previousVisits: OrderDirection
+  status: OrderDirection
+  calledAt: OrderDirection
+  attendedAt: OrderDirection
+  announcementText: OrderDirection
+  announcementAudioKey: OrderDirection
+  notes: OrderDirection
+}
+
+input TotemVisitUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  ticketCode: String
+  ticketSeries: String
+  turnNumber: Int
+  identification: String
+  dni: String
+  phone: String
+  name: String
+  reason: String
+  vehicleDetail: String
+  customer: CustomerRelateToOneForUpdateInput
+  lead: LeadRelateToOneForUpdateInput
+  previousVisits: Int
+  status: String
+  attendedBy: UserRelateToOneForUpdateInput
+  calledAt: DateTime
+  attendedAt: DateTime
+  location: TotemLocationRelateToOneForUpdateInput
+  announcementText: String
+  announcementAudioKey: String
+  notes: String
+}
+
+input TotemLocationRelateToOneForUpdateInput {
+  create: TotemLocationCreateInput
+  connect: TotemLocationWhereUniqueInput
+  disconnect: Boolean
+}
+
+input TotemVisitUpdateArgs {
+  where: TotemVisitWhereUniqueInput!
+  data: TotemVisitUpdateInput!
+}
+
+input TotemVisitCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  ticketCode: String
+  ticketSeries: String
+  turnNumber: Int
+  identification: String
+  dni: String
+  phone: String
+  name: String
+  reason: String
+  vehicleDetail: String
+  customer: CustomerRelateToOneForCreateInput
+  lead: LeadRelateToOneForCreateInput
+  previousVisits: Int
+  status: String
+  attendedBy: UserRelateToOneForCreateInput
+  calledAt: DateTime
+  attendedAt: DateTime
+  location: TotemLocationRelateToOneForCreateInput
+  announcementText: String
+  announcementAudioKey: String
+  notes: String
+}
+
+input TotemLocationRelateToOneForCreateInput {
+  create: TotemLocationCreateInput
+  connect: TotemLocationWhereUniqueInput
+}
+
+type TotemLocation {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  directions: String
+  showDirections: Boolean
+  active: Boolean
+  sortOrder: Int
+  staff(where: UserWhereInput! = {}, orderBy: [UserOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: UserWhereUniqueInput): [User!]
+  staffCount(where: UserWhereInput! = {}): Int
+}
+
+input TotemLocationWhereUniqueInput {
+  id: ID
+}
+
+input TotemLocationWhereInput {
+  AND: [TotemLocationWhereInput!]
+  OR: [TotemLocationWhereInput!]
+  NOT: [TotemLocationWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  name: StringFilter
+  directions: StringFilter
+  showDirections: BooleanFilter
+  active: BooleanFilter
+  sortOrder: IntNullableFilter
+  staff: UserManyRelationFilter
+}
+
+input TotemLocationOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  name: OrderDirection
+  directions: OrderDirection
+  showDirections: OrderDirection
+  active: OrderDirection
+  sortOrder: OrderDirection
+}
+
+input TotemLocationUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  directions: String
+  showDirections: Boolean
+  active: Boolean
+  sortOrder: Int
+  staff: UserRelateToManyForUpdateInput
+}
+
+input TotemLocationUpdateArgs {
+  where: TotemLocationWhereUniqueInput!
+  data: TotemLocationUpdateInput!
+}
+
+input TotemLocationCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  directions: String
+  showDirections: Boolean
+  active: Boolean
+  sortOrder: Int
+  staff: UserRelateToManyForCreateInput
+}
+
+type TotemVisitStep {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  visit: TotemVisit
+  location: TotemLocation
+  locationName: String
+  reason: String
+  calledBy: User
+  calledAt: DateTime
+  finishedAt: DateTime
+  outcome: String
+}
+
+input TotemVisitStepWhereUniqueInput {
+  id: ID
+}
+
+input TotemVisitStepWhereInput {
+  AND: [TotemVisitStepWhereInput!]
+  OR: [TotemVisitStepWhereInput!]
+  NOT: [TotemVisitStepWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  visit: TotemVisitWhereInput
+  location: TotemLocationWhereInput
+  locationName: StringFilter
+  reason: StringFilter
+  calledBy: UserWhereInput
+  calledAt: DateTimeNullableFilter
+  finishedAt: DateTimeNullableFilter
+  outcome: StringNullableFilter
+}
+
+input TotemVisitStepOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  locationName: OrderDirection
+  reason: OrderDirection
+  calledAt: OrderDirection
+  finishedAt: OrderDirection
+  outcome: OrderDirection
+}
+
+input TotemVisitStepUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  visit: TotemVisitRelateToOneForUpdateInput
+  location: TotemLocationRelateToOneForUpdateInput
+  locationName: String
+  reason: String
+  calledBy: UserRelateToOneForUpdateInput
+  calledAt: DateTime
+  finishedAt: DateTime
+  outcome: String
+}
+
+input TotemVisitRelateToOneForUpdateInput {
+  create: TotemVisitCreateInput
+  connect: TotemVisitWhereUniqueInput
+  disconnect: Boolean
+}
+
+input TotemVisitStepUpdateArgs {
+  where: TotemVisitStepWhereUniqueInput!
+  data: TotemVisitStepUpdateInput!
+}
+
+input TotemVisitStepCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  visit: TotemVisitRelateToOneForCreateInput
+  location: TotemLocationRelateToOneForCreateInput
+  locationName: String
+  reason: String
+  calledBy: UserRelateToOneForCreateInput
+  calledAt: DateTime
+  finishedAt: DateTime
+  outcome: String
+}
+
+input TotemVisitRelateToOneForCreateInput {
+  create: TotemVisitCreateInput
+  connect: TotemVisitWhereUniqueInput
+}
+
+type TotemVoiceClip {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  key: String
+  kind: String
+  text: String
+  provider: String
+  mime: String
+  audioBase64: String
+  uses: Int
+}
+
+input TotemVoiceClipWhereUniqueInput {
+  id: ID
+  key: String
+}
+
+input TotemVoiceClipWhereInput {
+  AND: [TotemVoiceClipWhereInput!]
+  OR: [TotemVoiceClipWhereInput!]
+  NOT: [TotemVoiceClipWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  key: StringFilter
+  kind: StringNullableFilter
+  text: StringFilter
+  provider: StringFilter
+  mime: StringFilter
+  audioBase64: StringFilter
+  uses: IntNullableFilter
+}
+
+input TotemVoiceClipOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  key: OrderDirection
+  kind: OrderDirection
+  text: OrderDirection
+  provider: OrderDirection
+  mime: OrderDirection
+  audioBase64: OrderDirection
+  uses: OrderDirection
+}
+
+input TotemVoiceClipUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  key: String
+  kind: String
+  text: String
+  provider: String
+  mime: String
+  audioBase64: String
+  uses: Int
+}
+
+input TotemVoiceClipUpdateArgs {
+  where: TotemVoiceClipWhereUniqueInput!
+  data: TotemVoiceClipUpdateInput!
+}
+
+input TotemVoiceClipCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  key: String
+  kind: String
+  text: String
+  provider: String
+  mime: String
+  audioBase64: String
+  uses: Int
+}
+
+type TvScreen {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  status: String
+  deviceId: String
+  pairCode: String
+  pairExpiresAt: DateTime
+  pairSecretHash: String
+  tokenHash: String
+  view: String
+  orientation: String
+  theme: String
+  colorBg: String
+  colorPanel: String
+  colorText: String
+  colorAccent: String
+  backgroundMode: String
+  backgroundUrl: String
+  backgroundData: String
+  backgroundMime: String
+  backgroundDim: Int
+  overscan: Int
+  followAuto: Boolean
+  updAuto: Boolean
+  updEveryHours: Int
+  updWhen: String
+  updFrom: String
+  updTo: String
+  autoConfigVersion: String
+  configVersion: Int
+  lastSeenAt: DateTime
+  lastIp: String
+  platform: String
+  model: String
+  appVersion: String
+}
+
+input TvScreenWhereUniqueInput {
+  id: ID
+  deviceId: String
+}
+
+input TvScreenWhereInput {
+  AND: [TvScreenWhereInput!]
+  OR: [TvScreenWhereInput!]
+  NOT: [TvScreenWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  name: StringFilter
+  status: StringNullableFilter
+  deviceId: StringFilter
+  pairCode: StringFilter
+  pairExpiresAt: DateTimeNullableFilter
+  pairSecretHash: StringFilter
+  tokenHash: StringFilter
+  view: StringNullableFilter
+  orientation: StringNullableFilter
+  theme: StringNullableFilter
+  colorBg: StringFilter
+  colorPanel: StringFilter
+  colorText: StringFilter
+  colorAccent: StringFilter
+  backgroundMode: StringNullableFilter
+  backgroundUrl: StringFilter
+  backgroundData: StringFilter
+  backgroundMime: StringFilter
+  backgroundDim: IntNullableFilter
+  overscan: IntNullableFilter
+  followAuto: BooleanFilter
+  updAuto: BooleanFilter
+  updEveryHours: IntNullableFilter
+  updWhen: StringNullableFilter
+  updFrom: StringFilter
+  updTo: StringFilter
+  autoConfigVersion: StringFilter
+  configVersion: IntNullableFilter
+  lastSeenAt: DateTimeNullableFilter
+  lastIp: StringFilter
+  platform: StringFilter
+  model: StringFilter
+  appVersion: StringFilter
+}
+
+input TvScreenOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  name: OrderDirection
+  status: OrderDirection
+  deviceId: OrderDirection
+  pairCode: OrderDirection
+  pairExpiresAt: OrderDirection
+  pairSecretHash: OrderDirection
+  tokenHash: OrderDirection
+  view: OrderDirection
+  orientation: OrderDirection
+  theme: OrderDirection
+  colorBg: OrderDirection
+  colorPanel: OrderDirection
+  colorText: OrderDirection
+  colorAccent: OrderDirection
+  backgroundMode: OrderDirection
+  backgroundUrl: OrderDirection
+  backgroundData: OrderDirection
+  backgroundMime: OrderDirection
+  backgroundDim: OrderDirection
+  overscan: OrderDirection
+  followAuto: OrderDirection
+  updAuto: OrderDirection
+  updEveryHours: OrderDirection
+  updWhen: OrderDirection
+  updFrom: OrderDirection
+  updTo: OrderDirection
+  autoConfigVersion: OrderDirection
+  configVersion: OrderDirection
+  lastSeenAt: OrderDirection
+  lastIp: OrderDirection
+  platform: OrderDirection
+  model: OrderDirection
+  appVersion: OrderDirection
+}
+
+input TvScreenUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  status: String
+  deviceId: String
+  pairCode: String
+  pairExpiresAt: DateTime
+  pairSecretHash: String
+  tokenHash: String
+  view: String
+  orientation: String
+  theme: String
+  colorBg: String
+  colorPanel: String
+  colorText: String
+  colorAccent: String
+  backgroundMode: String
+  backgroundUrl: String
+  backgroundData: String
+  backgroundMime: String
+  backgroundDim: Int
+  overscan: Int
+  followAuto: Boolean
+  updAuto: Boolean
+  updEveryHours: Int
+  updWhen: String
+  updFrom: String
+  updTo: String
+  autoConfigVersion: String
+  configVersion: Int
+  lastSeenAt: DateTime
+  lastIp: String
+  platform: String
+  model: String
+  appVersion: String
+}
+
+input TvScreenUpdateArgs {
+  where: TvScreenWhereUniqueInput!
+  data: TvScreenUpdateInput!
+}
+
+input TvScreenCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  status: String
+  deviceId: String
+  pairCode: String
+  pairExpiresAt: DateTime
+  pairSecretHash: String
+  tokenHash: String
+  view: String
+  orientation: String
+  theme: String
+  colorBg: String
+  colorPanel: String
+  colorText: String
+  colorAccent: String
+  backgroundMode: String
+  backgroundUrl: String
+  backgroundData: String
+  backgroundMime: String
+  backgroundDim: Int
+  overscan: Int
+  followAuto: Boolean
+  updAuto: Boolean
+  updEveryHours: Int
+  updWhen: String
+  updFrom: String
+  updTo: String
+  autoConfigVersion: String
+  configVersion: Int
+  lastSeenAt: DateTime
+  lastIp: String
+  platform: String
+  model: String
+  appVersion: String
+}
+
+type WebhookEndpoint {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  preset: String
+  url: String
+  events: JSON
+  secret: String
+  active: Boolean
+  lastEvent: String
+  lastStatus: Int
+  lastError: String
+  lastDeliveredAt: DateTime
+}
+
+input WebhookEndpointWhereUniqueInput {
+  id: ID
+}
+
+input WebhookEndpointWhereInput {
+  AND: [WebhookEndpointWhereInput!]
+  OR: [WebhookEndpointWhereInput!]
+  NOT: [WebhookEndpointWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  name: StringFilter
+  preset: StringFilter
+  url: StringFilter
+  secret: StringFilter
+  active: BooleanFilter
+  lastEvent: StringFilter
+  lastStatus: IntNullableFilter
+  lastError: StringFilter
+  lastDeliveredAt: DateTimeNullableFilter
+}
+
+input WebhookEndpointOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  name: OrderDirection
+  preset: OrderDirection
+  url: OrderDirection
+  secret: OrderDirection
+  active: OrderDirection
+  lastEvent: OrderDirection
+  lastStatus: OrderDirection
+  lastError: OrderDirection
+  lastDeliveredAt: OrderDirection
+}
+
+input WebhookEndpointUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  preset: String
+  url: String
+  events: JSON
+  secret: String
+  active: Boolean
+  lastEvent: String
+  lastStatus: Int
+  lastError: String
+  lastDeliveredAt: DateTime
+}
+
+input WebhookEndpointUpdateArgs {
+  where: WebhookEndpointWhereUniqueInput!
+  data: WebhookEndpointUpdateInput!
+}
+
+input WebhookEndpointCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  name: String
+  preset: String
+  url: String
+  events: JSON
+  secret: String
+  active: Boolean
+  lastEvent: String
+  lastStatus: Int
+  lastError: String
+  lastDeliveredAt: DateTime
+}
+
+type AiProviderConfig {
+  id: ID!
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  provider: String
+  baseURL: String
+  model: String
+  maxTokens: Int
+  apiKeySealed: String
+  apiKeyPreview: String
+}
+
+input AiProviderConfigWhereUniqueInput {
+  id: ID
+}
+
+input AiProviderConfigWhereInput {
+  AND: [AiProviderConfigWhereInput!]
+  OR: [AiProviderConfigWhereInput!]
+  NOT: [AiProviderConfigWhereInput!]
+  id: IDFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+  active: BooleanFilter
+  provider: StringNullableFilter
+  baseURL: StringFilter
+  model: StringFilter
+  maxTokens: IntNullableFilter
+  apiKeySealed: StringFilter
+  apiKeyPreview: StringFilter
+}
+
+input AiProviderConfigOrderByInput {
+  id: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+  active: OrderDirection
+  provider: OrderDirection
+  baseURL: OrderDirection
+  model: OrderDirection
+  maxTokens: OrderDirection
+  apiKeySealed: OrderDirection
+  apiKeyPreview: OrderDirection
+}
+
+input AiProviderConfigUpdateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  provider: String
+  baseURL: String
+  model: String
+  maxTokens: Int
+  apiKeySealed: String
+  apiKeyPreview: String
+}
+
+input AiProviderConfigUpdateArgs {
+  where: AiProviderConfigWhereUniqueInput! = {id: 1}
+  data: AiProviderConfigUpdateInput!
+}
+
+input AiProviderConfigCreateInput {
+  createdAt: DateTime
+  updatedAt: DateTime
+  active: Boolean
+  provider: String
+  baseURL: String
+  model: String
+  maxTokens: Int
+  apiKeySealed: String
+  apiKeyPreview: String
+}
+
 type ServiceAppointment {
   id: ID!
   createdAt: DateTime
@@ -9026,6 +10092,54 @@ type Mutation {
   updateProgressiveOffers(data: [ProgressiveOfferUpdateArgs!]!): [ProgressiveOffer]
   deleteProgressiveOffer(where: ProgressiveOfferWhereUniqueInput!): ProgressiveOffer
   deleteProgressiveOffers(where: [ProgressiveOfferWhereUniqueInput!]!): [ProgressiveOffer]
+  createTotemConfig(data: TotemConfigCreateInput!): TotemConfig
+  createTotemConfigs(data: [TotemConfigCreateInput!]!): [TotemConfig]
+  updateTotemConfig(where: TotemConfigWhereUniqueInput! = {id: 1}, data: TotemConfigUpdateInput!): TotemConfig
+  updateTotemConfigs(data: [TotemConfigUpdateArgs!]!): [TotemConfig]
+  deleteTotemConfig(where: TotemConfigWhereUniqueInput! = {id: 1}): TotemConfig
+  deleteTotemConfigs(where: [TotemConfigWhereUniqueInput!]!): [TotemConfig]
+  createTotemVisit(data: TotemVisitCreateInput!): TotemVisit
+  createTotemVisits(data: [TotemVisitCreateInput!]!): [TotemVisit]
+  updateTotemVisit(where: TotemVisitWhereUniqueInput!, data: TotemVisitUpdateInput!): TotemVisit
+  updateTotemVisits(data: [TotemVisitUpdateArgs!]!): [TotemVisit]
+  deleteTotemVisit(where: TotemVisitWhereUniqueInput!): TotemVisit
+  deleteTotemVisits(where: [TotemVisitWhereUniqueInput!]!): [TotemVisit]
+  createTotemLocation(data: TotemLocationCreateInput!): TotemLocation
+  createTotemLocations(data: [TotemLocationCreateInput!]!): [TotemLocation]
+  updateTotemLocation(where: TotemLocationWhereUniqueInput!, data: TotemLocationUpdateInput!): TotemLocation
+  updateTotemLocations(data: [TotemLocationUpdateArgs!]!): [TotemLocation]
+  deleteTotemLocation(where: TotemLocationWhereUniqueInput!): TotemLocation
+  deleteTotemLocations(where: [TotemLocationWhereUniqueInput!]!): [TotemLocation]
+  createTotemVisitStep(data: TotemVisitStepCreateInput!): TotemVisitStep
+  createTotemVisitSteps(data: [TotemVisitStepCreateInput!]!): [TotemVisitStep]
+  updateTotemVisitStep(where: TotemVisitStepWhereUniqueInput!, data: TotemVisitStepUpdateInput!): TotemVisitStep
+  updateTotemVisitSteps(data: [TotemVisitStepUpdateArgs!]!): [TotemVisitStep]
+  deleteTotemVisitStep(where: TotemVisitStepWhereUniqueInput!): TotemVisitStep
+  deleteTotemVisitSteps(where: [TotemVisitStepWhereUniqueInput!]!): [TotemVisitStep]
+  createTotemVoiceClip(data: TotemVoiceClipCreateInput!): TotemVoiceClip
+  createTotemVoiceClips(data: [TotemVoiceClipCreateInput!]!): [TotemVoiceClip]
+  updateTotemVoiceClip(where: TotemVoiceClipWhereUniqueInput!, data: TotemVoiceClipUpdateInput!): TotemVoiceClip
+  updateTotemVoiceClips(data: [TotemVoiceClipUpdateArgs!]!): [TotemVoiceClip]
+  deleteTotemVoiceClip(where: TotemVoiceClipWhereUniqueInput!): TotemVoiceClip
+  deleteTotemVoiceClips(where: [TotemVoiceClipWhereUniqueInput!]!): [TotemVoiceClip]
+  createTvScreen(data: TvScreenCreateInput!): TvScreen
+  createTvScreens(data: [TvScreenCreateInput!]!): [TvScreen]
+  updateTvScreen(where: TvScreenWhereUniqueInput!, data: TvScreenUpdateInput!): TvScreen
+  updateTvScreens(data: [TvScreenUpdateArgs!]!): [TvScreen]
+  deleteTvScreen(where: TvScreenWhereUniqueInput!): TvScreen
+  deleteTvScreens(where: [TvScreenWhereUniqueInput!]!): [TvScreen]
+  createWebhookEndpoint(data: WebhookEndpointCreateInput!): WebhookEndpoint
+  createWebhookEndpoints(data: [WebhookEndpointCreateInput!]!): [WebhookEndpoint]
+  updateWebhookEndpoint(where: WebhookEndpointWhereUniqueInput!, data: WebhookEndpointUpdateInput!): WebhookEndpoint
+  updateWebhookEndpoints(data: [WebhookEndpointUpdateArgs!]!): [WebhookEndpoint]
+  deleteWebhookEndpoint(where: WebhookEndpointWhereUniqueInput!): WebhookEndpoint
+  deleteWebhookEndpoints(where: [WebhookEndpointWhereUniqueInput!]!): [WebhookEndpoint]
+  createAiProviderConfig(data: AiProviderConfigCreateInput!): AiProviderConfig
+  createAiProviderConfigs(data: [AiProviderConfigCreateInput!]!): [AiProviderConfig]
+  updateAiProviderConfig(where: AiProviderConfigWhereUniqueInput! = {id: 1}, data: AiProviderConfigUpdateInput!): AiProviderConfig
+  updateAiProviderConfigs(data: [AiProviderConfigUpdateArgs!]!): [AiProviderConfig]
+  deleteAiProviderConfig(where: AiProviderConfigWhereUniqueInput! = {id: 1}): AiProviderConfig
+  deleteAiProviderConfigs(where: [AiProviderConfigWhereUniqueInput!]!): [AiProviderConfig]
   createServiceAppointment(data: ServiceAppointmentCreateInput!): ServiceAppointment
   createServiceAppointments(data: [ServiceAppointmentCreateInput!]!): [ServiceAppointment]
   updateServiceAppointment(where: ServiceAppointmentWhereUniqueInput!, data: ServiceAppointmentUpdateInput!): ServiceAppointment
@@ -9358,6 +10472,10 @@ type Mutation {
   updateActiveUser(data: UserUpdateProfileInput!): ActiveUserProfile
   submitInquiry(data: SubmitInquiryInput!): SubmitInquiryPayload!
   submitPrecalification(data: SubmitPrecalificationInput!): SubmitPrecalificationPayload!
+  submitTotemVisit(data: SubmitTotemVisitInput!): SubmitTotemVisitPayload!
+  totemCall(data: TotemCallInput!): TotemVisit
+  setMyTotemLocation(locationId: ID): ID
+  previewTotemAnnouncement(data: TotemAnnouncementPreviewInput!): TotemAnnouncementPreview!
   reserveVehicle(data: ReserveVehicleInput!): ReserveVehiclePayload!
   submitTestDrive(data: SubmitTestDriveInput!): SubmitTestDrivePayload!
   submitTradeIn(data: SubmitTradeInInput!): SubmitTradeInPayload!
@@ -9544,6 +10662,30 @@ type Query {
   progressiveOffer(where: ProgressiveOfferWhereUniqueInput!): ProgressiveOffer
   progressiveOffers(where: ProgressiveOfferWhereInput! = {}, orderBy: [ProgressiveOfferOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ProgressiveOfferWhereUniqueInput): [ProgressiveOffer!]
   progressiveOffersCount(where: ProgressiveOfferWhereInput! = {}): Int
+  totemConfig(where: TotemConfigWhereUniqueInput! = {id: 1}): TotemConfig
+  totemConfigs(where: TotemConfigWhereInput! = {id: {equals: 1}}, orderBy: [TotemConfigOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemConfigWhereUniqueInput): [TotemConfig!]
+  totemConfigsCount(where: TotemConfigWhereInput! = {id: {equals: 1}}): Int
+  totemVisit(where: TotemVisitWhereUniqueInput!): TotemVisit
+  totemVisits(where: TotemVisitWhereInput! = {}, orderBy: [TotemVisitOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemVisitWhereUniqueInput): [TotemVisit!]
+  totemVisitsCount(where: TotemVisitWhereInput! = {}): Int
+  totemLocation(where: TotemLocationWhereUniqueInput!): TotemLocation
+  totemLocations(where: TotemLocationWhereInput! = {}, orderBy: [TotemLocationOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemLocationWhereUniqueInput): [TotemLocation!]
+  totemLocationsCount(where: TotemLocationWhereInput! = {}): Int
+  totemVisitStep(where: TotemVisitStepWhereUniqueInput!): TotemVisitStep
+  totemVisitSteps(where: TotemVisitStepWhereInput! = {}, orderBy: [TotemVisitStepOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemVisitStepWhereUniqueInput): [TotemVisitStep!]
+  totemVisitStepsCount(where: TotemVisitStepWhereInput! = {}): Int
+  totemVoiceClip(where: TotemVoiceClipWhereUniqueInput!): TotemVoiceClip
+  totemVoiceClips(where: TotemVoiceClipWhereInput! = {}, orderBy: [TotemVoiceClipOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TotemVoiceClipWhereUniqueInput): [TotemVoiceClip!]
+  totemVoiceClipsCount(where: TotemVoiceClipWhereInput! = {}): Int
+  tvScreen(where: TvScreenWhereUniqueInput!): TvScreen
+  tvScreens(where: TvScreenWhereInput! = {}, orderBy: [TvScreenOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: TvScreenWhereUniqueInput): [TvScreen!]
+  tvScreensCount(where: TvScreenWhereInput! = {}): Int
+  webhookEndpoint(where: WebhookEndpointWhereUniqueInput!): WebhookEndpoint
+  webhookEndpoints(where: WebhookEndpointWhereInput! = {}, orderBy: [WebhookEndpointOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: WebhookEndpointWhereUniqueInput): [WebhookEndpoint!]
+  webhookEndpointsCount(where: WebhookEndpointWhereInput! = {}): Int
+  aiProviderConfig(where: AiProviderConfigWhereUniqueInput! = {id: 1}): AiProviderConfig
+  aiProviderConfigs(where: AiProviderConfigWhereInput! = {id: {equals: 1}}, orderBy: [AiProviderConfigOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: AiProviderConfigWhereUniqueInput): [AiProviderConfig!]
+  aiProviderConfigsCount(where: AiProviderConfigWhereInput! = {id: {equals: 1}}): Int
   serviceAppointment(where: ServiceAppointmentWhereUniqueInput!): ServiceAppointment
   serviceAppointments(where: ServiceAppointmentWhereInput! = {}, orderBy: [ServiceAppointmentOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ServiceAppointmentWhereUniqueInput): [ServiceAppointment!]
   serviceAppointmentsCount(where: ServiceAppointmentWhereInput! = {}): Int
@@ -9720,6 +10862,9 @@ type Query {
   publicInventoryCount(where: JSON): Int!
   publicFinancingPlans: [PublicFinancingPlan!]!
   publicProgressiveOffers: [PublicProgressiveOffer!]!
+  publicTotemConfig: PublicTotemConfig!
+  publicTotemBoard: PublicTotemBoard!
+  totemRouteInsights: JSON
   publicInventoryFeed(rooftop: String, condition: String, createdSince: String, updatedSince: String, take: Int, skip: Int): JSON!
   storefrontProfile(rooftopSlug: String): StorefrontProfilePayload!
   paymentReturnStatus(reference: String!): PaymentReturnStatus
@@ -9998,6 +11143,102 @@ input SubmitPrecalificationInput {
   rooftopSlug: String
   idempotencyKey: String!
   website: String
+}
+
+type PublicTotemBoardEntry {
+  id: ID!
+  code: String!
+  label: String!
+  reasonLabel: String!
+  advisor: String!
+  location: String!
+  directions: String!
+  screenText: String!
+  announcement: String!
+  audioUrl: String!
+  calledAt: DateTime
+  status: String!
+}
+
+type PublicTotemBoard {
+  active: Boolean!
+  title: String!
+  sound: Boolean!
+  callSound: String!
+  callSoundUrl: String!
+  callVolume: Int!
+  callRepeat: Int!
+  voiceMode: String!
+  now: DateTime!
+  called: [PublicTotemBoardEntry!]!
+  waiting: [PublicTotemBoardEntry!]!
+  waitingCount: Int!
+}
+
+input TotemCallInput {
+  visitId: ID!
+  action: String!
+  locationId: ID
+}
+
+input TotemAnnouncementPreviewInput {
+  screenTemplate: String
+  voiceTemplate: String
+  voiceMode: String
+  voiceTextMode: String
+  voiceAiInstructions: String
+  ttsProvider: String
+  ttsBaseURL: String
+  ttsModel: String
+  ttsVoice: String
+  ttsRegion: String
+  ttsKey: String
+  showDirections: Boolean
+  boardShowNames: Boolean
+  boardShowAdvisor: Boolean
+  locationId: ID
+}
+
+type TotemAnnouncementPreview {
+  screenText: String!
+  voiceText: String!
+  audioUrl: String
+  warnings: [String!]!
+}
+
+type PublicTotemConfig {
+  active: Boolean!
+  welcomeTitle: String!
+  welcomeSubtitle: String!
+  thankYouMessage: String!
+  askName: Boolean!
+  askVehicle: Boolean!
+  showTurnNumber: Boolean!
+  idleSeconds: Int!
+  ticketType: String!
+  idOptions: [String!]!
+  reasons: [String!]!
+}
+
+input SubmitTotemVisitInput {
+  identification: String!
+  dni: String
+  phone: String
+  name: String
+  reason: String!
+  vehicleDetail: String
+  rooftopSlug: String
+  idempotencyKey: String!
+}
+
+type SubmitTotemVisitPayload {
+  ok: Boolean!
+  errorCode: String
+  errorMessage: String
+  visitId: ID
+  ticketCode: String
+  greetingName: String
+  reused: Boolean
 }
 
 type SubmitPrecalificationPayload {

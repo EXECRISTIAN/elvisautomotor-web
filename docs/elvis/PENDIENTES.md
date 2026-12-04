@@ -1,6 +1,7 @@
 # Elvis Automotores — pendientes y material para mostrar
 
 ## Material listo para mostrar al dueño
+- **Capturas de todo el sistema** (sitio en computadora y celular, panel, tótem, TV, app del celular y tablet; 73 imágenes más 7 resúmenes de una sola hoja): `docs/elvis/capturas/` (índice en `README.md`).
 - **Isotipo AE original vectorizado tal cual** (mismos trazos, espacios y colores neón; 99% de coincidencia con el JPG original): `docs/elvis/logo/isotipo-original/` (SVG con fondo negro y transparente, PNG 2048 px).
 - **Logo AE recreado** (aprobado por el autor del proyecto): `docs/elvis/logo/`
   - `elvis-logo-completo.svg` / `-fondo-negro.png` / `-transparente.png`: imagotipo final (isotipo AE redibujado del original + barra + "ELVIS AUTOMOTORES"). En la web va como un único SVG embebido (`features/storefront/components/ElvisLogo.tsx`).
@@ -255,3 +256,81 @@ Quedan: 17 (pasar a la base real lo que vive en la muestra; incluye 28), 22 (res
 
 - 0 km con fotos oficiales enlazadas (sin descargar): Fiat 600, Titano y Toro 2026 (unidades de ejemplo en la muestra). Sin internet se ve "Foto próximamente". Faltan los HTML de Cronos, Amarok, Tracker, Tiggo 4, C3, 208, Kardian, Hilux.
 - Código depurado: sin menciones a la plantilla base; fotos de demo de la plantilla reemplazadas por "Foto próximamente". LICENSE solo en el repositorio (no se publica en la web ni en las muestras).
+
+## Tótem de bienvenida para el salón (02/12/2026)
+- Pantalla táctil en **`/totem`** (abrir en el navegador de la tablet o monitor táctil, a pantalla completa / modo quiosco). Fondo negro con el isotipo AE.
+- Recorrido: saludo → cómo registrarse (**DNI**, **celular** o **sin datos**) → nombre (opcional, teclado en pantalla) → **motivo de visita** → qué auto trae (opcional, solo en venta / plan canje / 0 km como parte de pago) → "¡Gracias!" con **número de turno** del día. Vuelve solo al inicio si nadie toca la pantalla.
+- Motivos: Comprar un 0 km, Comprar un usado, Vender mi auto, Plan canje, Entregar mi 0 km (desactivado de entrada: "quizás"), Financiación, Retirar mi unidad, Tengo una cita, Gestoría y papeles (desactivado), Otro motivo.
+- **Todo se activa y desactiva** desde Panel → Ventas → **Tótem → Opciones del tótem** (formas de registrarse, cada motivo, pedir nombre, preguntar el auto, número de turno, textos y tiempo de espera). La pantalla toma los cambios en menos de un minuto. Solo el Administrador puede cambiar opciones.
+- Panel → Ventas → **Tótem → Fila de espera**: quién llegó, hace cuánto espera, motivo, DNI/celular, si ya vino antes, enlace a WhatsApp y a la ficha del cliente (si el celular coincide). Botones Atender / Atendido / Se fue. Se actualiza solo cada 20 s.
+- **A confirmar con Elvis:** qué motivos quiere mostrar (¿acepta 0 km como parte de pago? ¿vende usados?), qué tablet o pantalla va a usar y dónde va en el salón.
+- ~~Siguiente paso posible: que una visita con celular cree automáticamente una consulta en el CRM.~~ Hecho (02/12/2026), ver abajo.
+- **Código de turno estilo banco (03/12/2026)**: al terminar, el cliente ve un código en lugar de un número correlativo. Se elige en Panel → Tótem → Opciones → *Código de turno* (con vista previa):
+  - Solo número: **Correlativo** (001, 002…) o **Número aleatorio** (4827).
+  - Letra y número: **Letra según el motivo** (A001; cada letra con su orden), **Dos letras según el motivo** (PC001 = Plan canje), **Letra rotativa** (A001…A999, después B001), **Letra del motivo + número aleatorio** (A-583), **Código aleatorio** (KXP-47) y **Código aleatorio corto** (3U2K).
+  - Los aleatorios no se pueden adivinar ni dejan ver cuánta gente vino (el panel los marca "No se puede adivinar"); no se repiten en el día.
+  - Se eligen también la cantidad de dígitos (2, 3 o 4), el separador (automático, sin separador, guion o espacio) y las letras de cada motivo. Todo vuelve a empezar cada día. En la fila de espera del panel se ve el código para llamar al cliente.
+  - **A decidir con Elvis:** qué formato prefiere.
+- Capturas: `docs/elvis/totem/` (7 = código en pantalla, 8 = fila de espera, 10 y 11 = formatos del código).
+- **Visita con celular → consulta en el CRM (02/12/2026)**: si el cliente deja su celular, la visita queda como consulta en Panel → Ventas → **Consultas** (origen "Visitó la agencia", con motivo, código de turno y auto que trae en las notas), vinculada a su ficha de cliente (se crea si no existía). En la fila de espera aparece el enlace "consulta en el CRM". Se apaga en Opciones del tótem → *Crear consulta en el CRM*. Capturas `docs/elvis/totem/12` a `14`.
+
+## Integraciones: Google, Microsoft, API propia e inteligencia artificial (02/12/2026)
+Panel → Administración → **Integraciones** (solo Administrador). Capturas: `docs/elvis/integraciones/`.
+- **Avisos a otros servicios** (webhooks): cuando entra una consulta (web, financiación, permuta, turnos, tótem o API), llega alguien al salón o cambia el estado de una visita, el sistema avisa en el momento a:
+  - **Google**: Google Chat (mensaje en un espacio) y Google Sheets (una fila por aviso, con el Apps Script que muestra la pantalla).
+  - **Microsoft**: Teams (tarjeta en un canal) y Power Automate (desde ahí Excel, Outlook o Dynamics 365).
+  - **Otros**: Slack, Zapier, Make, n8n o un sistema propio (JSON firmado con `X-Elvis-Signature`, HMAC-SHA256).
+  - Botón "Enviar prueba" y estado de cada conexión (último envío, respuesta, error). Cada aviso sale una sola vez, en el momento: no hay colas ni reintentos.
+- **API para servicios propios**: `/api/v1` con documentación OpenAPI en `/api/v1/openapi.json` (sirve para Postman, Power Automate, n8n, Make y para darle acceso a una IA como ChatGPT, Gemini o Claude). Autos (`/vehicles`), consultas (`/leads`, leer y cargar) y visitas del tótem (`/totem/visits`). Se usa con las **Claves de API** (ahora visibles en el menú), cada una solo con los permisos que necesita.
+- **Inteligencia artificial, cualquier proveedor**: el asistente del panel puede usar OpenAI (ChatGPT), Anthropic (Claude), Google Gemini, Microsoft Azure OpenAI, Mistral, Groq, DeepSeek, xAI (Grok), OpenRouter, un modelo propio con Ollama/LM Studio, o cualquier otro compatible con OpenAI ("Personalizado"). La clave se guarda cifrada; botón "Probar conexión". Si no se configura nada, sigue usando OpenRouter con las variables del servidor como antes.
+- **A definir con Elvis:** qué usan en la agencia (¿Google Workspace o Microsoft 365?) para conectar el canal donde los vendedores reciben los avisos, y qué proveedor de IA quiere pagar (hace falta su clave).
+
+## Pantalla de turnos para TV (03/12/2026)
+- Un televisor en la sala de espera abre **`/totem/pantalla`** (navegador a pantalla completa; sirve horizontal o vertical). Muestra:
+  - **Llamando ahora**: el código en grande (y "Te atiende Juan"), con destello, aviso sonoro y el código dicho en voz alta.
+  - **Llamados recientemente**: los últimos llamados (por defecto los de los últimos 20 minutos).
+  - **Próximos**: quién sigue en la fila, en orden, con el motivo.
+- En Panel → Tótem → Fila de espera, el botón **Llamar** (antes "Atender") pone el código en la TV y **Volver a llamar** lo repite.
+- Opciones del tótem → *Pantalla de turnos (TV)*: encenderla, mostrar nombre (Marta G.) o solo códigos (por defecto, por privacidad), mostrar el asesor, sonido y voz, título y minutos que se ven los llamados. Nunca muestra DNI ni celular.
+- El sonido: el navegador del TV pide tocar una vez "Activar el sonido" al abrir la pantalla (o configurar Chrome en modo quiosco con reproducción automática permitida).
+- Capturas: `docs/elvis/totem/15` (TV), `16` (botones Llamar), `17` (opciones), `18` (TV vertical).
+- **A confirmar con Elvis:** qué TV usa (horizontal o vertical) y si quiere que se vean los nombres o solo los códigos.
+
+## Lugares, recorridos y llamados con voz (03/12/2026)
+Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
+- **Lugares de atención** (pestaña *Lugares*): Recepción, Box 1, Financiación, Caja… con nombre o número, **cómo llegar** (opcional, se muestra y se dice solo si se activa) y quién atiende ahí. **Cada usuario tiene su lugar** ("Mi lugar"): al tocar *Llamar* sin elegir, el cliente va a ese lugar.
+- **Pasar al siguiente punto**: en la fila, a quien está en atención se lo puede *Llamar ahí* (al siguiente lugar, ya) o *Pasar a la fila* de ese lugar: queda "Espera para Financiación" hasta que lo llamen desde ahí. En la TV se ve "para Financiación" en Próximos.
+- **Recorridos aprendidos**: cada llamado queda registrado. Con 3 o más casos, el panel sugiere a dónde llamar o mandar a cada cliente según su motivo ("Sugerido: Financiación (7 de 10)") y muestra los recorridos habituales (ej.: Plan canje → Recepción → Box 1 → Financiación).
+- **Frase del llamado** personalizable completa, en pantalla y en voz alta, con datos ({codigo}, {nombre}, {asesor}, {lugar}, {indicaciones}, {motivo}) y partes opcionales entre corchetes.
+- **Sonido de llamado**: campanita, ding-dong, campana, aeropuerto, suave, un MP3 propio o ninguno; volumen y repetir 1, 2 o 3 veces. Botón "Probar sonido".
+- **Voz**: sin voz, voz del navegador (gratis) o **voz con IA** (OpenAI o compatible, Google, Azure —voces argentinas— o ElevenLabs). El texto puede ser la frase fija o **redactado por la IA** explicando a dónde ir. Cada frase nueva crea un audio nuevo **una sola vez**; si el texto no cambia, se repite siempre el mismo audio. Botón "Probar anuncio".
+- API: `PATCH /api/v1/totem/visits/{id}` acepta `action` (call, recall, transfer, done, left, requeue) y `locationId`.
+- Capturas: `docs/elvis/totem/19` (fila con lugares y sugerencias), `20` (TV con lugar y cómo llegar), `21` (lugares y recorridos), `22`–`25` (opciones: lugares, frase, sonido, voz con IA).
+- **A confirmar con Elvis:** la lista real de lugares del salón (boxes, escritorios, caja) y cómo llegar a cada uno; qué voz le gusta (probar la del navegador gratis y una con IA). Para la voz con IA hace falta una clave del servicio elegido.
+
+## Versión para Smart TV — Elvis TV (03/12/2026)
+- **App de Android TV** (`apps/tv-android/`) y **asistente web** para cualquier Smart TV (`/tv-app`), conectados por Wi-Fi o cable.
+- Conexión **automática** (busca el sistema en la red del local o en el punto de configuración) o **manual** (se escribe la dirección).
+- Pasos de configuración en el TV: conexión, vincular con código, **horizontal o vertical**, qué muestra (turnos o tótem), **tema oscuro, claro, amarillo o personalizado**, **imagen de fondo**, nombre y bordes, actualizaciones.
+- Se maneja con **control remoto, teclado o mouse**; **teclado en pantalla** para textos, números y direcciones.
+- Panel → Tótem → **Pantallas (TV)**: vincular, ver en línea, editar cada pantalla, desactivar. Opción de vincular solos los TV del local.
+- **Configuración automática**: un archivo JSON en una dirección que se define más adelante. De ahí los TV toman la dirección del sistema, las versiones nuevas de la app (se descargan, verifican e instalan solas) y la apariencia.
+- Guía y formato del archivo: `docs/elvis/tv/README.md`. Capturas: `docs/elvis/tv/01`–`22`.
+- **Falta**:
+  - Compilar el APK: correr la acción *App Elvis TV (Android)* en GitHub (acepta las licencias del SDK de Android). Aquí no se pudo compilar sin aceptar esas licencias.
+  - Crear y guardar la **clave de firma** de la app (secretos del repositorio); sin la misma clave no se puede actualizar sola.
+  - Definir la **dirección del punto de configuración** y del sistema publicado.
+  - Para instalar sin confirmar en el TV: dejar el TV en **modo kiosco** (propietario del dispositivo).
+  - **A confirmar con Elvis:** marca y modelo de los TV (Android TV / Google TV u otro) y cómo van colgados.
+
+## App del celular y la tablet — Elvis Clientes (03/12/2026)
+
+- Lista: `/movil`. Se instala desde el navegador en Android, iPhone y iPad (sin tienda), se actualiza sola, funciona sin internet y sincroniza con el panel. Guía y capturas: `docs/elvis/movil/README.md`.
+- Para mostrar al dueño: abrir `/movil` en un celular, instalarla, cargar un cliente con el modo avión activado y ver cómo aparece en el panel al volver la conexión.
+- Opcional (depende de Elvis): publicarla también en Google Play / App Store. Requiere cuenta de Google Play Console (pago único) y Apple Developer (anual). No hace falta para usarla.
+
+## Actualizaciones automáticas configurables y firma de la app (03/12/2026)
+
+- Celular/tablet (`/movil` → Ajustes) y TV (panel → Pantallas (TV) → Editar, o menú del TV): actualizar sola sí/no, cada cuánto buscar (1 h a 1 día) y a qué hora instalar (apenas esté o en un horario). En el celular también: sincronizar solo en un horario.
+- Tablet acostada / computadora: lista y ficha lado a lado. Probado de 320 px a 1920 px sin desplazamiento lateral.
+- Firma de la app del TV: **hecha y cargada en GitHub** (los APK salen firmados; huella `F6:EF:5C:…:4C:9D`). Copias en la PC: `C:\Users\…\ElvisFirmas`, `D:\Respaldos\ElvisFirmas` y `E:\Respaldos\ElvisFirmas`. Recomendado: una copia más en un pendrive fuera de la oficina.

@@ -1,6 +1,6 @@
 import { permissions } from '../access'
 import { commandDate } from '../lifecycle/commandDate'
-import { recordDomainEventInTransaction } from '../lifecycle/domainEvents'
+import { recordDomainEventInTransaction, stableJson } from '../lifecycle/domainEvents'
 import { assertSessionRooftopPermission, assertUserRooftopAccess } from '../tenantRecords'
 import { resolveCustomerInTransaction } from './customerIdentity'
 import { LEAD_SOURCES, resolveIntakeAssignment } from './leadRouting'
@@ -87,7 +87,7 @@ export async function createLead(_root: unknown, { data }: any, context: any) {
     const replay = await lockAndReplay(tx, eventKey)
     if (replay) {
       const prior = (replay.afterSnapshot || {}) as any
-      if (JSON.stringify(prior.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error('Lead intake idempotency key was reused with different details')
+      if (stableJson(prior.requestEvidence) !== stableJson(requestEvidence)) throw new Error('Lead intake idempotency key was reused with different details')
       return { id: replay.aggregateId, customerId: prior.customerId, assignedToId: prior.assigneeId, routeKey: prior.routeKey, firstResponseDueAt: prior.firstResponseDueAt ? new Date(prior.firstResponseDueAt) : null, reused: true }
     }
     const { customer } = await resolveCustomerInTransaction(tx, { rooftopId, firstName, lastName, email, phone })
@@ -167,7 +167,7 @@ export async function updateLeadDetails(_root: unknown, { data }: any, context: 
     const replay = await lockAndReplay(tx, eventKey)
     if (replay) {
       const prior = (replay.afterSnapshot || {}) as any
-      if (JSON.stringify(prior.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error('Lead edit idempotency key was reused with different details')
+      if (stableJson(prior.requestEvidence) !== stableJson(requestEvidence)) throw new Error('Lead edit idempotency key was reused with different details')
       return { id: leadId, status: String(prior.status || ''), updatedAt: new Date(), reused: true }
     }
     const before = await tx.prisma.lead.findFirst({

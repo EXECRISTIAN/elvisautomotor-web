@@ -1,6 +1,6 @@
 import { convertToModelMessages, streamText, stepCountIs } from 'ai';
 import { createMCPClient } from '@ai-sdk/mcp';
-import { createOpenRouter } from '@openrouter/ai-sdk-provider';
+import { aiLanguageModel, resolveSharedAiProvider, type ResolvedAiProvider } from '@/features/ai/resolveProvider';
 import { getBaseUrl } from '@/features/dashboard/lib/getBaseUrl';
 import { loopbackOrigin } from '@/features/keystone/lib/internal-origin';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -24,18 +24,22 @@ export async function POST(req: Request) {
       messages = messages.slice(-MAX_MESSAGES);
     }
 
-    let apiKey: string;
-    let model: string;
-    let maxTokens: number | undefined;
-    const baseURL = 'https://openrouter.ai/api/v1';
+    let resolved: ResolvedAiProvider;
 
     if (body.useLocalKeys === true) {
       if (typeof body.apiKey !== 'string' || !body.apiKey || typeof body.model !== 'string' || !body.model) {
         return Response.json({ error: 'Local API key and model are required.' }, { status: 400 });
       }
-      apiKey = body.apiKey;
-      model = body.model;
-      maxTokens = body.maxTokens ? parseInt(String(body.maxTokens), 10) : undefined;
+      // Claves locales del navegador: siguen yendo a OpenRouter, como antes.
+      resolved = {
+        provider: 'openrouter',
+        label: 'OpenRouter',
+        baseURL: 'https://openrouter.ai/api/v1',
+        apiKey: body.apiKey,
+        model: body.model,
+        maxTokens: body.maxTokens ? parseInt(String(body.maxTokens), 10) : undefined,
+        authHeader: 'bearer',
+      };
     } else {
       // Reuse Keystone's session and permissions; never accept browser-supplied shared credentials.
       // Forward only the session cookie, not bearer/API-key headers.
@@ -56,28 +60,30 @@ export async function POST(req: Request) {
       if (canAccessDashboard !== true) {
         return Response.json({ error: 'Dashboard access is required.' }, { status: 403 });
       }
-      if (!process.env.OPENROUTER_API_KEY || !process.env.OPENROUTER_MODEL) {
+      // Proveedor de Panel → Integraciones (cualquiera compatible con OpenAI) o las variables OPENROUTER_*.
+      const shared = await resolveSharedAiProvider(context);
+      if (!shared) {
         return Response.json({ error: 'Shared AI is not available.' }, { status: 503 });
       }
-      apiKey = process.env.OPENROUTER_API_KEY;
-      model = process.env.OPENROUTER_MODEL;
-      maxTokens = process.env.OPENROUTER_MAX_TOKENS
-        ? parseInt(process.env.OPENROUTER_MAX_TOKENS, 10) : 4000;
+      resolved = shared;
     }
 
-    try {
-      const testResponse = await fetch('https://openrouter.ai/api/v1/models', {
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        redirect: 'error',
-      });
-      if (!testResponse.ok) {
-        console.error('AI key validation failed.');
+    if (resolved.provider === 'openrouter') {
+      try {
+        const testResponse = await fetch(`${resolved.baseURL}/models`, {
+          headers: { Authorization: `Bearer ${resolved.apiKey}`, 'Content-Type': 'application/json' },
+          redirect: 'error',
+        });
+        if (!testResponse.ok) {
+          console.error('AI key validation failed.');
+          return Response.json({ error: 'Unable to validate AI credentials.' }, { status: 401 });
+        }
+      } catch (error) {
+        console.error('AI key validation failed:', safeErrorSummary(error));
         return Response.json({ error: 'Unable to validate AI credentials.' }, { status: 401 });
       }
-    } catch (error) {
-      console.error('AI key validation failed:', safeErrorSummary(error));
-      return Response.json({ error: 'Unable to validate AI credentials.' }, { status: 401 });
     }
+    const maxTokens = resolved.maxTokens;
 
     // Self-call to this process: loopback when the port is known, public origin otherwise.
     const baseUrl = loopbackOrigin() ?? await getBaseUrl();
@@ -170,8 +176,6 @@ EXAMPLES:
 
 Always complete the full workflow and return actual data, not just schema discovery. The system works with any model type dynamically.`;
 
-    const openrouter = createOpenRouter({ apiKey, baseURL });
-
     // Support both the SDK sidebar and the older content-based submission hook.
     const inputMessages = messages.length > 0
       ? messages.map((message: any, index: number) => ({
@@ -182,7 +186,7 @@ Always complete the full workflow and return actual data, not just schema discov
       : [{ id: `prompt-${Date.now()}`, role: 'user', parts: [{ type: 'text', text: prompt }] }];
 
     const streamTextConfig: any = {
-      model: openrouter(model),
+      model: aiLanguageModel(resolved),
       tools: aiTools,
       messages: await convertToModelMessages(inputMessages),
       system: systemInstructions,

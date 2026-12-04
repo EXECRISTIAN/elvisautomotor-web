@@ -1,0 +1,215 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Volume2 } from 'lucide-react'
+
+import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
+import { getTotemBoard } from './actions'
+import type { TotemBoard, TotemBoardEntry } from './options'
+import { playAudioUrl, playCallSound } from './sounds'
+
+// Pantalla de turnos para la TV de la sala de espera (/totem/pantalla). Se actualiza sola cada pocos
+// segundos. Cuando el personal toca "Llamar" (o "Volver a llamar") en Panel → Tótem, el código aparece
+// grande, suena un aviso y, si se activó el sonido, se anuncia en voz alta.
+
+const REFRESH_MS = 4000
+/** Cuánto se destaca un llamado nuevo en grande. */
+const SPOTLIGHT_MS = 90_000
+const MAX_WAITING_SHOWN = 10
+
+function clock(date: Date) {
+  return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })
+}
+
+function callKey(entry: TotemBoardEntry) {
+  return `${entry.id}:${entry.calledAt}`
+}
+
+function wait(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms))
+}
+
+/** Voz del navegador (gratis). Espera a que termine de hablar. */
+function speak(text: string, volume: number) {
+  return new Promise<void>((resolve) => {
+    if (!('speechSynthesis' in window) || !text) return resolve()
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'es-AR'
+    utterance.rate = 0.92
+    utterance.volume = volume
+    const done = () => resolve()
+    utterance.onend = done
+    utterance.onerror = done
+    window.setTimeout(done, 15_000)
+    window.speechSynthesis.speak(utterance)
+  })
+}
+
+export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard }) {
+  const [board, setBoard] = useState(initialBoard)
+  const [offline, setOffline] = useState(false)
+  const [now, setNow] = useState<Date | null>(null)
+  const [soundOn, setSoundOn] = useState(false)
+  const [flashKey, setFlashKey] = useState<string | null>(null)
+  const audio = useRef<AudioContext | null>(null)
+  // Llamados ya anunciados: los que estaban al abrir la pantalla no se vuelven a anunciar.
+  const announced = useRef(new Set(initialBoard.called.map(callKey)))
+  // Los anuncios van de a uno: si llaman a dos seguidos, el segundo espera al primero.
+  const queue = useRef<Promise<void>>(Promise.resolve())
+
+  const playSound = useCallback(async (b: TotemBoard) => {
+    const volume = b.callVolume / 100
+    if (b.callSound === 'custom' && b.callSoundUrl) return playAudioUrl(b.callSoundUrl, volume)
+    if (!audio.current || b.callSound === 'none') return
+    const seconds = playCallSound(audio.current, b.callSound, volume)
+    await wait(seconds * 1000 + 250)
+  }, [])
+
+  const announce = useCallback((entry: TotemBoardEntry, b: TotemBoard) => {
+    setFlashKey(callKey(entry))
+    if (!soundOn || !b.sound) return
+    const volume = b.callVolume / 100
+    queue.current = queue.current.then(async () => {
+      // El mismo llamado (sonido + frase) se repite las veces elegidas; el audio de IA es siempre el mismo.
+      for (let round = 0; round < b.callRepeat; round++) {
+        if (round > 0) await wait(1200)
+        await playSound(b)
+        if (b.voiceMode === 'ai' && entry.audioUrl) await playAudioUrl(entry.audioUrl, volume)
+        else if (b.voiceMode !== 'off') await speak(entry.announcement, volume)
+      }
+      await wait(600)
+    })
+  }, [soundOn, playSound])
+
+  const refresh = useCallback(async () => {
+    const next = await getTotemBoard()
+    if (!next) { setOffline(true); return }
+    setOffline(false)
+    setBoard(next)
+    // El llamado más viejo primero, así el último queda en pantalla.
+    const fresh = next.called.filter((c) => !announced.current.has(callKey(c))).reverse()
+    fresh.forEach((entry) => {
+      announced.current.add(callKey(entry))
+      announce(entry, next)
+    })
+  }, [announce])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => { void refresh() }, REFRESH_MS)
+    return () => window.clearInterval(timer)
+  }, [refresh])
+
+  useEffect(() => {
+    const tick = () => setNow(new Date())
+    const first = window.setTimeout(tick, 0)
+    const timer = window.setInterval(tick, 15_000)
+    return () => { window.clearTimeout(first); window.clearInterval(timer) }
+  }, [])
+
+  useEffect(() => {
+    if (!flashKey) return
+    const timer = window.setTimeout(() => setFlashKey(null), 12_000)
+    return () => window.clearTimeout(timer)
+  }, [flashKey])
+
+  function enableSound() {
+    try {
+      audio.current = audio.current ?? new AudioContext()
+      void audio.current.resume()
+      if (board.callSound !== 'custom') playCallSound(audio.current, board.callSound, board.callVolume / 100)
+    } catch { /* sin audio: la pantalla funciona igual */ }
+    setSoundOn(true)
+  }
+
+  const serverNow = new Date(board.now).getTime()
+  const latest = board.called[0]
+  const spotlight = latest && latest.calledAt && serverNow - new Date(latest.calledAt).getTime() < SPOTLIGHT_MS ? latest : null
+  const recent = spotlight ? board.called.slice(1) : board.called
+  const waiting = board.waiting.slice(0, MAX_WAITING_SHOWN)
+  const moreWaiting = board.waitingCount - waiting.length
+
+  if (!board.active) {
+    return (
+      <main className="totem-screen tvb">
+        <div className="tvb-off">
+          <ElvisLogo className="totem-logo" />
+          <p className="totem-sub">Bienvenido. En breve te atendemos.</p>
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className="totem-screen tvb">
+      <header className="tvb-bar">
+        <ElvisLogo className="tvb-logo" />
+        <h1 className="tvb-title">{board.title}</h1>
+        <div className="tvb-clock" suppressHydrationWarning>{now ? clock(now) : ''}</div>
+      </header>
+
+      <div className="tvb-body">
+        <section className="tvb-main" aria-live="polite">
+          <h2 className="tvb-label">{spotlight ? 'Llamando ahora' : 'Esperá tu código en esta pantalla'}</h2>
+          {spotlight ? (
+            <div key={callKey(spotlight)} className={`tvb-call ${flashKey === callKey(spotlight) ? 'is-new' : ''}`}>
+              <div className="tvb-call-code">{spotlight.code}</div>
+              {spotlight.label && <div className="tvb-call-name">{spotlight.label}</div>}
+              <div className="tvb-call-where">{spotlight.screenText}</div>
+              {spotlight.directions && <div className="tvb-call-directions">{spotlight.directions}</div>}
+            </div>
+          ) : (
+            <div className="tvb-call tvb-call-idle">
+              <div className="tvb-call-where">Cuando te llamemos, tu código va a aparecer acá.</div>
+            </div>
+          )}
+
+          <h2 className="tvb-label">Llamados recientemente</h2>
+          {recent.length === 0 ? (
+            <p className="tvb-empty">Todavía nadie.</p>
+          ) : (
+            <ul className="tvb-recent">
+              {recent.slice(0, 8).map((c) => (
+                <li key={callKey(c)}>
+                  <span className="tvb-code">{c.code}</span>
+                  <span className="tvb-recent-meta">
+                    {c.label && <span>{c.label}</span>}
+                    <span>{[c.location || c.advisor, c.calledAt ? clock(new Date(c.calledAt)) : ''].filter(Boolean).join(' · ')}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <aside className="tvb-side">
+          <h2 className="tvb-label">Próximos <span className="tvb-count">{board.waitingCount}</span></h2>
+          {waiting.length === 0 ? (
+            <p className="tvb-empty">No hay nadie esperando.</p>
+          ) : (
+            <ol className="tvb-queue">
+              {waiting.map((w, index) => (
+                <li key={w.id} className={index === 0 ? 'is-next' : ''}>
+                  <span className="tvb-pos">{index + 1}</span>
+                  <span className="tvb-code">{w.code}</span>
+                  <span className="tvb-queue-meta">{w.label || w.reasonLabel}{w.location && <small> · para {w.location}</small>}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {moreWaiting > 0 && <p className="tvb-more">y {moreWaiting} más</p>}
+        </aside>
+      </div>
+
+      <footer className="tvb-foot">
+        <span>¿Todavía no te registraste? Usá el tótem de la entrada.</span>
+        {offline && <span className="tvb-offline">Reconectando…</span>}
+      </footer>
+
+      {board.sound && !soundOn && (
+        <button type="button" className="tvb-sound" onClick={enableSound}>
+          <Volume2 aria-hidden /> Tocá para activar el sonido
+        </button>
+      )}
+    </main>
+  )
+}

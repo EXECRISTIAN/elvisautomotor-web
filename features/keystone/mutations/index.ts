@@ -8,6 +8,8 @@ import { confirmCustomerEmailVerification, customerEmailLinkStatus, requestCusto
 import updateActiveUser from "./updateActiveUser";
 import { submitInquiry } from './submitInquiry';
 import { submitPrecalification } from './submitPrecalification';
+import { publicTotemBoard, publicTotemConfig, submitTotemVisit } from './totem';
+import { previewTotemAnnouncement, setMyTotemLocation, totemCall, totemRouteInsights } from './totemCall';
 import { reserveVehicle } from './reserveVehicle';
 import { payServiceInvoice } from './payServiceInvoice';
 import { submitTestDrive } from './submitTestDrive';
@@ -201,6 +203,39 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         idempotencyKey: String!
         website: String
       }
+      type PublicTotemBoardEntry { id: ID!, code: String!, label: String!, reasonLabel: String!, advisor: String!, location: String!, directions: String!, screenText: String!, announcement: String!, audioUrl: String!, calledAt: DateTime, status: String! }
+      type PublicTotemBoard { active: Boolean!, title: String!, sound: Boolean!, callSound: String!, callSoundUrl: String!, callVolume: Int!, callRepeat: Int!, voiceMode: String!, now: DateTime!, called: [PublicTotemBoardEntry!]!, waiting: [PublicTotemBoardEntry!]!, waitingCount: Int! }
+      input TotemCallInput { visitId: ID!, action: String!, locationId: ID }
+      input TotemAnnouncementPreviewInput {
+        screenTemplate: String, voiceTemplate: String, voiceMode: String, voiceTextMode: String, voiceAiInstructions: String,
+        ttsProvider: String, ttsBaseURL: String, ttsModel: String, ttsVoice: String, ttsRegion: String, ttsKey: String,
+        showDirections: Boolean, boardShowNames: Boolean, boardShowAdvisor: Boolean, locationId: ID
+      }
+      type TotemAnnouncementPreview { screenText: String!, voiceText: String!, audioUrl: String, warnings: [String!]! }
+      type PublicTotemConfig {
+        active: Boolean!
+        welcomeTitle: String!
+        welcomeSubtitle: String!
+        thankYouMessage: String!
+        askName: Boolean!
+        askVehicle: Boolean!
+        showTurnNumber: Boolean!
+        idleSeconds: Int!
+        ticketType: String!
+        idOptions: [String!]!
+        reasons: [String!]!
+      }
+      input SubmitTotemVisitInput {
+        identification: String!
+        dni: String
+        phone: String
+        name: String
+        reason: String!
+        vehicleDetail: String
+        rooftopSlug: String
+        idempotencyKey: String!
+      }
+      type SubmitTotemVisitPayload { ok: Boolean!, errorCode: String, errorMessage: String, visitId: ID, ticketCode: String, greetingName: String, reused: Boolean }
       type SubmitPrecalificationPayload { ok: Boolean!, errorCode: String, errorMessage: String, leadId: ID, reused: Boolean }
 
       type SubmitInquiryPayload {
@@ -726,6 +761,9 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         publicInventoryCount(where: JSON): Int!
         publicFinancingPlans: [PublicFinancingPlan!]!
         publicProgressiveOffers: [PublicProgressiveOffer!]!
+        publicTotemConfig: PublicTotemConfig!
+        publicTotemBoard: PublicTotemBoard!
+        totemRouteInsights: JSON
         publicInventoryFeed(rooftop: String, condition: String, createdSince: String, updatedSince: String, take: Int, skip: Int): JSON!
         storefrontProfile(rooftopSlug: String): StorefrontProfilePayload!
         paymentReturnStatus(reference: String!): PaymentReturnStatus
@@ -754,6 +792,10 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         updateActiveUser(data: UserUpdateProfileInput!): ActiveUserProfile
         submitInquiry(data: SubmitInquiryInput!): SubmitInquiryPayload!
         submitPrecalification(data: SubmitPrecalificationInput!): SubmitPrecalificationPayload!
+        submitTotemVisit(data: SubmitTotemVisitInput!): SubmitTotemVisitPayload!
+        totemCall(data: TotemCallInput!): TotemVisit
+        setMyTotemLocation(locationId: ID): ID
+        previewTotemAnnouncement(data: TotemAnnouncementPreviewInput!): TotemAnnouncementPreview!
         reserveVehicle(data: ReserveVehicleInput!): ReserveVehiclePayload!
         submitTestDrive(data: SubmitTestDriveInput!): SubmitTestDrivePayload!
         submitTradeIn(data: SubmitTradeInInput!): SubmitTradeInPayload!
@@ -880,6 +922,9 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         publicInventoryCount,
         publicFinancingPlans,
         publicProgressiveOffers,
+        publicTotemConfig,
+        publicTotemBoard,
+        totemRouteInsights,
         publicInventoryFeed,
         storefrontProfile,
         paymentReturnStatus,
@@ -907,6 +952,10 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         updateActiveUser,
         submitInquiry: publicSubmissionResolver(submitInquiry),
         submitPrecalification: publicSubmissionResolver(submitPrecalification),
+        submitTotemVisit: publicSubmissionResolver(submitTotemVisit),
+        totemCall,
+        setMyTotemLocation,
+        previewTotemAnnouncement,
         reserveVehicle: publicSubmissionResolver(reserveVehicle),
         submitTestDrive: publicSubmissionResolver(submitTestDrive),
         submitTradeIn: publicSubmissionResolver(submitTradeIn),

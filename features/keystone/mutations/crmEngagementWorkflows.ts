@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { permissions } from '../access'
-import { domainEventRequestHash, recordDomainEventInTransaction } from '../lifecycle/domainEvents'
+import { domainEventRequestHash, recordDomainEventInTransaction, stableJson } from '../lifecycle/domainEvents'
 import { assertSessionRooftopPermission, assertUserRooftopAccess } from '../tenantRecords'
 
 type CadenceStep = { step: string; channel: 'email' | 'sms' | 'phone'; delayMinutes: number; taskTitle: string }
@@ -176,7 +176,7 @@ export async function advanceLeadCadence(_root: unknown, { data }: any, context:
     const replay = await lockAndReplay(tx, eventKey)
     if (replay) {
       const prior = replay.afterSnapshot as any
-      if (JSON.stringify(prior?.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error('Cadence idempotency key was reused with different evidence')
+      if (stableJson(prior?.requestEvidence) !== stableJson(requestEvidence)) throw new Error('Cadence idempotency key was reused with different evidence')
       await recordDomainEventInTransaction(tx, {
         eventKey, rooftopId: visible.rooftop.id, aggregateType: 'Lead', aggregateId: leadId,
         action: 'cadence-advanced', actorId: context.session.itemId,
@@ -303,7 +303,7 @@ export async function manageSalesVisit(_root: unknown, { data }: any, context: a
     const replay = await lockAndReplay(tx, eventKey)
     if (replay) {
       const prior = replay.afterSnapshot as any
-      if (JSON.stringify(prior?.requestEvidence) !== JSON.stringify(requestEvidence)) throw new Error('Sales visit idempotency key was reused with different evidence')
+      if (stableJson(prior?.requestEvidence) !== stableJson(requestEvidence)) throw new Error('Sales visit idempotency key was reused with different evidence')
       await recordDomainEventInTransaction(tx, {
         eventKey, rooftopId, aggregateType: 'SalesVisit', aggregateId: replay.aggregateId,
         action, actorId: context.session.itemId,

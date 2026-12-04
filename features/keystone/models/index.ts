@@ -18,6 +18,14 @@ import { TradeInPhoto } from './TradeInPhoto';
 import { Bank } from './Bank';
 import { FinancingPlan } from './FinancingPlan';
 import { ProgressiveOffer } from './ProgressiveOffer';
+import { TotemConfig } from './TotemConfig';
+import { TotemVisit } from './TotemVisit';
+import { TotemLocation } from './TotemLocation';
+import { TotemVisitStep } from './TotemVisitStep';
+import { TotemVoiceClip } from './TotemVoiceClip';
+import { TvScreen } from './TvScreen';
+import { WebhookEndpoint } from './WebhookEndpoint';
+import { AiProviderConfig } from './AiProviderConfig';
 import { ServiceAppointment } from './ServiceAppointment';
 import { ServiceOrder } from './ServiceOrder';
 import { RepairOrderLineItem } from './RepairOrderLineItem';
@@ -94,6 +102,14 @@ const rawModels = {
   Bank,
   FinancingPlan,
   ProgressiveOffer,
+  TotemConfig,
+  TotemVisit,
+  TotemLocation,
+  TotemVisitStep,
+  TotemVoiceClip,
+  TvScreen,
+  WebhookEndpoint,
+  AiProviderConfig,
   ServiceAppointment,
   ServiceOrder,
   RepairOrderLineItem,
