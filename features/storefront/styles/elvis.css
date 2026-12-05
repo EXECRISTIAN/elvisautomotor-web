@@ -34,13 +34,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.elv-eyebrow::before {
-  content: "";
-  width: 1.75rem;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--sf-gold-gradient);
-}
 
 /* Hero */
 .elv-hero { position: relative; overflow: hidden; background: var(--sf-sign); }
