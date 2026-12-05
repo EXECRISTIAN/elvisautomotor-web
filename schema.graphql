@@ -22,6 +22,7 @@ type User {
   apiKeys(where: ApiKeyWhereInput! = {}, orderBy: [ApiKeyOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ApiKeyWhereUniqueInput): [ApiKey!]
   apiKeysCount(where: ApiKeyWhereInput! = {}): Int
   onboardingStatus: String
+  clubMemberUntil: DateTime
   phone: String
   employeeId: String
   commissionRate: Float
@@ -91,6 +92,7 @@ input UserWhereInput {
   domainAuditEvents: DomainAuditEventManyRelationFilter
   apiKeys: ApiKeyManyRelationFilter
   onboardingStatus: StringNullableFilter
+  clubMemberUntil: DateTimeNullableFilter
   phone: StringFilter
   employeeId: StringFilter
   commissionRate: FloatNullableFilter
@@ -219,6 +221,17 @@ input StringNullableFilter {
   not: StringNullableFilter
 }
 
+input DateTimeNullableFilter {
+  equals: DateTime
+  in: [DateTime!]
+  notIn: [DateTime!]
+  lt: DateTime
+  lte: DateTime
+  gt: DateTime
+  gte: DateTime
+  not: DateTimeNullableFilter
+}
+
 input FloatNullableFilter {
   equals: Float
   in: [Float!]
@@ -311,23 +324,13 @@ input PasswordFilter {
   isSet: Boolean!
 }
 
-input DateTimeNullableFilter {
-  equals: DateTime
-  in: [DateTime!]
-  notIn: [DateTime!]
-  lt: DateTime
-  lte: DateTime
-  gt: DateTime
-  gte: DateTime
-  not: DateTimeNullableFilter
-}
-
 input UserOrderByInput {
   id: OrderDirection
   createdAt: OrderDirection
   updatedAt: OrderDirection
   name: OrderDirection
   onboardingStatus: OrderDirection
+  clubMemberUntil: OrderDirection
   phone: OrderDirection
   employeeId: OrderDirection
   commissionRate: OrderDirection
@@ -357,6 +360,7 @@ input UserUpdateInput {
   domainAuditEvents: DomainAuditEventRelateToManyForUpdateInput
   apiKeys: ApiKeyRelateToManyForUpdateInput
   onboardingStatus: String
+  clubMemberUntil: DateTime
   phone: String
   employeeId: String
   commissionRate: Float
@@ -528,6 +532,7 @@ input UserCreateInput {
   domainAuditEvents: DomainAuditEventRelateToManyForCreateInput
   apiKeys: ApiKeyRelateToManyForCreateInput
   onboardingStatus: String
+  clubMemberUntil: DateTime
   phone: String
   employeeId: String
   commissionRate: Float
@@ -9350,6 +9355,7 @@ type Mutation {
   sendUserPasswordResetLink(email: String!): Boolean!
   redeemUserPasswordResetToken(email: String!, token: String!, password: String!): RedeemUserPasswordResetTokenResult
   registerCustomerAccount(name: String!, email: String!, password: String!): CustomerAccountResult!
+  activateClubTrialMembership: ClubMembershipStatus!
   requestCustomerEmailVerification: CustomerEmailVerificationRequest!
   confirmCustomerEmailVerification(token: String!): CustomerEmailLinkResult!
   cancelCustomerBooking(kind: String!, id: ID!, idempotencyKey: String!): CustomerBookingResult!
@@ -9706,6 +9712,7 @@ type Query {
   keystone: KeystoneMeta!
   authenticatedItem: AuthenticatedItem
   validateUserPasswordResetToken(email: String!, token: String!): ValidateUserPasswordResetTokenResult
+  clubMembershipStatus: ClubMembershipStatus!
   customerRequestHistory: [CustomerRequest!]!
   customerRequestDetail(kind: String!, id: ID!): JSON
   customerPurchases: JSON!
@@ -11952,4 +11959,11 @@ type CustomerEmailLinkResult {
 type CustomerEmailVerificationRequest {
   sent: Boolean!
   email: String!
+}
+
+type ClubMembershipStatus {
+  signedIn: Boolean!
+  member: Boolean!
+  memberUntil: String
+  name: String
 }

@@ -1274,6 +1274,12 @@ var User = (0, import_core.list)({
         description: "Tracks whether this user has completed dealership setup."
       }
     }),
+    // El Club de la Corona: miembro mientras esta fecha sea futura (la renueva el pago mensual).
+    clubMemberUntil: (0, import_fields5.timestamp)({
+      access: { create: permissions.canManagePeople, update: permissions.canManagePeople, read: ({ session, item }) => permissions.canManagePeople({ session }) || session?.itemId === item.id },
+      label: "Club de la Corona: miembro hasta",
+      ui: { createView: { fieldMode: "hidden" } }
+    }),
     // Dealership-specific fields
     phone: (0, import_fields5.text)({
       label: "Tel\xE9fono",
@@ -7818,7 +7824,7 @@ function localScheduleIso(date4, hours, minutes, timezone) {
     second: "2-digit",
     hourCycle: "h23"
   });
-  const parts = (timestamp56) => Object.fromEntries(format.formatToParts(timestamp56).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, Number(p2.value)]));
+  const parts = (timestamp57) => Object.fromEntries(format.formatToParts(timestamp57).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, Number(p2.value)]));
   const candidates = /* @__PURE__ */ new Set();
   for (const delta of [-36, -24, -12, 0, 12, 24, 36]) {
     const sample = civil + delta * 36e5;
@@ -8076,6 +8082,29 @@ async function registerCustomerAccount(_root, { name, email, password: password3
 }
 function requestingAccountId(context) {
   return context.session?.listKey === "User" && typeof context.session.itemId === "string" ? context.session.itemId : null;
+}
+
+// features/keystone/mutations/clubMembership.ts
+var DAY = 24 * 60 * 60 * 1e3;
+async function clubMembershipStatus(_root, _args, context) {
+  const id = requestingAccountId(context);
+  if (!id) return { signedIn: false, member: false, memberUntil: null, name: null };
+  const user = await context.sudo().db.User.findOne({ where: { id } });
+  const until = user?.clubMemberUntil ? new Date(user.clubMemberUntil) : null;
+  return {
+    signedIn: true,
+    member: Boolean(until && until.getTime() > Date.now()),
+    memberUntil: until ? until.toISOString() : null,
+    name: user?.name ?? null
+  };
+}
+async function activateClubTrialMembership(_root, _args, context) {
+  if (process.env.CLUB_ALTA_PRUEBA === "false") throw new Error("El alta de prueba est\xE1 desactivada.");
+  const id = requestingAccountId(context);
+  if (!id) throw new Error("Inicia sesi\xF3n para continuar.");
+  const until = new Date(Date.now() + 30 * DAY);
+  await context.sudo().db.User.updateOne({ where: { id }, data: { clubMemberUntil: until } });
+  return clubMembershipStatus(_root, _args, context);
 }
 
 // features/keystone/lifecycle/tradeInStatus.ts
@@ -18331,8 +18360,8 @@ function normalizedHeaders(headers) {
   );
 }
 function signatureTimestamp(headers, fallbackSeconds) {
-  const timestamp56 = (headers["stripe-signature"] || "").split(",").map((part) => part.trim().split("=", 2)).find(([key7]) => key7 === "t")?.[1];
-  const seconds = timestamp56 && /^\d+$/.test(timestamp56) ? Number(timestamp56) : fallbackSeconds;
+  const timestamp57 = (headers["stripe-signature"] || "").split(",").map((part) => part.trim().split("=", 2)).find(([key7]) => key7 === "t")?.[1];
+  const seconds = timestamp57 && /^\d+$/.test(timestamp57) ? Number(timestamp57) : fallbackSeconds;
   return new Date(seconds * 1e3);
 }
 async function handlePaymentProviderWebhook(root, { providerId, event: event2, headers }, context) {
@@ -20535,7 +20564,9 @@ function extendGraphqlSchema(baseSchema) {
       type CustomerBookingResult { id: ID!, kind: String!, status: String!, scheduledAt: DateTime }
       type CustomerEmailLinkResult { email: String!, linkedCustomerCount: Int!, newlyLinkedCount: Int, verified: Boolean! }
       type CustomerEmailVerificationRequest { sent: Boolean!, email: String! }
+      type ClubMembershipStatus { signedIn: Boolean!, member: Boolean!, memberUntil: String, name: String }
       type Query {
+        clubMembershipStatus: ClubMembershipStatus!
         customerRequestHistory: [CustomerRequest!]!
         customerRequestDetail(kind: String!, id: ID!): JSON
         customerPurchases: JSON!
@@ -20570,6 +20601,7 @@ function extendGraphqlSchema(baseSchema) {
 
       type Mutation {
         registerCustomerAccount(name: String!, email: String!, password: String!): CustomerAccountResult!
+        activateClubTrialMembership: ClubMembershipStatus!
         requestCustomerEmailVerification: CustomerEmailVerificationRequest!
         confirmCustomerEmailVerification(token: String!): CustomerEmailLinkResult!
         cancelCustomerBooking(kind: String!, id: ID!, idempotencyKey: String!): CustomerBookingResult!
@@ -20690,6 +20722,7 @@ function extendGraphqlSchema(baseSchema) {
         updatedAt: (result2) => new Date(result2.updatedAt)
       },
       Query: {
+        clubMembershipStatus,
         customerRequestHistory: operatorCommand(customerRequestHistory),
         customerRequestDetail: operatorCommand(customerRequestDetail),
         customerPurchases: operatorCommand(customerPurchases),
@@ -20723,6 +20756,7 @@ function extendGraphqlSchema(baseSchema) {
       },
       Mutation: {
         registerCustomerAccount,
+        activateClubTrialMembership,
         requestCustomerEmailVerification: operatorCommand(requestCustomerEmailVerification),
         confirmCustomerEmailVerification: operatorCommand(confirmCustomerEmailVerification),
         cancelCustomerBooking: operatorCommand(cancelCustomerBooking),
