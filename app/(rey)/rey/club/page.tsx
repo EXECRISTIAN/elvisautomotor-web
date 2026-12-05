@@ -7,7 +7,7 @@ export default function ReyClub() {
       <Crown className="rey-crown" />
       <p className="rey-kicker">Solo miembros</p>
       <h1>El Club<br /><em>de la Corona</em></h1>
-      <p className="rey-lead">No te vamos a contar todo. Lo que hay adentro, se ve adentro.</p>
+      <p className="rey-lead">{CLUB.lead}</p>
 
       <ul className="rey-locked">
         {CLUB.teasers.map((t) => (
