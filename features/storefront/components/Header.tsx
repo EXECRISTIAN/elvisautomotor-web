@@ -15,7 +15,7 @@ import { WhatsAppButton } from './WhatsAppButton'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
 
 // Barra superior (la misma en todo el sitio, también en El Club):
-// logo + Inicio a la izquierda, El Club al centro, Nosotros · Contacto · Mi cuenta a la derecha.
+// Inicio · El Club · Nosotros · Contacto, juntos y con la misma separación de siempre; Mi cuenta a la derecha.
 const NAV_LEFT = [{ href: '/', label: 'Inicio' }]
 const NAV_CENTER = [{ href: '/rey/club', label: 'El Club', match: '/rey' }]
 const NAV_RIGHT = [
@@ -79,19 +79,11 @@ export function Header() {
         <Container className="flex h-[4.5rem] items-center gap-3 md:h-24">
           <BrandMark className="flex-1 lg:flex-none lg:shrink-0" />
 
-          <nav className="hidden items-center lg:flex" aria-label="Inicio">
-            {NAV_LEFT.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
+          <nav className="mx-auto hidden min-w-0 items-center gap-0 lg:flex 2xl:gap-2" aria-label="Principal">
+            {[...NAV_LEFT, ...NAV_CENTER, ...NAV_RIGHT].map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
           </nav>
 
-          <nav className="mx-auto hidden min-w-0 items-center lg:flex" aria-label="El Club">
-            {NAV_CENTER.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
-          </nav>
-
-          <nav className="hidden items-center lg:flex" aria-label="Principal">
-            {NAV_RIGHT.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
-          </nav>
-
-          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5 lg:ml-2">
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5 lg:ml-6">
             {/* On phones Compare lives in the menu (and the compare bar) until something is selected. */}
             <Link
               href="/compare"
