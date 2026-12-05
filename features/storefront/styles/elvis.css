@@ -300,3 +300,9 @@
 .elv-social-row a { display:inline-flex; align-items:center; gap:.5rem; min-height:2.75rem; padding:0 .9rem;
   border:1px solid var(--sf-rule-dark); border-radius:999px; font-size:.8rem; }
 .elv-social-row a:hover { color: var(--sf-accent); border-color: var(--sf-accent); }
+
+.elv-brand-logos { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.75rem 2rem; list-style:none; padding:0; margin:0; align-items:center; }
+@media (max-width: 767px) { .elv-brand-logos { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.elv-brand-logos li { display:flex; justify-content:center; align-items:center; height:3.25rem; }
+.elv-brand-logos img { max-height:100%; max-width:100%; width:auto; object-fit:contain; filter:grayscale(1); opacity:.85; transition:opacity .2s; }
+.elv-brand-logos img:hover { opacity:1; }

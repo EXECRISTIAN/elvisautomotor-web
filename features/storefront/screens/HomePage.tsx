@@ -7,6 +7,13 @@ import { clubFont } from '../lib/clubFont'
 import { ELVIS_ABOUT, ELVIS_ZERO_KM_BRANDS } from '../lib/elvisContent'
 
 // Fotos reales de Elvis: frente del salón (Google Maps, subida por la agencia, sep. 2026) e interior (Instagram).
+// Logos en blanco (fondo negro). Fuente: Simple Icons y car-logos-dataset.
+const BRAND_LOGOS: Record<string, string> = {
+  Peugeot: '/images/marcas-bn/peugeot.svg', 'Citroën': '/images/marcas-bn/citroen.svg', Volkswagen: '/images/marcas-bn/volkswagen.svg',
+  Renault: '/images/marcas-bn/renault.svg', Fiat: '/images/marcas-bn/fiat.svg', Toyota: '/images/marcas-bn/toyota.svg',
+  Chevrolet: '/images/marcas-bn/chevrolet.svg', Jetour: '/images/marcas-bn/jetour.png', Baic: '/images/marcas-bn/baic.png', Chery: '/images/marcas-bn/chery.png',
+}
+
 const HERO_PHOTO = '/images/elvis/salon-frente.jpg'
 
 
@@ -59,14 +66,17 @@ export async function HomePage() {
 
       {/* ---------- Marcas 0 km ---------- */}
       <section className="elv-band elv-section" aria-labelledby="brands-title">
-        <Container className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <Container className="flex flex-col gap-8">
           <div>
             <p className="elv-eyebrow">0 km</p>
             <h2 id="brands-title" className="sf-display mt-2 text-[clamp(1.2rem,2.2vw,1.6rem)]">Marcas que comercializamos</h2>
           </div>
-          <ul className="flex flex-wrap gap-2 md:max-w-[60%] md:justify-end">
+          <ul className="elv-brand-logos">
             {ELVIS_ZERO_KM_BRANDS.map((brand) => (
-              <li key={brand} className="rounded-full border px-4 py-1.5 text-[0.85rem] font-semibold uppercase tracking-[0.06em]" style={{ borderColor: 'oklch(0.8 0.115 85 / 0.35)' }}>{brand}</li>
+              <li key={brand} title={brand}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={BRAND_LOGOS[brand]} alt={brand} loading="lazy" />
+              </li>
             ))}
           </ul>
         </Container>
