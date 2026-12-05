@@ -1,8 +1,6 @@
 import Link from 'next/link'
-import { CarFront, Handshake, Headset, ShieldCheck, Zap } from 'lucide-react'
 import { Container } from '../components/Container'
 import { HomeReviews } from '../components/HomeReviewsFaq'
-import { WhatsAppButton } from '../components/WhatsAppButton'
 import { loadStorefrontBusiness } from '../lib/data/storefront-business'
 import { createStorefrontBusiness } from '../lib/business'
 import { clubFont } from '../lib/clubFont'
@@ -11,12 +9,6 @@ import { ELVIS_ABOUT, ELVIS_ZERO_KM_BRANDS } from '../lib/elvisContent'
 // Fotos reales de Elvis: frente del salón (Google Maps, subida por la agencia, sep. 2026) e interior (Instagram).
 const HERO_PHOTO = '/images/elvis/salon-frente.jpg'
 
-const HIGHLIGHTS = [
-  { icon: ShieldCheck, title: `Desde ${ELVIS_ABOUT.since}`, text: 'Compra segura, con transparencia en cada operación.', href: '/inventory' },
-  { icon: Handshake, title: 'Hasta 100% financiado', text: 'Banco Nación y Provincia. Sujeto a aprobación.', href: '/financing' },
-  { icon: CarFront, title: 'Compramos tu usado', text: 'O lo tomamos en Plan Canje.', href: '/trade-in' },
-  { icon: Headset, title: 'Consulta gratuita', text: 'Te asesoramos en todo el proceso.', href: '/contact' },
-]
 
 function SectionTitle({ eyebrow, title, id }: { eyebrow: string; title: string; id?: string }) {
   return (
@@ -30,7 +22,6 @@ function SectionTitle({ eyebrow, title, id }: { eyebrow: string; title: string; 
 export async function HomePage() {
   const settings = await loadStorefrontBusiness()
   const business = settings.status === 'ready' ? settings.business : createStorefrontBusiness()
-  const adviceHref = 'https://formularioatenciononline.netlify.app/'
   const words = business.shortName.trim().split(/\s+/)
   const lead = words[0] || 'Elvis'
   const rest = words.slice(1).join(' ')
@@ -49,7 +40,7 @@ export async function HomePage() {
         </picture>
         <span className="elv-hero-shade" aria-hidden="true" />
         <span className="elv-hero-stripe" aria-hidden="true" />
-        <Container className="relative flex min-h-[34rem] flex-col justify-center pb-28 pt-14 md:min-h-[38rem] md:pb-36">
+        <Container className="relative flex min-h-[34rem] flex-col justify-center pb-14 pt-14 md:min-h-[38rem] md:pb-16">
           <p className="elv-kicker" data-edit="kicker">Calidad <span aria-hidden="true">•</span> Confianza <span aria-hidden="true">•</span> Respaldo</p>
           <h1 id="hero-title" className="mt-4">
             <span className="block text-[clamp(3rem,9vw,5.75rem)] font-semibold uppercase leading-none tracking-[0.12em]" style={{ color: 'var(--sf-bone)' }}>{lead}</span>
@@ -63,29 +54,8 @@ export async function HomePage() {
             <span className="elv-club-nav">¿El Club de la Corona?</span>
             <span className="elv-club-hint-text">Sorteos y preventas solo para miembros →</span>
           </Link>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <WhatsAppButton className="sf-btn sf-btn-outline min-h-12 rounded-[8px] px-6" />
-            <a href={adviceHref} target="_blank" rel="noopener noreferrer" className="sf-btn sf-btn-outline min-h-12 rounded-[8px] px-6">
-              <Zap className="size-5" aria-hidden="true" />Asesoramiento rápido
-            </a>
-          </div>
         </Container>
       </section>
-
-      {/* ---------- Accesos rápidos ---------- */}
-      <Container className="relative z-10 -mt-20 md:-mt-24">
-        <nav aria-label="Accesos rápidos" className="elv-highlights">
-          {HIGHLIGHTS.map(({ icon: Icon, title, text, href }) => (
-            <Link key={title} href={href} className="elv-highlight group">
-              <Icon className="size-9 shrink-0" strokeWidth={1.4} style={{ color: 'var(--sf-accent)' }} aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-[0.85rem] font-bold uppercase tracking-[0.04em] group-hover:text-[var(--sf-accent)]">{title}</span>
-                <span className="mt-1 block text-[0.8rem] leading-snug" style={{ color: 'var(--sf-ink-2)' }}>{text}</span>
-              </span>
-            </Link>
-          ))}
-        </nav>
-      </Container>
 
       {/* ---------- Marcas 0 km ---------- */}
       <section className="elv-band elv-section" aria-labelledby="brands-title">
