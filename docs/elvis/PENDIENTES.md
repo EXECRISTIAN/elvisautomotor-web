@@ -19,6 +19,7 @@
 - Demo con contraseña: ver `docs/elvis/DEMO.md`
 
 ## Falta definir / conseguir
+- **Reseñas de Google de la portada**: hoy son de **ejemplo** (textos, nombres y nota 4,9 inventados) y se muestran marcadas así. Antes de publicar, reemplazarlas por reseñas reales del perfil de Elvis en Google Maps (`features/storefront/components/HomeReviewsFaq.tsx`) o quitar la sección.
 - ~~Número de WhatsApp~~ cargado: 11 2723-5886 (responde un asistente automático de Meta). Fijo: (011) 4259-1365.
 - **A confirmar con Elvis** (dicho por su asistente de WhatsApp, puede estar desactualizado):
   - "Solo vendemos 0 km; venta de usados suspendida; el usado solo como parte de pago (Plan Canje)". La web sigue mostrando usados y "Vendelo en Elvis" porque se vio que siguen vendiendo usados.

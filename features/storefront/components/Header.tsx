@@ -5,8 +5,8 @@ if (typeof window !== 'undefined') installPhotoFallback()
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { ArrowUpRight, Menu, Phone, Search, SquareStack, UserRound, X } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { ArrowUpRight, Menu, Phone, SquareStack, UserRound, X } from 'lucide-react'
 import { getComparisonVehicles } from '@/features/storefront/lib/comparison'
 import { isEscapeKey, restoreFocusAfterClose } from '../lib/dialogAccessibility'
 import { BrandMark } from './BrandMark'
@@ -14,31 +14,24 @@ import { Container } from './Container'
 import { WhatsAppButton } from './WhatsAppButton'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
 
-const NAV = [
-  { href: '/', label: 'Inicio' },
-  { href: '/inventory', label: 'Inventario' },
-  { href: '/ofertas', label: 'Ofertas' },
-  { href: '/financing', label: 'Financiación' },
-  { href: '/trade-in', label: 'Vende tu auto' },
+// Barra superior (la misma en todo el sitio, también en El Club):
+// logo + Inicio a la izquierda, El Club al centro, Nosotros · Contacto · Mi cuenta a la derecha.
+const NAV_LEFT = [{ href: '/', label: 'Inicio' }]
+const NAV_CENTER = [{ href: '/rey/club', label: 'El Club', match: '/rey' }]
+const NAV_RIGHT = [
   { href: '/nosotros', label: 'Nosotros' },
   { href: '/contact', label: 'Contacto' },
 ]
 
 const MENU = [
   { href: '/', label: 'Inicio' },
-  { href: '/inventory', label: 'Inventario' },
-  { href: '/inventory?condition=new', label: 'Autos 0 km' },
-  { href: '/inventory?condition=used', label: 'Autos usados' },
-  { href: '/ofertas', label: 'Ofertas' },
-  { href: '/financing', label: 'Financiación' },
-  { href: '/precalificador', label: 'Precalifica tu crédito' },
-  { href: '/trade-in', label: 'Vende tu auto' },
-  { href: '/test-drive', label: 'Prueba de manejo' },
-  { href: '/compare', label: 'Comparar' },
+  { href: '/rey/club', label: 'El Club', match: '/rey' },
   { href: '/nosotros', label: 'Nosotros' },
   { href: '/contact', label: 'Contacto' },
   { href: '/account', label: 'Mi cuenta' },
 ]
+
+type NavItem = { href: string; label: string; match?: string }
 
 function isActive(pathname: string, href: string) {
   if (href === '/') return pathname === '/'
@@ -46,12 +39,10 @@ function isActive(pathname: string, href: string) {
 }
 
 export function Header() {
-  const router = useRouter()
   const pathname = usePathname() || '/'
   const business = useStorefrontBusiness()
   const [savedCount, setSavedCount] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [query, setQuery] = useState('')
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -65,15 +56,6 @@ export function Header() {
   const [menuPath, setMenuPath] = useState(pathname)
   if (menuPath !== pathname) {
     setMenuPath(pathname)
-    setMenuOpen(false)
-  }
-
-  const onSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    const q = query.trim()
-    if (!q) return
-    router.push(`/inventory?search=${encodeURIComponent(q)}`)
-    setQuery('')
     setMenuOpen(false)
   }
 
@@ -97,25 +79,19 @@ export function Header() {
         <Container className="flex h-[4.5rem] items-center gap-3 md:h-24">
           <BrandMark className="flex-1 lg:flex-none lg:shrink-0" />
 
-          <nav className="mx-auto hidden min-w-0 items-center gap-0 lg:flex 2xl:gap-2" aria-label="Principal">
-            {NAV.map((item) => {
-              const active = isActive(pathname, item.href)
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className="sf-caps sf-nav-link relative whitespace-nowrap px-2 py-2 text-[0.72rem] font-semibold xl:px-2.5 2xl:px-3 transition-colors hover:text-[var(--sf-accent)]"
-                  data-active={active || undefined}
-                  style={{ color: active ? 'var(--sf-accent)' : 'var(--sf-ink)' }}
-                >
-                  {item.label}
-                </Link>
-              )
-            })}
+          <nav className="hidden items-center lg:flex" aria-label="Inicio">
+            {NAV_LEFT.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5 lg:ml-6">
+          <nav className="mx-auto hidden min-w-0 items-center lg:flex" aria-label="El Club">
+            {NAV_CENTER.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
+          </nav>
+
+          <nav className="hidden items-center lg:flex" aria-label="Principal">
+            {NAV_RIGHT.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
+          </nav>
+
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5 lg:ml-2">
             {/* On phones Compare lives in the menu (and the compare bar) until something is selected. */}
             <Link
               href="/compare"
@@ -166,20 +142,9 @@ export function Header() {
           style={{ background: 'var(--sf-sign)', borderColor: 'var(--sf-rule)', boxShadow: 'var(--sf-shadow-float)' }}
         >
           <Container className="flex flex-col py-4">
-            <form onSubmit={onSearch} className="relative mb-3" role="search">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" style={{ color: 'var(--sf-ink-3)' }} aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Marca, modelo…"
-                className="sf-input sf-input-icon"
-                aria-label="Buscar en el inventario"
-              />
-            </form>
             <nav aria-label="Menú móvil">
               {MENU.map((item) => {
-                const active = isActive(pathname, item.href)
+                const active = isActive(pathname, (item as NavItem).match ?? item.href)
                 return (
                   <Link
                     key={item.href}
@@ -214,5 +179,20 @@ export function Header() {
         </div>
       )}
     </header>
+  )
+}
+
+function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
+  const active = isActive(pathname, item.match ?? item.href)
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? 'page' : undefined}
+      className="sf-caps sf-nav-link relative whitespace-nowrap px-2 py-2 text-[0.72rem] font-semibold xl:px-2.5 2xl:px-3 transition-colors hover:text-[var(--sf-accent)]"
+      data-active={active || undefined}
+      style={{ color: active ? 'var(--sf-accent)' : 'var(--sf-ink)' }}
+    >
+      {item.label}
+    </Link>
   )
 }
