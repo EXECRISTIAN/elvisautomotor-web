@@ -5,6 +5,7 @@ import { HomeFaq, HomeReviews } from '../components/HomeReviewsFaq'
 import { WhatsAppButton } from '../components/WhatsAppButton'
 import { loadStorefrontBusiness } from '../lib/data/storefront-business'
 import { createStorefrontBusiness } from '../lib/business'
+import { clubFont } from '../lib/clubFont'
 import { ELVIS_ABOUT, ELVIS_INFO, ELVIS_ZERO_KM_BRANDS } from '../lib/elvisContent'
 import { WeekdayHours } from '../components/WeekdayHours'
 
@@ -72,7 +73,11 @@ export async function HomePage() {
           {business.homepageDescription && (
             <p className="mt-4 max-w-xl text-[0.95rem]" style={{ color: 'var(--sf-ink-2)' }} data-edit="heroTexto">{business.homepageDescription}</p>
           )}
-          <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/rey/club" className={`${clubFont.className} elv-club-hint mt-6`}>
+            <span className="elv-club-nav">¿El Club de la Corona?</span>
+            <span className="elv-club-hint-text">Sorteos y preventas solo para miembros →</span>
+          </Link>
+          <div className="mt-6 flex flex-wrap gap-3">
             <WhatsAppButton className="sf-btn sf-btn-outline min-h-12 rounded-[8px] px-6" />
             <a href={adviceHref} target="_blank" rel="noopener noreferrer" className="sf-btn sf-btn-outline min-h-12 rounded-[8px] px-6">
               <Zap className="size-5" aria-hidden="true" />Asesoramiento rápido

@@ -278,3 +278,14 @@
 }
 .storefront #storefront-mobile-menu .elv-club-nav { font-size: 1.6rem; }
 .storefront .elv-club-nav:hover { filter: brightness(1.18); }
+
+/* Brillo lento que recorre el dorado de "¿El Club de la Corona?" cada ~7 s. */
+.storefront .elv-club-nav { background-size: 250% 100%; background-position: 100% 0; animation: elv-club-shine 7s ease-in-out infinite; }
+@keyframes elv-club-shine { 0%, 70% { background-position: 100% 0; } 85% { background-position: 0% 0; } 100% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .storefront .elv-club-nav { animation: none; } }
+
+/* Pista del Club en la portada. */
+.storefront .elv-club-hint { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+.storefront .elv-club-hint .elv-club-nav { font-size: 1.45rem; }
+.storefront .elv-club-hint-text { font-family: var(--font-storefront-display), sans-serif; font-style: normal; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sf-ink-2); transition: color .2s; }
+.storefront .elv-club-hint:hover .elv-club-hint-text { color: var(--sf-accent); }

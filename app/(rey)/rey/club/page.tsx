@@ -13,7 +13,7 @@ export default function ReyClub() {
         {CLUB.teasers.map((t) => (
           <li key={t.title}>
             <span className="rey-lock" aria-hidden="true">✦</span>
-            <h3>{t.title}</h3>
+            <h3 className="rey-blur" aria-hidden="true">{t.title}</h3>
             <p className="rey-blur" aria-hidden="true">{t.hidden}</p>
             <span className="sr-only">Contenido solo para miembros</span>
           </li>
