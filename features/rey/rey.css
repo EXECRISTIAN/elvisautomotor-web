@@ -60,4 +60,4 @@
 @keyframes rey-shine{60%,100%{transform:translateX(100%)}}
 @media (max-width:640px){.rey-strip{grid-template-columns:1fr}.rey-strip div{border-left:0;border-top:1px solid #1d1b18}.rey-strip div:first-child{border-top:0}.rey-ctas .rey-btn{flex:1 1 100%}.rey-top nav{gap:16px;letter-spacing:.18em}.rey-logo{height:36px}}
 @media (prefers-reduced-motion:reduce){.rey *{animation:none!important}}
-.rey-locked h3.rey-blur{margin:14px 0 10px;color:#efe9dd;filter:blur(6px)}
+.rey-blur-word{filter:blur(6px);user-select:none;display:inline-block}
