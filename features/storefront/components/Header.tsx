@@ -13,11 +13,12 @@ import { BrandMark } from './BrandMark'
 import { Container } from './Container'
 import { WhatsAppButton } from './WhatsAppButton'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
+import { clubFont } from '../lib/clubFont'
 
 // Barra superior (la misma en todo el sitio, también en El Club):
 // Inicio · El Club · Nosotros · Contacto, juntos y con la misma separación de siempre; Mi cuenta a la derecha.
 const NAV_LEFT = [{ href: '/', label: 'Inicio' }]
-const NAV_CENTER = [{ href: '/rey/club', label: 'El Club', match: '/rey' }]
+const NAV_CENTER = [{ href: '/rey/club', label: '¿El Club de la Corona?', match: '/rey', club: true }]
 const NAV_RIGHT = [
   { href: '/nosotros', label: 'Nosotros' },
   { href: '/contact', label: 'Contacto' },
@@ -25,13 +26,13 @@ const NAV_RIGHT = [
 
 const MENU = [
   { href: '/', label: 'Inicio' },
-  { href: '/rey/club', label: 'El Club', match: '/rey' },
+  { href: '/rey/club', label: '¿El Club de la Corona?', match: '/rey', club: true },
   { href: '/nosotros', label: 'Nosotros' },
   { href: '/contact', label: 'Contacto' },
   { href: '/account', label: 'Mi cuenta' },
 ]
 
-type NavItem = { href: string; label: string; match?: string }
+type NavItem = { href: string; label: string; match?: string; club?: boolean }
 
 function isActive(pathname: string, href: string) {
   if (href === '/') return pathname === '/'
@@ -146,7 +147,7 @@ export function Header() {
                     className="sf-heading sf-caps flex min-h-12 items-center justify-between border-b text-[length:var(--sf-text-lg)] last:border-0"
                     style={{ borderColor: 'var(--sf-rule)', color: active ? 'var(--sf-accent)' : 'var(--sf-ink)' }}
                   >
-                    {item.label}
+                    {(item as NavItem).club ? <span className={`${clubFont.className} elv-club-nav normal-case text-[1.6rem]`}>{item.label}</span> : item.label}
                   </Link>
                 )
               })}
@@ -176,6 +177,14 @@ export function Header() {
 
 function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   const active = isActive(pathname, item.match ?? item.href)
+  if (item.club) {
+    return (
+      <Link href={item.href} aria-current={active ? 'page' : undefined} data-active={active || undefined}
+        className={`${clubFont.className} elv-club-nav sf-nav-link relative whitespace-nowrap px-2 py-1 xl:px-2.5 2xl:px-3`}>
+        {item.label}
+      </Link>
+    )
+  }
   return (
     <Link
       href={item.href}

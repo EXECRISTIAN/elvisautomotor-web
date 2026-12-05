@@ -268,3 +268,13 @@
 .elv-faq-icon { display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 999px; border: 1px solid var(--sf-rule-strong); transition: transform .2s; }
 .elv-faq-item[open] .elv-faq-icon { transform: rotate(45deg); color: var(--sf-accent); }
 .elv-faq-answer { padding: 0 1.25rem 1.2rem; font-size: 0.92rem; line-height: 1.65; color: var(--sf-ink-2); }
+
+/* "¿El Club de la Corona?" en la barra superior: serif itálica en dorado metálico. */
+.storefront .elv-club-nav {
+  font-style: italic; font-weight: 600; font-size: 1.3rem; letter-spacing: 0.01em; text-transform: none;
+  background: linear-gradient(100deg, #8a6a2c 0%, #f3d98b 30%, #c9a04a 50%, #fff1c1 65%, #a8822f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  transition: filter .2s;
+}
+.storefront #storefront-mobile-menu .elv-club-nav { font-size: 1.6rem; }
+.storefront .elv-club-nav:hover { filter: brightness(1.18); }
