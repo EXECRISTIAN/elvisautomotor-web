@@ -66,11 +66,6 @@ export function Footer(_props: { branding?: boolean } = {}) {
             )}
             <WhatsAppButton className="sf-btn sf-btn-outline sf-btn-sm mt-3 min-h-11" />
             <WhatsAppChannelButton compact className="mt-3" />
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[length:var(--sf-text-xs)]" aria-label="Redes sociales">
-              {ELVIS_LINKS.social.map((link) => (
-                <li key={link.href}><a href={link.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 min-w-11 items-center gap-1.5 hover:text-[var(--sf-accent)]"><SocialIcon label={link.label} className="size-3.5 shrink-0" />{link.label}</a></li>
-              ))}
-            </ul>
           </div>
 
           <nav aria-label="Comprar" className="min-w-0">
@@ -118,7 +113,16 @@ export function Footer(_props: { branding?: boolean } = {}) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t pt-6 text-[length:var(--sf-text-xs)] sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: 'var(--sf-rule-dark)', color: 'var(--sf-on-dark-2)' }}>
+        <div className="mt-12 border-t pt-6" style={{ borderColor: 'var(--sf-rule-dark)' }}>
+          <p className="sf-eyebrow mb-3">Síguenos</p>
+          <ul className="elv-social-row" aria-label="Redes sociales">
+            {ELVIS_LINKS.social.map((link) => (
+              <li key={link.href}><a href={link.href} target="_blank" rel="noreferrer"><SocialIcon label={link.label} className="size-4 shrink-0" />{link.label}</a></li>
+            ))}
+            <li><a href={ELVIS_LINKS.whatsappChannel} target="_blank" rel="noreferrer"><SocialIcon label="whatsapp" className="size-4 shrink-0" />Canal de WhatsApp</a></li>
+          </ul>
+        </div>
+        <div className="mt-6 flex flex-col gap-3 border-t pt-6 text-[length:var(--sf-text-xs)] sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: 'var(--sf-rule-dark)', color: 'var(--sf-on-dark-2)' }}>
           <p>© {year} {business.fullName.replace(/\.$/, '')}. Todos los derechos reservados.</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/terminos" className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70">Términos y condiciones de uso</Link>

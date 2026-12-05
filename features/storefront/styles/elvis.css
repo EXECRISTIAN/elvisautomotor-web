@@ -289,3 +289,14 @@
 .storefront .elv-club-hint .elv-club-nav { font-size: 1.45rem; }
 .storefront .elv-club-hint-text { font-family: var(--font-storefront-display), sans-serif; font-style: normal; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sf-ink-2); transition: color .2s; }
 .storefront .elv-club-hint:hover .elv-club-hint-text { color: var(--sf-accent); }
+
+/* Cada sección de inicio con el estilo de la barra superior: fondo de cartel y filo dorado. */
+.elv-home > section:not(.elv-hero), .elv-home .elv-reviews-section, .elv-home .elv-faq-section {
+  background: var(--sf-sign); color: var(--sf-on-dark);
+  border-top: 1px solid var(--sf-rule-dark); border-bottom: 1px solid var(--sf-rule-dark);
+}
+.elv-section { padding-block: 3.5rem; }
+.elv-social-row { display:flex; flex-wrap:wrap; gap:.5rem; list-style:none; padding:0; margin:0; }
+.elv-social-row a { display:inline-flex; align-items:center; gap:.5rem; min-height:2.75rem; padding:0 .9rem;
+  border:1px solid var(--sf-rule-dark); border-radius:999px; font-size:.8rem; }
+.elv-social-row a:hover { color: var(--sf-accent); border-color: var(--sf-accent); }
