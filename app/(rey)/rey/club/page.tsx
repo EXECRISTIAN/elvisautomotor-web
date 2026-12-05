@@ -14,7 +14,7 @@ export default function ReyClub() {
           <li key={t.title}>
             <span className="rey-lock" aria-hidden="true">✦</span>
             <h3 aria-hidden="true">
-              <span className="rey-blur-word">{t.title.split(' ')[0]}</span>{' '}{t.title.split(' ').slice(1).join(' ')}
+              {t.title.split(t.hide)[0]}<span className="rey-blur-word">{t.hide}</span>{t.title.split(t.hide)[1]}
             </h3>
             <p className="rey-blur" aria-hidden="true">{t.hidden}</p>
             <span className="sr-only">Contenido solo para miembros</span>
