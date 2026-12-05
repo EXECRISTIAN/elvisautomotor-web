@@ -2,6 +2,7 @@ import { mergeSchemas } from "@graphql-tools/schema";
 import type { GraphQLSchema } from 'graphql';
 import redirectToInit from "./redirectToInit";
 import { registerCustomerAccount } from './customerAccount';
+import { activateClubTrialMembership, clubMembershipStatus } from './clubMembership';
 import { customerPayments, customerPurchases, customerRequestDetail, customerRequestHistory, customerServiceHistory, customerServiceOrder } from './customerRecords';
 import { cancelCustomerBooking, rescheduleCustomerBooking } from './customerBookings';
 import { confirmCustomerEmailVerification, customerEmailLinkStatus, requestCustomerEmailVerification } from './customerEmailVerification';
@@ -711,7 +712,9 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
       type CustomerBookingResult { id: ID!, kind: String!, status: String!, scheduledAt: DateTime }
       type CustomerEmailLinkResult { email: String!, linkedCustomerCount: Int!, newlyLinkedCount: Int, verified: Boolean! }
       type CustomerEmailVerificationRequest { sent: Boolean!, email: String! }
+      type ClubMembershipStatus { signedIn: Boolean!, member: Boolean!, memberUntil: String, name: String }
       type Query {
+        clubMembershipStatus: ClubMembershipStatus!
         customerRequestHistory: [CustomerRequest!]!
         customerRequestDetail(kind: String!, id: ID!): JSON
         customerPurchases: JSON!
@@ -746,6 +749,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
 
       type Mutation {
         registerCustomerAccount(name: String!, email: String!, password: String!): CustomerAccountResult!
+        activateClubTrialMembership: ClubMembershipStatus!
         requestCustomerEmailVerification: CustomerEmailVerificationRequest!
         confirmCustomerEmailVerification(token: String!): CustomerEmailLinkResult!
         cancelCustomerBooking(kind: String!, id: ID!, idempotencyKey: String!): CustomerBookingResult!
@@ -866,6 +870,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         updatedAt: (result: { updatedAt: Date | string }) => new Date(result.updatedAt),
       },
       Query: {
+        clubMembershipStatus,
         customerRequestHistory: operatorCommand(customerRequestHistory),
         customerRequestDetail: operatorCommand(customerRequestDetail),
         customerPurchases: operatorCommand(customerPurchases),
@@ -899,6 +904,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
       },
       Mutation: {
         registerCustomerAccount,
+        activateClubTrialMembership,
         requestCustomerEmailVerification: operatorCommand(requestCustomerEmailVerification),
         confirmCustomerEmailVerification: operatorCommand(confirmCustomerEmailVerification),
         cancelCustomerBooking: operatorCommand(cancelCustomerBooking),

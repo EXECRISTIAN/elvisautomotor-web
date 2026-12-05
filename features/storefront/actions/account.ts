@@ -9,6 +9,12 @@ import { getAuthHeaders, removeAuthToken, setAuthToken } from '../lib/data/cooki
 
 export type AccountState = { error: string | null; success?: string }
 
+// A dónde volver después de entrar o registrarse (solo rutas internas del Club).
+function nextPath(data: FormData): string | null {
+  const next = String(data.get('next') || '')
+  return /^\/rey(\/[\w\-/]*)?$/.test(next) ? next : null
+}
+
 export type CustomerProfile = {
   id: string
   name: string | null
@@ -67,7 +73,7 @@ export async function signInCustomer(_state: AccountState, data: FormData): Prom
   }
   if (staff) redirect('/dashboard')
   revalidatePath('/account')
-  redirect('/account')
+  redirect(nextPath(data) ?? '/account')
 }
 
 export async function signUpCustomer(_state: AccountState, data: FormData): Promise<AccountState> {
@@ -94,7 +100,7 @@ export async function signUpCustomer(_state: AccountState, data: FormData): Prom
     return { error: 'Cuenta creada. Inicia sesión para continuar.' }
   }
   revalidatePath('/account')
-  redirect('/account')
+  redirect(nextPath(data) ?? '/account')
 }
 
 export async function signOutCustomer() {

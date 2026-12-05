@@ -2,13 +2,17 @@
 
 import { useActionState, useState } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 
 import { signInCustomer, signUpCustomer, type AccountState } from '../actions/account'
 
 const INITIAL: AccountState = { error: null }
 
 export function LoginPage() {
-  const [view, setView] = useState<'signin' | 'signup'>('signin')
+  const params = useSearchParams()
+  const next = params?.get('next') || ''
+  const fromClub = next.startsWith('/rey')
+  const [view, setView] = useState<'signin' | 'signup'>(params?.get('crear') ? 'signup' : 'signin')
   const [signinState, signinAction, signinPending] = useActionState(signInCustomer, INITIAL)
   const [signupState, signupAction, signupPending] = useActionState(signUpCustomer, INITIAL)
 
@@ -27,9 +31,15 @@ export function LoginPage() {
         </button>
       </div>
 
+      {fromClub && (
+        <p className="mt-4 text-center text-[length:var(--sf-text-sm)]" style={{ color: 'var(--sf-ink-2)' }}>
+          Para entrar a <strong style={{ color: 'var(--sf-accent)' }}>El Club de la Corona</strong> primero necesitas tu cuenta en la web.
+        </p>
+      )}
       <div className="sf-panel mt-5 p-5 sm:p-6">
         {view === 'signin' ? (
           <form action={signinAction} className="space-y-4">
+            {next && <input type="hidden" name="next" value={next} />}
             <div>
               <label htmlFor="signin-email" className="sf-label">Email o usuario</label>
               <input id="signin-email" name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required className="sf-input" />
@@ -50,6 +60,7 @@ export function LoginPage() {
           </form>
         ) : (
           <form action={signupAction} className="space-y-4">
+            {next && <input type="hidden" name="next" value={next} />}
             <div>
               <label htmlFor="signup-name" className="sf-label">Nombre completo</label>
               <input id="signup-name" name="name" autoComplete="name" required maxLength={200} className="sf-input" />

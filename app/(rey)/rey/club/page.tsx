@@ -1,7 +1,12 @@
 import { Crown } from '@/features/rey/Crown'
-import { CLUB } from '@/features/rey/club'
+import { CLUB, MEMBER_CONTENT } from '@/features/rey/club'
+import { getClubStatus } from '@/features/rey/membership'
 
-export default function ReyClub() {
+export const dynamic = 'force-dynamic'
+
+export default async function ReyClub() {
+  const status = await getClubStatus()
+  if (status.member) return <MemberClub name={status.name} until={status.memberUntil} />
   return (
     <section className="rey-page rey-club">
       <Crown className="rey-crown" />
@@ -25,9 +30,33 @@ export default function ReyClub() {
       <div className="rey-join">
         <p className="rey-price"><span>{CLUB.priceLabel}</span> / mes</p>
         <p className="rey-small">Se renueva solo cada mes. Lo cancelas cuando quieras desde Mercado Pago.</p>
-        <a href="/rey/club/unirme" className="rey-btn rey-btn-gold">Quiero entrar</a>
+        <a href="/rey/club/entrar" className="rey-btn rey-btn-gold">Quiero entrar</a>
         <p className="rey-small rey-test">Versión de muestra: el pago funciona en modo prueba, sin cobros reales.</p>
       </div>
+    </section>
+  )
+}
+
+function MemberClub({ name, until }: { name?: string | null; until?: string | null }) {
+  const hasta = until ? new Date(until).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }) : null
+  return (
+    <section className="rey-page rey-club">
+      <Crown className="rey-crown" />
+      <p className="rey-kicker">Miembro del Club{hasta ? ` · activo hasta el ${hasta}` : ''}</p>
+      <h1>Bienvenido{name ? `, ${name.split(' ')[0]}` : ''}<br /><em>a la primera fila.</em></h1>
+      <p className="rey-lead">Esto es lo que hay adentro este mes.</p>
+      <p className="rey-small rey-test">Contenido de ejemplo para la demo: fechas, premios y unidades se cargan con Elvis.</p>
+      <ul className="rey-locked rey-member">
+        {MEMBER_CONTENT.map((c) => (
+          <li key={c.title}>
+            <span className="rey-kind">{c.kind}</span>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+            <p className="rey-meta">{c.meta}</p>
+            <span className="rey-card-cta">{c.cta} →</span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

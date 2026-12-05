@@ -61,3 +61,10 @@
 @media (max-width:640px){.rey-strip{grid-template-columns:1fr}.rey-strip div{border-left:0;border-top:1px solid #1d1b18}.rey-strip div:first-child{border-top:0}.rey-ctas .rey-btn{flex:1 1 100%}.rey-top nav{gap:16px;letter-spacing:.18em}.rey-logo{height:36px}}
 @media (prefers-reduced-motion:reduce){.rey *{animation:none!important}}
 .rey-blur-word{filter:blur(6px);user-select:none;display:inline-block}
+
+.rey-member li{display:flex;flex-direction:column;gap:8px;padding:28px 22px}
+.rey-member h3{margin:4px 0 2px}
+.rey-member p{margin:0;color:var(--mute);font-size:14px;line-height:1.55}
+.rey-kind{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#d8b86a}
+.rey-meta{margin-top:auto!important;padding-top:10px;color:var(--ink)!important;font-size:13px!important}
+.rey-card-cta{font-size:13px;color:#f6e3a1}
