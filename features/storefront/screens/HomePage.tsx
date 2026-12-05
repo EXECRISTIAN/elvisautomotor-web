@@ -69,7 +69,7 @@ export async function HomePage() {
       <section className="elv-band elv-section" aria-labelledby="brands-title">
         <Container className="flex flex-col gap-8">
           <div>
-            <p className="elv-eyebrow">0 km</p>
+            <p className="elv-eyebrow elv-eyebrow-line">0 km</p>
             <h2 id="brands-title" className="sf-display mt-2 text-[clamp(1.2rem,2.2vw,1.6rem)]">Marcas que comercializamos</h2>
           </div>
           <ul className="flex flex-wrap gap-2">
