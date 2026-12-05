@@ -299,3 +299,7 @@
 .elv-brand-logos li { display:flex; justify-content:center; align-items:center; height:3.25rem; }
 .elv-brand-logos img { max-height:100%; max-width:100%; width:auto; object-fit:contain; filter:grayscale(1); opacity:.85; transition:opacity .2s; }
 .elv-brand-logos img:hover { opacity:1; }
+
+.elv-brand-chip { display:inline-flex; align-items:center; gap:.5rem; border:1px solid oklch(0.8 0.115 85 / 0.35); border-radius:999px;
+  padding:.375rem 1rem; font-size:.85rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
+.elv-brand-chip img { height:1.1em; width:auto; max-width:2.2em; object-fit:contain; filter:grayscale(1); }
