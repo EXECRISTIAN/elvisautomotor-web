@@ -59,7 +59,7 @@ export async function HomePage() {
           )}
           <Link href="/rey/club" className={`${clubFont.className} elv-club-hint mt-6`}>
             <span className="elv-club-nav">¿El Club de la Corona?</span>
-            <span className="elv-club-hint-text">Sorteos, juegos, ofertas y preventas solo para miembros →</span>
+            <span className="elv-club-hint-text">Juegos, sorteos, rifas, subastas, ofertas, preventa y eventos solo para miembros →</span>
           </Link>
         </Container>
       </section>
