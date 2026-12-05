@@ -8,11 +8,10 @@ import { ELVIS_ABOUT, ELVIS_ZERO_KM_BRANDS } from '../lib/elvisContent'
 
 // Fotos reales de Elvis: frente del salón (Google Maps, subida por la agencia, sep. 2026) e interior (Instagram).
 // Logos en blanco (fondo negro). Fuente: Simple Icons y car-logos-dataset.
-// Jetour no tiene emblema aparte del nombre: va sin ícono.
 const BRAND_LOGOS: Record<string, string | undefined> = {
   Peugeot: '/images/marcas-bn/peugeot.svg', 'Citroën': '/images/marcas-bn/citroen.svg', Volkswagen: '/images/marcas-bn/volkswagen.svg',
   Renault: '/images/marcas-bn/renault.svg', Fiat: '/images/marcas-bn/fiat.svg', Toyota: '/images/marcas-bn/toyota.svg',
-  Chevrolet: '/images/marcas-bn/chevrolet.svg', Baic: '/images/marcas-bn/baic-icono.png', Chery: '/images/marcas-bn/chery-icono.png',
+  Chevrolet: '/images/marcas-bn/chevrolet.svg', Jetour: '/images/marcas-bn/jetour.png', Baic: '/images/marcas-bn/baic-icono.png', Chery: '/images/marcas-bn/chery-icono.png',
 }
 
 const HERO_PHOTO = '/images/elvis/salon-frente.jpg'
@@ -72,12 +71,12 @@ export async function HomePage() {
             <p className="elv-eyebrow elv-eyebrow-line">0 km</p>
             <h2 id="brands-title" className="sf-display mt-2 text-[clamp(1.2rem,2.2vw,1.6rem)]">Marcas que comercializamos</h2>
           </div>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="elv-brand-grid">
             {ELVIS_ZERO_KM_BRANDS.map((brand) => (
-              <li key={brand} className="elv-brand-chip">
+              <li key={brand} data-brand={brand.toLowerCase()}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {BRAND_LOGOS[brand] && <img src={BRAND_LOGOS[brand]} alt="" aria-hidden="true" />}
-                {brand}
+                <span>{brand}</span>
               </li>
             ))}
           </ul>
