@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Crown } from '@/features/rey/Crown'
 import { CLUB, MEMBER_CONTENT } from '@/features/rey/club'
 import { getClubStatus } from '@/features/rey/membership'
@@ -53,7 +54,7 @@ function MemberClub({ name, until }: { name?: string | null; until?: string | nu
             <h3>{c.title}</h3>
             <p>{c.text}</p>
             <p className="rey-meta">{c.meta}</p>
-            <span className="rey-card-cta">{c.cta} →</span>
+            <Link href={`/rey/club/${c.slug}`} className="rey-card-cta">{c.cta} →</Link>
           </li>
         ))}
       </ul>

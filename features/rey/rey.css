@@ -68,3 +68,35 @@
 .rey-kind{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#d8b86a}
 .rey-meta{margin-top:auto!important;padding-top:10px;color:var(--ink)!important;font-size:13px!important}
 .rey-card-cta{font-size:13px;color:#f6e3a1}
+.rey-sec h1{font-size:clamp(40px,6vw,64px)}
+.rey-back{align-self:flex-start;color:var(--mute);font-size:13px;margin-bottom:24px}
+.rey-back:hover{color:#f6e3a1}
+.rey-sec-grid{width:100%;margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;text-align:left}
+.rey-box{border:1px solid #24211c;background:linear-gradient(180deg,#0e0d0b,#090908);padding:26px 22px;display:flex;flex-direction:column;gap:14px}
+.rey-box h3{font-family:var(--rey-serif),serif;font-size:24px;font-weight:500;margin:0}
+.rey-box p{margin:0;color:var(--mute);font-size:14px;line-height:1.55}
+.rey-box .rey-btn{width:100%;margin-top:4px}
+.rey-box .rey-btn:disabled{opacity:.45;cursor:not-allowed}
+.rey-facts,.rey-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--mute)}
+.rey-list{list-style:decimal;padding-left:18px}
+.rey-facts b{color:var(--ink);font-weight:500;margin-right:6px}
+.rey-done{color:#f6e3a1!important;border:1px solid #6b5a2e;padding:12px 14px;font-size:14px}
+.rey-numbers{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.rey-numbers button{aspect-ratio:1;border:1px solid #2c2820;background:#0c0b0a;color:var(--ink);font-size:12px;cursor:pointer}
+.rey-numbers button:disabled{color:#3d3a34;background:#080807;cursor:not-allowed}
+.rey-numbers button.is-mine{background:#d8b86a;color:#0b0a08;border-color:#d8b86a}
+.rey-car-ph{aspect-ratio:16/9;border:1px dashed #2c2820;display:grid;place-items:center;color:#4a463e;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.rey-form{display:flex;flex-direction:column;gap:12px}
+.rey-form label{display:flex;flex-direction:column;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.rey-form input,.rey-form textarea{background:#060605;border:1px solid #2c2820;color:var(--ink);padding:12px;font:inherit;font-size:15px;letter-spacing:0;text-transform:none}
+.rey-big{font-family:var(--rey-serif),serif;font-size:44px!important;color:var(--ink)!important}
+.rey-code{font-family:ui-monospace,monospace;letter-spacing:.18em;color:#f6e3a1!important;border:1px dashed #6b5a2e;padding:12px;text-align:center}
+.rey-qa{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.rey-qa li{border-bottom:1px solid #1d1b17;padding-bottom:12px}
+.rey-qa p{color:var(--ink)!important}
+.rey-qa span{font-size:13px;color:#7d776b}.rey-qa .is-ok{color:#c9b37a}
+/* Menos aire arriba: la barra superior ya da el respiro. */
+.rey-page{padding-top:48px;padding-bottom:64px;max-width:1180px}
+.rey-sec .rey-crown{width:40px;margin-bottom:12px}
+.rey-sec-grid{margin-top:32px}
+.rey-sec-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
