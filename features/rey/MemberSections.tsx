@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { sendFormCopy } from '@/features/storefront/lib/localStore'
+
 // Diseños de cada sección del Club. DATOS DE EJEMPLO: nada se guarda todavía; las acciones
 // muestran la confirmación en pantalla. Cuando se conecten, los datos los carga Elvis desde el panel.
 
@@ -28,7 +30,7 @@ function Sorteo() {
       </Box>
       <Box title="Tu participación">
         {ok ? <Done>Ya estás participando. Tu número es el 0157.</Done> : (
-          <button type="button" className="rey-btn rey-btn-gold" onClick={() => setOk(true)}>Quiero participar</button>
+          <button type="button" className="rey-btn rey-btn-gold" onClick={() => { setOk(true); sendFormCopy('club-sorteo', 'Club: participar del sorteo', {}) }}>Quiero participar</button>
         )}
         <p className="rey-small">1 chance por miembro activo. Ser miembro al momento del sorteo es requisito.</p>
       </Box>
@@ -61,7 +63,7 @@ function Rifa() {
         <p>Un fin de semana con un 0 km a elección, con tanque lleno.</p>
         <ul className="rey-facts"><li><b>2.º premio</b> lavado premium + tratamiento cerámico</li><li><b>Precio</b> $ 5.000 el número</li><li><b>Se sortea</b> por Lotería Nacional nocturna del 30</li></ul>
         {ok ? <Done>Número {String(mio).padStart(2, '0')} reservado. Lo pagas en el salón o por Mercado Pago.</Done> : (
-          <button type="button" className="rey-btn rey-btn-gold" disabled={mio === null} onClick={() => setOk(true)}>
+          <button type="button" className="rey-btn rey-btn-gold" disabled={mio === null} onClick={() => { setOk(true); sendFormCopy('club-rifa', 'Club: reserva de número de rifa', { numero: mio }) }}>
             {mio === null ? 'Elige un número' : `Reservar el ${String(mio).padStart(2, '0')}`}
           </button>
         )}
@@ -83,7 +85,7 @@ function Juego() {
       </Box>
       <Box title="¿Cuánto cuesta?">
         {res === null ? (
-          <form onSubmit={(e) => { e.preventDefault(); if (n) setRes(n) }} className="rey-form">
+          <form onSubmit={(e) => { e.preventDefault(); if (n) { setRes(n); sendFormCopy('club-juego', 'Club: adivina el precio', { precio: n }) } }} className="rey-form">
             <label>Tu precio en pesos<input inputMode="numeric" value={v} onChange={(e) => setV(e.target.value)} placeholder="$ 0" /></label>
             <button type="submit" className="rey-btn rey-btn-gold" disabled={!n}>Enviar mi precio</button>
             <p className="rey-small">Una respuesta por semana. El que más se acerque gana un bono de $ 100.000 para usar en el salón.</p>
@@ -115,7 +117,7 @@ function Subasta() {
       <Box title="Subasta en vivo">
         <p className="rey-big">$ {oferta.toLocaleString('es-AR')}</p>
         <p className="rey-small">{mia ? 'Vas ganando.' : 'Oferta más alta de otro miembro.'} Cierra el viernes a las 21 h.</p>
-        <button type="button" className="rey-btn rey-btn-gold" onClick={() => { setOferta(oferta + paso); setMia(true) }}>
+        <button type="button" className="rey-btn rey-btn-gold" onClick={() => { setOferta(oferta + paso); setMia(true); sendFormCopy('club-subasta', 'Club: oferta en subasta', { oferta: oferta + paso }) }}>
           Ofertar $ {(oferta + paso).toLocaleString('es-AR')}
         </button>
         <p className="rey-small">Pujas de a $ 50.000. La oferta ganadora se confirma en el salón con seña presencial.</p>
@@ -162,7 +164,7 @@ function Preventa() {
           <div className="rey-car-ph" aria-hidden="true">Foto</div>
           <ul className="rey-facts"><li><b>Ingreso</b> {u.l}</li><li><b>Cupos</b> {u.q} para miembros</li></ul>
           {r.includes(u.m) ? <Done>Te anotamos. Te escribimos por WhatsApp cuando llegue.</Done> : (
-            <button type="button" className="rey-btn rey-btn-gold" onClick={() => setR([...r, u.m])}>Anotarme primero</button>
+            <button type="button" className="rey-btn rey-btn-gold" onClick={() => { setR([...r, u.m]); sendFormCopy('club-preventa', 'Club: anotarse en preventa', { unidad: u.m }) }}>Anotarme primero</button>
           )}
         </Box>
       ))}
@@ -183,7 +185,7 @@ function Eventos() {
         <Box key={e.t} title={e.t}>
           <ul className="rey-facts"><li><b>Cuándo</b> {e.f}</li><li><b>Dónde</b> Andrés Baranda 2134, Quilmes</li><li><b>Lugares</b> {e.c}</li></ul>
           {r.includes(e.t) ? <Done>Lugar reservado para ti + 1 acompañante.</Done> : (
-            <button type="button" className="rey-btn rey-btn-gold" onClick={() => setR([...r, e.t])}>Reservar mi lugar</button>
+            <button type="button" className="rey-btn rey-btn-gold" onClick={() => { setR([...r, e.t]); sendFormCopy('club-evento', 'Club: reserva de evento', { evento: e.t }) }}>Reservar mi lugar</button>
           )}
         </Box>
       ))}
@@ -198,7 +200,7 @@ function Preguntas() {
   return (
     <div className="rey-sec-grid">
       <Box title={`Te quedan ${quedan} de 3 este mes`}>
-        <form className="rey-form" onSubmit={(e) => { e.preventDefault(); if (txt.trim() && quedan) { setHechas([txt.trim(), ...hechas]); setTxt(''); setQuedan(quedan - 1) } }}>
+        <form className="rey-form" onSubmit={(e) => { e.preventDefault(); if (txt.trim() && quedan) { sendFormCopy('club-pregunta', 'Club: pregunta para Elvis', { pregunta: txt.trim() }); setHechas([txt.trim(), ...hechas]); setTxt(''); setQuedan(quedan - 1) } }}>
           <label>Tu pregunta para Elvis<textarea rows={4} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ej.: ¿Me conviene cambiar mi auto ahora o esperar?" disabled={!quedan} /></label>
           <button type="submit" className="rey-btn rey-btn-gold" disabled={!txt.trim() || !quedan}>Enviar pregunta</button>
           <p className="rey-small">Elvis responde sí o sí, en hasta 72 h hábiles.</p>

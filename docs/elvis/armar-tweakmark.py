@@ -1,8 +1,12 @@
-# Arma elvis-automotores-tweakmark.zip: una "foto" estática del sitio público para publicarla en Tweakmark.
+# Arma elvis-automotores-tweakmark.zip: una copia estática del sitio público para publicarla en Tweakmark.
 #
-# Tweakmark solo sirve archivos (GET/HEAD): no hay Next.js, base de datos, login ni server actions.
-# Por eso cada página se guarda como HTML y la página corre en "modo muestra" (window.__ELVIS_OFFLINE__):
-# el inventario y sus filtros salen de /_offline/datos.json y los formularios guardan en el navegador.
+# Tweakmark sirve archivos, aplica _redirects (formato Netlify), responde _mocks y guarda los POST al sitio
+# ("Form submissions"). No ejecuta Next.js, base de datos, login ni server actions. Por eso:
+#  - cada página se guarda como HTML y corre en "modo muestra" (window.__ELVIS_OFFLINE__): el inventario,
+#    sus filtros, el comparador y el simulador salen de /_offline/datos.json, en el navegador;
+#  - los formularios guardan en el navegador y mandan una copia por POST a /api/formularios
+#    (window.__ELVIS_FORM_ENDPOINT__): Tweakmark la guarda y el mock responde {"ok": true};
+#  - panel, login y cuenta llevan a panel.html ("solo personal") por reglas de _redirects.
 #
 # Requisitos (ver docs/elvis/DEMO.md):
 #   1. Postgres con la base elvis_demo (bash /var/tmp/pgup.sh).
@@ -27,8 +31,7 @@ PAGES = {
     '/rey': 'rey.html', '/rey/salon': 'rey/salon.html', '/rey/club': 'rey/club.html',
 }
 CLUB_SECTIONS = ['sorteo', 'rifa', 'juego', 'subasta', 'ofertas', 'preventa', 'eventos', 'preguntas']
-# Secciones que en la web real necesitan servidor: todas llevan a la misma página explicativa.
-STAFF_FILES = ['personal.html', 'account.html', 'account/reset.html', 'panel.html', 'dashboard.html', 'signin.html']
+FORM_ENDPOINT = '/api/formularios'
 
 opener = urllib.request.build_opener(type('NoRedirect', (urllib.request.HTTPRedirectHandler,), {'redirect_request': lambda *a, **k: None}))
 
@@ -45,19 +48,21 @@ def get(path, cookie=None, ok404=False):
 
 
 def offline_flag(doc, template):
-    script = f"<script>window.__ELVIS_OFFLINE__=true;window.__ELVIS_TEMPLATE__='{template}'</script>"
+    script = (f"<script>window.__ELVIS_OFFLINE__=true;window.__ELVIS_TEMPLATE__='{template}';"
+              f"window.__ELVIS_FORM_ENDPOINT__='{FORM_ENDPOINT}'</script>")
     return doc.replace('<head>', '<head>' + script, 1)
 
 
 DEMO_JS = """<script>
-// Muestra en Tweakmark: aviso al enviar cualquier formulario (nada sale hacia Elvis).
-document.addEventListener('submit',function(){setTimeout(function(){
- if(document.getElementById('demo-aviso'))return;var d=document.createElement('div');d.id='demo-aviso';
+// Muestra en Tweakmark: aviso cuando un envío llega de verdad a /api/formularios (queda registrado en Tweakmark).
+(function(){var f=window.fetch;window.fetch=function(u,o){var p=f.apply(this,arguments);
+ if(String(u).indexOf('__EP__')===0&&o&&o.method==='POST')p.then(function(r){if(r.ok)aviso()}).catch(function(){});return p};
+ function aviso(){var v=document.getElementById('demo-aviso');if(v)v.remove();var d=document.createElement('div');d.id='demo-aviso';
  d.setAttribute('role','status');
- d.innerHTML='Demo: en la web real esto se envía a Elvis. <a href="__WA__" target="_blank" rel="noopener" style="color:#f6e3a1;text-decoration:underline">Escribir por WhatsApp</a>';
+ d.innerHTML='Demo: tu envío quedó registrado. En la web real le llega a Elvis. <a href="__WA__" target="_blank" rel="noopener" style="color:#f6e3a1;text-decoration:underline">Escribir por WhatsApp</a>';
  d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#111;color:#f2efe8;border:1px solid #c9a24a;padding:12px 18px;border-radius:10px;font:500 14px/1.4 system-ui,sans-serif;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.5)';
- document.body.appendChild(d);setTimeout(function(){d.remove()},7000)},300)},true);
-</script>""".replace('__WA__', WHATSAPP)
+ document.body.appendChild(d);setTimeout(function(){d.remove()},7000)}})();
+</script>""".replace('__WA__', WHATSAPP).replace('__EP__', FORM_ENDPOINT)
 
 
 def fix_html(doc):
@@ -138,15 +143,30 @@ def main():
     for path, rel in pages.items():
         write(rel, fix_html(offline_flag(get(path), template)))
         print('página', path, '->', rel)
-    # /service redirige a /contact en la web real: misma página.
-    shutil.copy(os.path.join(site, 'contact.html'), os.path.join(site, 'service.html'))
+
+    # Variantes del inventario por "?…" (primera vista ya filtrada; después filtra el navegador).
+    # Las combinaciones más usadas: estado, marca y estado + marca (solo las que tienen autos).
+    makes = sorted({v['make'] for v in items if v.get('make')})
+    combos = {(v.get('condition'), v.get('make')) for v in items if v.get('make')}
+    variants = [[('condition', 'new')], [('condition', 'used')]] + [[('make', m)] for m in makes]
+    variants += [[('condition', c), ('make', m)] for c, m in sorted(combos) if c in ('new', 'used')]
+    variants.sort(key=len, reverse=True)  # las más específicas primero
+    rules = []
+    for params in variants:
+        slug = '_'.join(f"{k}-{re.sub(r'[^a-z0-9]+', '-', v.lower()).strip('-')}" for k, v in params)
+        rel = f'q/inventory_{slug}.html'
+        write(rel, fix_html(offline_flag(get('/inventory?' + urllib.parse.urlencode(params)), template)))
+        cond = '  '.join(f'{k}={urllib.parse.quote(v)}' for k, v in params)
+        rules.append(f'/inventory  {cond}  /{rel}  200!')
+    print('variantes de inventario:', len(variants))
 
     # El Club por dentro (vista de miembro), con un usuario de prueba.
     cookie = subprocess.run(['node', os.path.join(REPO, 'docs/elvis/tweakmark-miembro.js'), BASE], capture_output=True, text=True, check=True).stdout.strip()
     member = get('/rey/club', cookie)
-    write('rey/club/miembros.html', fix_html(offline_flag(member.replace('Bienvenido, Miembro', 'Bienvenido'), template)))
+    write('rey/club/miembros.html', fix_html(offline_flag(member, template)))
     for s in CLUB_SECTIONS:
-        write(f'rey/club/{s}.html', fix_html(offline_flag(get(f'/rey/club/{s}', cookie), template)))
+        doc = re.sub(r'<a\b[^>]*class="rey-back"[^>]*>', lambda m: m.group(0).replace('href="/rey/club"', 'href="/rey/club/miembros"'), get(f'/rey/club/{s}', cookie))
+        write(f'rey/club/{s}.html', fix_html(offline_flag(doc, template)))
         print('club', s)
 
     # Páginas que en la web real necesitan servidor.
@@ -156,8 +176,7 @@ def main():
         'El panel de administración, el inicio de sesión y la cuenta de clientes funcionan en la web real, con servidor. '
         'En esta muestra no están disponibles.',
         [('/', 'Volver al inicio', 'sf-btn-primary'), (WHATSAPP, 'Escribir por WhatsApp', 'sf-btn-outline')]))
-    for rel in STAFF_FILES:
-        write(rel, staff)
+    write('panel.html', staff)
     entrar = shell_page(base_doc, 'El Club de la Corona', box(
         '¿El Club de la Corona?', 'Así se entra al Club',
         'En la web real: 1) creas tu cuenta o inicias sesión, 2) te haces miembro por $ 15.000 al mes con Mercado Pago '
@@ -169,6 +188,26 @@ def main():
         'Error 404', 'No encontramos esta página',
         'Puede que la dirección haya cambiado o que esta parte no esté incluida en la muestra.',
         [('/', 'Volver al inicio', 'sf-btn-primary'), ('/inventory', 'Ver autos', 'sf-btn-outline')])))
+
+    # Reglas (formato Netlify). Las variantes con "200!" van primero.
+    rules += [
+        '/_next/image  url=:url  :url  200',
+        '/service  /contact  301',
+        '/dashboard  /panel.html  200', '/dashboard/*  /panel.html  200',
+        '/account  /panel.html  200', '/account/*  /panel.html  200',
+        '/signin  /panel.html  200', '/personal  /panel.html  200',
+        f'/inventory/*  /inventory/{template}.html  200',
+        '/rey/club/*  /rey/club.html  200',
+    ]
+    open(os.path.join(site, '_redirects'), 'w').write('\n'.join(rules) + '\n')
+    print('reglas en _redirects:', len(rules))
+
+    # Mocks: respuesta de éxito para la copia de los formularios.
+    os.makedirs(os.path.join(site, '_mocks/POST/api'))
+    json.dump({'ok': True}, open(os.path.join(site, '_mocks/POST/api/formularios.json'), 'w'))
+    # Datos de la demo también como API de solo lectura (mismo contenido que /_offline/datos.json).
+    os.makedirs(os.path.join(site, '_mocks/GET/api'))
+    json.dump({'vehicles': items}, open(os.path.join(site, '_mocks/GET/api/inventario.json'), 'w'), ensure_ascii=False)
 
     # Estilos y scripts compilados (solo lo que corre en el navegador).
     # Los _buildManifest/_ssgManifest son del enrutador antiguo: las páginas no los cargan.
@@ -202,7 +241,7 @@ def main():
     for b, _, fs in os.walk(site):
         for f in fs:
             rel = os.path.relpath(os.path.join(b, f), site).replace(os.sep, '/')
-            if rel != rel.lower() or ' ' in rel or any(c in rel for c in '?#') or len(rel) > 300 or any(p.startswith('.') for p in rel.split('/')):
+            if (rel != rel.lower() and not re.match(r'_mocks/(GET|POST|PUT|PATCH|DELETE)/', rel)) or ' ' in rel or any(c in rel for c in '?#') or len(rel) > 300 or any(p.startswith('.') for p in rel.split('/')):
                 problems.append('nombre no válido: ' + rel)
             if f.endswith('.html'):
                 doc = open(os.path.join(b, f), encoding='utf-8').read()

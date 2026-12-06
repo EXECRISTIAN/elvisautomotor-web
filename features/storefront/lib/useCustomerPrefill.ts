@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import { getCustomer } from '../actions/account'
+import { isLocalDemo } from './localStore'
 
 export type CustomerPrefill = { name: string; firstName: string; lastName: string; email: string; phone: string }
 
@@ -11,6 +12,8 @@ export function useCustomerPrefill(): CustomerPrefill | null {
   const [prefill, setPrefill] = useState<CustomerPrefill | null>(null)
 
   useEffect(() => {
+    // En la muestra estática no hay servidor ni sesión: no hay datos para precargar.
+    if (isLocalDemo()) return
     let active = true
     void getCustomer()
       .then((customer) => {

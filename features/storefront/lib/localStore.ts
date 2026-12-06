@@ -52,7 +52,9 @@ function normalize(raw: any): Db {
 function db(): Db {
   if (cache) return cache
   let fromDisk: Db | null = null
-  try {
+  // Publicada en un servicio de archivos (Tweakmark) no hay disco local: solo la copia del navegador.
+  const hosted = Boolean((window as unknown as { __ELVIS_FORM_ENDPOINT__?: string }).__ELVIS_FORM_ENDPOINT__)
+  if (!hosted) try {
     // Lectura síncrona (archivo chico, servidor local): así el resto del código sigue siendo simple.
     const xhr = new XMLHttpRequest()
     xhr.open('GET', '/_local/db', false)
@@ -95,6 +97,17 @@ function queueDiskWrite(json: string) {
   next()
 }
 
+/** Copia del envío para el servicio que publica la muestra (Tweakmark guarda los POST al propio sitio).
+ *  Solo si la página define window.__ELVIS_FORM_ENDPOINT__; con el iniciador local no hace nada. */
+export function sendFormCopy(kind: string, label: string, data: Record<string, unknown>) {
+  if (typeof window === 'undefined') return
+  const endpoint = (window as unknown as { __ELVIS_FORM_ENDPOINT__?: string }).__ELVIS_FORM_ENDPOINT__
+  if (!endpoint) return
+  const body = JSON.stringify({ tipo: kind, formulario: label, pagina: window.location.pathname, enviado: new Date().toISOString(), datos: data })
+  if (body.length > 60000) return
+  void fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body }).catch(() => {})
+}
+
 export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.toUpperCase()
 export const savesToDisk = () => { db(); return diskAvailable }
 
@@ -107,6 +120,7 @@ export function saveSubmission(kind: string, label: string, data: Record<string,
   const item: LocalSubmission = { id: newId(kind.slice(0, 3)), kind, label, createdAt: new Date().toISOString(), status: 'nueva', data: clean, photos: [] }
   db().consultas = [item, ...db().consultas].slice(0, 1000)
   persist()
+  sendFormCopy(kind, label, clean)
   return item
 }
 export function updateSubmission(id: string, patch: Partial<LocalSubmission>) {
