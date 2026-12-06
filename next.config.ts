@@ -5,6 +5,8 @@ const s3Hostname = process.env.S3_ENDPOINT ? process.env.S3_ENDPOINT.replace(/^h
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // Foto estática (Tweakmark): nombres de archivo solo en minúsculas.
+  ...(process.env.ELVIS_STATIC === '1' ? { generateBuildId: async () => `elvis-${Date.now().toString(36)}` } : {}),
   serverExternalPackages: ['graphql'],
   experimental: {
     serverActions: {
@@ -16,6 +18,8 @@ const nextConfig: NextConfig = {
   //   ignoreBuildErrors: true,
   // },
   images: {
+    // Foto estática para Tweakmark: imágenes directas, sin /_next/image (no hay servidor).
+    unoptimized: process.env.ELVIS_STATIC === '1',
     remotePatterns: [
       {
         protocol: 'https',
