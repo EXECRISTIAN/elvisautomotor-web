@@ -49,8 +49,11 @@ export const ELVIS_LINKS = {
     { label: 'Instagram', href: 'https://www.instagram.com/elvisautomotores' },
     { label: 'Facebook', href: 'https://www.facebook.com/elvisautomotores' },
     { label: 'TikTok', href: 'https://www.tiktok.com/@elvisautomotores' },
+    { label: 'TikTok Elvis Viaja', href: 'https://www.tiktok.com/@elvisviaja' },
+    { label: 'YouTube Elvis Viaja', href: 'https://www.youtube.com/@elvisviaja' },
+    { label: 'Spotify Elvis Viaja', href: 'https://open.spotify.com/show/76FPAKqGzjaaKrNM2L7CNQ' },
+    { label: 'Instagram Elvis Viaja', href: 'https://www.instagram.com/elvisviaja' },
+    { label: 'Facebook Elvis Viaja', href: 'https://www.facebook.com/elvisviaja1' },
     { label: 'X (Twitter)', href: 'https://x.com/autoselvis' },
   ],
-  // Elvis Viaja (el canal personal de viajes): un solo enlace en el sitio.
-  elvisViaja: { label: 'YouTube Elvis Viaja', href: 'https://www.youtube.com/@elvisviaja' },
 }
