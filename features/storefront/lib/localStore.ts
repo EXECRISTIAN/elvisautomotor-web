@@ -16,7 +16,18 @@ export type Client = {
   clubHasta?: string; clubDesde?: string
   /** Puntos del Club: saldo, meses ya acreditados (AAAA-MM) y movimientos. */
   puntos?: number; mesesAcreditados?: string[]; movimientos?: PointsMove[]; premiosGanados?: string[]
+  /** Renovación automática del Club (por defecto sí) y fecha en que la canceló. */
+  clubRenovar?: boolean; clubCancelado?: string
+  /** Medios de pago guardados: de las tarjetas solo la marca y los últimos 4 números. */
+  metodosPago?: PayMethod[]
+  /** Pagos hechos (membresía, rifas, etc.). */
+  pagos?: Payment[]
+  /** Inicios de sesión (los más nuevos primero). */
+  sesiones?: LoginRecord[]
 }
+export type PayMethod = { id: string; tipo: 'tarjeta' | 'mercadopago'; marca: string; ultimos: string; vence: string; titular: string; predeterminado: boolean; creado: string }
+export type Payment = { id: string; fecha: string; concepto: string; importe: number; medio: string; estado: 'aprobado' | 'rechazado' | 'reembolsado'; comprobante: string }
+export type LoginRecord = { id: string; fecha: string; dispositivo: string; navegador: string; cerrada?: string }
 export type Sale = { id: string; fecha: string; autoId: string; auto: string; clienteId?: string; email?: string; contrato?: { nombre: string; url: string }; cliente: string; telefono: string; dni: string; precio: number; costo: number; formaPago: string; anticipo: number; canje: number; vendedor: string; notas: string; anulada?: boolean }
 export type CashMove = { id: string; fecha: string; tipo: 'ingreso' | 'egreso'; categoria: string; medio: string; monto: number; detalle: string; usuario: string; ventaId?: string }
 export type CashClose = { id: string; fecha: string; esperado: number; contado: number; diferencia: number; usuario: string; nota: string }
@@ -405,7 +416,15 @@ export function sessionClient(): Client | null {
   if (typeof window === 'undefined') return null
   let id: string | null = null
   try { id = window.localStorage.getItem(CLIENT_SESSION) ?? window.sessionStorage.getItem(CLIENT_SESSION) } catch { /* sin almacenamiento */ }
-  return id ? db().clientes.find((c) => c.id === id) ?? null : null
+  if (!id) return null
+  // "cliente:sesión". Si la sesión se cerró desde otro equipo ("Cerrar las demás sesiones"), deja de valer.
+  const [clientId, sessionId] = id.split(':')
+  const c = db().clientes.find((x) => x.id === clientId) ?? null
+  if (c && sessionId && (c.sesiones ?? []).some((r) => r.id === sessionId && r.cerrada)) { setSessionClient(null); return null }
+  return c
+}
+export function currentSessionId() {
+  try { return (window.localStorage.getItem(CLIENT_SESSION) ?? '').split(':')[1] ?? '' } catch { return '' }
 }
 export function setSessionClient(id: string | null) {
   try {
@@ -419,12 +438,100 @@ function move(c: Client, puntos: number, detalle: string) {
   c.puntos = Math.max(0, (c.puntos ?? 0) + puntos)
   c.movimientos = [{ fecha: new Date().toISOString(), detalle, puntos }, ...(c.movimientos ?? [])].slice(0, 200)
 }
+/** Describe el equipo y el navegador desde donde se ingresa. */
+export function describeDevice(ua = typeof navigator === 'undefined' ? '' : navigator.userAgent) {
+  const dispositivo = /iPad|Tablet/i.test(ua) ? 'Tablet' : /iPhone|Android.*Mobile|Mobile/i.test(ua) ? 'Celular' : 'Computadora'
+  const so = /Windows/i.test(ua) ? 'Windows' : /iPhone|iPad|iOS/i.test(ua) ? 'iOS' : /Android/i.test(ua) ? 'Android' : /Mac OS/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : ''
+  const navegador = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Navegador'
+  return { dispositivo: so ? `${dispositivo} · ${so}` : dispositivo, navegador }
+}
+/** Registra el ingreso del cliente y abre su sesión en este navegador. */
+export function startClientSession(c: Client) {
+  const record: LoginRecord = { id: newId('S').toLowerCase(), fecha: new Date().toISOString(), ...describeDevice() }
+  c.sesiones = [record, ...(c.sesiones ?? [])].slice(0, 30)
+  saveClient(c)
+  setSessionClient(`${c.id}:${record.id}`)
+  return record
+}
+/** Cierra todas las sesiones menos la de este navegador. */
+export function closeOtherSessions(c: Client) {
+  const mine = currentSessionId()
+  const now = new Date().toISOString()
+  c.sesiones = (c.sesiones ?? []).map((r) => (r.id === mine || r.cerrada ? r : { ...r, cerrada: now }))
+  saveClient(c)
+}
+
+// ---------- Medios de pago (en la muestra no se cobra nada; de la tarjeta se guarda solo marca y últimos 4) ----------
+export function cardBrand(numero: string) {
+  const n = numero.replace(/\D/g, '')
+  if (/^4/.test(n)) return 'Visa'
+  if (/^(5[1-5]|2[2-7])/.test(n)) return 'Mastercard'
+  if (/^3[47]/.test(n)) return 'American Express'
+  if (/^(589562|603522)/.test(n)) return 'Naranja'
+  if (/^(60|65|6011)/.test(n)) return 'Discover'
+  if (/^(50|58|63|67)/.test(n)) return 'Maestro'
+  return 'Tarjeta'
+}
+export function cardNumberOk(numero: string) {
+  const n = numero.replace(/\D/g, '')
+  if (n.length < 13 || n.length > 19) return false
+  let sum = 0
+  for (let i = 0; i < n.length; i++) {
+    let d = Number(n[n.length - 1 - i])
+    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9 }
+    sum += d
+  }
+  return sum % 10 === 0
+}
+export function cardExpiryOk(vence: string, now = new Date()) {
+  const m = /^(\d{2})\/(\d{2})$/.exec(vence)
+  if (!m) return false
+  const month = Number(m[1]); const year = 2000 + Number(m[2])
+  return month >= 1 && month <= 12 && (year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1))
+}
+export const payMethodLabel = (m: PayMethod) => (m.tipo === 'mercadopago' ? `Mercado Pago${m.titular ? ` (${m.titular})` : ''}` : `${m.marca} •••• ${m.ultimos}`)
+export function addPayMethod(c: Client, input: { tipo: 'tarjeta'; numero: string; titular: string; vence: string } | { tipo: 'mercadopago'; email: string }) {
+  const list = c.metodosPago ?? []
+  const method: PayMethod = input.tipo === 'tarjeta'
+    ? { id: newId('MP').toLowerCase(), tipo: 'tarjeta', marca: cardBrand(input.numero), ultimos: input.numero.replace(/\D/g, '').slice(-4), vence: input.vence, titular: input.titular.trim(), predeterminado: list.length === 0, creado: new Date().toISOString() }
+    : { id: newId('MP').toLowerCase(), tipo: 'mercadopago', marca: 'Mercado Pago', ultimos: '', vence: '', titular: input.email.trim(), predeterminado: list.length === 0, creado: new Date().toISOString() }
+  c.metodosPago = [...list, method]
+  saveClient(c)
+  return method
+}
+export function removePayMethod(c: Client, id: string) {
+  const rest = (c.metodosPago ?? []).filter((m) => m.id !== id)
+  if (rest.length && !rest.some((m) => m.predeterminado)) rest[0] = { ...rest[0], predeterminado: true }
+  c.metodosPago = rest
+  saveClient(c)
+}
+export function setDefaultPayMethod(c: Client, id: string) {
+  c.metodosPago = (c.metodosPago ?? []).map((m) => ({ ...m, predeterminado: m.id === id }))
+  saveClient(c)
+}
+export const defaultPayMethod = (c: Client | null) => (c?.metodosPago ?? []).find((m) => m.predeterminado) ?? (c?.metodosPago ?? [])[0] ?? null
+export function recordPayment(c: Client, concepto: string, importe: number, medio: string) {
+  const pago: Payment = { id: newId('PAG').toLowerCase(), fecha: new Date().toISOString(), concepto, importe, medio, estado: 'aprobado', comprobante: newId('C').slice(0, 10) }
+  c.pagos = [pago, ...(c.pagos ?? [])]
+  saveClient(c)
+  return pago
+}
+/** Renovación automática del Club: encender o apagar. Apagarla equivale a cancelar al vencimiento. */
+export function setClubAutoRenew(c: Client, on: boolean) {
+  c.clubRenovar = on
+  c.clubCancelado = on ? undefined : new Date().toISOString()
+  saveClient(c)
+  sendFormCopy('club-renovacion', on ? 'Club: reactivó la renovación' : 'Club: canceló la renovación', { cliente: clientName(c), email: c.email, hasta: c.clubHasta })
+}
+
 /** Alta o renovación por un mes (en la muestra el pago es simulado). */
 export function payClubMonth(c: Client, medio: string) {
   const base = isClubMember(c) ? new Date(c.clubHasta!) : new Date()
   base.setMonth(base.getMonth() + 1)
   c.clubHasta = base.toISOString()
   c.clubDesde ??= new Date().toISOString()
+  c.clubRenovar ??= true
+  recordPayment(c, 'El Club de la Corona: 1 mes', CLUB_PRICE, medio)
   if (!(c.movimientos ?? []).some((m) => m.detalle.startsWith('Bienvenida'))) move(c, 500, 'Bienvenida al Club')
   saveClient(c)
   creditMonthlyPoints(c)

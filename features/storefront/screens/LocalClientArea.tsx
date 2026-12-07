@@ -2,10 +2,10 @@
 'use no memo'
 /* eslint-disable @next/next/no-html-link-for-pages -- en la muestra estática conviene navegar con recarga completa */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { Container } from '../components/Container'
-import { CLUB_PRICE, clientName, creditMonthlyPoints, finishPasswordReset, isClubMember, listClients, newId, saveClient, startPasswordReset, type Client } from '../lib/localStore'
+import { CLUB_PRICE, addPayMethod, cardBrand, cardExpiryOk, cardNumberOk, clientName, closeOtherSessions, creditMonthlyPoints, currentSessionId, defaultPayMethod, finishPasswordReset, isClubMember, listClients, newId, payClubMonth, payMethodLabel, removePayMethod, saveClient, setClubAutoRenew, setDefaultPayMethod, startPasswordReset, type Client } from '../lib/localStore'
 
 const field = 'sf-input mt-2 w-full'
 const digits = (v: string) => v.replace(/\D/g, '')
@@ -140,17 +140,26 @@ function ClubBox({ client }: { client: Client }) {
   )
 }
 
-/** Área del cliente: el Club y sus datos. */
-export function ClientArea({ client, onLogout }: { client: Client; onLogout: () => void }) {
-  const [pw, setPw] = useState({ actual: '', nueva: '', repetir: '', msg: '' })
-  function changePassword(e: React.FormEvent) {
-    e.preventDefault()
-    if (pw.actual !== client.clave) return setPw({ ...pw, msg: 'La contraseña actual no es correcta.' })
-    if (pw.nueva.length < 4) return setPw({ ...pw, msg: 'La nueva contraseña tiene que tener al menos 4 caracteres.' })
-    if (pw.nueva !== pw.repetir) return setPw({ ...pw, msg: 'Las contraseñas nuevas no coinciden.' })
-    saveClient({ ...client, clave: pw.nueva }); client.clave = pw.nueva
-    setPw({ actual: '', nueva: '', repetir: '', msg: 'Listo, tu contraseña se cambió.' })
-  }
+const fecha = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '')
+const fechaHora = (iso: string) => new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const pesos = (n: number) => `$ ${Math.round(n || 0).toLocaleString('es-AR')}`
+type Tab = 'datos' | 'seguridad' | 'pagos-medios' | 'suscripciones' | 'pagos'
+const TABS: Array<[Tab, string]> = [['datos', 'Mis datos'], ['seguridad', 'Contraseña y sesiones'], ['pagos-medios', 'Métodos de pago'], ['suscripciones', 'Suscripciones'], ['pagos', 'Historial de pagos']]
+
+/** Área del cliente: el Club, sus datos, seguridad, medios de pago, suscripciones y pagos. */
+export function ClientArea({ client: initial, onLogout }: { client: Client; onLogout: () => void }) {
+  const [client, setClient] = useState<Client>(initial)
+  const [tab, setTab] = useState<Tab>(() => {
+    try { const t = window.location.hash.slice(1) as Tab; return TABS.some(([k]) => k === t) ? t : 'datos' } catch { return 'datos' }
+  })
+  // Guarda y vuelve a dibujar con una copia (los datos viven en la muestra local).
+  const update = (fn: (c: Client) => void) => { const c = { ...client }; fn(c); setClient(c) }
+  useEffect(() => {
+    // Renovación automática del Club: si venció, está activada y hay un medio de pago, se renueva sola.
+    const method = defaultPayMethod(client)
+    if (client.clubHasta && !isClubMember(client) && client.clubRenovar !== false && method) update((c) => payClubMonth(c, payMethodLabel(method)))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  function go(t: Tab) { setTab(t); try { window.history.replaceState(null, '', `#${t}`) } catch { /* nada */ } }
   return (
     <section className="py-10">
       <Container className="max-w-3xl">
@@ -159,20 +168,222 @@ export function ClientArea({ client, onLogout }: { client: Client; onLogout: () 
           <button type="button" onClick={onLogout} className="sf-btn sf-btn-ghost min-h-11 rounded-[10px]"><LogOut className="size-4" aria-hidden="true" />Salir</button>
         </div>
         <ClubBox client={client} />
+        <nav className="elv-acc-tabs mt-6" aria-label="Tu cuenta">
+          {TABS.map(([k, label]) => (
+            <button key={k} type="button" className="elv-acc-tab" aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{label}</button>
+          ))}
+        </nav>
         <div className="elv-pq-panel mt-4">
-          <p className="font-bold">Tus datos</p>
-          <p className="sf-muted mt-2 text-[0.9rem]">{clientName(client)} · DNI {client.dni} · {client.email}{client.telefono ? ` · ${client.telefono}` : ''}</p>
-          <details className="mt-3">
-            <summary className="sf-link min-h-11 cursor-pointer text-[0.9rem]">Cambiar mi contraseña</summary>
-            <form onSubmit={changePassword} className="mt-3 grid gap-3 sm:grid-cols-3">
-              <div><label htmlFor="ca-actual" className="sf-label">Actual</label><input id="ca-actual" type="password" autoComplete="current-password" value={pw.actual} onChange={(e) => setPw({ ...pw, actual: e.target.value, msg: '' })} className={field} /></div>
-              <div><label htmlFor="ca-nueva" className="sf-label">Nueva</label><input id="ca-nueva" type="password" autoComplete="new-password" value={pw.nueva} onChange={(e) => setPw({ ...pw, nueva: e.target.value, msg: '' })} className={field} /></div>
-              <div><label htmlFor="ca-rep" className="sf-label">Repetir nueva</label><input id="ca-rep" type="password" autoComplete="new-password" value={pw.repetir} onChange={(e) => setPw({ ...pw, repetir: e.target.value, msg: '' })} className={field} /></div>
-              <div className="flex flex-wrap items-center gap-3 sm:col-span-3"><button type="submit" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]">Guardar contraseña</button>{pw.msg && <span role="status" className="text-[0.9rem]">{pw.msg}</span>}</div>
-            </form>
-          </details>
+          {tab === 'datos' && <PersonalData client={client} onSave={(patch) => update((c) => { Object.assign(c, patch); saveClient(c) })} />}
+          {tab === 'seguridad' && <Security client={client} update={update} />}
+          {tab === 'pagos-medios' && <PayMethods client={client} update={update} />}
+          {tab === 'suscripciones' && <Subscriptions client={client} update={update} goMethods={() => go('pagos-medios')} />}
+          {tab === 'pagos' && <PaymentHistory client={client} />}
         </div>
       </Container>
     </section>
+  )
+}
+
+function Msg({ text }: { text: string }) {
+  return text ? <span role="status" className="text-[0.9rem]">{text}</span> : null
+}
+
+function PersonalData({ client, onSave }: { client: Client; onSave: (patch: Partial<Client>) => void }) {
+  const [f, setF] = useState({ nombre: client.nombre, apellido: client.apellido, email: client.email, telefono: client.telefono, domicilio: client.domicilio, localidad: client.localidad })
+  const [msg, setMsg] = useState('')
+  const set = (patch: Partial<typeof f>) => { setF({ ...f, ...patch }); setMsg('') }
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!f.nombre.trim() || !f.apellido.trim()) return setMsg('Completa nombre y apellido.')
+    if (!emailOk(f.email)) return setMsg('Escribe un email válido.')
+    const taken = listClients().some((c) => c.id !== client.id && c.email.toLowerCase() === f.email.trim().toLowerCase())
+    if (taken) return setMsg('Ese email ya lo usa otra cuenta.')
+    onSave({ nombre: f.nombre.trim(), apellido: f.apellido.trim(), email: f.email.trim(), telefono: f.telefono.trim(), domicilio: f.domicilio.trim(), localidad: f.localidad.trim() })
+    setMsg('Listo, tus datos se guardaron.')
+  }
+  return (
+    <form onSubmit={submit} className="grid gap-4" noValidate>
+      <div><p className="font-bold">Mis datos</p><p className="sf-muted mt-1 text-[0.9rem]">Usuario <b>{client.usuario}</b> · DNI {client.dni} (para cambiar el DNI escríbenos).</p></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div><label htmlFor="pd-nombre" className="sf-label">Nombre</label><input id="pd-nombre" autoComplete="given-name" value={f.nombre} onChange={(e) => set({ nombre: e.target.value })} className={field} /></div>
+        <div><label htmlFor="pd-apellido" className="sf-label">Apellido</label><input id="pd-apellido" autoComplete="family-name" value={f.apellido} onChange={(e) => set({ apellido: e.target.value })} className={field} /></div>
+        <div><label htmlFor="pd-email" className="sf-label">Email</label><input id="pd-email" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => set({ email: e.target.value })} className={field} /></div>
+        <div><label htmlFor="pd-tel" className="sf-label">Teléfono</label><input id="pd-tel" inputMode="tel" autoComplete="tel" value={f.telefono} onChange={(e) => set({ telefono: e.target.value })} className={field} /></div>
+        <div><label htmlFor="pd-dom" className="sf-label">Domicilio</label><input id="pd-dom" autoComplete="street-address" value={f.domicilio} onChange={(e) => set({ domicilio: e.target.value })} className={field} /></div>
+        <div><label htmlFor="pd-loc" className="sf-label">Localidad</label><input id="pd-loc" autoComplete="address-level2" value={f.localidad} onChange={(e) => set({ localidad: e.target.value })} className={field} /></div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3"><button type="submit" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]">Guardar mis datos</button><Msg text={msg} /></div>
+    </form>
+  )
+}
+
+function Security({ client, update }: { client: Client; update: (fn: (c: Client) => void) => void }) {
+  const [pw, setPw] = useState({ actual: '', nueva: '', repetir: '', msg: '' })
+  const [msg, setMsg] = useState('')
+  const mine = currentSessionId()
+  function changePassword(e: React.FormEvent) {
+    e.preventDefault()
+    if (pw.actual !== client.clave) return setPw({ ...pw, msg: 'La contraseña actual no es correcta.' })
+    if (pw.nueva.length < 4) return setPw({ ...pw, msg: 'La nueva contraseña tiene que tener al menos 4 caracteres.' })
+    if (pw.nueva !== pw.repetir) return setPw({ ...pw, msg: 'Las contraseñas nuevas no coinciden.' })
+    update((c) => { c.clave = pw.nueva; saveClient(c) })
+    setPw({ actual: '', nueva: '', repetir: '', msg: 'Listo, tu contraseña se cambió.' })
+  }
+  const sesiones = client.sesiones ?? []
+  const abiertas = sesiones.filter((s) => !s.cerrada && s.id !== mine).length
+  return (
+    <div className="grid gap-8">
+      <form onSubmit={changePassword} className="grid gap-3 sm:grid-cols-3">
+        <p className="font-bold sm:col-span-3">Cambiar contraseña</p>
+        <div><label htmlFor="ca-actual" className="sf-label">Actual</label><input id="ca-actual" type="password" autoComplete="current-password" value={pw.actual} onChange={(e) => setPw({ ...pw, actual: e.target.value, msg: '' })} className={field} /></div>
+        <div><label htmlFor="ca-nueva" className="sf-label">Nueva</label><input id="ca-nueva" type="password" autoComplete="new-password" value={pw.nueva} onChange={(e) => setPw({ ...pw, nueva: e.target.value, msg: '' })} className={field} /></div>
+        <div><label htmlFor="ca-rep" className="sf-label">Repetir nueva</label><input id="ca-rep" type="password" autoComplete="new-password" value={pw.repetir} onChange={(e) => setPw({ ...pw, repetir: e.target.value, msg: '' })} className={field} /></div>
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-3"><button type="submit" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]">Guardar contraseña</button><Msg text={pw.msg} /></div>
+      </form>
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-bold">Inicios de sesión</p>
+          {abiertas > 0 && <button type="button" className="sf-btn sf-btn-ghost min-h-11 rounded-[10px]" onClick={() => { update((c) => closeOtherSessions(c)); setMsg('Se cerraron las demás sesiones.') }}>Cerrar las demás sesiones</button>}
+        </div>
+        <Msg text={msg} />
+        {sesiones.length === 0 ? <p className="sf-muted mt-2 text-[0.9rem]">Todavía no hay ingresos registrados.</p> : (
+          <ul className="mt-3 grid">
+            {sesiones.map((s) => (
+              <li key={s.id} className="elv-acc-row">
+                <span><span className="block font-semibold">{s.dispositivo} · {s.navegador}</span><span className="sf-muted block text-[0.85rem]">{fechaHora(s.fecha)}</span></span>
+                <span className="sf-chip">{s.id === mine ? 'Este equipo' : s.cerrada ? 'Cerrada' : 'Abierta'}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="sf-faint mt-3 text-[0.8rem]">Si ves un ingreso que no reconoces, cambia la contraseña y cierra las demás sesiones.</p>
+      </div>
+    </div>
+  )
+}
+
+function PayMethods({ client, update }: { client: Client; update: (fn: (c: Client) => void) => void }) {
+  const [adding, setAdding] = useState<'' | 'tarjeta' | 'mercadopago'>('')
+  const [card, setCard] = useState({ numero: '', titular: '', vence: '', cvv: '' })
+  const [mpEmail, setMpEmail] = useState(client.email)
+  const [msg, setMsg] = useState('')
+  const methods = client.metodosPago ?? []
+  function addCard(e: React.FormEvent) {
+    e.preventDefault()
+    if (!cardNumberOk(card.numero)) return setMsg('El número de tarjeta no es válido.')
+    if (!card.titular.trim()) return setMsg('Escribe el nombre como figura en la tarjeta.')
+    if (!cardExpiryOk(card.vence)) return setMsg('La fecha de vencimiento no es válida (MM/AA).')
+    if (!/^\d{3,4}$/.test(card.cvv)) return setMsg('El código de seguridad tiene 3 o 4 números.')
+    update((c) => { addPayMethod(c, { tipo: 'tarjeta', numero: card.numero, titular: card.titular, vence: card.vence }) })
+    setCard({ numero: '', titular: '', vence: '', cvv: '' }); setAdding(''); setMsg('Tarjeta agregada.')
+  }
+  function addMp(e: React.FormEvent) {
+    e.preventDefault()
+    if (!emailOk(mpEmail)) return setMsg('Escribe el email de tu cuenta de Mercado Pago.')
+    update((c) => { addPayMethod(c, { tipo: 'mercadopago', email: mpEmail }) })
+    setAdding(''); setMsg('Mercado Pago agregado.')
+  }
+  const expiry = (v: string) => { const d = digits(v).slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d }
+  return (
+    <div className="grid gap-4">
+      <div><p className="font-bold">Métodos de pago</p><p className="sf-muted mt-1 text-[0.9rem]">Se usan para la membresía del Club y otros pagos. De las tarjetas guardamos solo la marca y los últimos 4 números.</p></div>
+      {methods.length === 0 ? <p className="sf-muted text-[0.9rem]">Todavía no guardaste ningún método de pago.</p> : (
+        <ul className="grid">
+          {methods.map((m) => (
+            <li key={m.id} className="elv-acc-row">
+              <span><span className="block font-semibold">{payMethodLabel(m)}</span><span className="sf-muted block text-[0.85rem]">{m.tipo === 'tarjeta' ? `${m.titular} · vence ${m.vence}` : 'Cuenta de Mercado Pago'}</span></span>
+              <span className="flex flex-wrap items-center gap-2">
+                {m.predeterminado ? <span className="sf-chip">Predeterminado</span> : <button type="button" className="sf-link min-h-11 text-[0.85rem]" onClick={() => update((c) => setDefaultPayMethod(c, m.id))}>Usar por defecto</button>}
+                <button type="button" className="sf-link min-h-11 text-[0.85rem]" onClick={() => { if (window.confirm(`¿Quitar ${payMethodLabel(m)}?`)) update((c) => removePayMethod(c, m.id)) }}>Quitar</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {adding === '' && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="sf-btn sf-btn-outline min-h-11 rounded-[10px]" onClick={() => { setAdding('tarjeta'); setMsg('') }}>Agregar tarjeta</button>
+          <button type="button" className="sf-btn sf-btn-outline min-h-11 rounded-[10px]" onClick={() => { setAdding('mercadopago'); setMsg('') }}>Agregar Mercado Pago</button>
+        </div>
+      )}
+      {adding === 'tarjeta' && (
+        <form onSubmit={addCard} className="grid gap-3 sm:grid-cols-2" noValidate>
+          <div className="sm:col-span-2"><label htmlFor="pm-num" className="sf-label">Número de tarjeta {card.numero && <span className="sf-faint">({cardBrand(card.numero)})</span>}</label><input id="pm-num" inputMode="numeric" autoComplete="cc-number" value={card.numero} onChange={(e) => { setCard({ ...card, numero: digits(e.target.value).slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ') }); setMsg('') }} className={field} /></div>
+          <div className="sm:col-span-2"><label htmlFor="pm-tit" className="sf-label">Nombre como figura en la tarjeta</label><input id="pm-tit" autoComplete="cc-name" value={card.titular} onChange={(e) => { setCard({ ...card, titular: e.target.value }); setMsg('') }} className={field} /></div>
+          <div><label htmlFor="pm-ven" className="sf-label">Vence (MM/AA)</label><input id="pm-ven" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={card.vence} onChange={(e) => { setCard({ ...card, vence: expiry(e.target.value) }); setMsg('') }} className={field} /></div>
+          <div><label htmlFor="pm-cvv" className="sf-label">Código de seguridad</label><input id="pm-cvv" inputMode="numeric" autoComplete="cc-csc" value={card.cvv} onChange={(e) => { setCard({ ...card, cvv: digits(e.target.value).slice(0, 4) }); setMsg('') }} className={field} /></div>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2"><button type="submit" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]">Guardar tarjeta</button><button type="button" className="sf-link min-h-11" onClick={() => setAdding('')}>Cancelar</button></div>
+          <p className="sf-faint text-[0.8rem] sm:col-span-2">Es una muestra: no se cobra nada. Para probar: 4509 9535 6623 3704.</p>
+        </form>
+      )}
+      {adding === 'mercadopago' && (
+        <form onSubmit={addMp} className="grid gap-3" noValidate>
+          <div><label htmlFor="pm-mp" className="sf-label">Email de tu cuenta de Mercado Pago</label><input id="pm-mp" type="email" inputMode="email" value={mpEmail} onChange={(e) => { setMpEmail(e.target.value); setMsg('') }} className={field} /></div>
+          <div className="flex flex-wrap items-center gap-3"><button type="submit" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]">Vincular Mercado Pago</button><button type="button" className="sf-link min-h-11" onClick={() => setAdding('')}>Cancelar</button></div>
+        </form>
+      )}
+      <Msg text={msg} />
+    </div>
+  )
+}
+
+function Subscriptions({ client, update, goMethods }: { client: Client; update: (fn: (c: Client) => void) => void; goMethods: () => void }) {
+  const member = isClubMember(client)
+  const renew = client.clubRenovar !== false
+  const method = defaultPayMethod(client)
+  const [msg, setMsg] = useState('')
+  if (!client.clubHasta) return (
+    <div className="grid gap-3">
+      <p className="font-bold">Suscripciones</p>
+      <p className="sf-muted text-[0.9rem]">No tienes suscripciones activas.</p>
+      <div className="elv-acc-row"><span><span className="block font-semibold">El Club de la Corona</span><span className="sf-muted block text-[0.85rem]">{pesos(CLUB_PRICE)} por mes · juegos, sorteos, rifas, preventa, eventos y puntos</span></span><a href="/rey/club/entrar" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]">Hacerme miembro</a></div>
+    </div>
+  )
+  return (
+    <div className="grid gap-4">
+      <p className="font-bold">Suscripciones</p>
+      <div className="grid gap-3 rounded-[14px] border p-4" style={{ borderColor: 'var(--sf-rule)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold">El Club de la Corona</span>
+          <span className="sf-chip">{member ? (renew ? 'Activa' : 'Activa hasta el vencimiento') : 'Vencida'}</span>
+        </div>
+        <dl className="grid gap-1 text-[0.9rem] sm:grid-cols-2">
+          <div><dt className="sf-muted inline">Precio: </dt><dd className="inline">{pesos(CLUB_PRICE)} por mes</dd></div>
+          <div><dt className="sf-muted inline">Miembro desde: </dt><dd className="inline">{fecha(client.clubDesde)}</dd></div>
+          <div><dt className="sf-muted inline">{member ? (renew ? 'Próxima renovación: ' : 'Termina el: ') : 'Venció el: '}</dt><dd className="inline">{fecha(client.clubHasta)}</dd></div>
+          <div><dt className="sf-muted inline">Se cobra con: </dt><dd className="inline">{method ? payMethodLabel(method) : <button type="button" className="sf-link" onClick={goMethods}>Agregar un método de pago</button>}</dd></div>
+        </dl>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9rem]">
+          <input type="checkbox" checked={renew} onChange={(e) => { const on = e.target.checked; update((c) => setClubAutoRenew(c, on)); setMsg(on ? 'Renovación automática activada.' : `Renovación cancelada. Sigues siendo miembro hasta el ${fecha(client.clubHasta)}.`) }} />
+          Renovar automáticamente cada mes
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]" disabled={!method} onClick={() => { update((c) => payClubMonth(c, payMethodLabel(method!))); setMsg('Listo: se sumó un mes más a tu membresía.') }}>{member ? 'Pagar un mes por adelantado' : 'Renovar ahora'}</button>
+          {member && renew && <button type="button" className="sf-link min-h-11 text-[0.9rem]" onClick={() => { if (window.confirm('¿Cancelar la membresía? Sigues siendo miembro hasta el vencimiento.')) { update((c) => setClubAutoRenew(c, false)); setMsg(`Membresía cancelada. Sigues siendo miembro hasta el ${fecha(client.clubHasta)}.`) } }}>Cancelar membresía</button>}
+        </div>
+        <Msg text={msg} />
+      </div>
+    </div>
+  )
+}
+
+function PaymentHistory({ client }: { client: Client }) {
+  const pagos = client.pagos ?? []
+  const total = pagos.filter((p) => p.estado === 'aprobado').reduce((sum, p) => sum + p.importe, 0)
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="font-bold">Historial de pagos</p>{pagos.length > 0 && <span className="sf-muted text-[0.85rem]">Total pagado: {pesos(total)}</span>}</div>
+      {pagos.length === 0 ? <p className="sf-muted text-[0.9rem]">Todavía no hiciste pagos.</p> : (
+        <ul className="grid">
+          {pagos.map((p) => (
+            <li key={p.id} className="elv-acc-row">
+              <span><span className="block font-semibold">{p.concepto}</span><span className="sf-muted block text-[0.85rem]">{fechaHora(p.fecha)} · {p.medio} · Comprobante {p.comprobante}</span></span>
+              <span className="text-right"><span className="block font-semibold">{pesos(p.importe)}</span><span className="sf-chip">{p.estado === 'aprobado' ? 'Aprobado' : p.estado === 'reembolsado' ? 'Reembolsado' : 'Rechazado'}</span></span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

@@ -10,7 +10,7 @@ import { LocalCarsTab } from './LocalCarsTab'
 import { ActivitySection, CashSection, ClientsSection, PermissionsSection, SalesSection, SiteSection, SummarySection } from './LocalPanelSections'
 import { ComboField } from '../components/ComboField'
 import {
-  ROLES, can, checkLogin, checkClientLogin, sessionClient, setSessionClient, type Client, deleteSubmission, logActivity, isLocalDemo, listSubmissions, listUsers, newId, saveUsers, updateSubmission,
+  ROLES, can, checkLogin, checkClientLogin, sessionClient, setSessionClient, startClientSession, type Client, deleteSubmission, logActivity, isLocalDemo, listSubmissions, listUsers, newId, saveUsers, updateSubmission,
   type LocalSubmission, type LocalUser,
 } from '../lib/localStore'
 
@@ -108,7 +108,7 @@ export function LocalPanelPage() {
   }
   // Después de ingresar o crear la cuenta, vuelve a donde estaba (por ejemplo, al Club).
   function enterClient(c: Client) {
-    setSessionClient(c.id)
+    startClientSession(c)
     const next = new URLSearchParams(window.location.search).get('next')
     if (next && next.startsWith('/') && !next.startsWith('//')) { window.location.href = next; return }
     setClient(c)

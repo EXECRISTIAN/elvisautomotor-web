@@ -329,3 +329,14 @@
 .elv-nos-hours { display: grid; gap: 12px; margin: 0; }
 .elv-nos-hours dt { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .elv-nos-hours dd { margin: 2px 0 0 24px; color: var(--sf-ink-2); font-size: .92rem; }
+
+/* Cuenta del cliente: pestañas y filas. */
+.elv-acc-tabs { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.elv-acc-tabs::-webkit-scrollbar { display: none; }
+.elv-acc-tab { flex: none; min-height: 44px; padding: 0 1rem; border: 1px solid var(--sf-rule); border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--sf-ink-2); background: transparent; white-space: nowrap; }
+.elv-acc-tab:hover { color: var(--sf-ink); border-color: var(--sf-accent); }
+.elv-acc-tab[aria-current="page"] { color: var(--sf-on-accent, #111); background: var(--sf-accent); border-color: var(--sf-accent); }
+.elv-acc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 0; border-bottom: 1px solid var(--sf-rule); }
+.elv-acc-row:last-child { border-bottom: 0; }
+.elv-acc-row > :first-child { flex: 1 1 16rem; min-width: 0; }
+.elv-acc-row > :last-child { flex: none; margin-left: auto; }

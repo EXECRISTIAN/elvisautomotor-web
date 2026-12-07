@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 
 import {
-  CLUB_PRICE, POINTS_PER_MONTH, awardPoints, clientName, creditMonthlyPoints, isClubMember, isLocalDemo, payClubMonth, redeemPoints, saveClient,
+  CLUB_PRICE, POINTS_PER_MONTH, addPayMethod, awardPoints, cardBrand, defaultPayMethod, payMethodLabel, clientName, creditMonthlyPoints, isClubMember, isLocalDemo, payClubMonth, redeemPoints, saveClient,
   sessionClient, type Client,
 } from '@/features/storefront/lib/localStore'
 
@@ -81,6 +81,8 @@ export function ClubAccess() {
   const [client, setClient] = useState<Client | null>(null)
   const [card, setCard] = useState({ numero: '', nombre: '', vence: '', cvv: '' })
   const [error, setError] = useState('')
+  const [saveCard, setSaveCard] = useState(true)
+  const [useSaved, setUseSaved] = useState(true)
   useEffect(() => {
     if (!isLocalDemo()) { window.location.replace('/rey/club/entrar'); return }
     const c = sessionClient()
@@ -89,11 +91,25 @@ export function ClubAccess() {
     setState(c ? 'pago' : 'cuenta')
   }, [])
 
+  const saved = defaultPayMethod(client)
   function pay(e: React.FormEvent) {
     e.preventDefault()
+    if (saved && useSaved) {
+      setState('pagando')
+      setTimeout(() => { if (client) payClubMonth(client, payMethodLabel(saved)); window.location.href = '/rey/club/miembros' }, 1200)
+      return
+    }
     if (card.numero.replace(/\D/g, '').length < 15 || !card.nombre.trim() || !/^\d{2}\/\d{2}$/.test(card.vence) || card.cvv.length < 3) return setError('Completa los datos de la tarjeta (es una simulación: puedes usar 4509 9535 6623 3704, 11/30, 123).')
     setState('pagando')
-    setTimeout(() => { if (client) payClubMonth(client, 'Tarjeta (simulado)'); window.location.href = '/rey/club/miembros' }, 1200)
+    const digitsOnly = card.numero.replace(/\D/g, '')
+    setTimeout(() => {
+      if (client) {
+        // De la tarjeta se guarda solo la marca y los últimos 4 números (si el cliente lo pidió).
+        if (saveCard) addPayMethod(client, { tipo: 'tarjeta', numero: digitsOnly, titular: card.nombre, vence: card.vence })
+        payClubMonth(client, `${cardBrand(digitsOnly)} •••• ${digitsOnly.slice(-4)}`)
+      }
+      window.location.href = '/rey/club/miembros'
+    }, 1200)
   }
 
   if (state === 'cargando') return null
@@ -122,17 +138,27 @@ export function ClubAccess() {
             <li><b>Renovación</b> mensual, la cancelas cuando quieras</li>
           </ul>
           <div className="rey-mp"><span>Mercado Pago</span> · pago con tarjeta</div>
-          <div className="rey-form">
+          {saved && (
+            <label className="rey-small" style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}>
+              <input type="checkbox" checked={useSaved} onChange={(e) => { setUseSaved(e.target.checked); setError('') }} />
+              Pagar con {payMethodLabel(saved)}
+            </label>
+          )}
+          {!(saved && useSaved) && <div className="rey-form">
             <label>Número de tarjeta<input inputMode="numeric" autoComplete="cc-number" value={card.numero} onChange={(e) => { setCard({ ...card, numero: e.target.value.replace(/[^\d ]/g, '').slice(0, 19) }); setError('') }} placeholder="0000 0000 0000 0000" /></label>
             <label>Nombre como figura en la tarjeta<input autoComplete="cc-name" value={card.nombre} onChange={(e) => { setCard({ ...card, nombre: e.target.value }); setError('') }} /></label>
             <div className="rey-form-row">
               <label>Vence<input inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={card.vence} onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 4); setCard({ ...card, vence: d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d }); setError('') }} /></label>
               <label>Código<input inputMode="numeric" autoComplete="cc-csc" value={card.cvv} onChange={(e) => { setCard({ ...card, cvv: e.target.value.replace(/\D/g, '').slice(0, 4) }); setError('') }} /></label>
             </div>
-          </div>
+            <label className="rey-small" style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}>
+              <input type="checkbox" checked={saveCard} onChange={(e) => setSaveCard(e.target.checked)} />
+              Guardar la tarjeta para renovar automáticamente (solo marca y últimos 4 números)
+            </label>
+          </div>}
           {error && <p role="alert" className="rey-error">{error}</p>}
           <button type="submit" className="rey-btn rey-btn-gold" disabled={state === 'pagando'}>{state === 'pagando' ? 'Procesando pago…' : `Pagar $ ${CLUB_PRICE.toLocaleString('es-AR')}`}</button>
-          <p className="rey-small rey-test">Versión de muestra: el pago es simulado, no se cobra nada ni se guardan datos de tarjetas.</p>
+          <p className="rey-small rey-test">Versión de muestra: el pago es simulado, no se cobra nada. De la tarjeta solo se guarda la marca y los últimos 4 números.</p>
         </form>
       )}
     </div>
