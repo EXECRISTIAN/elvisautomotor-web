@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { Container } from '../components/Container'
-import { CLUB_PRICE, addPayMethod, cardBrand, cardExpiryOk, cardNumberOk, clientName, closeOtherSessions, creditMonthlyPoints, currentSessionId, defaultPayMethod, finishPasswordReset, isClubMember, listClients, newId, payClubMonth, payMethodLabel, removePayMethod, saveClient, setClubAutoRenew, setDefaultPayMethod, startPasswordReset, type Client } from '../lib/localStore'
+import { CLUB_PRICE, addPayMethod, cardBrand, cardExpiryOk, cardNumberOk, clientName, closeOtherSessions, creditMonthlyPoints, currentSessionId, defaultPayMethod, finishPasswordReset, isClubMember, leaveClub, listClients, newId, payClubMonth, payMethodLabel, removePayMethod, saveClient, setClubAutoRenew, setDefaultPayMethod, startPasswordReset, type Client } from '../lib/localStore'
 
 const field = 'sf-input mt-2 w-full'
 const digits = (v: string) => v.replace(/\D/g, '')
@@ -333,6 +333,7 @@ function Subscriptions({ client, update, goMethods }: { client: Client; update: 
   const renew = client.clubRenovar !== false
   const method = defaultPayMethod(client)
   const [msg, setMsg] = useState('')
+  const [leaving, setLeaving] = useState(false)
   if (!client.clubHasta) return (
     <div className="grid gap-3">
       <p className="font-bold">Suscripciones</p>
@@ -346,24 +347,46 @@ function Subscriptions({ client, update, goMethods }: { client: Client; update: 
       <div className="grid gap-3 rounded-[14px] border p-4" style={{ borderColor: 'var(--sf-rule)' }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold">El Club de la Corona</span>
-          <span className="sf-chip">{member ? (renew ? 'Activa' : 'Activa hasta el vencimiento') : 'Vencida'}</span>
+          <span className="sf-chip">{member ? (renew ? 'Activa' : 'Activa hasta el vencimiento') : client.clubCancelado ? 'Dada de baja' : 'Vencida'}</span>
         </div>
         <dl className="grid gap-1 text-[0.9rem] sm:grid-cols-2">
           <div><dt className="sf-muted inline">Precio: </dt><dd className="inline">{pesos(CLUB_PRICE)} por mes</dd></div>
           <div><dt className="sf-muted inline">Miembro desde: </dt><dd className="inline">{fecha(client.clubDesde)}</dd></div>
-          <div><dt className="sf-muted inline">{member ? (renew ? 'Próxima renovación: ' : 'Termina el: ') : 'Venció el: '}</dt><dd className="inline">{fecha(client.clubHasta)}</dd></div>
+          <div><dt className="sf-muted inline">{member ? (renew ? 'Próxima renovación: ' : 'Termina el: ') : client.clubCancelado ? 'Terminó el: ' : 'Venció el: '}</dt><dd className="inline">{fecha(client.clubHasta)}</dd></div>
           <div><dt className="sf-muted inline">Se cobra con: </dt><dd className="inline">{method ? payMethodLabel(method) : <button type="button" className="sf-link" onClick={goMethods}>Agregar un método de pago</button>}</dd></div>
         </dl>
+        {member && <>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9rem]">
           <input type="checkbox" checked={renew} onChange={(e) => { const on = e.target.checked; update((c) => setClubAutoRenew(c, on)); setMsg(on ? 'Renovación automática activada.' : `Renovación cancelada. Sigues siendo miembro hasta el ${fecha(client.clubHasta)}.`) }} />
           Renovar automáticamente cada mes
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]" disabled={!method} onClick={() => { update((c) => payClubMonth(c, payMethodLabel(method!))); setMsg('Listo: se sumó un mes más a tu membresía.') }}>{member ? 'Pagar un mes por adelantado' : 'Renovar ahora'}</button>
-          {member && renew && <button type="button" className="sf-link min-h-11 text-[0.9rem]" onClick={() => { if (window.confirm('¿Cancelar la membresía? Sigues siendo miembro hasta el vencimiento.')) { update((c) => setClubAutoRenew(c, false)); setMsg(`Membresía cancelada. Sigues siendo miembro hasta el ${fecha(client.clubHasta)}.`) } }}>Cancelar membresía</button>}
+          <button type="button" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]" onClick={() => { update((c) => payClubMonth(c, method ? payMethodLabel(method) : 'Tarjeta de prueba')); setMsg('Listo: se sumó un mes más a tu membresía.') }}>Pagar un mes por adelantado</button>
+          {renew && <button type="button" className="sf-link min-h-11 text-[0.9rem]" onClick={() => { if (window.confirm('¿Cancelar la membresía? Sigues siendo miembro hasta el vencimiento.')) { update((c) => setClubAutoRenew(c, false)); setMsg(`Membresía cancelada. Sigues siendo miembro hasta el ${fecha(client.clubHasta)}.`) } }}>Cancelar membresía</button>}
         </div>
+        </>}
         <Msg text={msg} />
       </div>
+      {member && (
+        <div className="grid gap-3 rounded-[14px] border p-4" style={{ borderColor: 'var(--sf-rule)' }}>
+          <p className="font-semibold">Dejar de ser miembro</p>
+          {!leaving ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="sf-muted text-[0.9rem]">Termina la membresía hoy: pierdes el acceso al Club y no se cobra más. Los puntos quedan guardados por si vuelves.</span>
+              <button type="button" className="sf-btn sf-btn-ghost min-h-11 rounded-[10px]" onClick={() => setLeaving(true)}>Quitar la suscripción</button>
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              <p className="text-[0.9rem]">¿Seguro? Vas a dejar de ser miembro ahora mismo{(client.pagos ?? []).length ? ' (en la versión de prueba no hay reintegro)' : ''}.</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]" onClick={() => { update((c) => leaveClub(c)); setLeaving(false); setMsg('Ya no eres miembro del Club. Puedes volver cuando quieras.') }}>Sí, dejar de ser miembro</button>
+                <button type="button" className="sf-btn sf-btn-ghost min-h-11 rounded-[10px]" onClick={() => setLeaving(false)}>No, seguir en el Club</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {!member && <div className="flex flex-wrap items-center gap-3"><span className="sf-muted text-[0.9rem]">Ya no eres miembro.</span><a href="/rey/club/entrar" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]">Volver a ser miembro</a></div>}
     </div>
   )
 }

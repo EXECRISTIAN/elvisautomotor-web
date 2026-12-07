@@ -99,14 +99,15 @@ export function ClubAccess() {
       setTimeout(() => { if (client) payClubMonth(client, payMethodLabel(saved)); window.location.href = '/rey/club/miembros' }, 1200)
       return
     }
-    if (card.numero.replace(/\D/g, '').length < 15 || !card.nombre.trim() || !/^\d{2}\/\d{2}$/.test(card.vence) || card.cvv.length < 3) return setError('Completa los datos de la tarjeta (es una simulación: puedes usar 4509 9535 6623 3704, 11/30, 123).')
+// Versión de prueba: aunque falten datos de la tarjeta, el pago se aprueba igual.
     setState('pagando')
     const digitsOnly = card.numero.replace(/\D/g, '')
     setTimeout(() => {
       if (client) {
         // De la tarjeta se guarda solo la marca y los últimos 4 números (si el cliente lo pidió).
-        if (saveCard) addPayMethod(client, { tipo: 'tarjeta', numero: digitsOnly, titular: card.nombre, vence: card.vence })
-        payClubMonth(client, `${cardBrand(digitsOnly)} •••• ${digitsOnly.slice(-4)}`)
+        const complete = digitsOnly.length >= 13
+        if (saveCard && complete) addPayMethod(client, { tipo: 'tarjeta', numero: digitsOnly, titular: card.nombre || clientName(client), vence: card.vence })
+        payClubMonth(client, complete ? `${cardBrand(digitsOnly)} •••• ${digitsOnly.slice(-4)}` : 'Tarjeta de prueba')
       }
       window.location.href = '/rey/club/miembros'
     }, 1200)

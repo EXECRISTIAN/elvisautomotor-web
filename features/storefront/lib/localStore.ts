@@ -524,9 +524,19 @@ export function setClubAutoRenew(c: Client, on: boolean) {
   sendFormCopy('club-renovacion', on ? 'Club: reactivó la renovación' : 'Club: canceló la renovación', { cliente: clientName(c), email: c.email, hasta: c.clubHasta })
 }
 
+/** Dejar de ser miembro ya: termina la membresía hoy y apaga la renovación. */
+export function leaveClub(c: Client) {
+  c.clubHasta = new Date(Date.now() - 1000).toISOString()
+  c.clubRenovar = false
+  c.clubCancelado = new Date().toISOString()
+  saveClient(c)
+  sendFormCopy('club-baja', 'Club: dejó de ser miembro', { cliente: clientName(c), email: c.email })
+}
+
 /** Alta o renovación por un mes (en la muestra el pago es simulado). */
 export function payClubMonth(c: Client, medio: string) {
   const base = isClubMember(c) ? new Date(c.clubHasta!) : new Date()
+  if (!isClubMember(c)) { c.clubRenovar = true; c.clubCancelado = undefined }
   base.setMonth(base.getMonth() + 1)
   c.clubHasta = base.toISOString()
   c.clubDesde ??= new Date().toISOString()
