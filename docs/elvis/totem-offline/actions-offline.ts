@@ -1,0 +1,44 @@
+// Reemplazo de features/totem/actions.ts para la versión offline: todo vive en el navegador (localStorage).
+import { toPublicTotemConfig, ticketSettingsFrom, buildTicketCode, TOTEM_REASONS, type PublicTotemConfig, type TotemBoard, type TotemReasonKey } from '@/features/totem/options'
+import { renderAnnouncement, DEFAULT_SCREEN_TEMPLATE, DEFAULT_VOICE_TEMPLATE } from '@/features/totem/announce'
+
+export type Visit = { id: string; code: string; name: string; reason: TotemReasonKey; vehicle: string; status: 'waiting' | 'attending' | 'done' | 'left'; createdAt: string; calledAt: string | null; location: string }
+const KEY = 'elvis-totem-offline-visits'
+export function loadVisits(): Visit[] { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
+export function saveVisits(v: Visit[]) { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch {} window.dispatchEvent(new Event('elvis-visits')) }
+const label = (k: string) => TOTEM_REASONS.find((r) => r.key === k)?.label ?? ''
+
+export async function getTotemConfig(): Promise<PublicTotemConfig> { return toPublicTotemConfig(null) }
+
+export async function getTotemBoard(): Promise<TotemBoard | null> { return buildBoard() }
+export function buildBoard(): TotemBoard {
+  const visits = loadVisits()
+  const entry = (v: Visit) => {
+    const short = v.name ? v.name.split(' ')[0] : ''
+    return {
+      id: v.id, code: v.code, location: v.location, directions: '', label: '', reasonLabel: label(v.reason), advisor: '',
+      screenText: renderAnnouncement(DEFAULT_SCREEN_TEMPLATE, { lugar: v.location }) || 'Acercate, por favor',
+      announcement: renderAnnouncement(DEFAULT_VOICE_TEMPLATE, { codigo: v.code, nombre: short, lugar: v.location }),
+      audioUrl: '', calledAt: v.calledAt, status: v.status,
+    }
+  }
+  const called = visits.filter((v) => v.calledAt && v.status === 'attending').sort((a, b) => (b.calledAt! > a.calledAt! ? 1 : -1))
+  const waiting = visits.filter((v) => v.status === 'waiting')
+  return { active: true, title: 'Turnos', sound: true, callSound: 'chime', callSoundUrl: '', callVolume: 80, callRepeat: 1, voiceMode: 'browser', now: new Date().toISOString(), called: called.slice(0, 6).map(entry), waiting: waiting.map(entry), waitingCount: waiting.length }
+}
+
+export type TotemVisitInput = { identification: string; dni?: string; phone?: string; name?: string; reason: string; vehicleDetail?: string; rooftopSlug?: string; idempotencyKey: string }
+export type TotemVisitResult = { success: true; ticketCode: string; greetingName: string } | { success: false; error: string }
+
+export async function submitTotemVisitAction(input: TotemVisitInput): Promise<TotemVisitResult> {
+  await new Promise((r) => setTimeout(r, 500))
+  const visits = loadVisits()
+  const reason = input.reason as TotemReasonKey
+  const settings = ticketSettingsFrom(null)
+  const order = visits.filter((v) => v.reason === reason).length + 1
+  const code = buildTicketCode(settings, reason, order)
+  const name = (input.name || '').trim()
+  visits.push({ id: input.idempotencyKey + Date.now(), code, name, reason, vehicle: input.vehicleDetail || '', status: 'waiting', createdAt: new Date().toISOString(), calledAt: null, location: '' })
+  saveVisits(visits)
+  return { success: true, ticketCode: code, greetingName: name.split(' ')[0] || '' }
+}
