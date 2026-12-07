@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react'
 import { WhatsAppButton } from './WhatsAppButton'
 
-// Ficha del negocio en Google (donde están las reseñas). Ojo: su marcador no coincide con la dirección.
-const GOOGLE_REVIEWS_HREF = 'https://maps.app.goo.gl/cZhhLDihrwuf5AXj6'
+// Siempre al local actual (Andrés Baranda 2134). La ficha vieja de Google es la del local anterior.
+const GOOGLE_REVIEWS_HREF = 'https://maps.app.goo.gl/fgi9aT77TjKmHucM9'
 
 // OJO: reseñas de EJEMPLO (textos y nombres inventados para la demo). No son reseñas reales de Google.
 // Antes de publicar el sitio, reemplazarlas por reseñas reales del perfil de Elvis en Google Maps

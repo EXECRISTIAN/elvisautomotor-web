@@ -268,4 +268,4 @@ Quedan: 17 (pasar a la base real lo que vive en la muestra; incluye 28), 22 (res
 - Se quitó compra/venta (inventario, ofertas, financiación, tasación, comparador, prueba de manejo): todo en persona.
 - Hecho (dic 2026): pie corto, Contacto pasó a "Cómo llegar" (sin formulario), Nosotros sin bloque de visita, Mi cuenta sin compras/consultas, Club en 3 grupos, WhatsApp flotante lleva al Canal (solo novedades), /rey y /rey/salon eliminadas. Detalle en docs/elvis/SITIO-TEXTOS.md.
 - Confirmado: la subasta queda en el Club. Confirmar con Elvis: "Pregúntale a Elvis"; reemplazar reseñas de ejemplo por reales.
-- Google Maps: la ficha "AUTOMOTORES ELVIS" (la de las reseñas) tiene el marcador en otro punto de Quilmes, a ~5 km de Andrés Baranda 2134. Elvis debería corregir la ubicación en su Perfil de Empresa de Google. "Cómo llegar" ya usa el enlace a la dirección.
+- Google Maps: la ficha "AUTOMOTORES ELVIS" (con las reseñas) sigue en el LOCAL ANTERIOR, a ~5 km. Elvis tiene que cambiar la dirección a Andrés Baranda 2134 en su Perfil de Empresa de Google (las reseñas se mantienen). Mientras tanto, todos los enlaces del sitio llevan al local actual.
