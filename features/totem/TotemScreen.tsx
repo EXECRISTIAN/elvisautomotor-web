@@ -14,7 +14,7 @@ import {
   type PublicTotemConfig, type TotemIdKey, type TotemReasonKey,
 } from './options'
 
-type Step = 'welcome' | 'identify' | 'keypad' | 'name' | 'reason' | 'vehicle' | 'sending' | 'done'
+type Step = 'welcome' | 'identify' | 'keypad' | 'name' | 'topic' | 'reason' | 'vehicle' | 'sending' | 'done'
 
 const REASON_ICONS: Record<TotemReasonKey, LucideIcon> = {
   'buy-new': Sparkles,
@@ -28,6 +28,19 @@ const REASON_ICONS: Record<TotemReasonKey, LucideIcon> = {
   paperwork: FileText,
   other: MessageCircle,
 }
+/**
+ * Los motivos se agrupan en pocos temas: primero se elige el tema (un toque) y, solo si ese tema tiene más de un
+ * motivo activo, la opción puntual (segundo toque). Con 4 motivos activos o menos se muestran directo.
+ */
+const TOPICS: { key: string; label: string; hint: string; icon: LucideIcon; reasons: TotemReasonKey[] }[] = [
+  { key: 'buy', label: 'Comprar un auto', hint: '0 km o usado', icon: CarFront, reasons: ['buy-new', 'buy-used'] },
+  { key: 'mine', label: 'Mi auto', hint: 'Venderlo o entregarlo como parte de pago', icon: Repeat, reasons: ['sell-used', 'plan-canje', 'trade-new'] },
+  { key: 'money', label: 'Financiación y papeles', hint: 'Créditos, cuotas, transferencias', icon: Landmark, reasons: ['financing', 'paperwork'] },
+  { key: 'have', label: 'Ya tengo turno o compra', hint: 'Retirar mi unidad o una cita', icon: CalendarCheck, reasons: ['pickup', 'appointment'] },
+  { key: 'other', label: 'Otro motivo', hint: 'Consulta general', icon: MessageCircle, reasons: ['other'] },
+]
+const DIRECT_MAX = 4
+
 const ID_ICONS: Record<TotemIdKey, LucideIcon> = { dni: IdCard, phone: Smartphone, anonymous: UserRound }
 
 const DONE_SECONDS = 10
@@ -57,6 +70,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
   const [digits, setDigits] = useState('')
   const [name, setName] = useState('')
   const [reason, setReason] = useState<TotemReasonKey | null>(null)
+  const [topic, setTopic] = useState<string | null>(null)
   const [vehicle, setVehicle] = useState('')
   const [error, setError] = useState('')
   const [result, setResult] = useState<{ ticketCode: string; greetingName: string; reasonLabel: string } | null>(null)
@@ -71,6 +85,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
     setDigits('')
     setName('')
     setReason(null)
+    setTopic(null)
     setVehicle('')
     setError('')
     setResult(null)
@@ -106,6 +121,19 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
   const reasons = TOTEM_REASONS.filter((r) => config.reasons.includes(r.key))
   const idOptions = TOTEM_ID_OPTIONS.filter((o) => config.idOptions.includes(o.key))
   const ready = config.active && reasons.length > 0 && idOptions.length > 0
+  const topics = TOPICS.map((t) => ({ ...t, active: reasons.filter((r) => t.reasons.includes(r.key)) })).filter((t) => t.active.length > 0)
+  const grouped = reasons.length > DIRECT_MAX && topics.length > 1
+  /** Paso del motivo: por temas si hay muchos motivos, o la lista directa si son pocos. */
+  const reasonStep: Step = grouped ? 'topic' : 'reason'
+  const shownReasons = grouped && topic ? (topics.find((t) => t.key === topic)?.active ?? reasons) : reasons
+
+  function chooseTopic(key: string) {
+    const t = topics.find((x) => x.key === key)
+    if (!t) return
+    setTopic(key)
+    if (t.active.length === 1) chooseReason(t.active[0].key)
+    else go('reason')
+  }
 
   function go(next: Step) {
     setError('')
@@ -124,7 +152,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
   function afterIdentify(mode: TotemIdKey) {
     setIdMode(mode)
     setDigits('')
-    if (mode === 'anonymous') go(config.askName ? 'name' : 'reason')
+    if (mode === 'anonymous') go(config.askName ? 'name' : reasonStep)
     else go('keypad')
   }
 
@@ -134,7 +162,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
       const only = idOptions[0].key
       setIdMode(only)
       setHistory(['welcome'])
-      setStep(only === 'anonymous' ? (config.askName ? 'name' : 'reason') : 'keypad')
+      setStep(only === 'anonymous' ? (config.askName ? 'name' : reasonStep) : 'keypad')
       return
     }
     go('identify')
@@ -146,7 +174,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
       setError(idMode === 'dni' ? 'El DNI tiene 7 u 8 números.' : 'Ingresá código de área y número, sin 0 ni 15 (10 números).')
       return
     }
-    go(config.askName ? 'name' : 'reason')
+    go(config.askName ? 'name' : reasonStep)
   }
 
   function chooseReason(key: TotemReasonKey) {
@@ -176,7 +204,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
       setStep('done')
     } else {
       setError(response.error)
-      setStep(config.askVehicle && TOTEM_REASONS.find((x) => x.key === reasonKey)?.asksVehicle ? 'vehicle' : 'reason')
+      setStep(config.askVehicle && TOTEM_REASONS.find((x) => x.key === reasonKey)?.asksVehicle ? 'vehicle' : reasonStep)
       setHistory((h) => h.slice(0, -1))
     }
   }
@@ -249,18 +277,35 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
           <output className={`totem-display totem-display-text${name ? '' : ' is-empty'}`}>{name || 'Tu nombre'}</output>
           <TextKeyboard value={name} onChange={(v) => setName(v.slice(0, 40))} />
           <div className="totem-actions">
-            <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go('reason') }}>Prefiero no decirlo</button>
-            <button type="button" className="totem-btn" onClick={() => go('reason')} disabled={!name.trim()}>Continuar <Check aria-hidden /></button>
+            <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go(reasonStep) }}>Prefiero no decirlo</button>
+            <button type="button" className="totem-btn" onClick={() => go(reasonStep)} disabled={!name.trim()}>Continuar <Check aria-hidden /></button>
+          </div>
+        </section>
+      )}
+
+      {step === 'topic' && (
+        <section className="totem-step">
+          <h2>{name.trim() ? `${name.trim().split(' ')[0]}, ¿a qué venís hoy?` : '¿A qué venís hoy?'}</h2>
+          {error && <p className="totem-error" role="alert">{error}</p>}
+          <div className="totem-grid totem-grid-topics">
+            {topics.map((t) => (
+              <button key={t.key} type="button" className={`totem-card${topic === t.key ? ' is-selected' : ''}`} onClick={() => chooseTopic(t.key)}>
+                <t.icon className="totem-card-icon" aria-hidden />
+                <strong>{t.label}</strong>
+                <span>{t.hint}</span>
+              </button>
+            ))}
           </div>
         </section>
       )}
 
       {step === 'reason' && (
         <section className="totem-step">
-          <h2>{name.trim() ? `${name.trim().split(' ')[0]}, ¿en qué te ayudamos?` : '¿En qué te podemos ayudar?'}</h2>
+          <h2>{grouped && topic ? topics.find((t) => t.key === topic)?.label : name.trim() ? `${name.trim().split(' ')[0]}, ¿en qué te ayudamos?` : '¿En qué te podemos ayudar?'}</h2>
+          {grouped && topic && <p className="totem-help">Elegí la opción que más se parece.</p>}
           {error && <p className="totem-error" role="alert">{error}</p>}
-          <div className="totem-grid totem-grid-reasons">
-            {reasons.map((r) => {
+          <div className={`totem-grid ${grouped && topic ? `totem-grid-${Math.min(shownReasons.length, 3)}` : 'totem-grid-reasons'}`}>
+            {shownReasons.map((r) => {
               const Icon = REASON_ICONS[r.key]
               return (
                 <button key={r.key} type="button" className={`totem-card${reason === r.key ? ' is-selected' : ''}`} onClick={() => chooseReason(r.key)}>
