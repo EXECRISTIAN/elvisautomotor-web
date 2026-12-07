@@ -4,16 +4,9 @@ import { HomeReviews } from '../components/HomeReviewsFaq'
 import { loadStorefrontBusiness } from '../lib/data/storefront-business'
 import { createStorefrontBusiness } from '../lib/business'
 import { clubFont } from '../lib/clubFont'
-import { ELVIS_ABOUT, ELVIS_ZERO_KM_BRANDS } from '../lib/elvisContent'
+import { BRAND_LOGOS, ELVIS_ABOUT, ELVIS_ZERO_KM_BRANDS } from '../lib/elvisContent'
 
 // Fotos reales de Elvis: frente del salón (Google Maps, subida por la agencia, sep. 2026) e interior (Instagram).
-// Logos en blanco (fondo negro). Fuente: Simple Icons y car-logos-dataset.
-const BRAND_LOGOS: Record<string, string | undefined> = {
-  Peugeot: '/images/marcas-bn/peugeot.svg', 'Citroën': '/images/marcas-bn/citroen.svg', Volkswagen: '/images/marcas-bn/volkswagen.svg',
-  Renault: '/images/marcas-bn/renault.svg', Fiat: '/images/marcas-bn/fiat.svg', Toyota: '/images/marcas-bn/toyota.svg',
-  Chevrolet: '/images/marcas-bn/chevrolet.svg', Jetour: '/images/marcas-bn/jetour.png', Baic: '/images/marcas-bn/baic-icono.png', Chery: '/images/marcas-bn/chery-icono.png',
-}
-
 const HERO_PHOTO = '/images/elvis/salon-frente.jpg'
 
 
@@ -59,7 +52,7 @@ export async function HomePage() {
           )}
           <Link href="/rey/club" className={`${clubFont.className} elv-club-hint mt-6`}>
             <span className="elv-club-nav">¿El Club de la Corona?</span>
-            <span className="elv-club-hint-text">Juegos, sorteos, rifas, subastas, ofertas, preventa y eventos solo para miembros →</span>
+            <span className="elv-club-hint-text">Accede y descubre →</span>
           </Link>
         </Container>
       </section>

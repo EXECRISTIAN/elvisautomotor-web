@@ -18,7 +18,7 @@ UPDATE "DealershipProfile" SET
   "websiteUrl" = 'https://www.elvisautomotores.com',
   "currencyCode" = 'ARS',
   "homepageTitle" = 'Tu próximo auto, más cerca.',
-  "homepageDescription" = 'Compra y venta de usados y 0 km desde 2009. Venta a crédito con financiación de hasta el 100% (sujeto a calificación y aprobación crediticia).'
+  "homepageDescription" = 'Desde 2009 en Quilmes. Precios, financiación y tasación de tu usado se ven en persona, en nuestro salón.'
 WHERE id = 1;
 
 -- Bancos con los que trabaja Elvis. Se crean SIN planes: las tasas, plazos y condiciones reales

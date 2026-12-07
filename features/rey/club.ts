@@ -34,7 +34,9 @@ export const CLUB = {
 export const MEMBER_CONTENT = [
   { slug: 'sorteo', kind: 'Sorteo', title: 'Sorteo del mes', text: 'Un service completo y un juego de cubiertas para tu auto. Participan todos los miembros activos.', meta: 'Cierra el 28 · 1 chance por miembro', cta: 'Ver bases' },
   { slug: 'rifa', kind: 'Rifa', title: 'Rifa de la Corona', text: 'Números exclusivos para miembros. Premio mayor: un fin de semana con un 0 km a elección.', meta: '100 números · quedan 37', cta: 'Elegir número' },
-  { slug: 'juego', kind: 'Juego', title: 'Adivina el precio', text: 'Cada semana mostramos una unidad sin precio. El que más se acerca gana un bono para usar en el salón.', meta: 'Nueva ronda cada lunes', cta: 'Jugar' },
+  { slug: 'juego', kind: 'Juego', title: 'Adivina el precio', text: 'Cada semana mostramos una unidad sin precio. Si te acercas a menos del 5 %, ganas 500 puntos.', meta: 'Nueva ronda cada lunes · 500 puntos', cta: 'Jugar' },
+  { slug: 'auto', kind: 'Juego', title: 'Adivina qué auto es', text: 'Te mostramos solo un detalle. Acierta marca, modelo, año y versión exacta y suma puntos.', meta: '300 puntos por auto · nuevos cada lunes', cta: 'Jugar' },
+  { slug: 'puntos', kind: 'Puntos', title: 'Tus puntos', text: 'Cada mes sumas puntos por ser miembro, y más si ganas los juegos. Los canjeas por servicios en el salón.', meta: '+1.000 puntos por mes', cta: 'Ver y canjear' },
   { slug: 'subasta', kind: 'Subasta', title: 'Subasta privada', text: 'Un usado seleccionado que sale primero para los miembros, con precio base y ofertas en vivo.', meta: 'Abre el viernes a las 19 h', cta: 'Ver la unidad' },
   { slug: 'ofertas', kind: 'Oferta', title: 'Ofertas especiales', text: 'Precios y bonificaciones que no se publican afuera: accesorios, gestoría y entrega.', meta: '4 ofertas activas', cta: 'Ver ofertas' },
   { slug: 'preventa', kind: 'Preventa', title: 'La preventa del Rey', text: 'Las unidades que están por llegar, antes de que lleguen al salón. Reservas por orden de llegada.', meta: 'Próximo ingreso: 3 unidades', cta: 'Ver unidades' },

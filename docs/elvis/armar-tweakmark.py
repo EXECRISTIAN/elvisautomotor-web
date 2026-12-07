@@ -6,7 +6,10 @@
 #    sus filtros, el comparador y el simulador salen de /_offline/datos.json, en el navegador;
 #  - los formularios guardan en el navegador y mandan una copia por POST a /api/formularios
 #    (window.__ELVIS_FORM_ENDPOINT__): Tweakmark la guarda y el mock responde {"ok": true};
-#  - panel, login y cuenta llevan a panel.html ("solo personal") por reglas de _redirects.
+#  - login, registro y "olvidé mi contraseña" (panel.html) funcionan en el navegador: un solo acceso para
+#    personal (admin / moderador) y miembros; la membresía del Club se paga en modo simulado;
+#  - lo que era compra/venta (inventario, ofertas, financiación, tasación, comparador, prueba de manejo)
+#    ya no está en el sitio: esas direcciones vuelven al inicio con 301.
 #
 # Requisitos (ver docs/elvis/DEMO.md):
 #   1. Postgres con la base elvis_demo (bash /var/tmp/pgup.sh).
@@ -24,13 +27,13 @@ MAX_W = 1600
 
 # Páginas públicas: dirección -> archivo.
 PAGES = {
-    '/': 'index.html', '/inventory': 'inventory.html', '/ofertas': 'ofertas.html', '/financing': 'financing.html',
-    '/precalificador': 'precalificador.html', '/trade-in': 'trade-in.html', '/nosotros': 'nosotros.html',
-    '/contact': 'contact.html', '/test-drive': 'test-drive.html', '/compare': 'compare.html',
+    '/': 'index.html', '/nosotros': 'nosotros.html', '/contact': 'contact.html', '/panel': 'panel.html',
+    '/rey/club/acceso': 'rey/club/entrar.html',
     '/photo-credits': 'photo-credits.html', '/terminos': 'terminos.html',
     '/rey': 'rey.html', '/rey/salon': 'rey/salon.html', '/rey/club': 'rey/club.html',
 }
-CLUB_SECTIONS = ['sorteo', 'rifa', 'juego', 'subasta', 'ofertas', 'preventa', 'eventos', 'preguntas']
+CLUB_SECTIONS = ['sorteo', 'rifa', 'juego', 'auto', 'puntos', 'subasta', 'ofertas', 'preventa', 'eventos', 'preguntas']
+GONE = ['/inventory', '/inventory/*', '/ofertas', '/financing', '/precalificador', '/trade-in', '/test-drive', '/compare']
 FORM_ENDPOINT = '/api/formularios'
 
 opener = urllib.request.build_opener(type('NoRedirect', (urllib.request.HTTPRedirectHandler,), {'redirect_request': lambda *a, **k: None}))
@@ -137,28 +140,11 @@ def main():
     ids = [v['id'] for v in items]
     template = ids[0] if ids else ''
 
-    pages = dict(PAGES)
-    for vid in ids:
-        pages[f'/inventory/{vid}'] = f'inventory/{vid}.html'
-    for path, rel in pages.items():
+    for path, rel in PAGES.items():
         write(rel, fix_html(offline_flag(get(path), template)))
         print('página', path, '->', rel)
-
-    # Variantes del inventario por "?…" (primera vista ya filtrada; después filtra el navegador).
-    # Las combinaciones más usadas: estado, marca y estado + marca (solo las que tienen autos).
-    makes = sorted({v['make'] for v in items if v.get('make')})
-    combos = {(v.get('condition'), v.get('make')) for v in items if v.get('make')}
-    variants = [[('condition', 'new')], [('condition', 'used')]] + [[('make', m)] for m in makes]
-    variants += [[('condition', c), ('make', m)] for c, m in sorted(combos) if c in ('new', 'used')]
-    variants.sort(key=len, reverse=True)  # las más específicas primero
+    shutil.copy(os.path.join(site, 'rey/club/entrar.html'), os.path.join(site, 'rey/club/unirme.html'))
     rules = []
-    for params in variants:
-        slug = '_'.join(f"{k}-{re.sub(r'[^a-z0-9]+', '-', v.lower()).strip('-')}" for k, v in params)
-        rel = f'q/inventory_{slug}.html'
-        write(rel, fix_html(offline_flag(get('/inventory?' + urllib.parse.urlencode(params)), template)))
-        cond = '  '.join(f'{k}={urllib.parse.quote(v)}' for k, v in params)
-        rules.append(f'/inventory  {cond}  /{rel}  200!')
-    print('variantes de inventario:', len(variants))
 
     # El Club por dentro (vista de miembro), con un usuario de prueba.
     cookie = subprocess.run(['node', os.path.join(REPO, 'docs/elvis/tweakmark-miembro.js'), BASE], capture_output=True, text=True, check=True).stdout.strip()
@@ -171,32 +157,19 @@ def main():
 
     # Páginas que en la web real necesitan servidor.
     base_doc = get('/terminos')
-    staff = shell_page(base_doc, 'Solo personal', box(
-        'Elvis Automotores', 'Esta sección es solo para el personal de Elvis',
-        'El panel de administración, el inicio de sesión y la cuenta de clientes funcionan en la web real, con servidor. '
-        'En esta muestra no están disponibles.',
-        [('/', 'Volver al inicio', 'sf-btn-primary'), (WHATSAPP, 'Escribir por WhatsApp', 'sf-btn-outline')]))
-    write('panel.html', staff)
-    entrar = shell_page(base_doc, 'El Club de la Corona', box(
-        '¿El Club de la Corona?', 'Así se entra al Club',
-        'En la web real: 1) creas tu cuenta o inicias sesión, 2) te haces miembro por $ 15.000 al mes con Mercado Pago '
-        'y 3) entras al contenido exclusivo. En esta muestra puedes ver directamente cómo lo ve un miembro.',
-        [('/rey/club/miembros', 'Ver el Club por dentro', 'sf-btn-primary'), ('/rey/club', 'Volver', 'sf-btn-outline')]))
-    write('rey/club/entrar.html', entrar)
-    write('rey/club/unirme.html', entrar)
     write('404.html', shell_page(base_doc, 'Página no encontrada', box(
         'Error 404', 'No encontramos esta página',
         'Puede que la dirección haya cambiado o que esta parte no esté incluida en la muestra.',
-        [('/', 'Volver al inicio', 'sf-btn-primary'), ('/inventory', 'Ver autos', 'sf-btn-outline')])))
+        [('/', 'Volver al inicio', 'sf-btn-primary'), ('/rey/club', 'El Club de la Corona', 'sf-btn-outline')])))
 
     # Reglas (formato Netlify). Las variantes con "200!" van primero.
     rules += [
         '/_next/image  url=:url  :url  200',
         '/service  /contact  301',
-        '/dashboard  /panel.html  200', '/dashboard/*  /panel.html  200',
-        '/account  /panel.html  200', '/account/*  /panel.html  200',
-        '/signin  /panel.html  200', '/personal  /panel.html  200',
-        f'/inventory/*  /inventory/{template}.html  200',
+        *[f'{g}  /  301' for g in GONE],
+        '/dashboard  /panel  301', '/dashboard/*  /panel  301',
+        '/account  /panel  301', '/account/*  /panel  301',
+        '/signin  /panel  301', '/personal  /panel  301',
         '/rey/club/*  /rey/club.html  200',
     ]
     open(os.path.join(site, '_redirects'), 'w').write('\n'.join(rules) + '\n')

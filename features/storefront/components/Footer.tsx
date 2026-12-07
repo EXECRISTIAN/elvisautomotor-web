@@ -11,18 +11,8 @@ import { ELVIS_ABOUT, ELVIS_INFO, ELVIS_LINKS } from '../lib/elvisContent'
 import { BrandMark } from './BrandMark'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
 
-const SHOP = [
-  { href: '/inventory', label: 'Inventario' },
-  { href: '/ofertas', label: 'Ofertas' },
-  { href: '/precalificador', label: 'Precalifica tu crédito' },
-  { href: '/compare', label: 'Comparar' },
-  { href: '/financing', label: 'Financiación' },
-  { href: '/trade-in', label: 'Vende tu auto' },
-]
-
 const VISIT = [
   { href: '/nosotros', label: 'Nosotros' },
-  { href: '/test-drive', label: 'Prueba de manejo' },
   { href: '/contact', label: 'Contacto' },
   { href: '/account', label: 'Mi cuenta' },
 ]
@@ -40,7 +30,7 @@ export function Footer(_props: { branding?: boolean } = {}) {
   return (
     <footer className="sf-band border-t" style={{ borderColor: 'var(--sf-rule-dark)' }}>
       <Container className="py-[var(--sf-space-xl)] md:py-[var(--sf-space-2xl)]">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1.2fr]">
           <div className="col-span-2 min-w-0 md:col-span-1">
             <BrandMark size="lg" />
             {hasAddress && (
@@ -68,16 +58,6 @@ export function Footer(_props: { branding?: boolean } = {}) {
             <WhatsAppChannelButton compact className="mt-3" />
           </div>
 
-          <nav aria-label="Comprar" className="min-w-0">
-            <p className="sf-eyebrow mb-4">Comprar</p>
-            <ul className="text-[length:var(--sf-text-sm)] md:space-y-2.5">
-              {SHOP.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70 md:min-h-0">{link.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
 
           <nav aria-label="Visítanos" className="min-w-0">
             <p className="sf-eyebrow mb-4">Visítanos</p>

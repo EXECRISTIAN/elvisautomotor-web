@@ -3,10 +3,8 @@ import { Container } from './Container'
 
 const SHORTCUTS = [
   { href: '/', label: 'Inicio' },
-  { href: '/inventory', label: 'Inventario' },
-  { href: '/ofertas', label: 'Ofertas' },
-  { href: '/financing', label: 'Financiación' },
-  { href: '/trade-in', label: 'Vende tu auto' },
+  { href: '/rey/club', label: 'El Club de la Corona' },
+  { href: '/nosotros', label: 'Nosotros' },
   { href: '/contact', label: 'Contacto' },
 ]
 

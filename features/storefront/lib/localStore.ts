@@ -9,7 +9,14 @@ export type LocalSubmission = { id: string; kind: string; label: string; created
 export type LocalUser = { id: string; name: string; username: string; password: string; role: string; active: boolean; createdAt: string }
 export type LocalCar = Record<string, any> & { id: string }
 type CarChanges = { added: LocalCar[]; edits: Record<string, Partial<LocalCar>>; deleted: string[] }
-export type Client = { id: string; nombre: string; apellido: string; dni: string; telefono: string; email: string; domicilio: string; localidad: string; creado: string; usuario?: string; clave?: string }
+export type PointsMove = { fecha: string; detalle: string; puntos: number }
+export type Client = {
+  id: string; nombre: string; apellido: string; dni: string; telefono: string; email: string; domicilio: string; localidad: string; creado: string; usuario?: string; clave?: string
+  /** El Club de la Corona: miembro hasta esta fecha (ISO). */
+  clubHasta?: string; clubDesde?: string
+  /** Puntos del Club: saldo, meses ya acreditados (AAAA-MM) y movimientos. */
+  puntos?: number; mesesAcreditados?: string[]; movimientos?: PointsMove[]; premiosGanados?: string[]
+}
 export type Sale = { id: string; fecha: string; autoId: string; auto: string; clienteId?: string; email?: string; contrato?: { nombre: string; url: string }; cliente: string; telefono: string; dni: string; precio: number; costo: number; formaPago: string; anticipo: number; canje: number; vendedor: string; notas: string; anulada?: boolean }
 export type CashMove = { id: string; fecha: string; tipo: 'ingreso' | 'egreso'; categoria: string; medio: string; monto: number; detalle: string; usuario: string; ventaId?: string }
 export type CashClose = { id: string; fecha: string; esperado: number; contado: number; diferencia: number; usuario: string; nota: string }
@@ -135,7 +142,7 @@ export function deleteSubmission(id: string) {
 }
 
 // ---------- Usuarios ----------
-const DEFAULT_ADMIN: LocalUser = { id: 'U-ADMIN', name: 'Administrador', username: '123', password: '123', role: 'Administrador', active: true, createdAt: '2026-11-20T00:00:00.000Z' }
+const DEFAULT_ADMIN: LocalUser = { id: 'U-ADMIN', name: 'Administrador', username: 'admin', password: 'Elvis2026', role: 'Administrador', active: true, createdAt: '2026-11-20T00:00:00.000Z' }
 export function listUsers(): LocalUser[] {
   return db().usuarios.length ? db().usuarios : [DEFAULT_ADMIN]
 }
@@ -220,11 +227,12 @@ export function vehicleHref(id: string) {
 export const PERMISSIONS: Array<[string, string]> = [
   ['resumen', 'Ver resumen y balances'], ['consultas', 'Ver y gestionar consultas'], ['clientes', 'Ver clientes'],
   ['autos', 'Publicar y editar autos'], ['ventas', 'Registrar ventas'], ['caja', 'Movimientos y cierre de caja'],
-  ['sitio', 'Editar contenido y diseño del sitio'], ['ofertas', 'Ofertas y rifas'], ['usuarios', 'Usuarios y permisos'], ['actividad', 'Ver registro de actividad'],
+  ['sitio', 'Editar contenido y diseño del sitio'], ['club', 'El Club: miembros y puntos'], ['ofertas', 'Ofertas y rifas'], ['usuarios', 'Usuarios y permisos'], ['actividad', 'Ver registro de actividad'],
 ]
-export const ROLES = ['Administrador', 'Gerente de ventas', 'Vendedor', 'Responsable de créditos', 'Administración']
+export const ROLES = ['Administrador', 'Moderador', 'Gerente de ventas', 'Vendedor', 'Responsable de créditos', 'Administración']
 const DEFAULT_PERMS: Record<string, string[]> = {
   Administrador: PERMISSIONS.map(([k]) => k),
+  Moderador: ['consultas', 'clientes', 'club', 'actividad'],
   'Gerente de ventas': ['resumen', 'consultas', 'clientes', 'autos', 'ofertas', 'ventas', 'caja', 'actividad'],
   Vendedor: ['consultas', 'clientes', 'autos', 'ventas'],
   'Responsable de créditos': ['consultas', 'clientes'],
@@ -385,4 +393,89 @@ export async function saveFile(file: File): Promise<{ nombre: string; url: strin
   if (file.size > 1_500_000) throw new Error('Sin el iniciador solo se pueden guardar archivos de hasta 1,5 MB. Abre la muestra con INICIAR-MUESTRA.bat.')
   const url = await new Promise<string>((resolve) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.readAsDataURL(file) })
   return { nombre: file.name, url }
+}
+
+// ---------- Sesión del cliente y El Club de la Corona (muestra sin servidor) ----------
+// La sesión queda en el navegador (localStorage) para que siga al navegar entre páginas.
+// En la web real la membresía la confirma el webhook de Mercado Pago y los puntos se guardan en la base.
+export const CLIENT_SESSION = 'elvis:cliente'
+export const CLUB_PRICE = 15000
+export const POINTS_PER_MONTH = 1000
+export function sessionClient(): Client | null {
+  if (typeof window === 'undefined') return null
+  let id: string | null = null
+  try { id = window.localStorage.getItem(CLIENT_SESSION) ?? window.sessionStorage.getItem(CLIENT_SESSION) } catch { /* sin almacenamiento */ }
+  return id ? db().clientes.find((c) => c.id === id) ?? null : null
+}
+export function setSessionClient(id: string | null) {
+  try {
+    if (id) { window.localStorage.setItem(CLIENT_SESSION, id); window.sessionStorage.setItem(CLIENT_SESSION, id) }
+    else { window.localStorage.removeItem(CLIENT_SESSION); window.sessionStorage.removeItem(CLIENT_SESSION) }
+  } catch { /* nada */ }
+}
+export const isClubMember = (c: Client | null) => Boolean(c?.clubHasta && new Date(c.clubHasta).getTime() > Date.now())
+const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+function move(c: Client, puntos: number, detalle: string) {
+  c.puntos = Math.max(0, (c.puntos ?? 0) + puntos)
+  c.movimientos = [{ fecha: new Date().toISOString(), detalle, puntos }, ...(c.movimientos ?? [])].slice(0, 200)
+}
+/** Alta o renovación por un mes (en la muestra el pago es simulado). */
+export function payClubMonth(c: Client, medio: string) {
+  const base = isClubMember(c) ? new Date(c.clubHasta!) : new Date()
+  base.setMonth(base.getMonth() + 1)
+  c.clubHasta = base.toISOString()
+  c.clubDesde ??= new Date().toISOString()
+  if (!(c.movimientos ?? []).some((m) => m.detalle.startsWith('Bienvenida'))) move(c, 500, 'Bienvenida al Club')
+  saveClient(c)
+  creditMonthlyPoints(c)
+  sendFormCopy('club-pago', 'Club: pago de membresía (simulado)', { cliente: clientName(c), email: c.email, medio, importe: CLUB_PRICE, hasta: c.clubHasta })
+  return c
+}
+/** Cada mes como miembro suma puntos (se acredita una vez por mes calendario). */
+export function creditMonthlyPoints(c: Client) {
+  if (!isClubMember(c)) return c
+  const key = monthKey()
+  if ((c.mesesAcreditados ?? []).includes(key)) return c
+  c.mesesAcreditados = [...(c.mesesAcreditados ?? []), key]
+  move(c, POINTS_PER_MONTH, `Puntos del mes (${key.split('-').reverse().join('/')})`)
+  saveClient(c)
+  return c
+}
+/** Premio en puntos por ganar un juego. `clave` evita cobrarlo dos veces (una por ronda). */
+export function awardPoints(c: Client, puntos: number, detalle: string, clave: string) {
+  if ((c.premiosGanados ?? []).includes(clave)) return false
+  c.premiosGanados = [...(c.premiosGanados ?? []), clave]
+  move(c, puntos, detalle)
+  saveClient(c)
+  sendFormCopy('club-puntos', 'Club: puntos ganados', { cliente: clientName(c), puntos, detalle })
+  return true
+}
+export function redeemPoints(c: Client, puntos: number, premio: string) {
+  if ((c.puntos ?? 0) < puntos) return null
+  move(c, -puntos, `Canje: ${premio}`)
+  saveClient(c)
+  const codigo = `CANJE-${newId('').slice(1, 7)}`
+  sendFormCopy('club-canje', 'Club: canje de puntos', { cliente: clientName(c), email: c.email, premio, puntos, codigo })
+  return codigo
+}
+/** Recuperar contraseña: código de 6 números (en la web real llega por email). */
+export function startPasswordReset(id: string) {
+  const key = id.trim().toLowerCase().replace(/\./g, '')
+  const client = db().clientes.find((c) => [c.usuario, c.email, c.dni].some((x) => x && x.toLowerCase() === key))
+  const staff = listUsers().find((u) => u.username.toLowerCase() === key)
+  if (!client && !staff) return null
+  const code = String(Math.floor(100000 + Math.random() * 900000))
+  try { window.sessionStorage.setItem('elvis:reset', JSON.stringify({ code, client: client?.id, staff: staff?.id, at: Date.now() })) } catch { /* nada */ }
+  const email = client?.email ?? ''
+  sendFormCopy('recuperar', 'Recuperar contraseña', { cuenta: client ? clientName(client) : staff?.name, email, tipo: client ? 'cliente' : 'personal' })
+  return { code, email: email.replace(/^(.).*?(@.*)$/, '$1•••$2'), staff: Boolean(staff && !client) }
+}
+export function finishPasswordReset(code: string, password: string) {
+  let pending: { code: string; client?: string; staff?: string; at: number } | null = null
+  try { pending = JSON.parse(window.sessionStorage.getItem('elvis:reset') || 'null') } catch { /* nada */ }
+  if (!pending || pending.code !== code.trim() || Date.now() - pending.at > 30 * 60 * 1000) return 'El código no es correcto o venció. Pide uno nuevo.'
+  if (pending.client) { const c = db().clientes.find((x) => x.id === pending!.client); if (c) saveClient({ ...c, clave: password }) }
+  if (pending.staff) saveUsers(listUsers().map((u) => (u.id === pending!.staff ? { ...u, password } : u)))
+  try { window.sessionStorage.removeItem('elvis:reset') } catch { /* nada */ }
+  return ''
 }

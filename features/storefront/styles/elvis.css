@@ -313,3 +313,16 @@
 .elv-brand-grid [data-brand="chevrolet"] img { height:3.25rem; max-width:5rem; }
 .elv-brand-grid span { font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--sf-ink-2); }
 .elv-brand-grid li { display:grid; grid-template-rows:3.25rem auto; justify-items:center; align-items:center; }
+
+/* Nosotros */
+.elv-nos > section { background: var(--sf-sign); color: var(--sf-on-dark); border-top: 1px solid var(--sf-rule-dark); }
+.elv-nos-hero { position: relative; overflow: hidden; }
+.elv-nos-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 767px) { .elv-nos-steps { grid-template-columns: 1fr; } }
+.elv-nos-steps li { border: 1px solid var(--sf-rule-dark); border-radius: 10px; padding: 24px 22px; background: linear-gradient(180deg, #121110, #0a0a09); }
+.elv-nos-num { font-size: .8rem; letter-spacing: .18em; color: var(--sf-accent); }
+.elv-nos-steps h3 { margin: 10px 0 6px; font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.elv-nos-steps p { margin: 0; font-size: .92rem; line-height: 1.55; color: var(--sf-ink-2); }
+.elv-nos-hours { display: grid; gap: 12px; margin: 0; }
+.elv-nos-hours dt { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.elv-nos-hours dd { margin: 2px 0 0 24px; color: var(--sf-ink-2); font-size: .92rem; }

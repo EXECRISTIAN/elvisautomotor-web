@@ -1,7 +1,9 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- la muestra estática navega con recarga completa */
 import Link from 'next/link'
 import { Crown } from '@/features/rey/Crown'
 import { CLUB, MEMBER_CONTENT } from '@/features/rey/club'
 import { getClubStatus } from '@/features/rey/membership'
+import { ClubGuestGate, MemberGuard, MemberName, PointsBadge } from '@/features/rey/LocalClub'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,6 +12,7 @@ export default async function ReyClub() {
   if (status.member) return <MemberClub name={status.name} until={status.memberUntil} />
   return (
     <section className="rey-page rey-club">
+      <ClubGuestGate />
       <Crown className="rey-crown" />
       <p className="rey-kicker">Solo miembros</p>
       <h1>El Club<br /><em>de la Corona</em></h1>
@@ -42,9 +45,11 @@ function MemberClub({ name, until }: { name?: string | null; until?: string | nu
   const hasta = until ? new Date(until).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }) : null
   return (
     <section className="rey-page rey-club">
+      <MemberGuard />
       <Crown className="rey-crown" />
+      <PointsBadge />
       <p className="rey-kicker">Miembro del Club{hasta ? ` · activo hasta el ${hasta}` : ''}</p>
-      <h1>Bienvenido{name ? `, ${name.split(' ')[0]}` : ''}<br /><em>a la primera fila.</em></h1>
+      <h1>Bienvenido{name ? <>, <MemberName fallback={name.split(' ')[0]} /></> : ''}<br /><em>a la primera fila.</em></h1>
       <p className="rey-lead">Esto es lo que hay adentro este mes.</p>
       <p className="rey-small rey-test">Contenido de ejemplo para la demo: fechas, premios y unidades se cargan con Elvis.</p>
       <ul className="rey-locked rey-member">

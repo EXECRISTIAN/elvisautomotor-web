@@ -1,10 +1,11 @@
 'use client'
 'use no memo'
+/* eslint-disable @next/next/no-html-link-for-pages -- en la muestra estática conviene navegar con recarga completa */
 
 import { useState } from 'react'
 import { Download, LogOut } from 'lucide-react'
 import { Container } from '../components/Container'
-import { clientName, findClient, listClients, listSales, listSubmissions, newId, saveClient, siteSettings, type Client } from '../lib/localStore'
+import { CLUB_PRICE, clientName, creditMonthlyPoints, finishPasswordReset, isClubMember, listClients, listSales, listSubmissions, newId, saveClient, startPasswordReset, type Client } from '../lib/localStore'
 
 const field = 'sf-input mt-2 w-full'
 const money = (n: number) => `$ ${Math.round(n || 0).toLocaleString('es-AR')}`
@@ -42,7 +43,7 @@ export function ClientSignup({ onBack, onDone }: { onBack: () => void; onDone: (
     <section className="py-14">
       <Container className="max-w-md">
         <form onSubmit={submit} className="elv-pq-panel grid gap-4" noValidate>
-          <div><h1 className="sf-display text-[1.6rem]">Crear usuario</h1><p className="sf-muted mt-1 text-[0.9rem]">Para ver tus compras y tus contratos. Si ya compraste en Elvis, usa el mismo DNI y email.</p></div>
+          <div><h1 className="sf-display text-[1.6rem]">Crear usuario</h1><p className="sf-muted mt-1 text-[0.9rem]">Con tu usuario entras al Club de la Corona y ves tus compras. Si ya compraste en Elvis, usa el mismo DNI y email.</p></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label htmlFor="cs-nombre" className="sf-label">Nombre</label><input id="cs-nombre" autoComplete="given-name" value={f.nombre} onChange={(e) => set({ nombre: e.target.value })} className={field} /></div>
             <div><label htmlFor="cs-apellido" className="sf-label">Apellido</label><input id="cs-apellido" autoComplete="family-name" value={f.apellido} onChange={(e) => set({ apellido: e.target.value })} className={field} /></div>
@@ -64,37 +65,79 @@ export function ClientSignup({ onBack, onDone }: { onBack: () => void; onDone: (
   )
 }
 
-/** Recuperar acceso: sin envío de mails desde el sitio; se pide a Elvis por WhatsApp. */
+/** Recuperar contraseña: se pide un código (en la web real llega por email) y se elige una nueva. */
 export function ForgotAccess({ onBack }: { onBack: () => void }) {
   const [id, setId] = useState('')
-  const [result, setResult] = useState<null | { found: boolean; usuario?: string }>(null)
-  const site = siteSettings()
-  const phone = digits(site.whatsapp || '1127235886').replace(/^0/, '')
-  function submit(e: React.FormEvent) {
+  const [sent, setSent] = useState<null | { code: string; email: string; staff: boolean }>(null)
+  const [f, setF] = useState({ code: '', clave: '', clave2: '' })
+  const [msg, setMsg] = useState('')
+  const [done, setDone] = useState(false)
+  function ask(e: React.FormEvent) {
     e.preventDefault()
-    const c = findClient(digits(id).length >= 7 && !id.includes('@') ? digits(id) : id)
-    setResult(c ? { found: true, usuario: c.usuario } : { found: false })
+    const r = startPasswordReset(digits(id).length >= 7 && !id.includes('@') ? digits(id) : id)
+    if (!r) return setMsg('No encontramos una cuenta con ese dato. Revisa lo que escribiste o crea un usuario.')
+    setSent(r); setMsg('')
   }
-  const message = `Hola Elvis, olvidé mi usuario o contraseña de clientes. Mi DNI o email es: ${id.trim()}`
+  function reset(e: React.FormEvent) {
+    e.preventDefault()
+    if (f.clave.length < 4) return setMsg('La contraseña tiene que tener al menos 4 caracteres.')
+    if (f.clave !== f.clave2) return setMsg('Las contraseñas no coinciden.')
+    const error = finishPasswordReset(f.code, f.clave)
+    if (error) return setMsg(error)
+    setDone(true)
+  }
   return (
     <section className="py-14">
       <Container className="max-w-sm">
-        <form onSubmit={submit} className="elv-pq-panel grid gap-4">
-          <div><h1 className="sf-display text-[1.6rem]">Recuperar acceso</h1><p className="sf-muted mt-1 text-[0.9rem]">Escribe tu DNI o el email con el que te registraste.</p></div>
-          <div><label htmlFor="fa-id" className="sf-label">DNI o email</label><input id="fa-id" value={id} onChange={(e) => { setId(e.target.value); setResult(null) }} className={field} autoCapitalize="none" /></div>
-          <button type="submit" className="sf-btn sf-btn-primary min-h-12 w-full rounded-[10px]" disabled={!id.trim()}>Buscar mi cuenta</button>
-          {result && (
-            <div role="status" className="grid gap-3">
-              {result.found && result.usuario ? <p>Tu usuario es <strong>{result.usuario}</strong>. Si no recuerdas la contraseña, pídenos una nueva:</p>
-                : result.found ? <p>Estás registrado como cliente pero todavía no creaste tu usuario. Usa “Crear usuario” con tu mismo DNI y email.</p>
-                : <p>No encontramos una cuenta con ese dato. Puedes crear un usuario o escribirnos:</p>}
-              <a className="sf-btn sf-btn-outline min-h-12 w-full rounded-[10px]" href={`https://wa.me/549${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Pedir ayuda por WhatsApp</a>
-            </div>
+        <div className="elv-pq-panel grid gap-4">
+          <div><h1 className="sf-display text-[1.6rem]">Recuperar contraseña</h1>
+            <p className="sf-muted mt-1 text-[0.9rem]">{done ? 'Listo. Ya puedes ingresar con tu nueva contraseña.' : sent ? 'Escribe el código y elige una contraseña nueva.' : 'Escribe tu usuario, email o DNI y te enviamos un código.'}</p></div>
+          {done ? null : !sent ? (
+            <form onSubmit={ask} className="grid gap-4">
+              <div><label htmlFor="fa-id" className="sf-label">Usuario, email o DNI</label><input id="fa-id" value={id} onChange={(e) => { setId(e.target.value); setMsg('') }} className={field} autoCapitalize="none" autoComplete="username" /></div>
+              <button type="submit" className="sf-btn sf-btn-primary min-h-12 w-full rounded-[10px]" disabled={!id.trim()}>Enviarme un código</button>
+            </form>
+          ) : (
+            <form onSubmit={reset} className="grid gap-4">
+              <p className="text-[0.9rem]">{sent.email ? <>Te enviamos un código a <strong>{sent.email}</strong>.</> : 'Te enviamos un código.'}</p>
+              <p className="elv-demo-note">Versión de muestra: no se envían emails. Tu código es <strong>{sent.code}</strong>.</p>
+              <div><label htmlFor="fa-code" className="sf-label">Código</label><input id="fa-code" inputMode="numeric" autoComplete="one-time-code" value={f.code} onChange={(e) => { setF({ ...f, code: digits(e.target.value).slice(0, 6) }); setMsg('') }} className={field} /></div>
+              <div><label htmlFor="fa-pass" className="sf-label">Contraseña nueva</label><input id="fa-pass" type="password" autoComplete="new-password" value={f.clave} onChange={(e) => { setF({ ...f, clave: e.target.value }); setMsg('') }} className={field} /></div>
+              <div><label htmlFor="fa-pass2" className="sf-label">Repetir contraseña</label><input id="fa-pass2" type="password" autoComplete="new-password" value={f.clave2} onChange={(e) => { setF({ ...f, clave2: e.target.value }); setMsg('') }} className={field} /></div>
+              <button type="submit" className="sf-btn sf-btn-primary min-h-12 w-full rounded-[10px]">Guardar contraseña</button>
+            </form>
           )}
-          <button type="button" className="sf-link min-h-11 text-[0.9rem]" onClick={onBack}>Volver a ingresar</button>
-        </form>
+          {msg && <p role="alert" className="text-[0.9rem]" style={{ color: 'var(--sf-warn, #e0a23a)' }}>{msg}</p>}
+          <button type="button" className={done ? 'sf-btn sf-btn-primary min-h-12 w-full rounded-[10px]' : 'sf-link min-h-11 text-[0.9rem]'} onClick={onBack}>{done ? 'Ingresar' : 'Volver a ingresar'}</button>
+        </div>
       </Container>
     </section>
+  )
+}
+
+/** Estado del Club dentro de la cuenta: membresía, puntos y accesos. */
+function ClubBox({ client }: { client: Client }) {
+  const member = isClubMember(client)
+  if (member) creditMonthlyPoints(client)
+  const hasta = client.clubHasta ? new Date(client.clubHasta).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  return (
+    <div className="elv-pq-panel mt-6" style={{ borderColor: '#6b5a2e' }}>
+      <p className="font-bold">El Club de la Corona</p>
+      {member ? (
+        <>
+          <p className="sf-muted mt-2 text-[0.9rem]">Miembro activo hasta el {hasta} · <strong style={{ color: '#f6e3a1' }}>{(client.puntos ?? 0).toLocaleString('es-AR')} puntos</strong></p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a href="/rey/club/miembros" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]">Entrar al Club</a>
+            <a href="/rey/club/puntos" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]">Mis puntos</a>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="sf-muted mt-2 text-[0.9rem]">Juegos, sorteos, rifas, preventa, eventos y puntos para canjear. $ {CLUB_PRICE.toLocaleString('es-AR')} por mes.</p>
+          <a href="/rey/club/entrar" className="sf-btn sf-btn-primary mt-4 min-h-12 rounded-[10px]">Hacerme miembro</a>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -119,10 +162,11 @@ export function ClientArea({ client, onLogout }: { client: Client; onLogout: () 
     <section className="py-10">
       <Container className="max-w-3xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h1 className="sf-display text-[1.6rem]">Hola, {client.nombre}</h1><p className="sf-muted text-[0.9rem]">Área de clientes de Elvis</p></div>
+          <div><h1 className="sf-display text-[1.6rem]">Hola, {client.nombre}</h1><p className="sf-muted text-[0.9rem]">Tu cuenta en Elvis</p></div>
           <button type="button" onClick={onLogout} className="sf-btn sf-btn-ghost min-h-11 rounded-[10px]"><LogOut className="size-4" aria-hidden="true" />Salir</button>
         </div>
-        <div className="elv-pq-panel mt-6">
+        <ClubBox client={client} />
+        <div className="elv-pq-panel mt-4">
           <p className="font-bold">Tus datos</p>
           <p className="sf-muted mt-2 text-[0.9rem]">{clientName(client)} · DNI {client.dni} · {client.email}{client.telefono ? ` · ${client.telefono}` : ''}</p>
           <details className="mt-3">

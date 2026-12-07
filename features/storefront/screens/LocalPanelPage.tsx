@@ -10,14 +10,13 @@ import { LocalCarsTab } from './LocalCarsTab'
 import { ActivitySection, CashSection, ClientsSection, PermissionsSection, SalesSection, SiteSection, SummarySection } from './LocalPanelSections'
 import { ComboField } from '../components/ComboField'
 import {
-  ROLES, can, checkLogin, checkClientLogin, listClients, type Client, deleteSubmission, logActivity, isLocalDemo, listSubmissions, listUsers, newId, saveUsers, updateSubmission,
+  ROLES, can, checkLogin, checkClientLogin, sessionClient, setSessionClient, type Client, deleteSubmission, logActivity, isLocalDemo, listSubmissions, listUsers, newId, saveUsers, updateSubmission,
   type LocalSubmission, type LocalUser,
 } from '../lib/localStore'
 
 const STATUSES = ['nueva', 'contactado', 'cerrada']
 const KINDS: Record<string, string> = { consulta: 'Consultas', precalificacion: 'Precalificador', usado: 'Usados ofrecidos', credito: 'Créditos', prueba: 'Pruebas de manejo', servicio: 'Servicio', reserva: 'Reservas', rifa: 'Rifa' }
 const SESSION = 'elvis:sesion'
-const CLIENT_SESSION = 'elvis:cliente'
 
 const LABELS: Record<string, string> = {
   firstName: 'Nombre', lastName: 'Apellido', fullName: 'Nombre y apellido', email: 'Email', phone: 'Teléfono', message: 'Mensaje',
@@ -78,8 +77,10 @@ export function LocalPanelPage() {
     setUsers(all)
     setItems(listSubmissions())
     setUser(all.find((u) => u.id === saved && u.active) ?? null)
-    const savedClient = (() => { try { return window.sessionStorage.getItem(CLIENT_SESSION) } catch { return null } })()
-    setClient(listClients().find((c) => c.id === savedClient) ?? null)
+    setClient(sessionClient())
+    const params = new URLSearchParams(window.location.search)
+    if (params.has('crear')) setMode('crear')
+    if (params.has('olvide')) setMode('olvide')
     setReady(true)
   }, [])
 
@@ -98,12 +99,19 @@ export function LocalPanelPage() {
     const found = checkLogin(login.username, login.password)
     if (!found) {
       const c = checkClientLogin(login.username, login.password)
-      if (c) { try { window.sessionStorage.setItem(CLIENT_SESSION, c.id) } catch { /* nada */ } setClient(c); return }
+      if (c) { enterClient(c); return }
       setLogin((l) => ({ ...l, error: 'Usuario o contraseña incorrectos.' })); return
     }
     try { window.sessionStorage.setItem(SESSION, found.id) } catch { /* sin almacenamiento */ }
     logActivity(found.name, 'Ingresó al panel')
     setUser(found)
+  }
+  // Después de ingresar o crear la cuenta, vuelve a donde estaba (por ejemplo, al Club).
+  function enterClient(c: Client) {
+    setSessionClient(c.id)
+    const next = new URLSearchParams(window.location.search).get('next')
+    if (next && next.startsWith('/') && !next.startsWith('//')) { window.location.href = next; return }
+    setClient(c)
   }
   function logout() { try { window.sessionStorage.removeItem(SESSION) } catch { /* nada */ } setUser(null); setLogin({ username: '', password: '', error: '' }) }
 
@@ -134,8 +142,8 @@ export function LocalPanelPage() {
   }
 
   if (!ready) return null
-  if (!user && client) return <ClientArea client={client} onLogout={() => { try { window.sessionStorage.removeItem(CLIENT_SESSION) } catch { /* nada */ } setClient(null); setLogin({ username: '', password: '', error: '' }) }} />
-  if (!user && mode === 'crear') return <ClientSignup onBack={() => setMode('ingresar')} onDone={(c) => { try { window.sessionStorage.setItem(CLIENT_SESSION, c.id) } catch { /* nada */ } setClient(c); setMode('ingresar') }} />
+  if (!user && client) return <ClientArea client={client} onLogout={() => { setSessionClient(null); setClient(null); setLogin({ username: '', password: '', error: '' }) }} />
+  if (!user && mode === 'crear') return <ClientSignup onBack={() => setMode('ingresar')} onDone={(c) => { setMode('ingresar'); enterClient(c) }} />
   if (!user && mode === 'olvide') return <ForgotAccess onBack={() => setMode('ingresar')} />
   if (!user) {
     return (
@@ -143,7 +151,7 @@ export function LocalPanelPage() {
         <Container className="max-w-sm">
           <form onSubmit={doLogin} className="elv-pq-panel">
             <h1 className="sf-display text-[1.6rem]">Ingresar</h1>
-            <p className="sf-muted mt-1 text-[0.9rem]">Clientes y personal de Elvis.</p>
+            <p className="sf-muted mt-1 text-[0.9rem]">Un solo acceso para miembros del Club, clientes y personal de Elvis.</p>
             <label htmlFor="lp-user" className="sf-label mt-6 block">Usuario, email o DNI</label>
             <input id="lp-user" autoComplete="username" autoCapitalize="none" value={login.username} onChange={(e) => setLogin((l) => ({ ...l, username: e.target.value, error: '' }))} className="sf-input mt-2 w-full" />
             <label htmlFor="lp-pass" className="sf-label mt-4 block">Contraseña</label>
@@ -152,7 +160,7 @@ export function LocalPanelPage() {
             <button type="submit" className="sf-btn sf-btn-primary mt-6 min-h-12 w-full rounded-[10px]">Ingresar</button>
             <div className="mt-4 grid gap-2">
               <button type="button" className="sf-btn sf-btn-outline min-h-12 w-full rounded-[10px]" onClick={() => setMode('crear')}>Crear usuario</button>
-              <button type="button" className="sf-link min-h-11 text-[0.9rem]" onClick={() => setMode('olvide')}>Olvidé mi usuario o contraseña</button>
+              <button type="button" className="sf-link min-h-11 text-[0.9rem]" onClick={() => setMode('olvide')}>Olvidé mi contraseña</button>
             </div>
           </form>
         </Container>

@@ -5,6 +5,7 @@ import { Crown } from '@/features/rey/Crown'
 import { MEMBER_CONTENT } from '@/features/rey/club'
 import { getClubStatus } from '@/features/rey/membership'
 import { MemberSection } from '@/features/rey/MemberSections'
+import { MemberGuard, PointsBadge } from '@/features/rey/LocalClub'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,9 @@ export default async function ClubSeccion({ params }: { params: Promise<{ seccio
   return (
     <section className="rey-page rey-club rey-sec">
       <Link href="/rey/club" className="rey-back">← Volver al Club</Link>
+      <MemberGuard />
       <Crown className="rey-crown" />
+      <PointsBadge />
       <p className="rey-kicker">{item.kind} · Solo miembros</p>
       <h1>{item.title}</h1>
       <p className="rey-lead">{item.text}</p>

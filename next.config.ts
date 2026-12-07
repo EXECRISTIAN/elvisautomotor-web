@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
   // Foto estática (Tweakmark): nombres de archivo solo en minúsculas.
   ...(process.env.ELVIS_STATIC === '1' ? { generateBuildId: async () => 'elvis-demo' } : {}),
   serverExternalPackages: ['graphql'],
+  // El sitio es informativo: precios, financiación y tasación se ven en persona en el salón.
+  async redirects() {
+    const fuera = ['/inventory', '/inventory/:path*', '/ofertas', '/precalificador', '/compare', '/financing', '/trade-in', '/test-drive', '/service']
+    return fuera.map((source) => ({ source, destination: '/', permanent: false }))
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '10mb',

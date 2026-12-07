@@ -21,6 +21,13 @@ export const ELVIS_ABOUT = {
 /** Marcas 0 km que comercializa Elvis (según su atención por WhatsApp). */
 export const ELVIS_ZERO_KM_BRANDS = ['Peugeot', 'Citroën', 'Volkswagen', 'Renault', 'Fiat', 'Toyota', 'Chevrolet', 'Jetour', 'Baic', 'Chery']
 
+// Logos en blanco (fondo negro). Fuente: Simple Icons y car-logos-dataset.
+export const BRAND_LOGOS: Record<string, string | undefined> = {
+  Peugeot: '/images/marcas-bn/peugeot.svg', 'Citroën': '/images/marcas-bn/citroen.svg', Volkswagen: '/images/marcas-bn/volkswagen.svg',
+  Renault: '/images/marcas-bn/renault.svg', Fiat: '/images/marcas-bn/fiat.svg', Toyota: '/images/marcas-bn/toyota.svg',
+  Chevrolet: '/images/marcas-bn/chevrolet.svg', Jetour: '/images/marcas-bn/jetour.png', Baic: '/images/marcas-bn/baic-icono.png', Chery: '/images/marcas-bn/chery-icono.png',
+}
+
 /** Entidades con las que trabaja Elvis. Las tasas y condiciones se cargan en el panel (Bancos / Planes). */
 export const ELVIS_BANKS = ['Banco Nación', 'Banco Provincia']
 

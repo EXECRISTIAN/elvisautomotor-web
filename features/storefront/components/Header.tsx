@@ -88,7 +88,7 @@ export function Header() {
             {/* On phones Compare lives in the menu (and the compare bar) until something is selected. */}
             <Link
               href="/compare"
-              className={`relative size-11 place-items-center rounded-[3px] transition-colors hover:text-[var(--sf-accent)] ${savedCount > 0 ? 'grid' : 'hidden sm:grid lg:hidden'}`}
+              className={`relative size-11 place-items-center rounded-[3px] transition-colors hover:text-[var(--sf-accent)] hidden`}
               aria-label={`Comparar vehículos${savedCount ? `, ${savedCount} seleccionados` : ''}`}
             >
               <SquareStack className="size-5" aria-hidden="true" />

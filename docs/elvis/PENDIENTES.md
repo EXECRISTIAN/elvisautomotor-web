@@ -259,3 +259,10 @@ Quedan: 17 (pasar a la base real lo que vive en la muestra; incluye 28), 22 (res
 
 - 0 km con fotos oficiales enlazadas (sin descargar): Fiat 600, Titano y Toro 2026 (unidades de ejemplo en la muestra). Sin internet se ve "Foto próximamente". Faltan los HTML de Cronos, Amarok, Tracker, Tiggo 4, C3, 208, Kardian, Hilux.
 - Código depurado: sin menciones a la plantilla base; fotos de demo de la plantilla reemplazadas por "Foto próximamente". LICENSE solo en el repositorio (no se publica en la web ni en las muestras).
+
+## Club, acceso y puntos (muestra sin servidor)
+- Un solo acceso en /panel para personal (admin / moderador) y miembros: crear usuario, ingresar, olvidé mi contraseña.
+- Membresía del Club con pago simulado ($ 15.000/mes). Falta conectar Mercado Pago real.
+- Puntos: 500 de bienvenida + 1.000 por mes; +300 en "Adivina qué auto es", +500 en "Adivina el precio" (dentro del 5 %). Canjes con código CANJE-…
+  Pendiente: definir con Elvis los premios y su valor en puntos; guardar los puntos en la base de datos (hoy viven en el navegador).
+- Se quitó compra/venta (inventario, ofertas, financiación, tasación, comparador, prueba de manejo): todo en persona.

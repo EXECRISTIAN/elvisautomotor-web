@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { sendFormCopy } from '@/features/storefront/lib/localStore'
+import { CarGuessGame, PointsSection, winPoints } from '@/features/rey/LocalClub'
 
 // Diseños de cada sección del Club. DATOS DE EJEMPLO: nada se guarda todavía; las acciones
 // muestran la confirmación en pantalla. Cuando se conecten, los datos los carga Elvis desde el panel.
@@ -76,6 +77,7 @@ function Juego() {
   const REAL = 18_900_000
   const [v, setV] = useState('')
   const [res, setRes] = useState<number | null>(null)
+  const [won, setWon] = useState(false)
   const n = Number(v.replace(/\D/g, ''))
   return (
     <div className="rey-sec-grid">
@@ -85,14 +87,15 @@ function Juego() {
       </Box>
       <Box title="¿Cuánto cuesta?">
         {res === null ? (
-          <form onSubmit={(e) => { e.preventDefault(); if (n) { setRes(n); sendFormCopy('club-juego', 'Club: adivina el precio', { precio: n }) } }} className="rey-form">
+          <form onSubmit={(e) => { e.preventDefault(); if (n) { setRes(n); if (Math.abs(REAL - n) / REAL <= 0.05) setWon(winPoints(500, 'Ganaste "Adivina el precio"', `precio-${Math.floor(Date.now() / 604800000)}`)); sendFormCopy('club-juego', 'Club: adivina el precio', { precio: n }) } }} className="rey-form">
             <label>Tu precio en pesos<input inputMode="numeric" value={v} onChange={(e) => setV(e.target.value)} placeholder="$ 0" /></label>
             <button type="submit" className="rey-btn rey-btn-gold" disabled={!n}>Enviar mi precio</button>
-            <p className="rey-small">Una respuesta por semana. El que más se acerque gana un bono de $ 100.000 para usar en el salón.</p>
+            <p className="rey-small">Una respuesta por semana. Si te acercas a menos del 5 %, ganas 500 puntos al instante; el que más se acerque, además, un bono para el salón.</p>
           </form>
         ) : (
           <>
             <Done>Tu precio: $ {res.toLocaleString('es-AR')}. El lunes publicamos el precio real y el ganador.</Done>
+            {won && <Done>¡Te acercaste a menos del 5 %! Ganaste 500 puntos.</Done>}
             <p className="rey-small">(En la demo: el precio era $ {REAL.toLocaleString('es-AR')}. Te quedaste a $ {Math.abs(REAL - res).toLocaleString('es-AR')}).</p>
           </>
         )}
@@ -217,7 +220,7 @@ function Preguntas() {
 }
 
 const SECTIONS: Record<string, () => React.ReactNode> = {
-  sorteo: Sorteo, rifa: Rifa, juego: Juego, subasta: Subasta, ofertas: Ofertas, preventa: Preventa, eventos: Eventos, preguntas: Preguntas,
+  sorteo: Sorteo, rifa: Rifa, juego: Juego, subasta: Subasta, ofertas: Ofertas, preventa: Preventa, eventos: Eventos, preguntas: Preguntas, auto: CarGuessGame, puntos: PointsSection,
 }
 
 export function MemberSection({ slug }: { slug: string }) {
