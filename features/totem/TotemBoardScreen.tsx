@@ -154,6 +154,7 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
             <div key={callKey(spotlight)} className={`tvb-call ${flashKey === callKey(spotlight) ? 'is-new' : ''}`}>
               <div className="tvb-call-code">{spotlight.code}</div>
               {spotlight.label && <div className="tvb-call-name">{spotlight.label}</div>}
+              {spotlight.reasonLabel && <div className="tvb-call-reason">{spotlight.reasonLabel}</div>}
               <div className="tvb-call-where">{spotlight.screenText}</div>
               {spotlight.directions && <div className="tvb-call-directions">{spotlight.directions}</div>}
             </div>
@@ -172,7 +173,7 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
                 <li key={callKey(c)}>
                   <span className="tvb-code">{c.code}</span>
                   <span className="tvb-recent-meta">
-                    {c.label && <span>{c.label}</span>}
+                    {(c.label || c.reasonLabel) && <span>{[c.label, c.reasonLabel].filter(Boolean).join(' · ')}</span>}
                     <span>{[c.location || c.advisor, c.calledAt ? clock(new Date(c.calledAt)) : ''].filter(Boolean).join(' · ')}</span>
                   </span>
                 </li>
@@ -191,7 +192,10 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
                 <li key={w.id} className={index === 0 ? 'is-next' : ''}>
                   <span className="tvb-pos">{index + 1}</span>
                   <span className="tvb-code">{w.code}</span>
-                  <span className="tvb-queue-meta">{w.label || w.reasonLabel}{w.location && <small> · para {w.location}</small>}</span>
+                  <span className="tvb-queue-meta">
+                    {w.reasonLabel && <span className="tvb-queue-reason">{w.reasonLabel}</span>}
+                    {(w.label || w.location) && <small>{[w.label, w.location && `para ${w.location}`].filter(Boolean).join(' · ')}</small>}
+                  </span>
                 </li>
               ))}
             </ol>

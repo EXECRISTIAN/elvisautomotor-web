@@ -17,7 +17,7 @@
  {
   "area": "1-sitio-computadora",
   "file": "1-sitio-computadora/04-financiacion.jpg",
-  "label": "Financiación"
+  "label": "Financiaci\u00f3n"
  },
  {
   "area": "1-sitio-computadora",
@@ -32,7 +32,7 @@
  {
   "area": "1-sitio-computadora",
   "file": "1-sitio-computadora/07-vende-tu-auto.jpg",
-  "label": "Vendé tu auto"
+  "label": "Vend\u00e9 tu auto"
  },
  {
   "area": "1-sitio-computadora",
@@ -57,7 +57,7 @@
  {
   "area": "1-sitio-computadora",
   "file": "1-sitio-computadora/12-rey.jpg",
-  "label": "Versión premium \"El Rey\""
+  "label": "Versi\u00f3n premium \"El Rey\""
  },
  {
   "area": "1-sitio-computadora",
@@ -67,12 +67,12 @@
  {
   "area": "1-sitio-computadora",
   "file": "1-sitio-computadora/14-rey-salon.jpg",
-  "label": "El Rey: salón"
+  "label": "El Rey: sal\u00f3n"
  },
  {
   "area": "1-sitio-computadora",
   "file": "1-sitio-computadora/15-clientes-ingreso.jpg",
-  "label": "Área de clientes"
+  "label": "\u00c1rea de clientes"
  },
  {
   "area": "2-sitio-celular",
@@ -92,7 +92,7 @@
  {
   "area": "2-sitio-celular",
   "file": "2-sitio-celular/04-financiacion.jpg",
-  "label": "Financiación"
+  "label": "Financiaci\u00f3n"
  },
  {
   "area": "2-sitio-celular",
@@ -107,7 +107,7 @@
  {
   "area": "2-sitio-celular",
   "file": "2-sitio-celular/07-vende-tu-auto.jpg",
-  "label": "Vendé tu auto"
+  "label": "Vend\u00e9 tu auto"
  },
  {
   "area": "2-sitio-celular",
@@ -177,7 +177,7 @@
  {
   "area": "3-panel",
   "file": "3-panel/13-financiacion.jpg",
-  "label": "Financiación"
+  "label": "Financiaci\u00f3n"
  },
  {
   "area": "3-panel",
@@ -207,7 +207,7 @@
  {
   "area": "3-panel",
   "file": "3-panel/19-estadisticas.jpg",
-  "label": "Estadísticas"
+  "label": "Estad\u00edsticas"
  },
  {
   "area": "3-panel",
@@ -217,7 +217,7 @@
  {
   "area": "3-panel",
   "file": "3-panel/21-catalogo.jpg",
-  "label": "Catálogo"
+  "label": "Cat\u00e1logo"
  },
  {
   "area": "3-panel",
@@ -232,7 +232,7 @@
  {
   "area": "3-panel",
   "file": "3-panel/24-configuracion-tienda.jpg",
-  "label": "Configuración del sitio"
+  "label": "Configuraci\u00f3n del sitio"
  },
  {
   "area": "3-panel",
@@ -242,27 +242,27 @@
  {
   "area": "3-panel",
   "file": "3-panel/26-organizacion.jpg",
-  "label": "Organización"
+  "label": "Organizaci\u00f3n"
  },
  {
   "area": "3-panel",
   "file": "3-panel/27-totem-fila.jpg",
-  "label": "Tótem: fila de espera"
+  "label": "T\u00f3tem: fila de espera"
  },
  {
   "area": "3-panel",
   "file": "3-panel/28-totem-lugares.jpg",
-  "label": "Tótem: lugares y recorridos"
+  "label": "T\u00f3tem: lugares y recorridos"
  },
  {
   "area": "3-panel",
   "file": "3-panel/29-totem-pantallas.jpg",
-  "label": "Tótem: pantallas de TV"
+  "label": "T\u00f3tem: pantallas de TV"
  },
  {
   "area": "3-panel",
   "file": "3-panel/30-totem-ajustes.jpg",
-  "label": "Tótem: opciones"
+  "label": "T\u00f3tem: opciones"
  },
  {
   "area": "3-panel",
@@ -282,7 +282,7 @@
  {
   "area": "4-totem",
   "file": "4-totem/01-registro.jpg",
-  "label": "Tótem de registro (vertical)"
+  "label": "T\u00f3tem de registro (vertical)"
  },
  {
   "area": "4-totem",
@@ -302,12 +302,12 @@
  {
   "area": "5-tv",
   "file": "5-tv/03-asistente-menu.jpg",
-  "label": "Asistente del TV: menú"
+  "label": "Asistente del TV: men\u00fa"
  },
  {
   "area": "5-tv",
   "file": "5-tv/04-asistente-orientacion.jpg",
-  "label": "Asistente del TV: orientación"
+  "label": "Asistente del TV: orientaci\u00f3n"
  },
  {
   "area": "5-tv",
@@ -363,5 +363,15 @@
   "area": "6-app-celular",
   "file": "6-app-celular/09-tablet.jpg",
   "label": "App en tablet (lista y ficha)"
+ },
+ {
+  "area": "4-totem",
+  "file": "4-totem/03-codigo-con-motivo.jpg",
+  "label": "T\u00f3tem: c\u00f3digo y motivo de la visita"
+ },
+ {
+  "area": "4-totem",
+  "file": "4-totem/04-llamando-con-motivo.jpg",
+  "label": "Pantalla: llamando, con el motivo"
  }
 ]

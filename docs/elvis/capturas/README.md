@@ -81,6 +81,8 @@ Imágenes de cada parte de Elvis Automotores (3 de diciembre de 2026). Los `resu
 
 - [Tótem de registro (vertical)](4-totem/01-registro.jpg)
 - [Pantalla de turnos](4-totem/02-pantalla-turnos.jpg)
+- [Tótem: código y motivo de la visita](4-totem/03-codigo-con-motivo.jpg)
+- [Pantalla: llamando, con el motivo](4-totem/04-llamando-con-motivo.jpg)
 
 ## Smart TV
 
