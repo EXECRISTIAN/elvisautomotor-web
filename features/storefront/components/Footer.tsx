@@ -51,10 +51,11 @@ export function Footer(_props: { branding?: boolean } = {}) {
           <div className="min-w-0">
             <p className="sf-eyebrow mb-3">Síguenos</p>
             <ul className="elv-social-row" aria-label="Redes sociales">
-              {ELVIS_LINKS.social.map((link) => (
-                <li key={link.href}><a href={link.href} target="_blank" rel="noreferrer" aria-label={link.label}><SocialIcon label={link.label} className="size-4 shrink-0" />{link.label}</a></li>
-              ))}
-              <li><a href={ELVIS_LINKS.whatsappChannel} target="_blank" rel="noreferrer"><SocialIcon label="whatsapp" className="size-4 shrink-0" />Canal de WhatsApp</a></li>
+              {[...ELVIS_LINKS.social, { label: 'Canal de WhatsApp', href: ELVIS_LINKS.whatsappChannel }]
+                .sort((a, b) => Number(a.label.includes('Viaja')) - Number(b.label.includes('Viaja')))
+                .map((link) => (
+                  <li key={link.href}><a href={link.href} target="_blank" rel="noreferrer"><SocialIcon label={link.label} className="size-4 shrink-0" />{link.label}</a></li>
+                ))}
             </ul>
           </div>
         </div>
