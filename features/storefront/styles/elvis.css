@@ -305,8 +305,9 @@
 .elv-brand-chip img { height:1.1em; width:auto; max-width:2.2em; object-fit:contain; filter:grayscale(1); }
 .elv-eyebrow-line::before { content:""; width:1.75rem; height:3px; border-radius:2px; background:var(--sf-gold-gradient); }
 
-.elv-brand-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2.25rem 1.25rem; list-style:none; padding:0; margin:0; }
-@media (max-width: 767px) { .elv-brand-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.elv-brand-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:2.25rem 1.25rem; list-style:none; padding:0; margin:0; }
+.elv-brand-grid > li { flex:0 0 calc((100% - 5rem) / 5); min-width:0; }
+@media (max-width: 767px) { .elv-brand-grid > li { flex-basis:calc((100% - 2.5rem) / 3); } }
 .elv-brand-grid li { display:flex; flex-direction:column; align-items:center; gap:.75rem; }
 .elv-brand-grid img { height:2.75rem; width:auto; max-width:6.5rem; object-fit:contain; }
 .elv-brand-grid [data-brand="chery"] img { height:2rem; }

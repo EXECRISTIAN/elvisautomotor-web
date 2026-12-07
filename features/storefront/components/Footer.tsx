@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { Container } from './Container'
 import { SocialIcon } from './SocialIcon'
+import { WhatsAppButton } from './WhatsAppButton'
 import { ELVIS_INFO, ELVIS_LINKS } from '../lib/elvisContent'
 import { BrandMark } from './BrandMark'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
@@ -44,6 +45,7 @@ export function Footer(_props: { branding?: boolean } = {}) {
               {business.phoneHref && business.phoneDisplay && (
                 <a href={business.phoneHref} className="sf-btn sf-btn-ghost sf-btn-sm min-h-11"><span className="sf-figure">{business.phoneDisplay}</span></a>
               )}
+              <WhatsAppButton className="sf-btn sf-btn-outline sf-btn-sm min-h-11" />
             </div>
           </div>
           <div className="min-w-0">

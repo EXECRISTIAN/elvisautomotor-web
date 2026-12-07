@@ -11,8 +11,7 @@ import { getComparisonVehicles } from '@/features/storefront/lib/comparison'
 import { isEscapeKey, restoreFocusAfterClose } from '../lib/dialogAccessibility'
 import { BrandMark } from './BrandMark'
 import { Container } from './Container'
-import { WhatsAppIcon } from './WhatsAppIcon'
-import { ELVIS_LINKS } from '../lib/elvisContent'
+import { WhatsAppButton } from './WhatsAppButton'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
 import { clubFont } from '../lib/clubFont'
 
@@ -128,7 +127,7 @@ export function Header() {
         </Container>
       </div>
 
-      <a href={ELVIS_LINKS.whatsappChannel} target="_blank" rel="noreferrer" aria-label="Novedades en el Canal de WhatsApp" className="elv-wa-float"><WhatsAppIcon className="size-5 shrink-0" /></a>
+      <WhatsAppButton iconOnly label="Consulta por WhatsApp" className="elv-wa-float" />
       {menuOpen && (
         <div
           id="storefront-mobile-menu"
