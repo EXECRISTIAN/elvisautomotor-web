@@ -11,7 +11,11 @@ const nextConfig: NextConfig = {
   // El sitio es informativo: precios, financiación y tasación se ven en persona en el salón.
   async redirects() {
     const fuera = ['/inventory', '/inventory/:path*', '/ofertas', '/precalificador', '/compare', '/financing', '/trade-in', '/test-drive', '/service']
-    return fuera.map((source) => ({ source, destination: '/', permanent: false }))
+    return [
+      ...fuera.map((source) => ({ source, destination: '/', permanent: false })),
+      { source: '/rey', destination: '/rey/club', permanent: false },
+      { source: '/rey/salon', destination: '/contact', permanent: false },
+    ]
   },
   experimental: {
     serverActions: {

@@ -114,7 +114,7 @@ export function SummarySection({ go }: { go?: (tab: string, filter?: string) => 
 
 function TrafficPanel() {
   const a = analytics(7)
-  const names: Record<string, string> = { '/': 'Inicio', '/inventory': 'Inventario', '/inventory/(auto)': 'Fichas de autos', '/ofertas': 'Ofertas', '/financing': 'Financiación', '/precalificador': 'Precalificador', '/trade-in': 'Vende tu auto', '/nosotros': 'Nosotros', '/contact': 'Contacto', '/test-drive': 'Prueba de manejo', '/compare': 'Comparar' }
+  const names: Record<string, string> = { '/': 'Inicio', '/inventory': 'Inventario', '/inventory/(auto)': 'Fichas de autos', '/ofertas': 'Ofertas', '/financing': 'Financiación', '/precalificador': 'Precalificador', '/trade-in': 'Vende tu auto', '/nosotros': 'Nosotros', '/contact': 'Cómo llegar', '/test-drive': 'Prueba de manejo', '/compare': 'Comparar' }
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="elv-pq-panel">

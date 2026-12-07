@@ -5,7 +5,7 @@ const SHORTCUTS = [
   { href: '/', label: 'Inicio' },
   { href: '/rey/club', label: 'El Club de la Corona' },
   { href: '/nosotros', label: 'Nosotros' },
-  { href: '/contact', label: 'Contacto' },
+  { href: '/contact', label: 'Cómo llegar' },
 ]
 
 export function PageNotFound() {

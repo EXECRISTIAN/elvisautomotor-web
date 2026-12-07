@@ -11,7 +11,8 @@ import { getComparisonVehicles } from '@/features/storefront/lib/comparison'
 import { isEscapeKey, restoreFocusAfterClose } from '../lib/dialogAccessibility'
 import { BrandMark } from './BrandMark'
 import { Container } from './Container'
-import { WhatsAppButton } from './WhatsAppButton'
+import { WhatsAppIcon } from './WhatsAppIcon'
+import { ELVIS_LINKS } from '../lib/elvisContent'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
 import { clubFont } from '../lib/clubFont'
 
@@ -21,14 +22,14 @@ const NAV_LEFT = [{ href: '/', label: 'Inicio' }]
 const NAV_CENTER = [{ href: '/rey/club', label: '¿El Club de la Corona?', match: '/rey', club: true }]
 const NAV_RIGHT = [
   { href: '/nosotros', label: 'Nosotros' },
-  { href: '/contact', label: 'Contacto' },
+  { href: '/contact', label: 'Cómo llegar' },
 ]
 
 const MENU = [
   { href: '/', label: 'Inicio' },
   { href: '/rey/club', label: '¿El Club de la Corona?', match: '/rey', club: true },
   { href: '/nosotros', label: 'Nosotros' },
-  { href: '/contact', label: 'Contacto' },
+  { href: '/contact', label: 'Cómo llegar' },
   { href: '/account', label: 'Mi cuenta' },
 ]
 
@@ -127,7 +128,7 @@ export function Header() {
         </Container>
       </div>
 
-      <WhatsAppButton iconOnly label="Consulta por WhatsApp" className="elv-wa-float" />
+      <a href={ELVIS_LINKS.whatsappChannel} target="_blank" rel="noreferrer" aria-label="Novedades en el Canal de WhatsApp" className="elv-wa-float"><WhatsAppIcon className="size-5 shrink-0" /></a>
       {menuOpen && (
         <div
           id="storefront-mobile-menu"

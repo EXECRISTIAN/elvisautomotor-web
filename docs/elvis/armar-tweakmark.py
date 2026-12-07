@@ -30,7 +30,7 @@ PAGES = {
     '/': 'index.html', '/nosotros': 'nosotros.html', '/contact': 'contact.html', '/panel': 'panel.html',
     '/rey/club/acceso': 'rey/club/entrar.html',
     '/photo-credits': 'photo-credits.html', '/terminos': 'terminos.html',
-    '/rey': 'rey.html', '/rey/salon': 'rey/salon.html', '/rey/club': 'rey/club.html',
+    '/rey/club': 'rey/club.html',
 }
 CLUB_SECTIONS = ['sorteo', 'rifa', 'juego', 'auto', 'puntos', 'subasta', 'ofertas', 'preventa', 'eventos', 'preguntas']
 GONE = ['/inventory', '/inventory/*', '/ofertas', '/financing', '/precalificador', '/trade-in', '/test-drive', '/compare']
@@ -166,6 +166,7 @@ def main():
     rules += [
         '/_next/image  url=:url  :url  200',
         '/service  /contact  301',
+        '/rey  /rey/club  301', '/rey/salon  /contact  301',
         *[f'{g}  /  301' for g in GONE],
         '/dashboard  /panel  301', '/dashboard/*  /panel  301',
         '/account  /panel  301', '/account/*  /panel  301',

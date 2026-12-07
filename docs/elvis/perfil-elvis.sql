@@ -18,7 +18,7 @@ UPDATE "DealershipProfile" SET
   "websiteUrl" = 'https://www.elvisautomotores.com',
   "currencyCode" = 'ARS',
   "homepageTitle" = 'Tu próximo auto, más cerca.',
-  "homepageDescription" = 'Desde 2009 en Quilmes. Precios, financiación y tasación de tu usado se ven en persona, en nuestro salón.'
+  "homepageDescription" = 'Desde 2009 en Quilmes. Te esperamos en el salón.'
 WHERE id = 1;
 
 -- Bancos con los que trabaja Elvis. Se crean SIN planes: las tasas, plazos y condiciones reales

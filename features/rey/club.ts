@@ -44,3 +44,10 @@ export const MEMBER_CONTENT = [
   { slug: 'preguntas', kind: 'Elvis responde', title: 'Pregúntale a Elvis', text: 'Tus preguntas directas: crédito, tasación, qué auto conviene. Elvis las responde sí o sí.', meta: 'Hasta 3 por mes · respuesta garantizada', cta: 'Hacer una pregunta' },
 ]
 
+
+// Cómo se agrupa el contenido en "El Club por dentro".
+export const CLUB_GROUPS = [
+  { title: 'Ganar', slugs: ['puntos', 'auto', 'juego', 'sorteo', 'rifa'] },
+  { title: 'Antes que nadie', slugs: ['preventa', 'subasta', 'ofertas'] },
+  { title: 'En el salón', slugs: ['eventos', 'preguntas'] },
+]

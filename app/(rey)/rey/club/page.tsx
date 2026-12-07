@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- la muestra estática navega con recarga completa */
 import Link from 'next/link'
 import { Crown } from '@/features/rey/Crown'
-import { CLUB, MEMBER_CONTENT } from '@/features/rey/club'
+import { CLUB, CLUB_GROUPS, MEMBER_CONTENT } from '@/features/rey/club'
 import { getClubStatus } from '@/features/rey/membership'
 import { ClubGuestGate, MemberGuard, MemberName, PointsBadge } from '@/features/rey/LocalClub'
 
@@ -52,17 +52,22 @@ function MemberClub({ name, until }: { name?: string | null; until?: string | nu
       <h1>Bienvenido{name ? <>, <MemberName fallback={name.split(' ')[0]} /></> : ''}<br /><em>a la primera fila.</em></h1>
       <p className="rey-lead">Esto es lo que hay adentro este mes.</p>
       <p className="rey-small rey-test">Contenido de ejemplo para la demo: fechas, premios y unidades se cargan con Elvis.</p>
-      <ul className="rey-locked rey-member">
-        {MEMBER_CONTENT.map((c) => (
-          <li key={c.title}>
-            <span className="rey-kind">{c.kind}</span>
-            <h3>{c.title}</h3>
-            <p>{c.text}</p>
-            <p className="rey-meta">{c.meta}</p>
-            <Link href={`/rey/club/${c.slug}`} className="rey-card-cta">{c.cta} →</Link>
-          </li>
-        ))}
-      </ul>
+      {CLUB_GROUPS.map((g) => (
+        <div key={g.title} className="rey-group">
+          <h2 className="rey-group-title">{g.title}</h2>
+          <ul className="rey-locked rey-member">
+            {g.slugs.map((slug) => MEMBER_CONTENT.find((c) => c.slug === slug)!).map((c) => (
+              <li key={c.slug}>
+                <span className="rey-kind">{c.kind}</span>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+                <p className="rey-meta">{c.meta}</p>
+                <Link href={`/rey/club/${c.slug}`} className="rey-card-cta">{c.cta} →</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   )
 }

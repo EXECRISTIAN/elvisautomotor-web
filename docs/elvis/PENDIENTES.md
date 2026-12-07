@@ -266,3 +266,5 @@ Quedan: 17 (pasar a la base real lo que vive en la muestra; incluye 28), 22 (res
 - Puntos: 500 de bienvenida + 1.000 por mes; +300 en "Adivina qué auto es", +500 en "Adivina el precio" (dentro del 5 %). Canjes con código CANJE-…
   Pendiente: definir con Elvis los premios y su valor en puntos; guardar los puntos en la base de datos (hoy viven en el navegador).
 - Se quitó compra/venta (inventario, ofertas, financiación, tasación, comparador, prueba de manejo): todo en persona.
+- Hecho (dic 2026): pie corto, Contacto pasó a "Cómo llegar" (sin formulario), Nosotros sin bloque de visita, Mi cuenta sin compras/consultas, Club en 3 grupos, WhatsApp flotante lleva al Canal (solo novedades), /rey y /rey/salon eliminadas. Detalle en docs/elvis/SITIO-TEXTOS.md.
+- Confirmar con Elvis: subasta y "Pregúntale a Elvis" dentro del Club; reemplazar reseñas de ejemplo por reales.

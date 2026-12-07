@@ -1,8 +1,9 @@
+import Link from 'next/link'
 import Image from 'next/image'
-import { CalendarClock, Handshake, MapPin, ShieldCheck, Store } from 'lucide-react'
+import { Handshake, MapPin, ShieldCheck, Store } from 'lucide-react'
 import { Container } from '../components/Container'
 import { HomeReviews } from '../components/HomeReviewsFaq'
-import { ELVIS_ABOUT, ELVIS_INFO, ELVIS_LINKS } from '../lib/elvisContent'
+import { ELVIS_ABOUT, ELVIS_LINKS } from '../lib/elvisContent'
 
 // Nosotros: quiénes somos y por qué todo se resuelve en persona, en el salón.
 // El sitio no da precios, financiación ni tasaciones: eso se ve cara a cara.
@@ -67,25 +68,9 @@ export function NosotrosPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-6 text-[0.8rem]" style={{ color: 'var(--sf-ink-3)' }}>{ELVIS_INFO.noTransfers}</p>
-        </Container>
-      </section>
-
-      <section className="elv-band elv-section" aria-labelledby="nos-visita">
-        <Container className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-          <div>
-            <p className="elv-eyebrow">Visítanos</p>
-            <h2 id="nos-visita" className="sf-display mt-2 text-[clamp(1.5rem,3vw,2.1rem)]">Andrés Baranda 2134, Quilmes</h2>
-            <dl className="elv-nos-hours mt-6">
-              <div><dt><CalendarClock className="size-4" aria-hidden="true" /> Lunes a viernes, 9 a 13 h</dt><dd>Sin cita, por orden de llegada.</dd></div>
-              <div><dt><CalendarClock className="size-4" aria-hidden="true" /> Por la tarde</dt><dd>Solo con cita asignada por un vendedor.</dd></div>
-              <div><dt><CalendarClock className="size-4" aria-hidden="true" /> Sábados y domingos</dt><dd>Cerrado.</dd></div>
-            </dl>
-            <p className="mt-3 text-[0.8rem]" style={{ color: 'var(--sf-ink-3)' }}>{ELVIS_ABOUT.hoursNote}</p>
-            <a href={ELVIS_LINKS.maps} target="_blank" rel="noreferrer" className="sf-btn sf-btn-primary mt-6 rounded-[8px]"><MapPin className="size-4" aria-hidden="true" />Cómo llegar</a>
-          </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--sf-radius-md)]">
-            <Image src="/images/elvis/salon-frente.jpg" alt="Frente del salón de Elvis Automotores" fill unoptimized sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[50%_70%]" />
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a href={ELVIS_LINKS.maps} target="_blank" rel="noreferrer" className="sf-btn sf-btn-primary rounded-[8px]"><MapPin className="size-4" aria-hidden="true" />Te esperamos en el salón</a>
+            <Link href="/contact" className="sf-btn sf-btn-outline rounded-[8px]">Horarios</Link>
           </div>
         </Container>
       </section>
