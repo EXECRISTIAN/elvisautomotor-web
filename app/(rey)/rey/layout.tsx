@@ -31,6 +31,7 @@ export default function ReyLayout({ children }: { children: React.ReactNode }) {
           ))}
         </div>
         <p>© Elvis Automotores · Quilmes</p>
+        <a className="rey-channel" href={ELVIS_LINKS.whatsappChannel} target="_blank" rel="noreferrer"><SocialIcon label="whatsapp" className="size-4" />Canal de WhatsApp</a>
       </footer>
     </div>
   )

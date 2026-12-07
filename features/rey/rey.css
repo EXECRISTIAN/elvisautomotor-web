@@ -130,3 +130,4 @@
 .rey-group-title{font-family:var(--rey-serif),serif;font-size:28px;font-weight:500;color:#f6e3a1;margin:0 0 6px;text-align:left}
 .rey-group .rey-locked{margin-top:12px}
 @media (min-width:768px){.rey-member{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
+.rey-channel{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid #2c2820;color:#bdb6a9;text-decoration:none;letter-spacing:.2em}.rey-channel:hover{color:var(--g1);border-color:var(--g1)}
