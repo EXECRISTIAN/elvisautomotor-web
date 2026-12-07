@@ -5,8 +5,6 @@ import { ArrowUpRight } from 'lucide-react'
 import { Container } from './Container'
 import { SocialIcon } from './SocialIcon'
 import { WeekdayHours } from './WeekdayHours'
-import { WhatsAppButton } from './WhatsAppButton'
-import { WhatsAppChannelButton } from './WhatsAppChannelButton'
 import { ELVIS_ABOUT, ELVIS_INFO, ELVIS_LINKS } from '../lib/elvisContent'
 import { BrandMark } from './BrandMark'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
@@ -54,8 +52,6 @@ export function Footer(_props: { branding?: boolean } = {}) {
                 )}
               </div>
             )}
-            <WhatsAppButton className="sf-btn sf-btn-outline sf-btn-sm mt-3 min-h-11" />
-            <WhatsAppChannelButton compact className="mt-3" />
           </div>
 
 

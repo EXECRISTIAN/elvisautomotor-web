@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import { CalendarClock, Handshake, MapPin, ShieldCheck, Store } from 'lucide-react'
 import { Container } from '../components/Container'
-import { SocialIcon } from '../components/SocialIcon'
-import { BRAND_LOGOS, ELVIS_ABOUT, ELVIS_INFO, ELVIS_LINKS, ELVIS_ZERO_KM_BRANDS } from '../lib/elvisContent'
+import { HomeReviews } from '../components/HomeReviewsFaq'
+import { ELVIS_ABOUT, ELVIS_INFO, ELVIS_LINKS } from '../lib/elvisContent'
 
 // Nosotros: quiénes somos y por qué todo se resuelve en persona, en el salón.
 // El sitio no da precios, financiación ni tasaciones: eso se ve cara a cara.
@@ -90,37 +90,7 @@ export function NosotrosPage() {
         </Container>
       </section>
 
-      <section className="elv-band elv-section" aria-labelledby="nos-marcas">
-        <Container className="flex flex-col gap-8">
-          <div>
-            <p className="elv-eyebrow">0 km</p>
-            <h2 id="nos-marcas" className="sf-display mt-2 text-[clamp(1.2rem,2.2vw,1.6rem)]">Marcas que comercializamos</h2>
-          </div>
-          <ul className="elv-brand-grid">
-            {ELVIS_ZERO_KM_BRANDS.map((brand) => (
-              <li key={brand} data-brand={brand.toLowerCase()}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {BRAND_LOGOS[brand] && <img src={BRAND_LOGOS[brand]} alt="" aria-hidden="true" />}
-                <span>{brand}</span>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      <section className="elv-band elv-section" aria-labelledby="nos-redes">
-        <Container>
-          <p className="elv-eyebrow">Novedades</p>
-          <h2 id="nos-redes" className="sf-display mt-2 text-[clamp(1.5rem,3vw,2.1rem)]">Lo nuevo, primero en nuestras redes</h2>
-          <p className="mt-3 max-w-2xl" style={{ color: 'var(--sf-ink-2)' }}>Unidades que llegan, entregas y lo que pasa en el salón. Síguenos para enterarte antes.</p>
-          <ul className="elv-social-row mt-6" aria-label="Redes sociales">
-            {ELVIS_LINKS.social.map((link) => (
-              <li key={link.href}><a href={link.href} target="_blank" rel="noreferrer"><SocialIcon label={link.label} className="size-4 shrink-0" />{link.label}</a></li>
-            ))}
-            <li><a href={ELVIS_LINKS.whatsappChannel} target="_blank" rel="noreferrer"><SocialIcon label="whatsapp" className="size-4 shrink-0" />Canal de WhatsApp</a></li>
-          </ul>
-        </Container>
-      </section>
+      <HomeReviews />
     </div>
   )
 }

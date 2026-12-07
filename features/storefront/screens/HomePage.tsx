@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { Container } from '../components/Container'
-import { HomeReviews } from '../components/HomeReviewsFaq'
 import { loadStorefrontBusiness } from '../lib/data/storefront-business'
 import { createStorefrontBusiness } from '../lib/business'
 import { clubFont } from '../lib/clubFont'
@@ -75,9 +74,6 @@ export async function HomePage() {
           </ul>
         </Container>
       </section>
-
-
-      <HomeReviews />
 
     </div>
   )
