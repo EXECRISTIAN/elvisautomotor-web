@@ -12,4 +12,4 @@ html,body{margin:0;background:#070707}
 .off-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid #2a2a2a;border-radius:10px;margin-bottom:6px;background:#111}
 .off-row b{font-size:20px;min-width:70px}.off-row span{flex:1;color:#bbb}
 .off-empty{color:#777}.off-clear{margin-top:30px}
-@media (max-width:600px){.off-nav span{display:none}}
+@media (max-width:900px){.off-nav span{display:none}}
