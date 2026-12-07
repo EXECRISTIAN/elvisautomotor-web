@@ -43,7 +43,7 @@ export const ELVIS_INFO = {
 }
 
 export const ELVIS_LINKS = {
-  maps: 'https://maps.app.goo.gl/cZhhLDihrwuf5AXj6',
+  maps: 'https://maps.app.goo.gl/fgi9aT77TjKmHucM9',
   whatsappChannel: 'https://www.whatsapp.com/channel/0029Vb4dd6mJf05iG5NVIA3F',
   social: [
     { label: 'Instagram', href: 'https://www.instagram.com/elvisautomotores' },

@@ -9,7 +9,7 @@ import type { Vehicle } from './types'
 export const SHARE_PHOTO = '/images/elvis/salon-frente-og.jpg'
 
 function place(business: StorefrontBusiness) {
-  return business.addressLine2.split(',')[0]?.trim() || ''
+  return business.addressLine2.split(',')[0]?.replace(/^[A-Z]?\d{4}\s*/, '').trim() || ''
 }
 
 function oneLine(text: string, max = 160) {

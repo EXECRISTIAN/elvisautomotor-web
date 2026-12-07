@@ -186,7 +186,7 @@ function Eventos() {
     <div className="rey-sec-grid">
       {EVENTOS.map((e) => (
         <Box key={e.t} title={e.t}>
-          <ul className="rey-facts"><li><b>Cuándo</b> {e.f}</li><li><b>Dónde</b> Andrés Baranda 2134, Quilmes</li><li><b>Lugares</b> {e.c}</li></ul>
+          <ul className="rey-facts"><li><b>Cuándo</b> {e.f}</li><li><b>Dónde</b> Andrés Baranda 2134, C1878 Quilmes</li><li><b>Lugares</b> {e.c}</li></ul>
           {r.includes(e.t) ? <Done>Lugar reservado para ti + 1 acompañante.</Done> : (
             <button type="button" className="rey-btn rey-btn-gold" onClick={() => { setR([...r, e.t]); sendFormCopy('club-evento', 'Club: reserva de evento', { evento: e.t }) }}>Reservar mi lugar</button>
           )}

@@ -27,7 +27,7 @@ export function Footer(_props: { branding?: boolean } = {}) {
             <BrandMark size="lg" />
             {hasAddress && (
               <p className="mt-4 text-[length:var(--sf-text-sm)]" style={{ color: 'var(--sf-on-dark-2)' }}>
-                {business.addressLine1}{business.addressLine2 ? `, ${business.addressLine2.split(',')[0]}` : ''}
+                {[business.addressLine1, business.addressLine2].filter(Boolean).join(', ')}
               </p>
             )}
             {hours.length > 0 && (

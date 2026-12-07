@@ -35,8 +35,8 @@ export async function storefrontProfile(
   const fullName = text(profile?.name)
   const shortName = text(profile?.shortName)
   const phone = text(profile?.phone)
-  const locality = [profile?.city, profile?.state, profile?.postalCode]
-    .map(text)
+  // Formato argentino: "C1878 Quilmes, Provincia de Buenos Aires".
+  const locality = [[text(profile?.postalCode), text(profile?.city)].filter(Boolean).join(' '), text(profile?.state)]
     .filter(Boolean)
     .join(', ')
 

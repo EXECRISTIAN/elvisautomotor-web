@@ -34,7 +34,7 @@ export function dealerJsonLd(business: StorefrontBusiness, baseUrl: string | nul
       ? clean({
           '@type': 'PostalAddress',
           streetAddress: business.addressLine1,
-          addressLocality: business.addressLine2.split(',')[0]?.trim() || undefined,
+          addressLocality: business.addressLine2.split(',')[0]?.replace(/^[A-Z]?\d{4}\s*/, '').trim() || undefined,
           addressRegion: business.addressLine2.split(',')[1]?.trim() || undefined,
           addressCountry: 'AR',
         })

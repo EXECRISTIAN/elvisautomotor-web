@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react'
 import { WhatsAppButton } from './WhatsAppButton'
 
+// Ficha del negocio en Google (donde están las reseñas). Ojo: su marcador no coincide con la dirección.
 const GOOGLE_REVIEWS_HREF = 'https://maps.app.goo.gl/cZhhLDihrwuf5AXj6'
 
 // OJO: reseñas de EJEMPLO (textos y nombres inventados para la demo). No son reseñas reales de Google.
