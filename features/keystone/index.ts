@@ -7,6 +7,7 @@ import { extendGraphqlSchema } from "./mutations";
 import { sendPasswordResetEmail } from "./lib/mail";
 import { permissions } from "./access";
 import { passwordResetPath } from "./lib/passwordResetPath";
+import { ensureDefaultUser } from "./lib/defaultUser";
 import Iron from "@hapi/iron";
 import * as cookie from "cookie";
 import { authenticateApiKey, refreshHumanSession } from "./utils/requestAuthentication";
@@ -179,15 +180,7 @@ const accessKeyId = productionEnv("S3_ACCESS_KEY_ID", "keystone");
 const secretAccessKey = productionEnv("S3_SECRET_ACCESS_KEY", "keystone");
 const endpoint = productionEnv("S3_ENDPOINT", "https://sfo3.digitaloceanspaces.com");
 
-const { withAuth } = createAuth({
-  listKey: "User",
-  identityField: "email",
-  secretField: "password",
-  initFirstItem: {
-    fields: ["name", "email", "password"],
-    itemData: {
-      role: {
-        create: {
+export const ADMIN_ROLE = {
           name: "Administrador",
           canSeeOtherPeople: true,
           canEditOtherPeople: true,
@@ -213,9 +206,15 @@ const { withAuth } = createAuth({
           canReadPayments: true,
           canManagePayments: true,
           canManageKeys: true,
-        },
-      },
-    },
+        }
+
+const { withAuth } = createAuth({
+  listKey: "User",
+  identityField: "email",
+  secretField: "password",
+  initFirstItem: {
+    fields: ["name", "email", "password"],
+    itemData: { role: { create: ADMIN_ROLE } },
   },
   passwordResetLink: {
     async sendToken(args) {
@@ -235,6 +234,8 @@ export default withAuth(
       url: pooledDatabaseUrl(databaseURL),
       // Keystone returns failed queries as values; this makes them throw so transactions roll back.
       extendPrismaClient: throwKeystonePrismaErrors,
+      // Usuario de fábrica (123 / 123) si todavía no hay ninguno.
+      onConnect: (context) => ensureDefaultUser(context, ADMIN_ROLE),
     },
     lists: withItemViewAwareUi(withDeleteAwareUi(withCreateAwareUi(models))),
     storage: {
