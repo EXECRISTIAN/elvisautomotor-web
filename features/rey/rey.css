@@ -5,6 +5,8 @@
 .rey h1,.rey h2{font-family:var(--rey-serif),Georgia,serif;font-weight:500;line-height:1.02;letter-spacing:-.01em}
 .rey h1 em,.rey h2 em{font-style:italic;background:linear-gradient(120deg,var(--g1),var(--g2) 55%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .rey-top{position:absolute;inset:0 0 auto;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(16px,5vw,64px)}
+/* Fondo oscuro detrás de la barra: se ve igual de nítida sobre la foto que sobre el negro del Club. */
+.rey-top::before{content:"";position:absolute;inset:0 0 -40px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--bg) 0%,rgba(7,7,7,.94) 55%,rgba(7,7,7,0) 100%)}
 .rey-logo{height:44px;width:auto}
 .rey-top nav{display:flex;gap:clamp(14px,3vw,36px);font-size:11px;letter-spacing:.28em;text-transform:uppercase}
 .rey-top nav a{padding:10px 0;color:#d9d3c7}.rey-top nav a:hover{color:var(--g1)}
