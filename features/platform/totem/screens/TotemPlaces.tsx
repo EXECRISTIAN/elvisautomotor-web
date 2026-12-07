@@ -109,7 +109,7 @@ export function TotemPlaces({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="place-directions">Cómo llegar (opcional)</Label>
-        <textarea id="place-directions" className="min-h-16 rounded-md border bg-background px-3 py-2 text-[14px]" maxLength={240} placeholder="Al fondo del salón, a la derecha del 0 km en exhibición." value={form.directions} onChange={(e) => setForm({ ...form, directions: e.target.value })} />
+        <textarea id="place-directions" className="min-h-16 rounded-md border bg-background px-3 py-2 text-[14px]" maxLength={240} placeholder="Al fondo de la agencia, a la derecha del 0 km en exhibición." value={form.directions} onChange={(e) => setForm({ ...form, directions: e.target.value })} />
       </div>
       <div className="divide-y rounded-md border">
         <ToggleRow label="Mostrar y decir cómo llegar" hint={showDirections ? 'Aparece en la TV y se dice en el llamado.' : 'Está apagado en Opciones → Lugares: no se va a mostrar hasta que lo actives ahí.'} checked={form.showDirections} onChange={(v) => setForm({ ...form, showDirections: v })} />

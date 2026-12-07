@@ -16,7 +16,7 @@ export function webhookSummary(event: WebhookEvent, data: Record<string, any>) {
     return `Nueva consulta: ${who}${data.phone ? ` · ${data.phone}` : ''}${data.sourceLabel ? ` · ${data.sourceLabel}` : ''}`
   }
   if (event === 'totem.visit.created') {
-    return `Llegó al salón: ${data.name || 'Sin nombre'} · ${data.reasonLabel || data.reason} · código ${data.ticketCode}`
+    return `Llegó a la agencia: ${data.name || 'Sin nombre'} · ${data.reasonLabel || data.reason} · código ${data.ticketCode}`
   }
   if (event === 'totem.visit.updated') {
     return `Visita ${data.ticketCode}: ${data.statusLabel || data.status}${data.attendedBy ? ` (${data.attendedBy})` : ''}`

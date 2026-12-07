@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 
 export const ROUTING_SOURCES = [
   { value: 'any', label: 'Cualquier origen' },
-  { value: 'walk-in', label: 'Visita al salón' },
+  { value: 'walk-in', label: 'Visita a la agencia' },
   { value: 'website', label: 'Sitio web' },
   { value: 'phone', label: 'Teléfono' },
   { value: 'referral', label: 'Recomendación' },

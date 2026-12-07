@@ -65,7 +65,7 @@ export function storefrontMetadata(business: StorefrontBusiness, origin: string 
       siteName: business.fullName,
       title: business.homepageTitle || business.fullName,
       description,
-      images: [{ url: SHARE_PHOTO, width: 1200, height: 630, alt: `Salón de ${business.fullName}` }],
+      images: [{ url: SHARE_PHOTO, width: 1200, height: 630, alt: `Agencia de ${business.fullName}` }],
     },
     twitter: { card: 'summary_large_image' },
     ...(process.env.DEMO_MODE === 'true' ? { robots: { index: false, follow: false } } : {}),

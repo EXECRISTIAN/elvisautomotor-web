@@ -414,7 +414,7 @@ export function CustomerDetailPageClient({
                     return (
                       <div key={visit.id} className="flex min-w-0 items-start justify-between gap-3 px-4 py-2.5">
                         <div className="min-w-0">
-                          <TitleLine as="p" tone={status.tone} status={status.label} className="text-sm font-medium">{visit.kind === 'showroom' ? 'Visita al salón' : 'Cita de venta'} · {status.label}</TitleLine>
+                          <TitleLine as="p" tone={status.tone} status={status.label} className="text-sm font-medium">{visit.kind === 'showroom' ? 'Visita a la agencia' : 'Cita de venta'} · {status.label}</TitleLine>
                           <p className="pl-4 text-xs text-muted-foreground">{[visit.vehicle ? vehicleName(visit.vehicle) : null, visit.outcome ? `Outcome: ${label(visit.outcome)}` : null].filter(Boolean).join(' · ') || '-'}</p>
                         </div>
                         <div className="shrink-0 text-right text-xs">

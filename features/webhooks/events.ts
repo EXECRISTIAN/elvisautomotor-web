@@ -4,7 +4,7 @@ import { emitWebhookEvent } from './deliver'
 // Arma los datos de cada evento a partir de la base, ya confirmado el cambio.
 
 const SOURCE_LABELS: Record<string, string> = {
-  website: 'Web', 'walk-in': 'Salón', phone: 'Teléfono', referral: 'Referido', ad: 'Publicidad', social: 'Redes sociales', 'third-party': 'Portal', other: 'Otro',
+  website: 'Web', 'walk-in': 'Agencia', phone: 'Teléfono', referral: 'Referido', ad: 'Publicidad', social: 'Redes sociales', 'third-party': 'Portal', other: 'Otro',
 }
 
 export async function leadWebhookData(context: any, leadId: string) {

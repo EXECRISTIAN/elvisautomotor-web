@@ -361,7 +361,7 @@ export function TotemDeskPageClient({
                 <ToggleRow label="Tótem encendido" hint="Apagado, la pantalla muestra el saludo y pide acercarse a recepción." checked={Boolean(settings.active)} onChange={(v) => set('active', v)} disabled={!canEdit} />
                 <ToggleRow label="Pedir el nombre" hint="El cliente puede saltarlo." checked={Boolean(settings.askName)} onChange={(v) => set('askName', v)} disabled={!canEdit} />
                 <ToggleRow label="Preguntar qué auto trae" hint="Solo en Vender mi auto, Plan canje y Entregar mi 0 km. El cliente puede saltarlo." checked={Boolean(settings.askVehicle)} onChange={(v) => set('askVehicle', v)} disabled={!canEdit} />
-                <ToggleRow label="Crear consulta en el CRM" hint="Si deja su celular, la visita queda como consulta (origen: salón) en Consultas, vinculada a la ficha del cliente." checked={Boolean(settings.createLead)} onChange={(v) => set('createLead', v)} disabled={!canEdit} />
+                <ToggleRow label="Crear consulta en el CRM" hint="Si deja su celular, la visita queda como consulta (origen: agencia) en Consultas, vinculada a la ficha del cliente." checked={Boolean(settings.createLead)} onChange={(v) => set('createLead', v)} disabled={!canEdit} />
               </div>
             </DeskSection>
 

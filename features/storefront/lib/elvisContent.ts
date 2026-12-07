@@ -10,7 +10,7 @@ export const ELVIS_ABOUT = {
     'Nuestra especialidad es la venta a crédito, con posibilidad de acceder a tu próximo vehículo con financiación de hasta el 100% y entrega inmediata: el vehículo lo pagas mientras lo usas.',
   creditDisclaimer: 'Sujeto a calificación y aprobación crediticia.',
   creditVisit:
-    'La consulta de tu crédito la puedes hacer de manera presencial, personalizada, inmediata y totalmente gratuita en nuestro salón comercial.',
+    'La consulta de tu crédito la puedes hacer de manera presencial, personalizada, inmediata y totalmente gratuita en nuestra agencia.',
   buying:
     'También nos especializamos en la compra de vehículos usados, resolviendo todo para que cobres el dinero y lo uses en lo que quieras o necesites, de manera ágil, segura e inmediata.',
   attention:
@@ -26,13 +26,13 @@ export const ELVIS_BANKS = ['Banco Nación', 'Banco Provincia']
 
 export const ELVIS_INFO = {
   planCanje:
-    'Plan Canje: entregas tu usado como parte de pago de tu próximo vehículo. La tasación definitiva es presencial, en nuestro salón.',
+    'Plan Canje: entregas tu usado como parte de pago de tu próximo vehículo. La tasación definitiva es presencial, en nuestra agencia.',
   credit: 'Trabajamos con Banco Nación y Banco Provincia; la evaluación es presencial.',
   afternoon: 'Por la tarde, solo con cita (sin excepción), asignada por un vendedor después de precalificar la consulta.',
   noTransfers: 'No tomamos reservas por transferencia.',
   demand:
     'Recibimos muchas consultas por día: la respuesta online puede demorar. Para atención inmediata, acércate de lunes a viernes de 9 a 13 h.',
-  contactPreference: 'La forma más rápida de consultar es por WhatsApp o visitándonos en el salón.',
+  contactPreference: 'La forma más rápida de consultar es por WhatsApp o visitándonos en la agencia.',
 }
 
 export const ELVIS_LINKS = {

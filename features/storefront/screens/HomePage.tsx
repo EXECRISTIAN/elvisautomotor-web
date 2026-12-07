@@ -60,7 +60,7 @@ const BENEFITS = [
   { icon: BadgeCheck, title: `Desde ${ELVIS_ABOUT.since}`, text: 'Compra y venta de usados y 0 km con seguridad, honestidad y eficiencia.' },
   { icon: Landmark, title: 'Hasta 100% financiado', text: 'Entrega inmediata: el vehículo lo pagas mientras lo usas. Sujeto a calificación y aprobación crediticia.' },
   { icon: CarFront, title: 'Compramos tu usado', text: 'Resolvemos todo para que cobres tu dinero de manera ágil, segura e inmediata.' },
-  { icon: Headset, title: 'Consulta gratuita', text: 'Consulta tu crédito de forma presencial, personalizada, inmediata y sin costo en nuestro salón.' },
+  { icon: Headset, title: 'Consulta gratuita', text: 'Consulta tu crédito de forma presencial, personalizada, inmediata y sin costo en nuestra concesionaria.' },
 ]
 
 function SectionTitle({ eyebrow, title, id }: { eyebrow: string; title: string; id?: string }) {

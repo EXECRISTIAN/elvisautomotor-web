@@ -60,7 +60,7 @@ const allPlatformNavItems: PlatformNavItem[] = [
   { title: 'Pruebas de manejo', href: '/platform/test-drives', color: 'cyan',    description: 'Citas de prueba de manejo.',                                   icon: CalendarClock, group: 'sales' },
   { title: 'Usados ofrecidos', href: '/platform/trade-ins',    color: 'amber',   description: 'Autos que ofrecen los clientes (Véndelo en Elvis).',            icon: CarFront,      group: 'sales' },
   { title: 'Ofertas progresivas', href: '/progressive-offers', color: 'amber', description: 'Precios que bajan por hora o por día (se ven en /ofertas).', icon: Tag, group: 'sales' },
-  { title: 'Tótem',          href: '/platform/totem',          color: 'amber',   description: 'Pantalla de bienvenida del salón: fila de espera y opciones.',  icon: TabletSmartphone, group: 'sales' },
+  { title: 'Tótem',          href: '/platform/totem',          color: 'amber',   description: 'Pantalla de bienvenida de la agencia: fila de espera y opciones.',  icon: TabletSmartphone, group: 'sales' },
   { title: 'Clientes',       href: '/platform/customers',      color: 'pink',    description: 'Fichas de clientes e historial.',                                icon: Contact,       group: 'sales' },
 
   // Financiación

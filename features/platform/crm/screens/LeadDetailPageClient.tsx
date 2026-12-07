@@ -481,7 +481,7 @@ export function LeadDetailPageClient({
       <div key={visit.id} className="space-y-2 px-3 py-2.5">
         <div className="min-w-0">
           <TitleLine as="p" tone={status.tone} status={status.label} className="text-sm font-medium">
-            {visit.kind === 'showroom' ? 'Visita al salón' : 'Cita de venta'} · {status.label}
+            {visit.kind === 'showroom' ? 'Visita a la agencia' : 'Cita de venta'} · {status.label}
           </TitleLine>
           <p className="pl-4 text-xs text-muted-foreground">
             {[
@@ -922,7 +922,7 @@ export function LeadDetailPageClient({
                   <SelectTrigger aria-label="Secuencia de seguimiento" className={selectSm}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="internet-lead-first-response">Primera respuesta web</SelectItem>
-                    <SelectItem value="showroom-follow-up">Seguimiento de salón</SelectItem>
+                    <SelectItem value="showroom-follow-up">Seguimiento de visita a la agencia</SelectItem>
                     <SelectItem value="unsold-follow-up">Seguimiento sin venta</SelectItem>
                   </SelectContent>
                 </Select>

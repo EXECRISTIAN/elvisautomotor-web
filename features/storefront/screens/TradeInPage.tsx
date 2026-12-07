@@ -234,7 +234,7 @@ export function TradeInPage() {
       <RequestReceived
         context="Véndelo en Elvis"
         reference={submissionReference}
-        note={`Un asesor revisa los datos${photos.length ? ' y las fotos' : ''} y te contacta para coordinar la tasación presencial. No es una oferta automática: el valor final surge de la revisión del vehículo en el salón.${photos.length && uploadedPhotos < photos.length ? ` Se subieron ${uploadedPhotos} de ${photos.length} fotos; puedes mandar las que faltan por WhatsApp.` : ''}`}
+        note={`Un asesor revisa los datos${photos.length ? ' y las fotos' : ''} y te contacta para coordinar la tasación presencial. No es una oferta automática: el valor final surge de la revisión del vehículo en la agencia.${photos.length && uploadedPhotos < photos.length ? ` Se subieron ${uploadedPhotos} de ${photos.length} fotos; puedes mandar las que faltan por WhatsApp.` : ''}`}
         summary={sticker([
           ...vehicleRows,
           { label: 'Nombre', value: contactName },

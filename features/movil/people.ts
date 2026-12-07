@@ -38,7 +38,7 @@ export const LOST_REASONS = [
 export const INTERACTION_TYPES = [
   { value: 'phone', label: 'Llamada' },
   { value: 'sms', label: 'WhatsApp / mensaje' },
-  { value: 'visit', label: 'Visita al salón' },
+  { value: 'visit', label: 'Visita a la agencia' },
   { value: 'email', label: 'Email' },
   { value: 'test-drive', label: 'Prueba de manejo' },
   { value: 'video', label: 'Videollamada' },

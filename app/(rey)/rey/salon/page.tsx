@@ -8,12 +8,12 @@ export const dynamic = 'force-dynamic'
 export default async function ReySalon() {
   const settings = await loadStorefrontBusiness()
   const b = settings.status === 'ready' ? settings.business : null
-  const wa = b ? whatsappHref(b.whatsappNumber, 'Hola Elvis, quiero pasar por el salón.') : ''
+  const wa = b ? whatsappHref(b.whatsappNumber, 'Hola Elvis, quiero pasar por la agencia.') : ''
   return (
     <section className="rey-page">
-      <p className="rey-kicker">El Salón</p>
+      <p className="rey-kicker">La Agencia</p>
       <h1>Las cosas importantes<br /><em>se hablan en persona.</em></h1>
-      <img src="/images/elvis/salon-interior.jpg" alt="Interior del salón de Elvis Automotores" className="rey-photo" />
+      <img src="/images/elvis/salon-interior.jpg" alt="Interior de la agencia de Elvis Automotores" className="rey-photo" />
       <dl className="rey-info">
         {b?.addressLine1 && <div><dt>Dónde</dt><dd>{b.addressLine1}{b.addressLine2 ? `, ${b.addressLine2}` : ''}</dd></div>}
         {b?.hoursMonFri && <div><dt>Lun–Vie</dt><dd><WeekdayHours value={b.hoursMonFri} /></dd></div>}

@@ -125,7 +125,7 @@ function Connections({ initial }: { initial: WebhookRow[] }) {
   return (
     <div className="max-w-4xl space-y-8">
       <Notice>
-        Cuando entra una consulta o llega alguien al salón, el sistema le avisa en el momento a los servicios que conectes acá:
+        Cuando entra una consulta o llega alguien a la agencia, el sistema le avisa en el momento a los servicios que conectes acá:
         un espacio de <b>Google Chat</b>, una planilla de <b>Google Sheets</b>, un canal de <b>Microsoft Teams</b>, un flujo de
         <b> Power Automate</b> (Excel, Outlook, Dynamics), Zapier, Make, n8n o un sistema propio.
       </Notice>

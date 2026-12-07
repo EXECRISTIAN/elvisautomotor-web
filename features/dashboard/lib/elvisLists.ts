@@ -23,7 +23,7 @@ export const ELVIS_LIST_ES: Record<string, [string, string]> = {
   VehicleHistory: ['Historial de vehículos', 'historial de vehículo'],
   VehicleConditionReport: ['Informes de estado', 'informe de estado'],
   CustomerInteraction: ['Interacciones con clientes', 'interacción'],
-  SalesVisit: ['Visitas al salón', 'visita'],
+  SalesVisit: ['Visitas a la agencia', 'visita'],
   LeadRoutingRule: ['Reglas de asignación', 'regla de asignación'],
   SavedReport: ['Reportes guardados', 'reporte guardado'],
   Rooftop: ['Sucursales', 'sucursal'],

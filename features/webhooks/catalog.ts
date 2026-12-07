@@ -4,7 +4,7 @@
 
 export const WEBHOOK_EVENTS = [
   { value: 'lead.created', label: 'Nueva consulta en el CRM', hint: 'Web, financiación, permuta, turnos y tótem.' },
-  { value: 'totem.visit.created', label: 'Llegó alguien al salón', hint: 'Cada registro en el tótem, con su código.' },
+  { value: 'totem.visit.created', label: 'Llegó alguien a la agencia', hint: 'Cada registro en el tótem, con su código.' },
   { value: 'totem.visit.updated', label: 'Cambió el estado de una visita', hint: 'Atendiendo, atendido o se fue.' },
 ] as const
 

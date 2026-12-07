@@ -227,7 +227,7 @@ export function FinancingPage({ plans, initialVehicles }: { plans: PublicFinanci
 
               {plans.length === 0 ? (
                 <Notice tone="warn">
-                  Todavía no hay planes bancarios publicados. Consulta tu crédito de forma presencial y gratuita en nuestro salón, o escríbenos y te asesoramos.
+                  Todavía no hay planes bancarios publicados. Consulta tu crédito de forma presencial y gratuita en nuestra agencia, o escríbenos y te asesoramos.
                 </Notice>
               ) : (
                 <>

@@ -12,7 +12,7 @@ import { runPublicSubmission } from './publicSubmissionPolicy'
 import { SubmissionError } from './submissionErrors'
 import { optionalText } from './submissionUtils'
 
-// Tótem de bienvenida del salón. La pantalla táctil (/totem) lee la configuración con
+// Tótem de bienvenida de la agencia. La pantalla táctil (/totem) lee la configuración con
 // publicTotemConfig y registra cada ingreso con submitTotemVisit. Sin notificaciones ni tareas
 // programadas: el personal ve la fila de espera en Panel → Tótem.
 
@@ -165,7 +165,7 @@ async function createTotemLead(tx: any, input: {
       status: 'new',
       ...(LEAD_TIMEFRAME[reasonKey] ? { timeframe: LEAD_TIMEFRAME[reasonKey] } : {}),
       notes: [
-        `Llegó al salón y se registró en el tótem (código ${input.ticketCode}).`,
+        `Llegó a la agencia y se registró en el tótem (código ${input.ticketCode}).`,
         `Motivo: ${input.reasonLabel.replace(/\u00a0/g, ' ')}.`,
         input.vehicleDetail ? `Auto que trae: ${input.vehicleDetail}.` : '',
         input.previousVisits ? `Visitas anteriores por el tótem: ${input.previousVisits}.` : 'Primera visita por el tótem.',

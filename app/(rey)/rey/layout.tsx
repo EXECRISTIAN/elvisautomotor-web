@@ -12,7 +12,7 @@ const sans = Montserrat({ subsets: ['latin'], weight: ['400', '500', '600'], var
 
 export const metadata: Metadata = {
   title: 'Elvis Automotores',
-  description: 'Ven al salón. Algunas cosas no se publican.',
+  description: 'Ven a la agencia. Algunas cosas no se publican.',
   robots: { index: false, follow: false },
 }
 
@@ -24,7 +24,7 @@ export default function ReyLayout({ children }: { children: React.ReactNode }) {
       <header className="rey-top">
         <Link href="/rey" aria-label="Elvis Automotores, inicio"><ElvisLogo className="rey-logo" /></Link>
         <nav aria-label="Principal">
-          <Link href="/rey/salon">El Salón</Link>
+          <Link href="/rey/salon">La Agencia</Link>
           <Link href="/rey/club" className="rey-nav-club">El Club</Link>
         </nav>
       </header>

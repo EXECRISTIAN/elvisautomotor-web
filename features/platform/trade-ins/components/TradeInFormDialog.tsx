@@ -137,7 +137,7 @@ export function TradeInFormDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{mode === 'create' ? 'Nuevo usado ofrecido' : 'Editar usado ofrecido'}</DialogTitle>
-          <DialogDescription>{mode === 'create' ? 'Tasación en el salón o por teléfono' : 'Vehículo y estado'}</DialogDescription>
+          <DialogDescription>{mode === 'create' ? 'Tasación en la agencia o por teléfono' : 'Vehículo y estado'}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} noValidate className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
