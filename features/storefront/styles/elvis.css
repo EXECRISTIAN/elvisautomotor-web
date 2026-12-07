@@ -34,13 +34,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.elv-eyebrow::before {
-  content: "";
-  width: 1.75rem;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--sf-gold-gradient);
-}
 
 /* Hero */
 .elv-hero { position: relative; overflow: hidden; background: var(--sf-sign); }
@@ -226,3 +219,113 @@
 .storefront .elv-mails > summary::-webkit-details-marker { display: none; }
 .storefront .elv-mails[open] .elv-mails-arrow { transform: rotate(180deg); }
 .storefront .elv-mails > summary:hover { color: var(--sf-accent); }
+
+/* Reseñas (carrusel) */
+.elv-reviews-section { padding-block: 4rem; }
+@media (min-width: 768px) { .elv-reviews-section { padding-block: 5rem; } }
+.elv-reviews-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem; }
+.elv-google-badge { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; border-radius: 12px; border: 1px solid var(--sf-rule); background: oklch(0.18 0.003 70); }
+.elv-google-g { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: #fff; color: #4285f4; font-weight: 800; font-size: 1.15rem; }
+.elv-google-score { font-size: 1.35rem; font-weight: 700; line-height: 1; }
+.elv-stars { display: inline-flex; gap: 2px; color: var(--sf-accent); }
+.elv-reviews-controls { display: flex; gap: 0.5rem; }
+.elv-carousel-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 1px solid var(--sf-rule-strong); color: var(--sf-ink); transition: color .15s, border-color .15s; }
+.elv-carousel-btn:hover { color: var(--sf-accent); border-color: var(--sf-accent); }
+.elv-demo-note { margin-top: 1rem; display: inline-block; padding: 0.3rem 0.7rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; background: oklch(0.8 0.115 85 / 0.15); color: var(--sf-accent); }
+.elv-reviews-viewport { margin-top: 1.5rem; display: grid; grid-auto-flow: column; grid-auto-columns: 88%; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 0.25rem; }
+.elv-reviews-viewport::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .elv-reviews-viewport { grid-auto-columns: calc((100% - 1rem) / 2); } }
+@media (min-width: 1100px) { .elv-reviews-viewport { grid-auto-columns: calc((100% - 2rem) / 3); } }
+.elv-review-card { scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.5rem; border-radius: 14px; border: 1px solid oklch(0.8 0.115 85 / 0.2); background: linear-gradient(160deg, oklch(0.2 0.004 70), oklch(0.13 0.003 70)); }
+.elv-review-text { font-size: 0.95rem; line-height: 1.6; color: var(--sf-ink); }
+.elv-review-author { display: flex; align-items: center; gap: 0.75rem; }
+.elv-review-avatar { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: oklch(0.8 0.115 85 / 0.18); color: var(--sf-accent); font-weight: 700; font-size: 0.85rem; }
+.elv-review-name { font-weight: 700; font-size: 0.9rem; }
+.elv-review-meta { font-size: 0.75rem; color: var(--sf-ink-3); }
+.elv-reviews-footer { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.elv-reviews-dots { display: flex; gap: 0.25rem; }
+.elv-reviews-dot { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; }
+.elv-reviews-dot::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--sf-rule-strong); transition: background .15s, width .15s; }
+.elv-reviews-dot[aria-current="true"]::before { width: 1.25rem; background: var(--sf-accent); }
+
+/* Preguntas frecuentes */
+.elv-faq-section { padding-block: 4rem; border-top: 1px solid oklch(0.8 0.115 85 / 0.18); background: var(--sf-sign); }
+@media (min-width: 768px) { .elv-faq-section { padding-block: 5rem; } }
+.elv-faq-layout { display: grid; gap: 2.5rem; }
+@media (min-width: 1024px) { .elv-faq-layout { grid-template-columns: 1fr 1.5fr; align-items: start; } }
+.elv-faq-list { display: grid; gap: 0.75rem; }
+.elv-faq-item { border: 1px solid var(--sf-rule); border-radius: 12px; background: oklch(0.16 0.003 70); }
+.elv-faq-item > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; font-weight: 600; }
+.elv-faq-item > summary::-webkit-details-marker { display: none; }
+.elv-faq-item > summary:hover { color: var(--sf-accent); }
+.elv-faq-icon { display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 999px; border: 1px solid var(--sf-rule-strong); transition: transform .2s; }
+.elv-faq-item[open] .elv-faq-icon { transform: rotate(45deg); color: var(--sf-accent); }
+.elv-faq-answer { padding: 0 1.25rem 1.2rem; font-size: 0.92rem; line-height: 1.65; color: var(--sf-ink-2); }
+
+/* "¿El Club de la Corona?" en la barra superior: serif itálica en dorado metálico. */
+.storefront .elv-club-nav {
+  font-style: italic; font-weight: 600; font-size: 1.3rem; letter-spacing: 0.01em; text-transform: none;
+  background: linear-gradient(100deg, #8a6a2c 0%, #f3d98b 30%, #c9a04a 50%, #fff1c1 65%, #a8822f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  transition: filter .2s;
+}
+.storefront #storefront-mobile-menu .elv-club-nav { font-size: 1.6rem; }
+.storefront .elv-club-nav:hover { filter: brightness(1.18); }
+
+/* Brillo lento que recorre el dorado de "¿El Club de la Corona?" cada ~7 s. */
+.storefront .elv-club-nav { background-size: 250% 100%; background-position: 100% 0; animation: elv-club-shine 7s ease-in-out infinite; }
+@keyframes elv-club-shine { 0%, 70% { background-position: 100% 0; } 85% { background-position: 0% 0; } 100% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .storefront .elv-club-nav { animation: none; } }
+
+/* Pista del Club en la portada. */
+.storefront .elv-club-hint { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+.storefront .elv-club-hint .elv-club-nav { font-size: 1.45rem; }
+.storefront .elv-club-hint-text { font-family: var(--font-storefront-display), sans-serif; font-style: normal; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sf-ink-2); transition: color .2s; }
+.storefront .elv-club-hint:hover .elv-club-hint-text { color: var(--sf-accent); }
+
+/* Cada sección de inicio con el estilo de la barra superior: fondo de cartel y filo dorado. */
+.elv-home > section:not(.elv-hero), .elv-home .elv-reviews-section, .elv-home .elv-faq-section {
+  background: var(--sf-sign); color: var(--sf-on-dark);
+  border-top: 1px solid var(--sf-rule-dark); border-bottom: 1px solid var(--sf-rule-dark);
+}
+.elv-section { padding-block: 3.5rem; }
+.elv-social-row { display:flex; flex-wrap:wrap; gap:.4rem; list-style:none; padding:0; margin:0; }
+/* Cada fila se llena: los botones se estiran para no dejar huecos y ocupar el menor alto posible. */
+.elv-social-row > li { flex:1 1 auto; }
+.elv-social-row a { display:flex; width:100%; justify-content:center; align-items:center; gap:.4rem; min-height:2.5rem; padding:0 .7rem; white-space:nowrap;
+  border:1px solid var(--sf-rule-dark); border-radius:999px; font-size:.8rem; }
+.elv-social-row a:hover { color: var(--sf-accent); border-color: var(--sf-accent); }
+
+.elv-brand-logos { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.75rem 2rem; list-style:none; padding:0; margin:0; align-items:center; }
+@media (max-width: 767px) { .elv-brand-logos { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.elv-brand-logos li { display:flex; justify-content:center; align-items:center; height:3.25rem; }
+.elv-brand-logos img { max-height:100%; max-width:100%; width:auto; object-fit:contain; filter:grayscale(1); opacity:.85; transition:opacity .2s; }
+.elv-brand-logos img:hover { opacity:1; }
+
+.elv-brand-chip { display:inline-flex; align-items:center; gap:.5rem; border:1px solid oklch(0.8 0.115 85 / 0.35); border-radius:999px;
+  padding:.375rem 1rem; font-size:.85rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
+.elv-brand-chip img { height:1.1em; width:auto; max-width:2.2em; object-fit:contain; filter:grayscale(1); }
+.elv-eyebrow-line::before { content:""; width:1.75rem; height:3px; border-radius:2px; background:var(--sf-gold-gradient); }
+
+.elv-brand-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:2.25rem 1.25rem; list-style:none; padding:0; margin:0; }
+.elv-brand-grid > li { flex:0 0 calc((100% - 5rem) / 5); min-width:0; }
+@media (max-width: 767px) { .elv-brand-grid > li { flex-basis:calc((100% - 2.5rem) / 3); } }
+.elv-brand-grid li { display:flex; flex-direction:column; align-items:center; gap:.75rem; }
+.elv-brand-grid img { height:2.75rem; width:auto; max-width:6.5rem; object-fit:contain; }
+.elv-brand-grid [data-brand="chery"] img { height:2rem; }
+.elv-brand-grid [data-brand="chevrolet"] img { height:3.25rem; max-width:5rem; }
+.elv-brand-grid span { font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--sf-ink-2); }
+.elv-brand-grid li { display:grid; grid-template-rows:3.25rem auto; justify-items:center; align-items:center; }
+
+/* Nosotros */
+.elv-nos > section { background: var(--sf-sign); color: var(--sf-on-dark); border-top: 1px solid var(--sf-rule-dark); }
+.elv-nos-hero { position: relative; overflow: hidden; }
+.elv-nos-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 767px) { .elv-nos-steps { grid-template-columns: 1fr; } }
+.elv-nos-steps li { border: 1px solid var(--sf-rule-dark); border-radius: 10px; padding: 24px 22px; background: linear-gradient(180deg, #121110, #0a0a09); }
+.elv-nos-num { font-size: .8rem; letter-spacing: .18em; color: var(--sf-accent); }
+.elv-nos-steps h3 { margin: 10px 0 6px; font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.elv-nos-steps p { margin: 0; font-size: .92rem; line-height: 1.55; color: var(--sf-ink-2); }
+.elv-nos-hours { display: grid; gap: 12px; margin: 0; }
+.elv-nos-hours dt { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.elv-nos-hours dd { margin: 2px 0 0 24px; color: var(--sf-ink-2); font-size: .92rem; }

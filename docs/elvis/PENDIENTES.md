@@ -20,6 +20,7 @@
 - Demo con contraseña: ver `docs/elvis/DEMO.md`
 
 ## Falta definir / conseguir
+- **Reseñas de Google de la portada**: hoy son de **ejemplo** (textos, nombres y nota 4,9 inventados) y se muestran marcadas así. Antes de publicar, reemplazarlas por reseñas reales del perfil de Elvis en Google Maps (`features/storefront/components/HomeReviewsFaq.tsx`) o quitar la sección.
 - ~~Número de WhatsApp~~ cargado: 11 2723-5886 (responde un asistente automático de Meta). Fijo: (011) 4259-1365.
 - **A confirmar con Elvis** (dicho por su asistente de WhatsApp, puede estar desactualizado):
   - "Solo vendemos 0 km; venta de usados suspendida; el usado solo como parte de pago (Plan Canje)". La web sigue mostrando usados y "Vendelo en Elvis" porque se vio que siguen vendiendo usados.
@@ -29,9 +30,12 @@
 - Fotos reales de autos y del salón (la foto del hero es de demostración).
 - Foto del frente en alta resolución: la actual es de 680×510. El mockup ya se agranda ×4 con superresolución (IA) y la chapa perforada se reconstruye nítida, pero con una foto original de más resolución el resultado sería más fiel.
 - Publicar la URL temporal (Railway) — ver `docs/elvis/DEMO.md`.
+- Muestra para el dueño en Tweakmark: `python3 docs/elvis/armar-tweakmark.py` (ver DEMO.md) arma `elvis-automotores-tweakmark.zip`; `docs/elvis/probar-tweakmark.py` la sirve igual que Tweakmark para revisarla.
 
 ## Versión premium "El Rey" (`/rey`)
-- Etapa 1 hecha: portada, El Salón y El Club (beneficios bloqueados, precio de ejemplo $ 1.500/mes, "Quiero entrar" → "Muy pronto").
+- Etapa 1 hecha: portada, El Salón y El Club (beneficios borrosos para los de afuera, $ 15.000/mes).
+- "Quiero entrar" en 3 etapas: cuenta → membresía → contenido. Hoy la membresía se activa "de prueba" por 30 días sin cobro (se apaga con `CLUB_ALTA_PRUEBA=false`); en producción la confirma el webhook de Mercado Pago.
+- Pantallas para miembros hechas (sorteo, rifa, juego, subasta, ofertas, preventa, eventos, preguntas a Elvis), con contenido DE EJEMPLO. Falta: que Elvis cargue el contenido desde el panel y que las participaciones/preguntas se guarden.
 - Etapa 2: registro de socios + suscripción mensual con Mercado Pago (modo prueba); alta y suspensión automáticas por webhook (pago rechazado, cancelación, reembolso, contracargo).
 - Etapa 3: área de socios con sorteos, subastas y beneficios. Los sorteos solo para suscriptos pagos necesitan autorización de Lotería de la Provincia (IPLyC): quedan apagados hasta tenerla.
 - Etapa 4: facturación automática (hace falta CUIT, condición fiscal y punto de venta de Elvis).
@@ -334,3 +338,12 @@ Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
 - Celular/tablet (`/movil` → Ajustes) y TV (panel → Pantallas (TV) → Editar, o menú del TV): actualizar sola sí/no, cada cuánto buscar (1 h a 1 día) y a qué hora instalar (apenas esté o en un horario). En el celular también: sincronizar solo en un horario.
 - Tablet acostada / computadora: lista y ficha lado a lado. Probado de 320 px a 1920 px sin desplazamiento lateral.
 - Firma de la app del TV: **hecha y cargada en GitHub** (los APK salen firmados; huella `F6:EF:5C:…:4C:9D`). Copias en la PC: `C:\Users\…\ElvisFirmas`, `D:\Respaldos\ElvisFirmas` y `E:\Respaldos\ElvisFirmas`. Recomendado: una copia más en un pendrive fuera de la oficina.
+## Club, acceso y puntos (muestra sin servidor)
+- Un solo acceso en /panel para personal (admin / moderador) y miembros: crear usuario, ingresar, olvidé mi contraseña.
+- Membresía del Club con pago simulado ($ 15.000/mes). Falta conectar Mercado Pago real.
+- Puntos: 500 de bienvenida + 1.000 por mes; +300 en "Adivina qué auto es", +500 en "Adivina el precio" (dentro del 5 %). Canjes con código CANJE-…
+  Pendiente: definir con Elvis los premios y su valor en puntos; guardar los puntos en la base de datos (hoy viven en el navegador).
+- Se quitó compra/venta (inventario, ofertas, financiación, tasación, comparador, prueba de manejo): todo en persona.
+- Hecho (dic 2026): pie corto, Contacto pasó a "Cómo llegar" (sin formulario), Nosotros sin bloque de visita, Mi cuenta sin compras/consultas, Club en 3 grupos, WhatsApp flotante lleva al Canal (solo novedades), /rey y /rey/salon eliminadas. Detalle en docs/elvis/SITIO-TEXTOS.md.
+- Confirmado: la subasta queda en el Club. Confirmar con Elvis: "Pregúntale a Elvis"; reemplazar reseñas de ejemplo por reales.
+- Google Maps: la ficha "AUTOMOTORES ELVIS" (con las reseñas) sigue en el LOCAL ANTERIOR, a ~5 km. Elvis tiene que cambiar la dirección a Andrés Baranda 2134 en su Perfil de Empresa de Google (las reseñas se mantienen). Mientras tanto, todos los enlaces del sitio llevan al local actual.

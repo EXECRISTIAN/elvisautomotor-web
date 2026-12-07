@@ -27,6 +27,7 @@ model User {
   domainAuditEvents                              DomainAuditEvent[]               @relation("DomainAuditEvent_actor")
   apiKeys                                        ApiKey[]                         @relation("ApiKey_user")
   onboardingStatus                               String?                          @default("not_started")
+  clubMemberUntil                                DateTime?
   phone                                          String                           @default("")
   employeeId                                     String                           @default("")
   commissionRate                                 Float?                           @default(0)

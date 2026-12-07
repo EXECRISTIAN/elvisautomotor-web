@@ -27,3 +27,11 @@ No apuntar el dominio `elvisautomotores.com` a esta demo. Usar el subdominio que
 - `DEMO_MODE=false` y quitar `DEMO_PASSWORD`.
 - Confirmar con Elvis: número de WhatsApp, textos institucionales y uso de su marca, logo y fotos.
 - Apuntar el dominio `www.elvisautomotores.com`.
+
+## Muestra estática en Tweakmark (link privado para el dueño)
+Tweakmark sirve archivos, aplica `_redirects`, responde `_mocks` y guarda los envíos de formularios. No corre Next.js ni base de datos.
+1. `bash /var/tmp/pgup.sh` (Postgres con `elvis_demo`).
+2. `rm -rf .next && ELVIS_STATIC=1 DATABASE_URL=postgresql://postgres:pg@localhost:5433/elvis_demo npx next build`
+3. `ELVIS_STATIC=1 DATABASE_URL=postgresql://postgres:pg@localhost:5433/elvis_demo npx next start -p 3000`
+4. `python3 docs/elvis/armar-tweakmark.py http://localhost:3000 elvis-automotores-tweakmark.zip`
+5. Probar: descomprimir en una carpeta vacía y `python3 docs/elvis/probar-tweakmark.py <carpeta> 8090` (mismo orden de resolución que Tweakmark; los envíos quedan en `envios.jsonl` al lado de la carpeta).

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { Cormorant_Garamond, Montserrat } from 'next/font/google'
 
-import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
+import { StorefrontTopBar } from '@/features/storefront/components/StorefrontTopBar'
 import { SocialIcon } from '@/features/storefront/components/SocialIcon'
 import { ELVIS_LINKS } from '@/features/storefront/lib/elvisContent'
 import '@/features/rey/rey.css'
@@ -18,16 +17,12 @@ export const metadata: Metadata = {
 
 const SOCIAL = ELVIS_LINKS.social.filter((s) => ['Instagram', 'Facebook', 'TikTok'].includes(s.label))
 
+export const dynamic = 'force-dynamic'
+
 export default function ReyLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`rey ${serif.variable} ${sans.variable}`}>
-      <header className="rey-top">
-        <Link href="/rey" aria-label="Elvis Automotores, inicio"><ElvisLogo className="rey-logo" /></Link>
-        <nav aria-label="Principal">
-          <Link href="/rey/salon">La Agencia</Link>
-          <Link href="/rey/club" className="rey-nav-club">El Club</Link>
-        </nav>
-      </header>
+      <StorefrontTopBar />
       <main>{children}</main>
       <footer className="rey-foot">
         <div className="rey-social">
@@ -36,6 +31,7 @@ export default function ReyLayout({ children }: { children: React.ReactNode }) {
           ))}
         </div>
         <p>© Elvis Automotores · Quilmes</p>
+        <a className="rey-channel" href={ELVIS_LINKS.whatsappChannel} target="_blank" rel="noreferrer"><SocialIcon label="whatsapp" className="size-4" />Canal de WhatsApp</a>
       </footer>
     </div>
   )

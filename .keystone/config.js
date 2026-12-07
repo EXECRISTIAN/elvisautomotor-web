@@ -1274,6 +1274,12 @@ var User = (0, import_core.list)({
         description: "Tracks whether this user has completed dealership setup."
       }
     }),
+    // El Club de la Corona: miembro mientras esta fecha sea futura (la renueva el pago mensual).
+    clubMemberUntil: (0, import_fields5.timestamp)({
+      access: { create: permissions.canManagePeople, update: permissions.canManagePeople, read: ({ session, item }) => permissions.canManagePeople({ session }) || session?.itemId === item.id },
+      label: "Club de la Corona: miembro hasta",
+      ui: { createView: { fieldMode: "hidden" } }
+    }),
     // Dealership-specific fields
     phone: (0, import_fields5.text)({
       label: "Tel\xE9fono",
@@ -4609,7 +4615,7 @@ var import_node_crypto3 = require("node:crypto");
 // features/webhooks/catalog.ts
 var WEBHOOK_EVENTS = [
   { value: "lead.created", label: "Nueva consulta en el CRM", hint: "Web, financiaci\xF3n, permuta, turnos y t\xF3tem." },
-  { value: "totem.visit.created", label: "Lleg\xF3 alguien al sal\xF3n", hint: "Cada registro en el t\xF3tem, con su c\xF3digo." },
+  { value: "totem.visit.created", label: "Lleg\xF3 alguien a la agencia", hint: "Cada registro en el t\xF3tem, con su c\xF3digo." },
   { value: "totem.visit.updated", label: "Cambi\xF3 el estado de una visita", hint: "Atendiendo, atendido o se fue." }
 ];
 var WEBHOOK_PRESETS = [
@@ -4636,7 +4642,7 @@ function webhookSummary(event2, data) {
     return `Nueva consulta: ${who}${data.phone ? ` \xB7 ${data.phone}` : ""}${data.sourceLabel ? ` \xB7 ${data.sourceLabel}` : ""}`;
   }
   if (event2 === "totem.visit.created") {
-    return `Lleg\xF3 al sal\xF3n: ${data.name || "Sin nombre"} \xB7 ${data.reasonLabel || data.reason} \xB7 c\xF3digo ${data.ticketCode}`;
+    return `Lleg\xF3 a la agencia: ${data.name || "Sin nombre"} \xB7 ${data.reasonLabel || data.reason} \xB7 c\xF3digo ${data.ticketCode}`;
   }
   if (event2 === "totem.visit.updated") {
     return `Visita ${data.ticketCode}: ${data.statusLabel || data.status}${data.attendedBy ? ` (${data.attendedBy})` : ""}`;
@@ -4714,12 +4720,12 @@ var TIMEOUT_MS = 8e3;
 function newWebhookSecret() {
   return `whsec_${(0, import_node_crypto3.randomBytes)(24).toString("base64url")}`;
 }
-function signWebhook(secret2, timestamp60, body) {
-  return `t=${timestamp60},v1=${(0, import_node_crypto3.createHmac)("sha256", secret2).update(`${timestamp60}.${body}`).digest("hex")}`;
+function signWebhook(secret2, timestamp61, body) {
+  return `t=${timestamp61},v1=${(0, import_node_crypto3.createHmac)("sha256", secret2).update(`${timestamp61}.${body}`).digest("hex")}`;
 }
 async function deliverWebhook(context, endpoint2, envelope) {
   const body = JSON.stringify(webhookBody(endpoint2.preset, envelope));
-  const timestamp60 = String(Math.floor(Date.now() / 1e3));
+  const timestamp61 = String(Math.floor(Date.now() / 1e3));
   let status = 0;
   let error = "";
   try {
@@ -4733,7 +4739,7 @@ async function deliverWebhook(context, endpoint2, envelope) {
         "User-Agent": "ElvisAutomotores-Webhooks/1.0",
         "X-Elvis-Event": envelope.event,
         "X-Elvis-Delivery": envelope.id,
-        "X-Elvis-Signature": signWebhook(endpoint2.secret, timestamp60, body)
+        "X-Elvis-Signature": signWebhook(endpoint2.secret, timestamp61, body)
       },
       body
     });
@@ -4770,7 +4776,7 @@ function emitWebhookEvent(context, event2, data) {
 // features/webhooks/events.ts
 var SOURCE_LABELS = {
   website: "Web",
-  "walk-in": "Sal\xF3n",
+  "walk-in": "Agencia",
   phone: "Tel\xE9fono",
   referral: "Referido",
   ad: "Publicidad",
@@ -8954,7 +8960,7 @@ function localScheduleIso(date4, hours, minutes, timezone) {
     second: "2-digit",
     hourCycle: "h23"
   });
-  const parts = (timestamp60) => Object.fromEntries(format.formatToParts(timestamp60).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, Number(p2.value)]));
+  const parts = (timestamp61) => Object.fromEntries(format.formatToParts(timestamp61).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, Number(p2.value)]));
   const candidates = /* @__PURE__ */ new Set();
   for (const delta of [-36, -24, -12, 0, 12, 24, 36]) {
     const sample = civil + delta * 36e5;
@@ -9212,6 +9218,29 @@ async function registerCustomerAccount(_root, { name, email, password: password4
 }
 function requestingAccountId(context) {
   return context.session?.listKey === "User" && typeof context.session.itemId === "string" ? context.session.itemId : null;
+}
+
+// features/keystone/mutations/clubMembership.ts
+var DAY = 24 * 60 * 60 * 1e3;
+async function clubMembershipStatus(_root, _args, context) {
+  const id = requestingAccountId(context);
+  if (!id) return { signedIn: false, member: false, memberUntil: null, name: null };
+  const user = await context.sudo().db.User.findOne({ where: { id } });
+  const until = user?.clubMemberUntil ? new Date(user.clubMemberUntil) : null;
+  return {
+    signedIn: true,
+    member: Boolean(until && until.getTime() > Date.now()),
+    memberUntil: until ? until.toISOString() : null,
+    name: user?.name ?? null
+  };
+}
+async function activateClubTrialMembership(_root, _args, context) {
+  if (process.env.CLUB_ALTA_PRUEBA === "false") throw new Error("El alta de prueba est\xE1 desactivada.");
+  const id = requestingAccountId(context);
+  if (!id) throw new Error("Inicia sesi\xF3n para continuar.");
+  const until = new Date(Date.now() + 30 * DAY);
+  await context.sudo().db.User.updateOne({ where: { id }, data: { clubMemberUntil: until } });
+  return clubMembershipStatus(_root, _args, context);
 }
 
 // features/keystone/lifecycle/tradeInStatus.ts
@@ -11072,7 +11101,7 @@ async function createTotemLead(tx, input2) {
       status: "new",
       ...LEAD_TIMEFRAME[reasonKey] ? { timeframe: LEAD_TIMEFRAME[reasonKey] } : {},
       notes: [
-        `Lleg\xF3 al sal\xF3n y se registr\xF3 en el t\xF3tem (c\xF3digo ${input2.ticketCode}).`,
+        `Lleg\xF3 a la agencia y se registr\xF3 en el t\xF3tem (c\xF3digo ${input2.ticketCode}).`,
         `Motivo: ${input2.reasonLabel.replace(/\u00a0/g, " ")}.`,
         input2.vehicleDetail ? `Auto que trae: ${input2.vehicleDetail}.` : "",
         input2.previousVisits ? `Visitas anteriores por el t\xF3tem: ${input2.previousVisits}.` : "Primera visita por el t\xF3tem."
@@ -12448,7 +12477,7 @@ async function storefrontProfile(_root, { rooftopSlug }, context) {
   const fullName = text82(profile?.name);
   const shortName = text82(profile?.shortName);
   const phone = text82(profile?.phone);
-  const locality = [profile?.city, profile?.state, profile?.postalCode].map(text82).filter(Boolean).join(", ");
+  const locality = [[text82(profile?.postalCode), text82(profile?.city)].filter(Boolean).join(" "), text82(profile?.state)].filter(Boolean).join(", ");
   return {
     configured: Boolean(profile && fullName && shortName),
     rooftopId,
@@ -20164,8 +20193,8 @@ function normalizedHeaders(headers) {
   );
 }
 function signatureTimestamp(headers, fallbackSeconds) {
-  const timestamp60 = (headers["stripe-signature"] || "").split(",").map((part) => part.trim().split("=", 2)).find(([key8]) => key8 === "t")?.[1];
-  const seconds = timestamp60 && /^\d+$/.test(timestamp60) ? Number(timestamp60) : fallbackSeconds;
+  const timestamp61 = (headers["stripe-signature"] || "").split(",").map((part) => part.trim().split("=", 2)).find(([key8]) => key8 === "t")?.[1];
+  const seconds = timestamp61 && /^\d+$/.test(timestamp61) ? Number(timestamp61) : fallbackSeconds;
   return new Date(seconds * 1e3);
 }
 async function handlePaymentProviderWebhook(root, { providerId, event: event2, headers }, context) {
@@ -22401,7 +22430,9 @@ function extendGraphqlSchema(baseSchema) {
       type CustomerBookingResult { id: ID!, kind: String!, status: String!, scheduledAt: DateTime }
       type CustomerEmailLinkResult { email: String!, linkedCustomerCount: Int!, newlyLinkedCount: Int, verified: Boolean! }
       type CustomerEmailVerificationRequest { sent: Boolean!, email: String! }
+      type ClubMembershipStatus { signedIn: Boolean!, member: Boolean!, memberUntil: String, name: String }
       type Query {
+        clubMembershipStatus: ClubMembershipStatus!
         customerRequestHistory: [CustomerRequest!]!
         customerRequestDetail(kind: String!, id: ID!): JSON
         customerPurchases: JSON!
@@ -22439,6 +22470,7 @@ function extendGraphqlSchema(baseSchema) {
 
       type Mutation {
         registerCustomerAccount(name: String!, email: String!, password: String!): CustomerAccountResult!
+        activateClubTrialMembership: ClubMembershipStatus!
         requestCustomerEmailVerification: CustomerEmailVerificationRequest!
         confirmCustomerEmailVerification(token: String!): CustomerEmailLinkResult!
         cancelCustomerBooking(kind: String!, id: ID!, idempotencyKey: String!): CustomerBookingResult!
@@ -22563,6 +22595,7 @@ function extendGraphqlSchema(baseSchema) {
         updatedAt: (result2) => new Date(result2.updatedAt)
       },
       Query: {
+        clubMembershipStatus,
         customerRequestHistory: operatorCommand(customerRequestHistory),
         customerRequestDetail: operatorCommand(customerRequestDetail),
         customerPurchases: operatorCommand(customerPurchases),
@@ -22599,6 +22632,7 @@ function extendGraphqlSchema(baseSchema) {
       },
       Mutation: {
         registerCustomerAccount,
+        activateClubTrialMembership,
         requestCustomerEmailVerification: operatorCommand(requestCustomerEmailVerification),
         confirmCustomerEmailVerification: operatorCommand(confirmCustomerEmailVerification),
         cancelCustomerBooking: operatorCommand(cancelCustomerBooking),
@@ -22718,6 +22752,14 @@ init_mail();
 function passwordResetPath(account) {
   const session = account ? { itemId: "", listKey: "User", data: account } : void 0;
   return hasAnyMembershipPermission(session, "canAccessDashboard") ? "/dashboard/reset" : "/account/reset";
+}
+
+// features/keystone/lib/defaultUser.ts
+async function ensureDefaultUser(context, adminRole) {
+  const sudo = context.sudo();
+  if (await sudo.db.User.count() > 0) return;
+  await sudo.db.User.createOne({ data: { name: "Administrador", email: "123", password: "123", role: { create: adminRole } } });
+  console.log("Usuario de f\xE1brica creado: 123 / 123");
 }
 
 // features/keystone/index.ts
@@ -22984,43 +23026,40 @@ var region = productionEnv("S3_REGION", "ap-southeast-2");
 var accessKeyId = productionEnv("S3_ACCESS_KEY_ID", "keystone");
 var secretAccessKey = productionEnv("S3_SECRET_ACCESS_KEY", "keystone");
 var endpoint = productionEnv("S3_ENDPOINT", "https://sfo3.digitaloceanspaces.com");
+var ADMIN_ROLE = {
+  name: "Administrador",
+  canSeeOtherPeople: true,
+  canEditOtherPeople: true,
+  canManagePeople: true,
+  canManageRoles: true,
+  canAccessDashboard: true,
+  canManageOnboarding: true,
+  canManageDealerships: true,
+  canManageInventory: true,
+  canViewInventory: true,
+  canManageLeads: true,
+  canViewAllLeads: true,
+  canManageDeals: true,
+  canApproveDeals: true,
+  canManageService: true,
+  canViewReports: true,
+  canManageFinancing: true,
+  canManageTradeIns: true,
+  canReadUsers: true,
+  canManageUsers: true,
+  canReadRoles: true,
+  canManageSettings: true,
+  canReadPayments: true,
+  canManagePayments: true,
+  canManageKeys: true
+};
 var { withAuth } = (0, import_auth.createAuth)({
   listKey: "User",
   identityField: "email",
   secretField: "password",
   initFirstItem: {
     fields: ["name", "email", "password"],
-    itemData: {
-      role: {
-        create: {
-          name: "Administrador",
-          canSeeOtherPeople: true,
-          canEditOtherPeople: true,
-          canManagePeople: true,
-          canManageRoles: true,
-          canAccessDashboard: true,
-          canManageOnboarding: true,
-          canManageDealerships: true,
-          canManageInventory: true,
-          canViewInventory: true,
-          canManageLeads: true,
-          canViewAllLeads: true,
-          canManageDeals: true,
-          canApproveDeals: true,
-          canManageService: true,
-          canViewReports: true,
-          canManageFinancing: true,
-          canManageTradeIns: true,
-          canReadUsers: true,
-          canManageUsers: true,
-          canReadRoles: true,
-          canManageSettings: true,
-          canReadPayments: true,
-          canManagePayments: true,
-          canManageKeys: true
-        }
-      }
-    }
+    itemData: { role: { create: ADMIN_ROLE } }
   },
   passwordResetLink: {
     async sendToken(args) {
@@ -23039,7 +23078,9 @@ var keystone_default = withAuth(
       provider: "postgresql",
       url: pooledDatabaseUrl(databaseURL),
       // Keystone returns failed queries as values; this makes them throw so transactions roll back.
-      extendPrismaClient: throwKeystonePrismaErrors
+      extendPrismaClient: throwKeystonePrismaErrors,
+      // Usuario de fábrica (123 / 123) si todavía no hay ninguno.
+      onConnect: (context) => ensureDefaultUser(context, ADMIN_ROLE)
     },
     lists: withItemViewAwareUi(withDeleteAwareUi(withCreateAwareUi(models))),
     storage: {

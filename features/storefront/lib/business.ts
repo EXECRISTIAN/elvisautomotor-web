@@ -35,6 +35,8 @@ export type StorefrontSettingsState =
   | { status: 'ready'; business: StorefrontBusiness }
   | { status: 'error' }
 
+const ELVIS_MAPS_HREF = 'https://maps.app.goo.gl/fgi9aT77TjKmHucM9'
+
 function clean(value: unknown) {
   return typeof value === 'string' ? value.trim() : ''
 }
@@ -59,9 +61,10 @@ export function createStorefrontBusiness(profile: StorefrontProfileDto = {}): St
     phoneDisplay: clean(profile.phoneDisplay),
     phoneHref: clean(profile.phoneHref),
     whatsappNumber: clean(profile.whatsappNumber).replace(/\D/g, ''),
-    directionsHref: address
+    // Elvis: el enlace de su ficha en Google Maps; otros negocios, la búsqueda por dirección.
+    directionsHref: ELVIS_MAPS_HREF || (address
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
-      : '',
+      : ''),
     addressLine1,
     addressLine2,
     hoursMonFri: clean(profile.hoursMonFri),

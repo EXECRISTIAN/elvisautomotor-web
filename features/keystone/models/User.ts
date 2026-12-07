@@ -1,6 +1,6 @@
 import { list } from '@keystone-6/core'
 import { denyAll } from '@keystone-6/core/access'
-import { checkbox, password, relationship, text, float, select } from '@keystone-6/core/fields'
+import { checkbox, password, relationship, text, float, select, timestamp } from '@keystone-6/core/fields'
 
 import { isSignedIn, permissions, rules } from '../access'
 import { trackingFields } from './trackingFields'
@@ -136,6 +136,13 @@ export const User = list({
         itemView: { fieldMode: 'read' },
         description: 'Tracks whether this user has completed dealership setup.',
       },
+    }),
+
+    // El Club de la Corona: miembro mientras esta fecha sea futura (la renueva el pago mensual).
+    clubMemberUntil: timestamp({
+      access: { create: permissions.canManagePeople, update: permissions.canManagePeople, read: ({ session, item }) => permissions.canManagePeople({ session }) || session?.itemId === item.id },
+      label: 'Club de la Corona: miembro hasta',
+      ui: { createView: { fieldMode: 'hidden' } },
     }),
 
     // Dealership-specific fields

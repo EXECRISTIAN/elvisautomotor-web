@@ -10,15 +10,15 @@ UPDATE "DealershipProfile" SET
   "addressLine1" = 'Andrés Baranda 2134',
   "addressLine2" = '',
   city = 'Quilmes',
-  state = 'Provincia de Buenos Aires, Argentina',
-  "postalCode" = '',
+  state = 'Provincia de Buenos Aires',
+  "postalCode" = 'C1878',
   "hoursMonFri" = '9 a 13 h sin cita (por la tarde, solo con cita asignada)',
   "hoursSaturday" = 'Cerrado',
   "hoursSunday" = 'Cerrado',
   "websiteUrl" = 'https://www.elvisautomotores.com',
   "currencyCode" = 'ARS',
   "homepageTitle" = 'Tu próximo auto, más cerca.',
-  "homepageDescription" = 'Compra y venta de usados y 0 km desde 2009. Venta a crédito con financiación de hasta el 100% (sujeto a calificación y aprobación crediticia).'
+  "homepageDescription" = 'Desde 2009 en Quilmes. Te esperamos en el salón.'
 WHERE id = 1;
 
 -- Bancos con los que trabaja Elvis. Se crean SIN planes: las tasas, plazos y condiciones reales
