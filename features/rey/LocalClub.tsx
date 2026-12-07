@@ -140,7 +140,7 @@ export function ClubAccess() {
           </ul>
           <div className="rey-mp"><span>Mercado Pago</span> · pago con tarjeta</div>
           {saved && (
-            <label className="rey-small" style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}>
+            <label className="rey-small rey-check">
               <input type="checkbox" checked={useSaved} onChange={(e) => { setUseSaved(e.target.checked); setError('') }} />
               Pagar con {payMethodLabel(saved)}
             </label>
@@ -152,7 +152,7 @@ export function ClubAccess() {
               <label>Vence<input inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={card.vence} onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 4); setCard({ ...card, vence: d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d }); setError('') }} /></label>
               <label>Código<input inputMode="numeric" autoComplete="cc-csc" value={card.cvv} onChange={(e) => { setCard({ ...card, cvv: e.target.value.replace(/\D/g, '').slice(0, 4) }); setError('') }} /></label>
             </div>
-            <label className="rey-small" style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}>
+            <label className="rey-small rey-check">
               <input type="checkbox" checked={saveCard} onChange={(e) => setSaveCard(e.target.checked)} />
               Guardar la tarjeta para renovar automáticamente (solo marca y últimos 4 números)
             </label>
