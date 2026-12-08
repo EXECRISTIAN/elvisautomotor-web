@@ -3,7 +3,7 @@ import { SecurityTab, enterFullscreen } from './SecurityTab'
 import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, LayoutGrid, Layers, Maximize, Monitor, Palette, Tv, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
-import { allThemes, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
+import { PRESET_BACKGROUNDS, resolveImage, allThemes, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
 const COLOR_FIELDS: [string, string, string][] = [
   ['--t-bg', 'Fondo', '#070707'], ['--t-panel', 'Tarjetas', '#121212'], ['--t-line', 'Bordes', '#2a2a2a'],
@@ -192,11 +192,23 @@ export function SettingsView() {
             </div>
           </div>
           <h2>Imágenes</h2>
+          <h3>Fondos listos</h3>
+          <div className="cfg-bgs">
+            <button className={!s.images.background ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: '' } })}>
+              <span className="cfg-bg-none">Sin imagen</span><b><span className="cfg-radio">{!s.images.background && <Check />}</span>Solo el color del tema</b>
+            </button>
+            {PRESET_BACKGROUNDS.map((b) => {
+              const on = s.images.background === 'preset:' + b.key
+              return <button key={b.key} className={on ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: 'preset:' + b.key } })}>
+                <img src={resolveImage('preset:' + b.key)} alt="" /><b><span className="cfg-radio">{on && <Check />}</span>{b.label}</b>
+              </button>
+            })}
+          </div>
           <div className="cfg-two">
           <ImageCard title="Logo" hint="Reemplaza el logo de Elvis en el tótem y en la Pantalla de turnos. Mejor PNG con fondo transparente."
             src={s.images.logo} busy={busy === 'logo'} pick={(f) => void setImage('logo', f)} clear={() => up({ images: { ...s.images, logo: '' } })} clearLabel="Volver al logo original" />
           <ImageCard title="Fondo de la bienvenida" hint="Una foto de la agencia o de un auto detrás de la pantalla de inicio."
-            src={s.images.background} dim={s.images.backgroundDim} busy={busy === 'background'} pick={(f) => void setImage('background', f)} clear={() => up({ images: { ...s.images, background: '' } })} clearLabel="Quitar imagen">
+            src={resolveImage(s.images.background)} dim={s.images.backgroundDim} busy={busy === 'background'} pick={(f) => void setImage('background', f)} clear={() => up({ images: { ...s.images, background: '' } })} clearLabel="Quitar imagen">
             {s.images.background && <Stepper label="Oscurecer" value={s.images.backgroundDim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, backgroundDim: v } })} />}
           </ImageCard>
           </div>

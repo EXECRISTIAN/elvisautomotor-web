@@ -76,8 +76,17 @@ export function allThemes(s: Settings) { return [...THEMES, ...s.customThemes] }
 export function themeVars(key: string, s?: Settings) { return (s ? allThemes(s) : THEMES).find((t) => t.key === key)?.vars ?? {} }
 
 /** CSS de las imágenes propias: logo (tótem y pantalla de turnos) y fondo de la bienvenida. */
+/** Fondos listos para usar (fotos de la fachada con el logo). Van guardados como "preset:clave". */
+export const PRESET_BACKGROUNDS: { key: string; label: string }[] = [
+  { key: 'fachada-dia', label: 'Fachada de día' }, { key: 'fachada-noche', label: 'Fachada de noche' },
+  { key: 'cartel-dia', label: 'Cartel de día' }, { key: 'cartel-noche', label: 'Cartel de noche' }, { key: 'neon-ae', label: 'Neón AE' },
+]
+export function resolveImage(src: string) {
+  return src.startsWith('preset:') ? ((window as any).__TOTEM_BACKGROUNDS__?.[src.slice(7)] ?? '') : src
+}
 export function imagesCss(s: Settings) {
-  const { logo, background, backgroundDim } = s.images
+  const { logo, backgroundDim } = s.images
+  const background = resolveImage(s.images.background)
   let css = ''
   if (logo) css += `.totem-logo,.totem-bar-logo,.tvb-logo{background:url("${logo}") center/contain no-repeat}.totem-logo>*,.totem-bar-logo>*,.tvb-logo>*{visibility:hidden}`
   if (background) css += `.totem-screen:not(.tvb){background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center/cover no-repeat!important}`

@@ -265,3 +265,11 @@ html,body{margin:0;background:#070707}
 @keyframes off-hold{0%,60%{opacity:0;clip-path:inset(0 100% 0 0)}61%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0)}}
 .off-lock-over{position:fixed;inset:0;z-index:60}
 .cfg-two-tight h3{margin-top:4px}
+/* Fondos listos */
+.cfg-bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:18px}
+.cfg-bgs button{display:flex;flex-direction:column;border-radius:14px!important;overflow:hidden;background:var(--t-panel)!important;border:2px solid var(--t-line)!important;text-align:left;padding:0!important}
+.cfg-bgs button.on{border-color:var(--t-neon)!important}
+.cfg-bgs img,.cfg-bg-none{width:100%;aspect-ratio:16/10;object-fit:cover;display:grid;place-items:center;background:var(--t-bg);color:var(--t-mute);font-size:15px}
+.cfg-bgs b{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:16px;min-height:56px}
+.cfg-bgs .cfg-radio{width:26px;height:26px}
+.cfg-bgs .on .cfg-radio{background:var(--t-neon);border-color:var(--t-neon);color:#111}
