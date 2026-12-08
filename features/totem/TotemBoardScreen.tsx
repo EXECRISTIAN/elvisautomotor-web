@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { MapPin, VolumeX } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { MapPin, Volume2, VolumeOff, VolumeX } from 'lucide-react'
 
 import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
 import { getTotemBoard } from './actions'
@@ -83,7 +84,8 @@ function speak(text: string, volume: number) {
   })
 }
 
-export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard }) {
+/** status: íconos extra a la izquierda del reloj (ej. la conexión Wi-Fi en la app sin internet). */
+export function TotemBoardScreen({ initialBoard, status }: { initialBoard: TotemBoard; status?: ReactNode }) {
   const [board, setBoard] = useState(initialBoard)
   const [offline, setOffline] = useState(false)
   const [now, setNow] = useState<Date | null>(null)
@@ -182,15 +184,16 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
     <main className="totem-screen tvb">
       <header className="tvb-bar">
         <ElvisLogo className="tvb-logo" />
-        <div className="tvb-title-wrap">
-          <h1 className="tvb-title">{board.title}</h1>
-          {board.sound && blocked && (
-            <button type="button" className="tvb-unmute" aria-label="Habilitar el sonido" title="Habilitar el sonido" onClick={() => void audio.current?.resume()}>
-              <VolumeX aria-hidden />
-            </button>
-          )}
+        <h1 className="tvb-title">{board.title}</h1>
+        <div className="tvb-right">
+          {!board.sound
+            ? <span className="tvb-ico is-off" title="Sonido apagado en la configuración"><VolumeOff aria-hidden /></span>
+            : blocked
+              ? <button type="button" className="tvb-ico tvb-unmute" aria-label="Habilitar el sonido" title="Tocá para habilitar el sonido" onClick={() => void audio.current?.resume()}><VolumeX aria-hidden /></button>
+              : <span className="tvb-ico is-on" title="Sonido activado"><Volume2 aria-hidden /></span>}
+          {status}
+          <div className="tvb-clock" suppressHydrationWarning>{now ? clock(now) : ''}</div>
         </div>
-        <div className="tvb-clock" suppressHydrationWarning>{now ? clock(now) : ''}</div>
       </header>
 
       <div className="tvb-body">

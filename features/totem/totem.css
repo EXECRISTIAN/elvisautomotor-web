@@ -237,12 +237,18 @@
 .tvb-recent-place{align-items:flex-start;font-size:1.1em;line-height:1.2}.tvb-recent-place svg{margin-top:.1em}
 @media (orientation:portrait){.tvb-recent{grid-template-columns:repeat(2,minmax(0,1fr))}.tvb-recent li:nth-child(n+5){display:none}}
 /* Ícono para habilitar el sonido: solo aparece si el navegador lo bloqueó (nadie tocó la pantalla todavía). */
-.tvb-title-wrap{display:flex;align-items:center;justify-content:center;gap:1.4vh}
 /* Al lado de TURNOS, del mismo alto que el título: sin borde ni fondo, con el color secundario del texto. */
-.tvb-unmute{display:inline-grid;place-items:center;width:5.6vh;height:5.6vh;padding:0;border:0;border-radius:.8vh;background:transparent;color:var(--t-mute);cursor:pointer;animation:tvb-unmute 2.4s ease-in-out infinite}
+.tvb-unmute{display:inline-grid;place-items:center;width:5.6vh;height:5.6vh;padding:0;border:0;border-radius:.8vh;background:transparent;color:var(--t-fire);cursor:pointer;animation:tvb-unmute 2.4s ease-in-out infinite}
 .tvb-unmute svg{width:4.4vh;height:4.4vh;stroke-width:2}
 .tvb-unmute:hover,.tvb-unmute:focus-visible{color:var(--t-neon);background:var(--t-panel-2)}
 @keyframes tvb-unmute{0%,100%{opacity:1}50%{opacity:.45}}
 @media (orientation:portrait){.tvb-unmute{width:6.4vw;height:6.4vw}.tvb-unmute svg{width:5vw;height:5vw}}
 @media (prefers-reduced-motion:reduce){.tvb-unmute{animation:none}}
-.tvb-title-wrap:has(.tvb-unmute){padding-left:7vh}@media (orientation:portrait){.tvb-title-wrap:has(.tvb-unmute){padding-left:7.8vw}}
+/* Estado a la derecha del encabezado: sonido, conexión y hora. */
+.tvb-right{justify-self:end;display:flex;align-items:center;gap:2vh}
+.tvb-ico{display:inline-grid;place-items:center;width:5.6vh;height:5.6vh;padding:0;border:0;border-radius:.8vh;background:transparent;color:var(--t-mute)}
+.tvb-ico svg{width:4vh;height:4vh;stroke-width:2}
+.tvb-ico.is-on{color:var(--t-neon)}
+.tvb-ico.is-off{opacity:.5}
+.tvb-ico.is-bad{color:var(--t-fire)}
+@media (orientation:portrait){.tvb-right{gap:2vw}.tvb-ico{width:6.4vw;height:6.4vw}.tvb-ico svg{width:5vw;height:5vw}}

@@ -8,9 +8,9 @@ import { imagesCss, loadSettings, saveSettings, registerSounds, themeVars } from
 import { SettingsView } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
-import { startSync } from './sync'
+import { loadNet, netStatus, startSync } from './sync'
 import { installRemote } from './remote'
-import { Check, Pencil, PhoneForwarded, Plus, Trash2 } from 'lucide-react'
+import { Check, Pencil, PhoneForwarded, Plus, Trash2, Wifi, WifiOff } from 'lucide-react'
 
 const VIEWS: [string, string][] = [['totem', 'Tótem'], ['pantalla', 'Pantalla de turnos'], ['recepcion', 'Recepción'], ['configuraciones', 'Configuraciones']]
 const DEFAULT_PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
@@ -96,7 +96,18 @@ function Reception() {
 function Board() {
   const [, tick] = useState(0)
   useEffect(() => { const r = () => tick((n) => n + 1); window.addEventListener('storage', r); window.addEventListener('elvis-visits', r); return () => { window.removeEventListener('storage', r); window.removeEventListener('elvis-visits', r) } }, [])
-  return <TotemBoardScreen initialBoard={buildBoard()} />
+  return <TotemBoardScreen initialBoard={buildBoard()} status={<NetIcon />} />
+}
+
+/** Ícono de la conexión Wi-Fi con los otros equipos, en el encabezado de la Pantalla de turnos. */
+function NetIcon() {
+  const [, tick] = useState(0)
+  useEffect(() => { const r = () => tick((n) => n + 1); window.addEventListener('elvis-net-status', r); window.addEventListener('elvis-net', r); return () => { window.removeEventListener('elvis-net-status', r); window.removeEventListener('elvis-net', r) } }, [])
+  const net = loadNet(); const st = netStatus()
+  if (net.mode === 'solo') return <span className="tvb-ico is-off" title="Sin conectar con otros equipos (Configuraciones → Conexión)"><WifiOff aria-hidden /></span>
+  return st.ok
+    ? <span className="tvb-ico is-on" title={net.mode === 'host' ? 'Equipo Principal: conectado' : 'Conectado al Principal'}><Wifi aria-hidden /></span>
+    : <span className="tvb-ico is-bad" title="Sin conexión con el Principal"><WifiOff aria-hidden /></span>
 }
 
 function App() {
