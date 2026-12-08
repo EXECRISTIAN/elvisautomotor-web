@@ -36,7 +36,7 @@ function speak(text: string, volume: number) {
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'es-AR'
     utterance.rate = 0.92
-    utterance.volume = volume
+    utterance.volume = Math.min(1, volume)
     const done = () => resolve()
     utterance.onend = done
     utterance.onerror = done

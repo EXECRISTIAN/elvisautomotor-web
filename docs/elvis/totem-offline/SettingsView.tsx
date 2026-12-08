@@ -68,9 +68,9 @@ export function SettingsView() {
   const L = s.layout
   const setButtons = (buttons: typeof L.buttons) => up({ layout: { ...L, buttons, groups: L.groups.map((g) => ({ ...g, buttons: g.buttons.filter((k) => buttons.some((b) => b.key === k)) })) } })
   const setGroups = (groups: typeof L.groups) => up({ layout: { ...L, groups } })
-  const preview = (sound: string) => {
+  const preview = (sound: string, boost = s.boost || 1) => {
     audio.current ??= new AudioContext()
-    void audio.current.resume(); playCallSound(audio.current, sound, s.volume / 100)
+    void audio.current.resume(); playCallSound(audio.current, sound, (s.volume / 100) * boost)
   }
   const allSounds = [...CALL_SOUNDS.filter((x) => x.value !== 'custom').map((x) => ({ key: x.value as string, label: x.label.replace(' (grabación real)', ''), real: x.label.includes('grabación real'), own: false })), ...s.customSounds.map((x) => ({ key: x.key, label: x.label, real: false, own: true }))]
   const soundGroups: [string, typeof allSounds][] = [['Autos (grabaciones reales)', allSounds.filter((x) => x.real)], ['Tonos', allSounds.filter((x) => !x.real && !x.own)], ['Sonidos propios', allSounds.filter((x) => x.own)]]
@@ -129,6 +129,7 @@ export function SettingsView() {
             </label>
             <h2>Cómo suena</h2>
             <Stepper label="Volumen" value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
+            <Choice label="Amplificar" hint={(s.boost || 1) > 1 ? 'Más fuerte que el máximo del equipo, sin distorsionar. La voz que dice el turno no se amplifica.' : 'Para salones grandes o con ruido: sube el sonido por encima del 100%.'} value={s.boost || 1} options={[[1, 'Normal'], [1.5, '×1,5'], [2, '×2'], [3, '×3']]} set={(v) => { up({ boost: v }); if (s.sound) preview(s.callSound, v) }} />
             <Choice label="Repetir el llamado" value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
           </div>
         </>}
@@ -329,9 +330,9 @@ function Stepper({ label, value, min, max, step, show, set }: { label: string; v
     </div>
   )
 }
-function Choice({ label, value, options, set }: { label: string; value: number; options: [number, string][]; set: (v: number) => void }) {
+function Choice({ label, hint, value, options, set }: { label: string; hint?: string; value: number; options: [number, string][]; set: (v: number) => void }) {
   return (
-    <div className="cfg-choice"><b>{label}</b>
+    <div className="cfg-choice"><span><b>{label}</b>{hint && <small>{hint}</small>}</span>
       <div>{options.map(([v, l]) => <button key={v} className={value === v ? 'on' : ''} onClick={() => set(v)}>{l}</button>)}</div>
     </div>
   )

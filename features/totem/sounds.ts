@@ -67,15 +67,25 @@ function loadRecorded(ctx: AudioContext, sound: string, url: string) {
   }
   return p
 }
+/** Salida del sonido. Con volumen mayor a 1 (amplificado) pasa por un limitador para que suba fuerte sin distorsionar. */
+function output(ctx: AudioContext, volume: number): AudioNode {
+  if (volume <= 1) return ctx.destination
+  const limiter = ctx.createDynamicsCompressor()
+  limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20
+  limiter.attack.value = 0.002; limiter.release.value = 0.12
+  limiter.connect(ctx.destination)
+  return limiter
+}
+const clampVolume = (v: number) => Math.max(0.02, Math.min(4, v))
 async function playRecorded(ctx: AudioContext, sound: string, url: string, volume: number) {
   try {
     if (ctx.state === 'suspended') await ctx.resume()
     const buffer = await loadRecorded(ctx, sound, url)
     const src = ctx.createBufferSource()
     const gain = ctx.createGain()
-    gain.gain.value = Math.max(0.02, Math.min(1, volume))
+    gain.gain.value = clampVolume(volume)
     src.buffer = buffer
-    src.connect(gain).connect(ctx.destination)
+    src.connect(gain).connect(output(ctx, volume))
     src.start()
   } catch {}
 }
@@ -90,7 +100,8 @@ export function playCallSound(ctx: AudioContext, sound: string, volume = 0.8): n
   }
   const notes = PATTERNS[sound]
   if (!notes) return 0
-  const peak = Math.max(0.02, Math.min(1, volume)) * 0.45
+  const peak = clampVolume(volume) * 0.45
+  const out = output(ctx, volume)
   const start = ctx.currentTime + 0.03
   let end = 0
   for (const note of notes) {
@@ -104,7 +115,7 @@ export function playCallSound(ctx: AudioContext, sound: string, volume = 0.8): n
       gain.gain.setValueAtTime(0.0001, start + note.at)
       gain.gain.exponentialRampToValueAtTime(level, start + note.at + 0.02)
       gain.gain.exponentialRampToValueAtTime(0.0001, start + note.at + note.len)
-      osc.connect(gain).connect(ctx.destination)
+      osc.connect(gain).connect(out)
       osc.start(start + note.at)
       osc.stop(start + note.at + note.len + 0.05)
     }

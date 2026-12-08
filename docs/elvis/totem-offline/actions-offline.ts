@@ -33,7 +33,7 @@ export function buildBoard(): TotemBoard {
   const called = visits.filter((v) => v.calledAt && v.status === 'attending').sort((a, b) => (b.calledAt! > a.calledAt! ? 1 : -1))
   const waiting = visits.filter((v) => v.status === 'waiting')
   const st = loadSettings()
-  return { active: true, title: 'Turnos', sound: st.sound, callSound: st.callSound, callSoundUrl: '', callVolume: st.volume, callRepeat: st.repeat, voiceMode: 'browser', now: new Date().toISOString(), called: called.slice(0, 6).map(entry), waiting: waiting.map(entry), waitingCount: waiting.length }
+  return { active: true, title: 'Turnos', sound: st.sound, callSound: st.callSound, callSoundUrl: '', callVolume: st.volume * (st.boost || 1), callRepeat: st.repeat, voiceMode: 'browser', now: new Date().toISOString(), called: called.slice(0, 6).map(entry), waiting: waiting.map(entry), waitingCount: waiting.length }
 }
 
 export type TotemVisitInput = { identification: string; dni?: string; phone?: string; name?: string; reason: string; vehicleDetail?: string; rooftopSlug?: string; idempotencyKey: string }
