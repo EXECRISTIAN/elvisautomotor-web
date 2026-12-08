@@ -40,7 +40,6 @@ const TOPICS: { key: string; label: string; hint: string; icon: LucideIcon; reas
   { key: 'have', label: 'Ya tengo turno o compra', hint: 'Retirar mi unidad o una cita', icon: CalendarCheck, reasons: ['pickup', 'appointment'] },
   { key: 'other', label: 'Otro motivo', hint: 'Consulta general', icon: MessageCircle, reasons: ['other'] },
 ]
-const DIRECT_MAX = 4
 
 /** Íconos que se pueden elegir para un botón o un grupo armado a mano. */
 export const TOTEM_ICONS: Record<string, LucideIcon> = {
@@ -145,7 +144,8 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
     ? layout.groups.map((g) => ({ key: g.key, label: g.label, hint: g.hint, icon: TOTEM_ICONS[g.icon] ?? MessageCircle, reasons: g.buttons }))
     : TOPICS.map((t) => ({ ...t, reasons: t.reasons as string[] }))
   ).map((t) => ({ ...t, active: reasons.filter((r) => t.reasons.includes(r.key)) })).filter((t) => t.active.length > 0)
-  const grouped = layout ? topics.length > 0 : reasons.length > DIRECT_MAX && topics.length > 1
+  // Sistema real: todos los motivos juntos (versión clásica). Agrupar solo si se arman grupos (layout).
+  const grouped = layout ? topics.length > 0 : false
   /** Paso del motivo: por temas si hay muchos motivos, o la lista directa si son pocos. */
   const reasonStep: Step = grouped ? 'topic' : 'reason'
   const shownReasons = grouped && topic ? (topics.find((t) => t.key === topic)?.active ?? reasons) : reasons

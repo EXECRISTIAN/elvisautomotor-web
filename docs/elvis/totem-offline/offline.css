@@ -190,3 +190,14 @@ html,body{margin:0;background:#070707}
 }
 .cfg button:focus-visible,.cfg label:focus-within{outline:3px solid var(--t-neon);outline-offset:2px}
 .cfg-field:focus-within{outline:none}
+.cfg-modes{margin-bottom:10px;padding:14px;border-radius:14px;background:var(--t-panel)}
+.cfg-modes>b{display:block;margin:2px 4px 12px;font-size:19px}
+.cfg-modes>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.cfg-modes button{display:flex;align-items:center;gap:16px;min-height:96px;padding:12px 16px!important;border-radius:12px!important;background:var(--t-panel-2)!important;border:2px solid transparent!important;text-align:left}
+.cfg-modes button.on{border-color:var(--t-neon)!important}
+.cfg-modes button b{display:block;font-size:19px}.cfg-modes button.on b{color:var(--t-neon)}
+.cfg-modes button small{display:block;margin-top:2px;font-size:15px;color:var(--t-mute)}
+.cfg-mode-pic{flex:none;display:grid;gap:4px;width:64px;height:64px;padding:6px;border-radius:8px;background:var(--t-bg)}
+.cfg-mode-pic.all{grid-template-columns:repeat(3,1fr)}.cfg-mode-pic.groups{grid-template-columns:1fr}
+.cfg-mode-pic i{border-radius:3px;background:var(--t-mute);opacity:.7}
+.cfg-modes button.on .cfg-mode-pic i{background:var(--t-neon);opacity:1}

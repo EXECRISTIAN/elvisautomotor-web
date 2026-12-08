@@ -189,8 +189,19 @@ export function SettingsView() {
               <Toggle small label="Con celular" on={s.screens.phone} set={(v) => sc('phone', v)} />
             </div>}
             <Toggle label="¿Cómo te llamás?" on={s.screens.name} set={(v) => sc('name', v)} />
-            <Toggle label="Grupos" hint="Primero el grupo, después el botón" on={s.screens.groups} set={(v) => sc('groups', v)} />
-            <Fixed n="✓" label="Botones del motivo" />
+            <div className="cfg-modes">
+              <b>¿Cómo se muestran los motivos?</b>
+              <div>
+                <button className={s.reasonsMode === 'all' ? 'on' : ''} onClick={() => up({ reasonsMode: 'all' })}>
+                  <span className="cfg-mode-pic all">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</span>
+                  <span><b>Todos juntos</b><small>Versión clásica: todos los botones en una sola pantalla</small></span>
+                </button>
+                <button className={s.reasonsMode === 'groups' ? 'on' : ''} onClick={() => up({ reasonsMode: 'groups' })}>
+                  <span className="cfg-mode-pic groups">{Array.from({ length: 4 }, (_, i) => <i key={i} />)}</span>
+                  <span><b>Por grupos</b><small>Primero el grupo, después el botón (se arman en la pestaña Grupos)</small></span>
+                </button>
+              </div>
+            </div>
             <Toggle label="¿Qué auto traés?" hint="Solo en los botones que lo piden" on={s.screens.vehicle} set={(v) => sc('vehicle', v)} />
             <Fixed n="✓" label="Gracias y código de turno" />
           </div>
@@ -202,8 +213,8 @@ export function SettingsView() {
         </>}
 
         {tab === 'groups' && <>
-          <p className="cfg-hint">Ejemplo: un grupo "Asesor comercial" con todo lo de compra y venta. Un grupo con un solo botón pasa directo.{!s.screens.groups && ' Los grupos están apagados en Pantallas.'}</p>
-          {loose.length > 0 && s.screens.groups && L.groups.length > 0 && <p className="cfg-warn">Sin grupo (no aparecen en el tótem): {loose.map((b) => b.label).join(', ')}</p>}
+          <p className="cfg-hint">Ejemplo: un grupo "Asesor comercial" con todo lo de compra y venta. Un grupo con un solo botón pasa directo.{s.reasonsMode !== 'groups' && ' Ahora el tótem muestra todos los botones juntos: para usar los grupos, elegí "Por grupos" en Pantallas.'}</p>
+          {loose.length > 0 && s.reasonsMode === 'groups' && L.groups.length > 0 && <p className="cfg-warn">Sin grupo (no aparecen en el tótem): {loose.map((b) => b.label).join(', ')}</p>}
           {L.groups.map((g, i) => {
             const Icon = TOTEM_ICONS[g.icon] ?? Layers
             const open = openGroup === g.key

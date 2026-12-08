@@ -56,7 +56,7 @@ function App() {
   useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
   const st = loadSettings()
   registerSounds(st)
-  const layout = { buttons: st.layout.buttons, groups: st.screens.groups ? st.layout.groups : [] }
+  const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
     <div className="totem" style={themeVars(st.theme, st) as any} data-theme={st.theme}>
