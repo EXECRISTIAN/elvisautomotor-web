@@ -171,3 +171,22 @@ html,body{margin:0;background:#070707}
 .cfg-modal-box{width:min(560px,100%);padding:28px;border-radius:20px;background:var(--t-panel);border:1px solid var(--t-line)}
 .cfg-modal-box p{margin:0;font-size:22px;line-height:1.35;font-weight:600}
 @media (max-width:600px){.cfg-tabs button{min-width:96px;min-height:72px;font-size:15px}.cfg-icon-btn{width:64px}.cfg-order button{width:58px}}
+/* Pantallas bajas (13" apaisada, 768–900 px de alto): título y pestañas en una sola franja. */
+@media (max-height:900px) and (min-width:900px){
+  .cfg{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr}
+  .cfg-head{padding:12px 8px 12px clamp(16px,3vw,40px);border-bottom:1px solid var(--t-line);flex-direction:column;align-items:flex-start;gap:4px}
+  .cfg-head h1{font-size:26px!important}
+  .cfg-saved{padding:4px 10px;font-size:14px}.cfg-saved svg{width:18px;height:18px}
+  .cfg-tabs{padding:10px clamp(16px,3vw,40px) 10px 16px}
+  .cfg-tabs button{min-height:64px;min-width:0;flex-direction:row;gap:10px;font-size:17px}
+  .cfg-body{grid-column:1/-1;padding-top:16px}
+}
+/* Con mouse: se marca lo que está debajo del puntero. */
+@media (hover:hover){
+  .cfg-tabs button:hover,.cfg-pick-main:hover,.cfg-icon-btn:hover,.cfg-item-main:hover,.cfg-order button:hover:not(:disabled),.cfg-row-btns button:hover,.cfg-theme-main:hover{background:var(--t-panel-2)!important}
+  .cfg-choice button:hover,.cfg-icons button:hover,.cfg-chip:hover,.cfg-stepper button:hover:not(:disabled){border-color:var(--t-mute)!important}
+  .cfg-add:hover,.cfg-big-add:hover,.cfg-img:hover{border-color:var(--t-neon)!important;background:var(--t-panel-2)!important}
+  .cfg-toggle:hover{filter:brightness(1.15)}
+}
+.cfg button:focus-visible,.cfg label:focus-within{outline:3px solid var(--t-neon);outline-offset:2px}
+.cfg-field:focus-within{outline:none}
