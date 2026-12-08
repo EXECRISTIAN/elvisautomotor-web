@@ -16,6 +16,9 @@
   - **Versión de noche**: `fachada-logo-noche.jpg`, `fachada-logo-noche-detalle.jpg` y `fachada-logo-noche-nativo.jpg`. Supone ELVIS con frente de acrílico iluminado por dentro y AUTOMOTORES en contraluz (LED detrás, halo cálido sobre la chapa); **confirmar con el dueño y el fabricante** qué letras llevan luz. El salón aparece encendido por dentro. A la foto se le saca el sol (no quedan las sombras de los postes ni el borde de la sombra del edificio) y el cartel ilumina la explanada.
   - `neon-ae-de-cerca.jpg`: cómo se vería el neón de cerca (con la forma exacta del logo: A y E de un solo tramo, barras por delante, esquinas en escuadra; tapas en los extremos y perfil de aluminio).
   - Medidas estimadas desde la foto (confirmar en el lugar): panel de ~4,5 m de alto, AE de ~2,2 m, tubo de ~7 cm (neón LED de formato grande).
+  - **Vista de frente** (la más prolija para mostrar): `fachada-frente.jpg` (2190×1460). Es la misma foto enderezada como si la cámara mirara de frente al negocio, con el cartel derecho y las verticales y horizontales rectas, y recortada encuadrando el negocio. Tiene la pared negra continuada a la izquierda con la textura real de la pared, sin árbol, postes ni basura, y con la base alineada a la del local (`frente-fachada.py`).
+  - Versiones anteriores en perspectiva: `fachada-logo-pared.jpg` (pared negra agregada a la izquierda) y `fachada-logo-limpia.jpg` (además sin árbol, postes ni basura).
+  - Cartel y chapa por separado: `cartel-dia-alto.jpg` (cartel de día más alto), `cartel-dia-sin-logo.jpg`, `chapa-sola.png` (el patrón que se repite), `chapa-foto-alta.jpg` (foto de la chapa editada, 4608×3456), `chapa-con-logo.jpg` y `cartel-chapa-extendido-logo.jpg` (logo centrado sobre la chapa).
 - Capturas de cada etapa: `docs/elvis/etapa*.png`, `docs/elvis/demo-nosotros.png`
 - Demo con contraseña: ver `docs/elvis/DEMO.md`
 
