@@ -4,21 +4,53 @@ import { TotemScreen } from '@/features/totem/TotemScreen'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
 import { buildBoard, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
-import { imagesCss, loadSettings, registerSounds, themeVars } from './settings'
+import { imagesCss, loadSettings, saveSettings, registerSounds, themeVars } from './settings'
 import { SettingsView } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
 import { startSync } from './sync'
 import { installRemote } from './remote'
-import { PhoneForwarded } from 'lucide-react'
+import { Check, Pencil, PhoneForwarded, Plus, Trash2 } from 'lucide-react'
 
 const VIEWS: [string, string][] = [['totem', 'Tótem'], ['pantalla', 'Pantalla de turnos'], ['recepcion', 'Recepción'], ['configuraciones', 'Configuraciones']]
-const PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
+const DEFAULT_PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
+const loadPlaces = () => { const p = loadSettings().places; return p && p.length ? p : DEFAULT_PLACES }
+
+/** Editar los lugares ahí mismo: renombrar, agregar y quitar. Se guarda en la configuración (y llega a los otros equipos). */
+function PlacesEditor({ onDone }: { onDone: (list: string[]) => void }) {
+  const [list, setList] = useState(loadPlaces())
+  const [add, setAdd] = useState('')
+  const clean = (l: string[]) => [...new Set(l.map((x) => x.trim()).filter(Boolean))]
+  const push = () => { if (add.trim()) { setList(clean([...list, add])); setAdd('') } }
+  const save = () => { const l = clean(list); if (!l.length) return; saveSettings({ ...loadSettings(), places: l }); onDone(l) }
+  return (
+    <div className="off-places-edit">
+      {list.map((p, i) => (
+        <div key={i} className="off-place-row">
+          <input value={p} aria-label={`Lugar ${i + 1}`} onChange={(e) => setList(list.map((x, j) => (j === i ? e.target.value : x)))} />
+          <button className="off-icon" aria-label={`Quitar ${p}`} disabled={list.length <= 1} onClick={() => setList(list.filter((_, j) => j !== i))}><Trash2 /></button>
+        </div>
+      ))}
+      <div className="off-place-row">
+        <input value={add} placeholder="Nuevo lugar (ej. Box 3)" onChange={(e) => setAdd(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') push() }} />
+        <button className="off-icon" aria-label="Agregar" disabled={!add.trim()} onClick={push}><Plus /></button>
+      </div>
+      <div className="off-place-actions">
+        <button onClick={() => onDone(loadPlaces())}>Cancelar</button>
+        <button className="off-place-save" disabled={!clean(list).length} onClick={save}><Check /> Guardar</button>
+      </div>
+    </div>
+  )
+}
 
 function Reception() {
   const [visits, setVisits] = useState<Visit[]>(loadVisits())
   // Cada equipo recuerda su lugar (ej. el celular del vendedor del Box 2).
-  const [place, setPlaceState] = useState(() => { try { return localStorage.getItem('elvis-place') || PLACES[0] } catch { return PLACES[0] } })
+  const [places, setPlaces] = useState(loadPlaces())
+  const [editing, setEditing] = useState(false)
+  const [place, setPlaceState] = useState(() => { try { return localStorage.getItem('elvis-place') || places[0] } catch { return places[0] } })
+  useEffect(() => { const r = () => setPlaces(loadPlaces()); window.addEventListener('elvis-settings', r); return () => window.removeEventListener('elvis-settings', r) }, [])
+  useEffect(() => { if (!places.includes(place)) setPlace(places[0]) }, [places])
   const setPlace = (p: string) => { setPlaceState(p); try { localStorage.setItem('elvis-place', p) } catch {} }
   useEffect(() => {
     const r = () => setVisits(loadVisits())
@@ -34,7 +66,9 @@ function Reception() {
     <div className="off-rec">
       <h1>Recepción</h1>
       <p>Llamá a cada visita desde acá: aparece en la Pantalla de turnos.</p>
-      <div className="off-places"><span>Llamar a</span>{PLACES.map((p) => <button key={p} className={p === place ? 'on' : ''} onClick={() => setPlace(p)}>{p}</button>)}</div>
+      {editing
+        ? <PlacesEditor onDone={(l) => { setPlaces(l); setEditing(false) }} />
+        : <div className="off-places"><span>Llamar a</span>{places.map((p) => <button key={p} className={p === place ? 'on' : ''} onClick={() => setPlace(p)}>{p}</button>)}<button className="off-places-edit-btn" onClick={() => setEditing(true)}><Pencil /> Editar</button></div>}
       <button className="off-next" disabled={!next} onClick={callNext} autoFocus>
         <PhoneForwarded aria-hidden />
         <span><b>{next ? `Llamar al siguiente: ${next.code}` : 'No hay nadie esperando'}</b><small>{next ? `${next.name || 'Sin nombre'} · a ${place}` : 'Cuando alguien se registre en el tótem, aparece acá'}</small></span>

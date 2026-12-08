@@ -18,6 +18,8 @@ export const THEMES: Theme[] = [
 export type Settings = {
   idleSeconds: number; sound: boolean; callSound: string; volume: number; boost: number; repeat: number; theme: string
   welcomeTitle: string; welcomeSubtitle: string; thankYouMessage: string
+  /** Lugares a los que Recepción llama (Box 1, Gestoría…). Se editan desde Recepción. */
+  places?: string[]
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
   security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean }

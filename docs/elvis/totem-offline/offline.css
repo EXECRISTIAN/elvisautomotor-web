@@ -303,3 +303,11 @@ html,body{margin:0;background:#070707}
 .cfg-row-btns button+button{flex:0 0 auto;padding:0 16px!important;min-width:76px}
 .cfg-row-btns svg{width:22px;height:22px}
 .cfg-tag{display:block;font-size:13px;font-weight:600;color:var(--t-neon)}
+.off-rec .off-places-edit-btn{background:transparent!important;border-style:dashed!important;color:var(--t-mute)!important;display:inline-flex;gap:8px;align-items:center}
+.off-places-edit-btn svg,.off-icon svg,.off-place-save svg{width:18px;height:18px}
+.off-places-edit{margin:16px 0;padding:14px;border:1px solid var(--t-line);border-radius:14px;background:var(--t-panel);display:flex;flex-direction:column;gap:8px;max-width:520px}
+.off-place-row{display:flex;gap:8px}
+.off-place-row input{flex:1;min-width:0;min-height:52px;padding:0 14px;font-size:17px;border-radius:12px;border:1px solid var(--t-line);background:var(--t-bg);color:var(--t-ink)}
+.off-rec .off-icon{width:52px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.off-place-actions{display:flex;gap:8px;margin-top:6px}.off-place-actions button{flex:1}
+.off-rec .off-place-save{background:var(--t-neon)!important;color:var(--t-bg)!important;border-color:var(--t-neon)!important;display:inline-flex;gap:8px;align-items:center;justify-content:center;font-weight:700}
