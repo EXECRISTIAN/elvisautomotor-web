@@ -12,7 +12,9 @@ const label = (k: string) => loadSettings().layout.buttons.find((b) => b.key ===
 export async function getTotemConfig(): Promise<PublicTotemConfig> { return offlineConfig() }
 export function offlineConfig(): PublicTotemConfig {
   const st = loadSettings(); const sc = st.screens
-  const ids = sc.identify ? [...(sc.dni ? ['dni'] : []), ...(sc.phone ? ['phone'] : []), 'anonymous'] : ['anonymous']
+  const picked = sc.identify ? [...(sc.dni ? ['dni'] : []), ...(sc.phone ? ['phone'] : []), ...(sc.anonymous !== false ? ['anonymous'] : [])] : ['anonymous']
+  // Si se apagan las tres formas, la persona entra igual sin datos (el tótem nunca queda trabado).
+  const ids = picked.length ? picked : ['anonymous']
   return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, idOptions: ids as any }
 }
 

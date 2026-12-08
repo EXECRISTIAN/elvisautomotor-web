@@ -19,7 +19,7 @@ export type Settings = {
   welcomeTitle: string; welcomeSubtitle: string; thankYouMessage: string
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
-  screens: { identify: boolean; dni: boolean; phone: boolean; name: boolean; vehicle: boolean; groups: boolean }
+  screens: { identify: boolean; dni: boolean; phone: boolean; anonymous: boolean; name: boolean; vehicle: boolean; groups: boolean }
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]
@@ -33,7 +33,7 @@ export function defaultSettings(): Settings {
     reasonsMode: 'all',
     idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, repeat: 1, theme: 'elvis',
     welcomeTitle: 'Bienvenido a Elvis Automotores', welcomeSubtitle: '', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
-    screens: { identify: true, dni: true, phone: true, name: true, vehicle: true, groups: true },
+    screens: { identify: true, dni: true, phone: true, anonymous: true, name: true, vehicle: true, groups: true },
     layout: {
       buttons: TOTEM_REASONS.filter((r) => r.defaultOn).map((r) => ({ key: r.key, label: r.label, hint: r.hint, icon: ICON_OF[r.key], asksVehicle: r.asksVehicle })),
       groups: [

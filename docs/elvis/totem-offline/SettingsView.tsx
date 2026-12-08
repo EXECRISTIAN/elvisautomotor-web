@@ -187,6 +187,7 @@ export function SettingsView() {
             {s.screens.identify && <div className="cfg-indent">
               <Toggle small label="Con DNI" on={s.screens.dni} set={(v) => sc('dni', v)} />
               <Toggle small label="Con celular" on={s.screens.phone} set={(v) => sc('phone', v)} />
+              <Toggle small label="Sin datos" hint="Solo avisa que llegó" on={s.screens.anonymous !== false} set={(v) => sc('anonymous', v)} />
             </div>}
             <Toggle label="¿Cómo te llamás?" on={s.screens.name} set={(v) => sc('name', v)} />
             <div className="cfg-modes">
