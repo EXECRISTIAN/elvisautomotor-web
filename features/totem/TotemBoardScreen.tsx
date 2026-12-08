@@ -105,11 +105,13 @@ export function TotemBoardScreen({ initialBoard, status }: { initialBoard: Totem
   // Los anuncios van de a uno: si llaman a dos seguidos, el segundo espera al primero.
   const queue = useRef<Promise<void>>(Promise.resolve())
 
-  const playSound = useCallback(async (b: TotemBoard) => {
+  const playSound = useCallback(async (b: TotemBoard, entry?: TotemBoardEntry) => {
     const volume = b.callVolume / 100
-    if (b.callSound === 'custom' && b.callSoundUrl) return playAudioUrl(b.callSoundUrl, volume)
-    if (!audio.current || b.callSound === 'none') return
-    const seconds = playCallSound(audio.current, b.callSound, volume)
+    // Cada lugar puede tener su propio sonido (ej. Box 1 suena distinto a Gestoría).
+    const key = entry?.callSound || b.callSound
+    if (key === 'custom' && b.callSoundUrl) return playAudioUrl(b.callSoundUrl, volume)
+    if (!audio.current || key === 'none') return
+    const seconds = playCallSound(audio.current, key, volume)
     await wait(seconds * 1000 + 250)
   }, [])
 
@@ -122,7 +124,7 @@ export function TotemBoardScreen({ initialBoard, status }: { initialBoard: Totem
       // El mismo llamado (sonido + frase) se repite las veces elegidas; el audio de IA es siempre el mismo.
       for (let round = 0; round < b.callRepeat; round++) {
         if (round > 0) await wait(1200)
-        await playSound(b)
+        await playSound(b, entry)
         if (b.voiceMode === 'ai' && entry.audioUrl) await playAudioUrl(entry.audioUrl, volume)
         else if (b.voiceMode !== 'off') await speak(entry.announcement, volume)
       }

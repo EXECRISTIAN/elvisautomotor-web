@@ -4,7 +4,7 @@ import { TotemScreen } from '@/features/totem/TotemScreen'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
 import { buildBoard, closeOldVisits, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
-import { imagesCss, loadSettings, saveSettings, registerSounds, themeVars } from './settings'
+import { imagesCss, loadSettings, placesOf, saveSettings, registerSounds, themeVars } from './settings'
 import { SettingsView } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
@@ -14,8 +14,7 @@ import { KeyboardButton, OnScreenKeyboard } from './OnScreenKeyboard'
 import { Check, Pencil, PhoneForwarded, Plus, Settings2, Trash2, Wifi, WifiOff } from 'lucide-react'
 
 const VIEWS: [string, string][] = [['totem', 'Tótem'], ['pantalla', 'Pantalla de turnos'], ['recepcion', 'Recepción'], ['configuraciones', 'Configuraciones']]
-const DEFAULT_PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
-const loadPlaces = () => { const p = loadSettings().places; return p && p.length ? p : DEFAULT_PLACES }
+const loadPlaces = () => placesOf(loadSettings())
 
 /** Editar los lugares ahí mismo: renombrar, agregar y quitar. Se guarda en la configuración (y llega a los otros equipos). */
 function PlacesEditor({ onDone }: { onDone: (list: string[]) => void }) {
@@ -23,7 +22,13 @@ function PlacesEditor({ onDone }: { onDone: (list: string[]) => void }) {
   const [add, setAdd] = useState('')
   const clean = (l: string[]) => [...new Set(l.map((x) => x.trim()).filter(Boolean))]
   const push = () => { if (add.trim()) { setList(clean([...list, add])); setAdd('') } }
-  const save = () => { const l = clean(list); if (!l.length) return; saveSettings({ ...loadSettings(), places: l }); onDone(l) }
+  const save = () => {
+    const l = clean(list); if (!l.length) return
+    // El sonido de cada lugar lo sigue aunque le cambien el nombre.
+    const st = loadSettings(); const before = loadPlaces(); const ps: Record<string, string> = {}
+    list.forEach((name, i) => { const snd = st.placeSounds?.[before[i]]; if (snd && name.trim()) ps[name.trim()] = snd })
+    saveSettings({ ...st, places: l, placeSounds: ps }); onDone(l)
+  }
   return (
     <div className="off-places-edit">
       {list.map((p, i) => (

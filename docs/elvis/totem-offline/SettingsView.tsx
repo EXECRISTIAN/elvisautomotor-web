@@ -6,7 +6,7 @@ import { NetTab } from './NetTab'
 import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, LayoutGrid, Layers, Maximize, Monitor, Palette, Tv, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
-import { PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
+import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
 const COLOR_FIELDS: [string, string, string, string][] = [
   ['--t-bg', 'Fondo', '#070707', 'Detrás de todo'], ['--t-panel', 'Tarjetas', '#121212', 'Botones, turnos y recuadros'], ['--t-line', 'Bordes', '#2a2a2a', 'Líneas y separadores'],
@@ -71,7 +71,7 @@ export function SettingsView() {
   const [busy, setBusy] = useState('')
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void slimStored(s, up) }, [])
-  async function addSound(f: File | undefined) {
+  async function addSound(f: File | undefined, place?: string) {
     if (!f) return
     if (f.size > 2_000_000) { alert('El sonido pesa más de 2 MB. Usá uno más corto (lo ideal: menos de 5 segundos).'); return }
     setBusy('sound')
@@ -80,7 +80,7 @@ export function SettingsView() {
       audio.current ??= new AudioContext()
       const buf = await audio.current.decodeAudioData(await f.arrayBuffer())
       const key = uid('propio')
-      up({ customSounds: [...s.customSounds, { key, label: f.name.replace(/\.[^.]+$/, ''), data, seconds: Math.round(buf.duration * 10) / 10 }], callSound: key })
+      up({ customSounds: [...s.customSounds, { key, label: f.name.replace(/\.[^.]+$/, ''), data, seconds: Math.round(buf.duration * 10) / 10 }], ...(place ? { placeSounds: { ...s.placeSounds, [place]: key } } : { callSound: key }) })
     } catch { alert('No se pudo leer ese archivo de sonido. Probá con un MP3 o WAV.') }
     setBusy('')
   }
@@ -161,6 +161,27 @@ export function SettingsView() {
             <label className="cfg-pick cfg-add cfg-add-wide"><Upload /><span>{busy === 'sound' ? 'Cargando…' : 'Subir un sonido propio'}<small>MP3 o WAV, hasta 2 MB</small></span>
               <input type="file" accept="audio/*" onChange={(e) => { void addSound(e.target.files?.[0]); e.target.value = '' }} />
             </label>
+            <h2>Sonido por lugar</h2>
+            <p className="cfg-hint">Cada lugar de Recepción puede tener su propio sonido: así la gente reconoce a dónde la llaman. Si no elegís, usa el sonido de arriba.</p>
+            <div className="cfg-places-snd">
+              {placesOf(s).map((pl) => {
+                const cur = s.placeSounds?.[pl] ?? ''
+                return (
+                  <div key={pl} className="cfg-place-snd">
+                    <b>{pl}</b>
+                    <select aria-label={`Sonido de ${pl}`} value={cur} onChange={(e) => { const ps = { ...s.placeSounds }; if (e.target.value) ps[pl] = e.target.value; else delete ps[pl]; up({ placeSounds: ps }); if (e.target.value) preview(e.target.value) }}>
+                      <option value="">Igual que el general</option>
+                      {soundGroups.map(([title, list]) => list.length > 0 && <optgroup key={title} label={title}>{list.filter((x) => x.key !== 'none').map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>)}
+                    </select>
+                    <button className="cfg-icon-btn" aria-label={`Probar el sonido de ${pl}`} onClick={() => preview(cur || s.callSound)}><Play /></button>
+                    <label className="cfg-icon-btn" aria-label={`Subir un sonido para ${pl}`} title="Subir un sonido propio para este lugar"><Upload />
+                      <input type="file" accept="audio/*" hidden onChange={(e) => { void addSound(e.target.files?.[0], pl); e.target.value = '' }} />
+                    </label>
+                  </div>
+                )
+              })}
+            </div>
+            <p className="cfg-hint">Los lugares se agregan, quitan o renombran en Recepción, con el lápiz al lado de "Llamar a".</p>
             <h2>Cómo suena</h2>
             <Stepper label="Volumen" value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
             <Choice label="Amplificar" hint={(s.boost || 1) > 1 ? 'Más fuerte que el máximo del equipo, sin distorsionar. La voz que dice el turno no se amplifica.' : 'Para salones grandes o con ruido: sube el sonido por encima del 100%.'} value={s.boost || 1} options={[[1, 'Normal'], [1.5, '×1,5'], [2, '×2'], [3, '×3']]} set={(v) => { up({ boost: v }); if (s.sound) preview(s.callSound, v) }} />

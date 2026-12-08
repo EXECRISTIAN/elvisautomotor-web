@@ -363,6 +363,8 @@ export type TotemBoardEntry = {
   advisor: string
   calledAt: string | null
   status: string
+  /** Sonido propio del lugar al que lo llaman (si no, el sonido general). */
+  callSound?: string
 }
 
 export type TotemBoard = {

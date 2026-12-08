@@ -26,6 +26,8 @@ export type Settings = {
   registration?: 'quick' | 'full'
   /** Nombre en la Pantalla de turnos: si se muestra y cómo va el apellido. */
   boardName?: { show: boolean; surname: 'hide' | 'initial' | 'full' }
+  /** Sonido de llamada de cada lugar (por nombre del lugar). Sin elegir: el sonido general. */
+  placeSounds?: Record<string, string>
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
   security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean }
@@ -77,6 +79,8 @@ export function saveSettings(s: Settings): boolean {
   return ok
 }
 /** Pone los sonidos propios donde los busca sounds.ts. */
+export const DEFAULT_PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
+export const placesOf = (s: Settings) => (s.places && s.places.length ? s.places : DEFAULT_PLACES)
 export function registerSounds(s: Settings) {
   const w = window as any
   w.__TOTEM_SOUNDS__ = w.__TOTEM_SOUNDS__ || {}

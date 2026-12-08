@@ -48,7 +48,8 @@ export function offlineConfig(): PublicTotemConfig {
 export async function getTotemBoard(): Promise<TotemBoard | null> { return buildBoard() }
 export function buildBoard(): TotemBoard {
   const visits = loadVisits()
-  const bn = loadSettings().boardName ?? { show: false, surname: 'initial' }
+  const st0 = loadSettings()
+  const bn = st0.boardName ?? { show: false, surname: 'initial' }
   const entry = (v: Visit) => {
     const short = v.name ? v.name.split(' ')[0] : ''
     // Nombre en pantalla: el nombre (sin el apellido) y el apellido según la configuración.
@@ -59,7 +60,7 @@ export function buildBoard(): TotemBoard {
       id: v.id, code: v.code, location: v.location, directions: '', label: shown, reasonLabel: label(v.reason), advisor: '',
       screenText: renderAnnouncement(DEFAULT_SCREEN_TEMPLATE, { lugar: v.location }) || 'Acercate, por favor',
       announcement: renderAnnouncement(DEFAULT_VOICE_TEMPLATE, { codigo: v.code, nombre: short, lugar: v.location }),
-      audioUrl: '', calledAt: v.calledAt, status: v.status,
+      audioUrl: '', calledAt: v.calledAt, status: v.status, callSound: (v.location && st0.placeSounds?.[v.location]) || undefined,
     }
   }
   const called = visits.filter((v) => v.calledAt && v.status === 'attending').sort((a, b) => (b.calledAt! > a.calledAt! ? 1 : -1))
