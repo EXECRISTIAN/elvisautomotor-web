@@ -17,7 +17,7 @@ import { optionalText } from './submissionUtils'
 // programadas: el personal ve la fila de espera en Panel → Tótem.
 
 const CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(' ') +
-  ' active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds' +
+  ' active createLead registration askSurname boardSurname welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds' +
   ' ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes' +
   ' boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes' +
   ' locationsEnabled learnRoutes showDirections screenTemplate voiceTemplate callSound callSoundUrl callVolume callRepeat' +
@@ -71,8 +71,11 @@ export async function submitTotemVisit(_root: unknown, { data }: { data: any }, 
 
   const identification = String(data.identification || '')
   if (!config.idOptions.includes(identification as any)) throw new SubmissionError('Esa forma de ingreso no está disponible.', 400, 'INVALID_ID')
+  const full = Boolean(config.fullRegistration)
   const dni = identification === 'dni' ? cleanDni(data.dni) : ''
-  const phone = identification === 'phone' ? cleanCellphone(data.phone) : ''
+  // Registro completo: con el DNI llega también el celular (obligatorio).
+  const phone = identification === 'phone' || (full && identification === 'dni') ? cleanCellphone(data.phone) : ''
+  if (full && (!dni || !phone)) throw new SubmissionError('Completá DNI y celular (10 números, sin 0 ni 15).')
   if (identification === 'dni' && !dni) throw new SubmissionError('El DNI debe tener 7 u 8 números.')
   if (identification === 'phone' && !phone) throw new SubmissionError('Ingresá el celular con código de área, sin 0 ni 15 (10 números).')
 
@@ -80,7 +83,8 @@ export async function submitTotemVisit(_root: unknown, { data }: { data: any }, 
   const reason = TOTEM_REASONS.find((r) => r.key === reasonKey)
   if (!reason || !config.reasons.includes(reason.key)) throw new SubmissionError('Elegí un motivo de visita.', 400, 'INVALID_REASON')
 
-  const name = config.askName ? optionalText(data.name, 80, 'Nombre').replace(/\s+/g, ' ') : ''
+  if (full && !String(data.name || '').trim()) throw new SubmissionError('Escribí tu nombre.')
+  const name = config.askName || full ? optionalText(data.name, 80, 'Nombre').replace(/\s+/g, ' ') : ''
   const vehicleDetail = config.askVehicle && reason.asksVehicle ? optionalText(data.vehicleDetail, 120, 'Auto').replace(/\s+/g, ' ') : ''
 
   return runPublicSubmission({
@@ -207,7 +211,7 @@ export async function publicTotemBoard(_root: unknown, _args: unknown, context: 
     id: true, ticketCode: true, turnNumber: true, name: true, reason: true, status: true, calledAt: true,
     announcementText: true, announcementAudioKey: true,
     attendedBy: { select: { name: true } },
-    location: { select: { name: true, directions: true, showDirections: true } },
+    location: { select: { name: true, directions: true, showDirections: true, callSound: true } },
   }
   const [called, waiting, waitingCount] = await Promise.all([
     prisma.totemVisit.findMany({
@@ -232,6 +236,7 @@ export async function publicTotemBoard(_root: unknown, _args: unknown, context: 
       screenText: screenText(row, screen),
       announcement: voiceMode === 'off' ? '' : v.announcementText || renderAnnouncement(String(pick('voiceTemplate')), voice),
       audioUrl: voiceMode === 'ai' && v.announcementAudioKey ? `/api/totem/audio/${v.announcementAudioKey}` : '',
+      callSound: v.location?.callSound && v.location.callSound !== 'default' ? cleanCallSound(v.location.callSound) : '',
       calledAt: v.calledAt ?? null,
       status: v.status,
     }

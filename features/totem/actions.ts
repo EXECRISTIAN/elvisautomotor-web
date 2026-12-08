@@ -5,7 +5,7 @@ import { DEMO_SUBMISSION_MESSAGE, isDemoMode } from '@/features/lib/demoMode'
 import { toPublicTotemConfig, type PublicTotemConfig, type TotemBoard } from './options'
 
 const CONFIG_QUERY = `query PublicTotemConfig {
-  publicTotemConfig { active welcomeTitle welcomeSubtitle thankYouMessage askName askVehicle showTurnNumber idleSeconds ticketType idOptions reasons }
+  publicTotemConfig { active welcomeTitle welcomeSubtitle thankYouMessage askName askVehicle showTurnNumber idleSeconds ticketType idOptions reasons fullRegistration askSurname }
 }`
 
 /** Configuración vigente del tótem. Si el servidor no responde, usa la configuración por defecto. */
@@ -21,8 +21,8 @@ export async function getTotemConfig(): Promise<PublicTotemConfig> {
 const BOARD_QUERY = `query PublicTotemBoard {
   publicTotemBoard {
     active title sound callSound callSoundUrl callVolume callRepeat voiceMode now waitingCount
-    called { id code label reasonLabel advisor location directions screenText announcement audioUrl calledAt status }
-    waiting { id code label reasonLabel advisor location directions screenText announcement audioUrl calledAt status }
+    called { id code label reasonLabel advisor location directions screenText announcement audioUrl callSound calledAt status }
+    waiting { id code label reasonLabel advisor location directions screenText announcement audioUrl callSound calledAt status }
   }
 }`
 

@@ -5,7 +5,7 @@ import { openSecret } from '../../ai/secretBox'
 import { aiShortText, resolveSharedAiProvider } from '../../ai/resolveProvider'
 import { resolveTts, synthesizeSpeech } from '../../ai/tts'
 import { DEFAULT_SCREEN_FALLBACK, renderAnnouncement, SAMPLE_ANNOUNCE_VARS, spokenCode, type AnnounceVars } from '../../totem/announce'
-import { shortPublicName, TOTEM_DEFAULTS, TOTEM_REASONS } from '../../totem/options'
+import { publicBoardName, TOTEM_DEFAULTS, TOTEM_REASONS } from '../../totem/options'
 import { buildRouteInsights } from '../../totem/routes'
 import { emitTotemVisitUpdated } from '../../webhooks/events'
 import { loadTotemRow } from './totem'
@@ -35,7 +35,7 @@ export function announceVars(row: Row, visit: any): { screen: AnnounceVars; voic
   const code = visit.ticketCode || String(visit.turnNumber ?? '')
   const screen: AnnounceVars = {
     codigo: code,
-    nombre: totemSetting(row, 'boardShowNames') ? shortPublicName(visit.name || '') : '',
+    nombre: totemSetting(row, 'boardShowNames') ? publicBoardName(visit.name || '', String(row?.boardSurname || 'initial')) : '',
     asesor: totemSetting(row, 'boardShowAdvisor') ? String(visit.attendedBy?.name || '').split(' ')[0] : '',
     lugar: location?.name || '',
     indicaciones: directions,
@@ -337,7 +337,7 @@ export async function totemRouteInsights(_root: unknown, _args: unknown, context
 export async function previewTotemAnnouncement(_root: unknown, { data }: { data: Record<string, any> }, context: any) {
   if (!context.session || !permissions.canManageSettings({ session: context.session })) throw new Error('No tenés permiso.')
   const row = await loadTotemRow(context)
-  const allowed = ['screenTemplate', 'voiceTemplate', 'voiceMode', 'voiceTextMode', 'voiceAiInstructions', 'ttsProvider', 'ttsBaseURL', 'ttsModel', 'ttsVoice', 'ttsRegion', 'ttsKey', 'showDirections', 'boardShowNames', 'boardShowAdvisor']
+  const allowed = ['screenTemplate', 'voiceTemplate', 'voiceMode', 'voiceTextMode', 'voiceAiInstructions', 'ttsProvider', 'ttsBaseURL', 'ttsModel', 'ttsVoice', 'ttsRegion', 'ttsKey', 'showDirections', 'boardShowNames', 'boardSurname', 'boardShowAdvisor']
   const overrides = Object.fromEntries(Object.entries(data ?? {}).filter(([k, v]) => allowed.includes(k) && v !== null && v !== undefined))
   const cfg = { ...(row ?? {}), ...overrides }
   const prisma = context.sudo().prisma

@@ -204,13 +204,13 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         idempotencyKey: String!
         website: String
       }
-      type PublicTotemBoardEntry { id: ID!, code: String!, label: String!, reasonLabel: String!, advisor: String!, location: String!, directions: String!, screenText: String!, announcement: String!, audioUrl: String!, calledAt: DateTime, status: String! }
+      type PublicTotemBoardEntry { id: ID!, code: String!, label: String!, reasonLabel: String!, advisor: String!, location: String!, directions: String!, screenText: String!, announcement: String!, audioUrl: String!, callSound: String!, calledAt: DateTime, status: String! }
       type PublicTotemBoard { active: Boolean!, title: String!, sound: Boolean!, callSound: String!, callSoundUrl: String!, callVolume: Int!, callRepeat: Int!, voiceMode: String!, now: DateTime!, called: [PublicTotemBoardEntry!]!, waiting: [PublicTotemBoardEntry!]!, waitingCount: Int! }
       input TotemCallInput { visitId: ID!, action: String!, locationId: ID }
       input TotemAnnouncementPreviewInput {
         screenTemplate: String, voiceTemplate: String, voiceMode: String, voiceTextMode: String, voiceAiInstructions: String,
         ttsProvider: String, ttsBaseURL: String, ttsModel: String, ttsVoice: String, ttsRegion: String, ttsKey: String,
-        showDirections: Boolean, boardShowNames: Boolean, boardShowAdvisor: Boolean, locationId: ID
+        showDirections: Boolean, boardShowNames: Boolean, boardSurname: String, boardShowAdvisor: Boolean, locationId: ID
       }
       type TotemAnnouncementPreview { screenText: String!, voiceText: String!, audioUrl: String, warnings: [String!]! }
       type PublicTotemConfig {
@@ -225,6 +225,8 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         ticketType: String!
         idOptions: [String!]!
         reasons: [String!]!
+        fullRegistration: Boolean!
+        askSurname: Boolean!
       }
       input SubmitTotemVisitInput {
         identification: String!

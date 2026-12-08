@@ -131,6 +131,8 @@ export function toPublicTotemConfig(row: Record<string, any> | null | undefined)
     idleSeconds: Number.isFinite(idle) ? Math.min(300, Math.max(15, idle)) : TOTEM_DEFAULTS.idleSeconds,
     idOptions: TOTEM_ID_OPTIONS.filter((o) => Boolean(pick(o.field, (TOTEM_DEFAULTS as any)[o.field]))).map((o) => o.key),
     reasons: TOTEM_REASONS.filter((r) => Boolean(pick(r.field, r.defaultOn))).map((r) => r.key),
+    fullRegistration: pick('registration', 'quick') === 'full',
+    askSurname: Boolean(pick('askSurname', false)),
   }
 }
 
@@ -383,6 +385,15 @@ export type TotemBoard = {
 }
 
 /** "Marta Gómez Pérez" → "Marta G." para mostrar en público sin el apellido completo. */
+/** Nombre para la pantalla pública según cómo se elige mostrar el apellido. */
+export function publicBoardName(name: string, surname: string) {
+  const [first = '', ...rest] = name.trim().split(/\s+/)
+  if (!first) return ''
+  const last = rest.join(' ')
+  if (surname === 'hide' || !last) return first
+  return surname === 'full' ? `${first} ${last}` : `${first} ${last[0].toUpperCase()}.`
+}
+
 export function shortPublicName(name: string) {
   const [first = '', second = ''] = name.trim().split(/\s+/)
   return first ? `${first}${second ? ` ${second[0].toUpperCase()}.` : ''}` : ''

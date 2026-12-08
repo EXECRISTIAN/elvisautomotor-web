@@ -4192,7 +4192,8 @@ var TOTEM_STATUS_LABELS = {
 var TOTEM_DEFAULTS = {
   active: true,
   welcomeTitle: "Bienvenido a Elvis Automotores",
-  welcomeSubtitle: "Toc\xE1 la pantalla para avisarnos que llegaste",
+  /** Vacío: la bienvenida muestra solo el título y el botón (con la mano animada). */
+  welcomeSubtitle: "",
   thankYouMessage: "En breve un asesor te atiende. \xA1Gracias por venir!",
   askName: true,
   askVehicle: true,
@@ -4236,7 +4237,8 @@ function toPublicTotemConfig(row) {
   return {
     active: Boolean(pick("active", TOTEM_DEFAULTS.active)),
     welcomeTitle: String(pick("welcomeTitle", TOTEM_DEFAULTS.welcomeTitle)),
-    welcomeSubtitle: String(pick("welcomeSubtitle", TOTEM_DEFAULTS.welcomeSubtitle)),
+    // El texto viejo de fábrica ya no se muestra: lo reemplaza la mano animada sobre el botón.
+    welcomeSubtitle: /* @__PURE__ */ ((v) => v === "Toc\xE1 la pantalla para avisarnos que llegaste" ? "" : v)(String(pick("welcomeSubtitle", TOTEM_DEFAULTS.welcomeSubtitle))),
     thankYouMessage: String(pick("thankYouMessage", TOTEM_DEFAULTS.thankYouMessage)),
     askName: Boolean(pick("askName", TOTEM_DEFAULTS.askName)),
     askVehicle: Boolean(pick("askVehicle", TOTEM_DEFAULTS.askVehicle)),
@@ -4244,7 +4246,9 @@ function toPublicTotemConfig(row) {
     ticketType: pick("ticketType", TOTEM_DEFAULTS.ticketType) === "number" ? "number" : "alphanumeric",
     idleSeconds: Number.isFinite(idle) ? Math.min(300, Math.max(15, idle)) : TOTEM_DEFAULTS.idleSeconds,
     idOptions: TOTEM_ID_OPTIONS.filter((o) => Boolean(pick(o.field, TOTEM_DEFAULTS[o.field]))).map((o) => o.key),
-    reasons: TOTEM_REASONS.filter((r) => Boolean(pick(r.field, r.defaultOn))).map((r) => r.key)
+    reasons: TOTEM_REASONS.filter((r) => Boolean(pick(r.field, r.defaultOn))).map((r) => r.key),
+    fullRegistration: pick("registration", "quick") === "full",
+    askSurname: Boolean(pick("askSurname", false))
   };
 }
 function cleanDni(value) {
@@ -4400,9 +4404,12 @@ var TOTEM_VOICE_TEXT_MODES = [
   { value: "template", label: "Frase fija (plantilla)", hint: "Siempre la frase de abajo, completada con los datos del llamado." },
   { value: "ai", label: "Redactada por IA", hint: "La IA arma una frase natural explicando a d\xF3nde ir. La misma situaci\xF3n repite el mismo texto." }
 ];
-function shortPublicName(name) {
-  const [first = "", second = ""] = name.trim().split(/\s+/);
-  return first ? `${first}${second ? ` ${second[0].toUpperCase()}.` : ""}` : "";
+function publicBoardName(name, surname) {
+  const [first = "", ...rest] = name.trim().split(/\s+/);
+  if (!first) return "";
+  const last = rest.join(" ");
+  if (surname === "hide" || !last) return first;
+  return surname === "full" ? `${first} ${last}` : `${first} ${last[0].toUpperCase()}.`;
 }
 
 // features/totem/sounds.ts
@@ -4412,12 +4419,26 @@ var CALL_SOUNDS = [
   { value: "bell", label: "Campana de recepci\xF3n" },
   { value: "airport", label: "Aeropuerto (cuatro notas)" },
   { value: "soft", label: "Suave (una nota)" },
+  { value: "marimba", label: "Marimba (tres notas)" },
+  { value: "triple", label: "Triple aviso" },
+  { value: "rise", label: "Subida (cinco notas)" },
+  { value: "gong", label: "Gong grave" },
+  { value: "auto-arranque", label: "Auto arrancando (grabaci\xF3n real)" },
+  { value: "auto-arranque-clasico", label: "Auto cl\xE1sico arrancando (grabaci\xF3n real)" },
+  { value: "auto-arranque-acelera", label: "Auto arranca y acelera, 10 s (grabaci\xF3n real)" },
+  { value: "auto-pasando", label: "Auto que pasa (grabaci\xF3n real)" },
+  { value: "auto-bocina", label: "Bocina (grabaci\xF3n real)" },
+  { value: "auto-doble-bocina", label: "Doble bocina (grabaci\xF3n real)" },
+  { value: "auto-cierre", label: "Alarma: apertura con la llave (grabaci\xF3n real)" },
+  { value: "broma-freezer", label: "\xA1Ya basta, Freezer!" },
   { value: "custom", label: "Sonido propio (direcci\xF3n de un MP3)" },
   { value: "none", label: "Sin sonido (solo voz)" }
 ];
 function cleanCallSound(value) {
   return CALL_SOUNDS.find((s) => s.value === value)?.value ?? "chime";
 }
+var RECORDED_SECONDS = { "auto-arranque": 3.2, "auto-arranque-clasico": 4.3, "auto-arranque-acelera": 10.2, "auto-pasando": 4.2, "auto-bocina": 1.8, "auto-doble-bocina": 1.2, "auto-cierre": 0.7, "broma-freezer": 2.9 };
+var RECORDED_SOUNDS = Object.keys(RECORDED_SECONDS);
 
 // features/ai/ttsPresets.ts
 var TTS_PRESETS = [
@@ -4542,11 +4563,14 @@ var TotemConfig = (0, import_core22.list)({
     thankYouMessage: (0, import_fields26.text)({ label: "Mensaje final", defaultValue: TOTEM_DEFAULTS.thankYouMessage, validation: { length: { max: 200 } } }),
     ...idFields,
     askName: (0, import_fields26.checkbox)({ label: "Pedir el nombre (opcional para el cliente)", defaultValue: TOTEM_DEFAULTS.askName }),
+    registration: (0, import_fields26.select)({ label: "Forma de registrarse", type: "string", options: [{ label: "R\xE1pida (como est\xE1)", value: "quick" }, { label: "Completa: DNI, celular, nombre, apellido, motivo y auto", value: "full" }], defaultValue: "quick" }),
+    askSurname: (0, import_fields26.checkbox)({ label: "Pedir el apellido en un paso aparte (despu\xE9s del nombre)", defaultValue: false }),
     askVehicle: (0, import_fields26.checkbox)({ label: "Preguntar qu\xE9 auto trae (venta, plan canje, 0 km)", defaultValue: TOTEM_DEFAULTS.askVehicle }),
     createLead: (0, import_fields26.checkbox)({ label: "Crear una consulta en el CRM cuando el cliente deja su celular", defaultValue: TOTEM_DEFAULTS.createLead }),
     boardActive: (0, import_fields26.checkbox)({ label: "Pantalla de turnos (TV) encendida", defaultValue: TOTEM_DEFAULTS.boardActive }),
     boardTitle: (0, import_fields26.text)({ label: "T\xEDtulo de la pantalla de turnos", defaultValue: TOTEM_DEFAULTS.boardTitle, validation: { length: { max: 60 } } }),
     boardShowNames: (0, import_fields26.checkbox)({ label: "Pantalla de turnos: mostrar nombre y la inicial del apellido", defaultValue: TOTEM_DEFAULTS.boardShowNames }),
+    boardSurname: (0, import_fields26.select)({ label: "Pantalla de turnos: apellido", type: "string", options: [{ label: "Ocultar", value: "hide" }, { label: "Inicial", value: "initial" }, { label: "Completo", value: "full" }], defaultValue: "initial" }),
     boardShowAdvisor: (0, import_fields26.checkbox)({ label: "Pantalla de turnos: mostrar qu\xE9 asesor llama", defaultValue: TOTEM_DEFAULTS.boardShowAdvisor }),
     boardSound: (0, import_fields26.checkbox)({ label: "Pantalla de turnos: sonido y voz al llamar", defaultValue: TOTEM_DEFAULTS.boardSound }),
     boardRecentMinutes: (0, import_fields26.integer)({ label: "Pantalla de turnos: minutos que se ven los ya llamados", defaultValue: TOTEM_DEFAULTS.boardRecentMinutes, validation: { min: 5, max: 120 } }),
@@ -4948,6 +4972,7 @@ var TotemLocation = (0, import_core24.list)({
     name: (0, import_fields28.text)({ label: "Nombre o n\xFAmero", validation: { isRequired: true, length: { max: 60 } }, ui: { description: 'Lo que se ve y se dice: "Box 3", "Escritorio de Financiaci\xF3n", "Caja".' } }),
     directions: (0, import_fields28.text)({ label: "C\xF3mo llegar", validation: { length: { max: 240 } }, ui: { displayMode: "textarea", description: 'Ej.: "Al fondo, a la derecha del 0 km en exhibici\xF3n".' } }),
     showDirections: (0, import_fields28.checkbox)({ label: "Mostrar y decir c\xF3mo llegar", defaultValue: false }),
+    callSound: (0, import_fields28.select)({ label: "Sonido de llamado de este lugar", type: "string", options: [{ label: "El general", value: "default" }, ...CALL_SOUNDS.filter((c) => c.value !== "custom").map((c) => ({ label: c.label, value: c.value }))], defaultValue: "default" }),
     active: (0, import_fields28.checkbox)({ label: "Activo", defaultValue: true }),
     sortOrder: (0, import_fields28.integer)({ label: "Orden", defaultValue: 0 }),
     staff: (0, import_fields28.relationship)({ ref: "User", many: true, label: "Usuarios que atienden ac\xE1", ui: { displayMode: "select", labelField: "name" } })
@@ -10694,7 +10719,7 @@ function announceVars(row, visit) {
   const code = visit.ticketCode || String(visit.turnNumber ?? "");
   const screen = {
     codigo: code,
-    nombre: totemSetting(row, "boardShowNames") ? shortPublicName(visit.name || "") : "",
+    nombre: totemSetting(row, "boardShowNames") ? publicBoardName(visit.name || "", String(row?.boardSurname || "initial")) : "",
     asesor: totemSetting(row, "boardShowAdvisor") ? String(visit.attendedBy?.name || "").split(" ")[0] : "",
     lugar: location?.name || "",
     indicaciones: directions,
@@ -10962,7 +10987,7 @@ async function totemRouteInsights(_root, _args, context) {
 async function previewTotemAnnouncement(_root, { data }, context) {
   if (!context.session || !permissions.canManageSettings({ session: context.session })) throw new Error("No ten\xE9s permiso.");
   const row = await loadTotemRow(context);
-  const allowed = ["screenTemplate", "voiceTemplate", "voiceMode", "voiceTextMode", "voiceAiInstructions", "ttsProvider", "ttsBaseURL", "ttsModel", "ttsVoice", "ttsRegion", "ttsKey", "showDirections", "boardShowNames", "boardShowAdvisor"];
+  const allowed = ["screenTemplate", "voiceTemplate", "voiceMode", "voiceTextMode", "voiceAiInstructions", "ttsProvider", "ttsBaseURL", "ttsModel", "ttsVoice", "ttsRegion", "ttsKey", "showDirections", "boardShowNames", "boardSurname", "boardShowAdvisor"];
   const overrides = Object.fromEntries(Object.entries(data ?? {}).filter(([k, v]) => allowed.includes(k) && v !== null && v !== void 0));
   const cfg = { ...row ?? {}, ...overrides };
   const prisma = context.sudo().prisma;
@@ -10985,7 +11010,7 @@ async function previewTotemAnnouncement(_root, { data }, context) {
 }
 
 // features/keystone/mutations/totem.ts
-var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active createLead welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes locationsEnabled learnRoutes showDirections screenTemplate voiceTemplate callSound callSoundUrl callVolume callRepeat voiceMode voiceTextMode voiceAiInstructions ttsProvider ttsBaseURL ttsModel ttsVoice ttsRegion";
+var CONFIG_QUERY = TOTEM_REASONS.map((r) => r.field).join(" ") + " active createLead registration askSurname boardSurname welcomeTitle welcomeSubtitle thankYouMessage allowDni allowPhone allowAnonymous askName askVehicle showTurnNumber idleSeconds ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes boardActive boardTitle boardShowNames boardShowAdvisor boardSound boardRecentMinutes locationsEnabled learnRoutes showDirections screenTemplate voiceTemplate callSound callSoundUrl callVolume callRepeat voiceMode voiceTextMode voiceAiInstructions ttsProvider ttsBaseURL ttsModel ttsVoice ttsRegion";
 async function loadTotemRow(context) {
   return context.sudo().query.TotemConfig.findOne({ query: CONFIG_QUERY }).catch(() => null);
 }
@@ -11023,14 +11048,17 @@ async function submitTotemVisit(_root, { data }, context) {
   if (!config2.active) throw new SubmissionError("El t\xF3tem est\xE1 apagado. Acercate a recepci\xF3n.", 409, "TOTEM_OFF");
   const identification = String(data.identification || "");
   if (!config2.idOptions.includes(identification)) throw new SubmissionError("Esa forma de ingreso no est\xE1 disponible.", 400, "INVALID_ID");
+  const full = Boolean(config2.fullRegistration);
   const dni = identification === "dni" ? cleanDni(data.dni) : "";
-  const phone = identification === "phone" ? cleanCellphone(data.phone) : "";
+  const phone = identification === "phone" || full && identification === "dni" ? cleanCellphone(data.phone) : "";
+  if (full && (!dni || !phone)) throw new SubmissionError("Complet\xE1 DNI y celular (10 n\xFAmeros, sin 0 ni 15).");
   if (identification === "dni" && !dni) throw new SubmissionError("El DNI debe tener 7 u 8 n\xFAmeros.");
   if (identification === "phone" && !phone) throw new SubmissionError("Ingres\xE1 el celular con c\xF3digo de \xE1rea, sin 0 ni 15 (10 n\xFAmeros).");
   const reasonKey = String(data.reason || "");
   const reason = TOTEM_REASONS.find((r) => r.key === reasonKey);
   if (!reason || !config2.reasons.includes(reason.key)) throw new SubmissionError("Eleg\xED un motivo de visita.", 400, "INVALID_REASON");
-  const name = config2.askName ? optionalText(data.name, 80, "Nombre").replace(/\s+/g, " ") : "";
+  if (full && !String(data.name || "").trim()) throw new SubmissionError("Escrib\xED tu nombre.");
+  const name = config2.askName || full ? optionalText(data.name, 80, "Nombre").replace(/\s+/g, " ") : "";
   const vehicleDetail = config2.askVehicle && reason.asksVehicle ? optionalText(data.vehicleDetail, 120, "Auto").replace(/\s+/g, " ") : "";
   return runPublicSubmission({
     context,
@@ -11133,7 +11161,7 @@ async function publicTotemBoard(_root, _args, context) {
   if (!active) return { ...base, called: [], waiting: [], waitingCount: 0 };
   const prisma = context.sudo().prisma;
   const since = startOfBuenosAiresDay(now);
-  const select61 = {
+  const select62 = {
     id: true,
     ticketCode: true,
     turnNumber: true,
@@ -11144,16 +11172,16 @@ async function publicTotemBoard(_root, _args, context) {
     announcementText: true,
     announcementAudioKey: true,
     attendedBy: { select: { name: true } },
-    location: { select: { name: true, directions: true, showDirections: true } }
+    location: { select: { name: true, directions: true, showDirections: true, callSound: true } }
   };
   const [called, waiting, waitingCount] = await Promise.all([
     prisma.totemVisit.findMany({
       where: { createdAt: { gte: since }, status: { in: ["attending", "done"] }, calledAt: { gte: new Date(now.getTime() - recentMinutes * 6e4) } },
       orderBy: { calledAt: "desc" },
       take: 12,
-      select: select61
+      select: select62
     }),
-    prisma.totemVisit.findMany({ where: { createdAt: { gte: since }, status: "waiting" }, orderBy: { createdAt: "asc" }, take: 24, select: select61 }),
+    prisma.totemVisit.findMany({ where: { createdAt: { gte: since }, status: "waiting" }, orderBy: { createdAt: "asc" }, take: 24, select: select62 }),
     prisma.totemVisit.count({ where: { createdAt: { gte: since }, status: "waiting" } })
   ]);
   const entry = (v) => {
@@ -11169,6 +11197,7 @@ async function publicTotemBoard(_root, _args, context) {
       screenText: screenText(row, screen),
       announcement: voiceMode === "off" ? "" : v.announcementText || renderAnnouncement(String(pick("voiceTemplate")), voice),
       audioUrl: voiceMode === "ai" && v.announcementAudioKey ? `/api/totem/audio/${v.announcementAudioKey}` : "",
+      callSound: v.location?.callSound && v.location.callSound !== "default" ? cleanCallSound(v.location.callSound) : "",
       calledAt: v.calledAt ?? null,
       status: v.status
     };
@@ -20322,7 +20351,7 @@ async function operationalReport(_root, args, context) {
     return result2;
   }, {});
   const todayWindows = Object.entries(zoneGroups).map(([zone, ids]) => ({ ids, ...rooftopDayWindow(zone, reportNow) }));
-  const todayWhere = (field) => ({ OR: todayWindows.map((window) => ({ rooftopId: { in: window.ids }, [field]: { gte: window.start, lt: window.end } })) });
+  const todayWhere = (field) => ({ OR: todayWindows.map((window2) => ({ rooftopId: { in: window2.ids }, [field]: { gte: window2.start, lt: window2.end } })) });
   const [leads, deals, stocks, menus, labor, parts, serviceOrders, todayServiceAppointments, todayTestDrives, accountingExceptions, paymentExceptions, fundingExceptions] = await Promise.all([
     prisma.lead.findMany({ where, select: { id: true, status: true, createdAt: true } }),
     prisma.deal.findMany({ where, select: { id: true, leadId: true, status: true, vehiclePriceCents: true, grossCents: true, saleDate: true, createdAt: true, salesperson: { select: { id: true, name: true } }, vehicle: { select: { year: true, make: true, model: true } }, lead: { select: { firstName: true, lastName: true } } } }),
@@ -20384,7 +20413,7 @@ async function operationalReport(_root, args, context) {
   }, {})).sort((left, right) => right.grossCents - left.grossCents).slice(0, 5);
   const metrics = {
     rooftopCount: rooftops.length,
-    period: { generatedAt: reportNow.toISOString(), currentStart: currentStart.toISOString(), previousStart: previousStart.toISOString(), days: 30, today: todayWindows.map((window) => ({ timeZone: window.timeZone, start: window.start.toISOString(), end: window.end.toISOString(), rooftopIds: window.ids })) },
+    period: { generatedAt: reportNow.toISOString(), currentStart: currentStart.toISOString(), previousStart: previousStart.toISOString(), days: 30, today: todayWindows.map((window2) => ({ timeZone: window2.timeZone, start: window2.start.toISOString(), end: window2.end.toISOString(), rooftopIds: window2.ids })) },
     periodComparison: {
       deliveredCount: periodMetric(currentDelivered.length, previousDelivered.length),
       deliveredRevenueCents: periodMetric(currentDelivered.reduce((total, item) => total + Number(item.vehiclePriceCents || 0), 0), previousDelivered.reduce((total, item) => total + Number(item.vehiclePriceCents || 0), 0)),
@@ -21887,13 +21916,13 @@ function extendGraphqlSchema(baseSchema) {
         idempotencyKey: String!
         website: String
       }
-      type PublicTotemBoardEntry { id: ID!, code: String!, label: String!, reasonLabel: String!, advisor: String!, location: String!, directions: String!, screenText: String!, announcement: String!, audioUrl: String!, calledAt: DateTime, status: String! }
+      type PublicTotemBoardEntry { id: ID!, code: String!, label: String!, reasonLabel: String!, advisor: String!, location: String!, directions: String!, screenText: String!, announcement: String!, audioUrl: String!, callSound: String!, calledAt: DateTime, status: String! }
       type PublicTotemBoard { active: Boolean!, title: String!, sound: Boolean!, callSound: String!, callSoundUrl: String!, callVolume: Int!, callRepeat: Int!, voiceMode: String!, now: DateTime!, called: [PublicTotemBoardEntry!]!, waiting: [PublicTotemBoardEntry!]!, waitingCount: Int! }
       input TotemCallInput { visitId: ID!, action: String!, locationId: ID }
       input TotemAnnouncementPreviewInput {
         screenTemplate: String, voiceTemplate: String, voiceMode: String, voiceTextMode: String, voiceAiInstructions: String,
         ttsProvider: String, ttsBaseURL: String, ttsModel: String, ttsVoice: String, ttsRegion: String, ttsKey: String,
-        showDirections: Boolean, boardShowNames: Boolean, boardShowAdvisor: Boolean, locationId: ID
+        showDirections: Boolean, boardShowNames: Boolean, boardSurname: String, boardShowAdvisor: Boolean, locationId: ID
       }
       type TotemAnnouncementPreview { screenText: String!, voiceText: String!, audioUrl: String, warnings: [String!]! }
       type PublicTotemConfig {
@@ -21908,6 +21937,8 @@ function extendGraphqlSchema(baseSchema) {
         ticketType: String!
         idOptions: [String!]!
         reasons: [String!]!
+        fullRegistration: Boolean!
+        askSurname: Boolean!
       }
       input SubmitTotemVisitInput {
         identification: String!
