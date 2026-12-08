@@ -378,3 +378,6 @@ html.osk-open .off-nav{display:none}
 .cfg-place-snd .cfg-icon-btn{width:52px;height:52px;display:inline-grid;place-items:center;border-radius:12px;border:1px solid var(--t-line);background:var(--t-panel-2);cursor:pointer}
 .cfg-place-snd .cfg-icon-btn svg{width:22px;height:22px}
 @media (max-width:640px){.cfg-place-snd{grid-template-columns:1fr auto auto}.cfg-place-snd b{grid-column:1/-1}}
+.off-rec .off-snd{display:inline-flex!important;align-items:center;gap:8px;min-height:48px;padding:0 18px!important;border:1px solid var(--t-fire)!important;border-radius:12px!important;background:var(--t-panel)!important;color:var(--t-fire)!important;font:600 16px var(--totem-sans,inherit);cursor:pointer}
+.off-rec .off-snd.on{border-color:var(--t-neon)!important;color:var(--t-neon)!important}
+.off-snd svg{width:22px;height:22px}

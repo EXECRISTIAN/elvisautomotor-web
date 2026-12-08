@@ -11,7 +11,7 @@ import { enterFullscreen } from './SecurityTab'
 import { loadNet, netStatus, startSync } from './sync'
 import { installRemote } from './remote'
 import { KeyboardButton, OnScreenKeyboard } from './OnScreenKeyboard'
-import { Check, Pencil, PhoneForwarded, Plus, Settings2, Trash2, Wifi, WifiOff } from 'lucide-react'
+import { Check, Pencil, PhoneForwarded, Plus, Settings2, Trash2, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react'
 
 const VIEWS: [string, string][] = [['totem', 'Tótem'], ['pantalla', 'Pantalla de turnos'], ['recepcion', 'Recepción'], ['configuraciones', 'Configuraciones']]
 const loadPlaces = () => placesOf(loadSettings())
@@ -49,6 +49,19 @@ function PlacesEditor({ onDone }: { onDone: (list: string[]) => void }) {
   )
 }
 
+/** Prende o apaga el sonido de la Pantalla de turnos con un toque. Con Wi-Fi, cambia en todos los equipos. */
+function SoundToggle() {
+  const [on, setOn] = useState(loadSettings().sound)
+  useEffect(() => { const r = () => setOn(loadSettings().sound); window.addEventListener('elvis-settings', r); return () => window.removeEventListener('elvis-settings', r) }, [])
+  const flip = () => { const s = loadSettings(); saveSettings({ ...s, sound: !s.sound }); setOn(!s.sound) }
+  return (
+    <button type="button" className={'off-snd' + (on ? ' on' : '')} aria-pressed={on} onClick={flip}
+      title={on ? 'Sonido de la Pantalla de turnos activado. Tocá para silenciarlo en todos los equipos.' : 'Sonido apagado. Tocá para activarlo en todos los equipos.'}>
+      {on ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}<span>{on ? 'Sonido activado' : 'Sonido apagado'}</span>
+    </button>
+  )
+}
+
 function Reception() {
   const [visits, setVisits] = useState<Visit[]>(loadVisits())
   // Cada equipo recuerda su lugar (ej. el celular del vendedor del Box 2).
@@ -72,7 +85,7 @@ function Reception() {
   const inGroup = (v: Visit, st: Visit['status']) => v.status === st && (st !== 'done' || new Date(v.createdAt).toDateString() === today)
   return (
     <div className="off-rec">
-      <div className="off-rec-head"><h1>Recepción</h1><span className="off-rec-actions"><KeyboardButton /><a className="off-rec-cfg" href="#configuraciones"><Settings2 aria-hidden /> Configuraciones</a></span></div>
+      <div className="off-rec-head"><h1>Recepción</h1><span className="off-rec-actions"><SoundToggle /><KeyboardButton /><a className="off-rec-cfg" href="#configuraciones"><Settings2 aria-hidden /> Configuraciones</a></span></div>
       <p>Llamá a cada visita desde acá: aparece en la Pantalla de turnos.</p>
       {editing
         ? <PlacesEditor onDone={(l) => { const i = places.indexOf(place); if (!l.includes(place)) setPlace(l[Math.min(Math.max(i, 0), l.length - 1)]); setPlaces(l); setEditing(false) }} />
