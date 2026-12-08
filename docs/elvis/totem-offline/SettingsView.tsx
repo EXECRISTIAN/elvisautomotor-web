@@ -76,7 +76,7 @@ export function SettingsView() {
     void audio.current.resume(); playCallSound(audio.current, sound, (s.volume / 100) * boost)
   }
   const allSounds = [...CALL_SOUNDS.filter((x) => x.value !== 'custom').map((x) => ({ key: x.value as string, label: x.label.replace(' (grabación real)', ''), real: x.label.includes('grabación real'), own: false })), ...s.customSounds.map((x) => ({ key: x.key, label: x.label, real: false, own: true }))]
-  const soundGroups: [string, typeof allSounds][] = [['Autos (grabaciones reales)', allSounds.filter((x) => x.real)], ['Tonos', allSounds.filter((x) => !x.real && !x.own)], ['Sonidos propios', allSounds.filter((x) => x.own)]]
+  const soundGroups: [string, typeof allSounds][] = [['Autos (grabaciones reales)', allSounds.filter((x) => x.real)], ['Tonos', allSounds.filter((x) => !x.real && !x.own && !x.key.startsWith('broma-'))], ['Divertidos', allSounds.filter((x) => x.key.startsWith('broma-'))], ['Sonidos propios', allSounds.filter((x) => x.own)]]
   const loose = L.buttons.filter((b) => !L.groups.some((g) => g.buttons.includes(b.key)))
   const [tab, setTab] = useState<TabKey>(() => { try { const t = sessionStorage.getItem('off-tab') as TabKey; return (TAB_KEYS.includes(t) ? t : null) || 'screens' } catch { return 'screens' } })
   const [ask, setAsk] = useState<{ text: string; yes: string; run: () => void } | null>(null)
