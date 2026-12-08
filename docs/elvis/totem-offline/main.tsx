@@ -10,7 +10,7 @@ import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
 import { loadNet, netStatus, startSync } from './sync'
 import { installRemote } from './remote'
-import { Check, Pencil, PhoneForwarded, Plus, Trash2, Wifi, WifiOff } from 'lucide-react'
+import { Check, Pencil, PhoneForwarded, Plus, Settings2, Trash2, Wifi, WifiOff } from 'lucide-react'
 
 const VIEWS: [string, string][] = [['totem', 'Tótem'], ['pantalla', 'Pantalla de turnos'], ['recepcion', 'Recepción'], ['configuraciones', 'Configuraciones']]
 const DEFAULT_PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
@@ -64,7 +64,7 @@ function Reception() {
   const groups: [string, Visit['status']][] = [['Esperando', 'waiting'], ['En atención', 'attending'], ['Atendidos', 'done']]
   return (
     <div className="off-rec">
-      <h1>Recepción</h1>
+      <div className="off-rec-head"><h1>Recepción</h1><a className="off-rec-cfg" href="#configuraciones"><Settings2 aria-hidden /> Configuraciones</a></div>
       <p>Llamá a cada visita desde acá: aparece en la Pantalla de turnos.</p>
       {editing
         ? <PlacesEditor onDone={(l) => { const i = places.indexOf(place); if (!l.includes(place)) setPlace(l[Math.min(Math.max(i, 0), l.length - 1)]); setPlaces(l); setEditing(false) }} />

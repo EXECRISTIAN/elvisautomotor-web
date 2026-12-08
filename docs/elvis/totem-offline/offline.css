@@ -330,3 +330,8 @@ html,body{margin:0;background:#070707}
 .off-nav:not(.open){background:transparent!important;border-color:transparent!important;opacity:.75}
 .with-menu .tvb-foot{height:65px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;padding-right:calc(3vw + 72px)}
 .off-nav.v-pantalla:not(.open){border-left-color:var(--t-line)!important;border-radius:0!important;opacity:1}
+/* Recepción: acceso directo a Configuraciones (se ve siempre, aunque el botón del menú esté oculto). */
+.off-rec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.off-rec-cfg{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-panel);color:var(--t-ink);text-decoration:none;font-size:16px;font-weight:600}
+.off-rec-cfg:hover,.off-rec-cfg:focus-visible{border-color:var(--t-neon);color:var(--t-neon)}
+.off-rec-cfg svg{width:20px;height:20px}
