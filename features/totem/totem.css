@@ -127,7 +127,7 @@
 .tvb-call-where b{color:var(--t-ink)}
 .tvb-call-directions{margin-top:1.4vh;font-size:2.8vh;color:var(--t-mute);max-width:60ch;margin-left:auto;margin-right:auto;line-height:1.3}
 .tvb-queue-meta small{font-size:.9em;color:var(--t-neon)}
-.tvb-call-idle{border-style:dashed;border-color:var(--t-line);background:transparent}
+.tvb-call-idle{min-height:22vh;border-style:dashed;border-color:var(--t-line);background:transparent}
 .tvb-recent{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vh 1.2vw}
 .tvb-recent li{display:flex;flex-direction:column;gap:.6vh;padding:1.6vh 1.2vw;border:1px solid var(--t-line);border-radius:8px;background:var(--t-panel)}
 .tvb-recent .tvb-code{font-size:min(4.6vh,2.6vw)}

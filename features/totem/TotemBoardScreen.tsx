@@ -214,7 +214,7 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
             <p className="tvb-empty">Todavía nadie.</p>
           ) : (
             <ul className="tvb-recent">
-              {recent.slice(0, 8).map((c) => (
+              {recent.slice(0, 4).map((c) => (
                 <li key={callKey(c)}>
                   <span className="tvb-code">{c.code}</span>
                   <span className="tvb-recent-meta">
