@@ -25,14 +25,14 @@ out[yy,xx]=sky
 # 2) pared
 Y0,Y1,X1=930,1312,548
 p=np.median(np.concatenate([A[Y0:1150,660:685],A[Y0:1150,740:780]],1),1); p=np.concatenate([p,np.repeat(np.median(p[-20:],0)[None],Y1-1150,0)])
-prof=nd.gaussian_filter1d(p,8,axis=0)
-blk=A[940:1050,560:940]; hi=blk-nd.gaussian_filter(blk,(6,6,0))
+prof=nd.gaussian_filter1d(p,20,axis=0,mode="nearest")
+blk=A[940:1050,560:940]; hi=blk-nd.gaussian_filter(blk,(2,2,0))
 tex=np.zeros((Y1-Y0,X1,3),np.float32); T=48
 for ty in range(0,Y1-Y0,T):
     for tx in range(0,X1,T):
         oy=int(rng.integers(0,hi.shape[0]-T)); ox=int(rng.integers(0,hi.shape[1]-T))
         pt=hi[oy:oy+T,ox:ox+T]; tex[ty:ty+T,tx:tx+T]=pt[:min(T,Y1-Y0-ty),:min(T,X1-tx)]
-tex=np.clip(tex,-6,6)*0.7
+tex=nd.gaussian_filter(np.clip(tex,-3,3),(0.7,0.7,0))
 wall=prof[:,None,:]+tex
 wall[-10:]*=0.8
 bl=np.clip((np.arange(X1)-(X1-10))/10,0,1)[None,:,None]
@@ -51,12 +51,12 @@ xb=lambda y: 448+(y-1390)*(97/360) if y<1750 else 700
 R=np.zeros((H,W),bool)
 for y in range(D1,H): R[y,:int(min(xb(y),700))]=True
 yellow=(A[...,0]-A[...,2])>55
-G=(lum<160)&R&~yellow
+G=(lum<185)&R&~yellow
 G=nd.binary_opening(G,iterations=2)
 lab,n=nd.label(G); sz=nd.sum(G,lab,range(1,n+1)); G=np.isin(lab,1+np.nonzero(sz>150)[0])
 G|=poly([(20,D1),(205,D1),(205,1470),(20,1470)])
 G|=poly([(70,1790),(280,1790),(280,1910),(70,1910)])&(lum<200)&R
-G=nd.binary_dilation(G,iterations=7)&R
+G=nd.binary_dilation(G,iterations=9)&R
 sunall=np.zeros((H,W),bool); sunall[D1:]=True
 sunall&=((lum>165)|yellow)&~G; sunall=nd.binary_erosion(sunall,iterations=2)
 # relleno: luz de fondo suave interpolada + grano de la misma vereda (sin parches copiados)
@@ -78,6 +78,21 @@ for ty in range(gy.min()//T*T,H,T):
             if oy+T<=H and ox+T<=W and src[oy:oy+T,ox:ox+T].all(): break
         hf[ty:ty+T,tx:tx+T]=hp[oy:oy+T,ox:ox+T][:H-ty,:W-tx] if oy+T<=H and ox+T<=W else 0
 hf=nd.gaussian_filter(hf,(0.6,0.6,0))
+# luz de fondo fila por fila: interpolación entre los bordes reales de cada hueco (sin aclarar ni oscurecer)
+row=np.zeros_like(out); okm=np.zeros((H,W),bool)
+sm=np.stack([nd.median_filter(out[...,c],size=(1,9)) for c in range(3)],-1)
+for y in range(D1,H):
+    xs=np.nonzero(G[y])[0]
+    if not len(xs): continue
+    for r in np.split(xs,np.nonzero(np.diff(xs)>1)[0]+1):
+        a,b=r[0],r[-1]+1
+        L=sm[y,max(a-6,0)] if a>0 else None; R_=sm[y,min(b+5,W-1)] if b<W else None
+        if L is None: L=R_
+        if R_ is None: R_=L
+        t=np.linspace(0,1,b-a)[:,None]; row[y,a:b]=L*(1-t)+R_*t; okm[y,a:b]=True
+w=nd.gaussian_filter(okm.astype(np.float32),(12,2))[...,None]
+rows=np.stack([nd.gaussian_filter(row[...,c],(12,2)) for c in range(3)],-1)/np.maximum(w,1e-4)
+low=np.where(okm[...,None],rows,low)
 cur=np.where(G[...,None],low+hf,cur)
 Mb=nd.gaussian_filter(G.astype(np.float32),1.5)[...,None]
 out=cur*Mb+out*(1-Mb)
