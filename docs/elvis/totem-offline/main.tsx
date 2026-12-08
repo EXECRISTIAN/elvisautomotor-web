@@ -136,7 +136,8 @@ function App() {
     window.addEventListener('pointerdown', k); return () => window.removeEventListener('pointerdown', k)
   }, [st.security.fullscreen])
   const menuLocked = st.security.lockMenu && st.security.lock && !!st.security.hash
-  function openMenu() { if (menuLocked) setAskMenu(true); else setMenu(true) }
+  // Dentro de Configuraciones ya se puso la contraseña: para salir no se vuelve a pedir.
+  function openMenu() { if (menuLocked && !(view === 'configuraciones' && unlocked)) setAskMenu(true); else setMenu(true) }
   // Control remoto: OK mantenido 20 s o la tecla Menú muestran el menú (con la contraseña si está bloqueado).
   useEffect(() => { const r = () => { setRevealed(true); openMenu() }; window.addEventListener('elvis-reveal-menu', r); return () => window.removeEventListener('elvis-reveal-menu', r) })
   const closeMenu = () => { setMenu(false); setRevealed(false) }
