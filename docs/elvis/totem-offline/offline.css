@@ -127,6 +127,7 @@ html,body{margin:0;background:#070707}
 .cfg-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:6px 0 14px}
 .cfg-color{display:flex;align-items:center;gap:14px;min-height:72px;padding:8px 14px;border-radius:12px;background:var(--t-panel-2);font-size:18px;font-weight:600;cursor:pointer}
 .cfg-color input{width:56px;height:56px;padding:0;border:2px solid var(--t-line);border-radius:12px;background:none;cursor:pointer}
+.cfg-color span{display:flex;flex-direction:column;gap:2px;min-width:0}.cfg-color small{font-size:13px;font-weight:400;color:var(--t-mute);line-height:1.25}
 .cfg-preview{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:18px;border-radius:12px}
 .cfg-preview div{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:10px;font-size:18px}
 .cfg-preview div span{opacity:.7;font-size:15px}

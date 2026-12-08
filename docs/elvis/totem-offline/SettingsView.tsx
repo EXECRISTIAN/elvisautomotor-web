@@ -6,9 +6,9 @@ import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
 import { PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
-const COLOR_FIELDS: [string, string, string][] = [
-  ['--t-bg', 'Fondo', '#070707'], ['--t-panel', 'Tarjetas', '#121212'], ['--t-line', 'Bordes', '#2a2a2a'],
-  ['--t-ink', 'Texto', '#f5f3ee'], ['--t-neon', 'Color principal', '#fff459'], ['--t-fire', 'Color secundario', '#e83000'],
+const COLOR_FIELDS: [string, string, string, string][] = [
+  ['--t-bg', 'Fondo', '#070707', 'Detrás de todo'], ['--t-panel', 'Tarjetas', '#121212', 'Botones, turnos y recuadros'], ['--t-line', 'Bordes', '#2a2a2a', 'Líneas y separadores'],
+  ['--t-ink', 'Texto', '#f5f3ee', 'Letras comunes'], ['--t-neon', 'Color principal', '#fff459', 'Códigos, títulos, botón principal'], ['--t-fire', 'Color secundario', '#e83000', 'Próximo turno, resplandor, sombras'],
 ]
 function readFile(f: File) { return new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsDataURL(f) }) }
 /** Achica la imagen para que entre en el navegador (logo en PNG, fondo en JPG). */
@@ -171,8 +171,8 @@ export function SettingsView() {
               <h2>{isBuiltInTheme(draft.key) ? `Personalizar "${builtInTheme(draft.key)!.label}"` : s.customThemes.some((c) => c.key === draft.key) ? 'Editar tema' : 'Nuevo tema'}</h2>
               <label className="cfg-field"><span>Nombre</span><input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
               <div className="cfg-colors">
-                {COLOR_FIELDS.map(([k, name, d]) => (
-                  <label key={k} className="cfg-color"><input type="color" value={draft.vars[k] ?? d} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /><span>{name}</span></label>
+                {COLOR_FIELDS.map(([k, name, d, hint]) => (
+                  <label key={k} className="cfg-color"><input type="color" value={draft.vars[k] ?? d} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /><span>{name}<small>{hint}</small></span></label>
                 ))}
               </div>
               <div className="cfg-preview" style={{ background: draft.vars['--t-bg'], color: draft.vars['--t-ink'] }}>
