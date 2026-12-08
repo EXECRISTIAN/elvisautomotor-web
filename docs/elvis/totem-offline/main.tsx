@@ -6,6 +6,8 @@ import { TOTEM_REASONS } from '@/features/totem/options'
 import { buildBoard, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
 import { imagesCss, loadSettings, registerSounds, themeVars } from './settings'
 import { SettingsView } from './SettingsView'
+import { LockScreen } from './LockScreen'
+import { enterFullscreen } from './SecurityTab'
 
 const PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
 
@@ -56,6 +58,17 @@ function App() {
   useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
   const st = loadSettings()
   registerSounds(st)
+  // Se desbloquea al poner la contraseña y se vuelve a bloquear al salir de Configuraciones.
+  const [unlocked, setUnlocked] = useState(false)
+  // Al entrar sin contraseña activa queda abierto (si la activan adentro, se bloquea recién al salir).
+  useEffect(() => { setUnlocked(view === 'configuraciones' && !(loadSettings().security.lock && loadSettings().security.hash)) }, [view])
+  // Pantalla completa: el navegador solo la permite después de un toque; si alguien sale, vuelve al tocar.
+  useEffect(() => {
+    if (!st.security.fullscreen) return
+    const k = () => enterFullscreen()
+    window.addEventListener('pointerdown', k); return () => window.removeEventListener('pointerdown', k)
+  }, [st.security.fullscreen])
+  const locked = st.security.lock && !!st.security.hash && !unlocked
   const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
@@ -67,7 +80,7 @@ function App() {
         <a href="#recepcion" className={view === 'recepcion' ? 'on' : ''}>Recepción</a>
         <a href="#configuraciones" className={view === 'configuraciones' ? 'on' : ''}>Configuraciones</a>
       </nav>
-      {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? <SettingsView /> : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
+      {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? (locked ? <LockScreen s={st} onUnlock={() => setUnlocked(true)} onCancel={() => { location.hash = 'totem' }} /> : <SettingsView />) : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
     </div>
   )
 }

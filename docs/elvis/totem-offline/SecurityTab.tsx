@@ -1,0 +1,65 @@
+import { useMemo, useState } from 'react'
+import qrcode from 'qrcode-generator'
+import { Check, KeyRound, Maximize, ShieldCheck } from 'lucide-react'
+import { checkTotp, hashPassword, newSalt, newTotpSecret, otpauthUrl } from './lock'
+import { PinPad } from './PinPad'
+import type { Settings } from './settings'
+
+export function enterFullscreen() {
+  const el = document.documentElement as any
+  if (document.fullscreenElement) return
+  ;(el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.())?.catch?.(() => {})
+}
+
+function Qr({ text }: { text: string }) {
+  const svg = useMemo(() => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }) }, [text])
+  return <div className="sec-qr" dangerouslySetInnerHTML={{ __html: svg }} />
+}
+
+export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Settings>) => void; Toggle: any }) {
+  const sec = s.security
+  const set = (p: Partial<Settings['security']>) => up({ security: { ...sec, ...p } })
+  const [mode, setMode] = useState<null | 'new1' | 'new2' | 'totp'>(null)
+  const [first, setFirst] = useState('')
+  const [secret, setSecret] = useState('')
+
+  if (mode === 'new1') return <div className="sec-modal"><PinPad key="new1" title="Nueva contraseña" hint="Elegí entre 4 y 8 números." onCancel={() => setMode(null)} onSubmit={(c) => { setFirst(c); setMode('new2') }} /></div>
+  if (mode === 'new2') return <div className="sec-modal"><PinPad key="new2" title="Repetí la contraseña" onCancel={() => setMode(null)} onSubmit={(c) => {
+    if (c !== first) { setMode('new1'); return 'No coinciden. Empezá de nuevo.' }
+    const salt = newSalt(); set({ lock: true, salt, hash: hashPassword(c, salt) }); setMode(null)
+  }} /></div>
+  if (mode === 'totp') return (
+    <div className="sec-modal">
+      <div className="sec-totp">
+        <h2>Código de respaldo</h2>
+        <p className="cfg-hint">1. Abrí Google Authenticator (o Microsoft Authenticator, Authy…) y tocá <b>+</b> → <b>Escanear código QR</b>.</p>
+        <Qr text={otpauthUrl(secret)} />
+        <p className="cfg-hint">¿No podés escanear? Elegí "Ingresar clave de configuración" y escribí:</p>
+        <code className="sec-secret">{secret.match(/.{1,4}/g)?.join(' ')}</code>
+        <p className="cfg-hint">2. Escribí abajo el código de 6 números que te muestra la aplicación.</p>
+      </div>
+      <PinPad title="Código de la aplicación" minLen={6} maxLen={6} onCancel={() => setMode(null)} onSubmit={(c) => {
+        if (!checkTotp(secret, c)) return 'Ese código no coincide. Fijate que la hora del equipo y del celular estén bien.'
+        set({ totp: true, totpSecret: secret }); setMode(null)
+      }} />
+    </div>
+  )
+
+  return <>
+    <h2>Contraseña de Configuraciones</h2>
+    <p className="cfg-hint">Si está activada, para entrar a Configuraciones hay que poner la contraseña. Al salir de Configuraciones se vuelve a bloquear.</p>
+    <Toggle label="Pedir contraseña" hint={sec.hash ? 'Contraseña de 4 a 8 números' : 'Al activarla vas a elegir la contraseña'} on={sec.lock && !!sec.hash} set={(v: boolean) => (v ? (sec.hash ? set({ lock: true }) : setMode('new1')) : set({ lock: false }))} />
+    {sec.hash && <button className="cfg-ghost sec-btn" onClick={() => setMode('new1')}><KeyRound /> Cambiar contraseña</button>}
+
+    <h2>Código de respaldo (Google Authenticator)</h2>
+    <p className="cfg-hint">Si alguien se olvida la contraseña, puede entrar con el código de 6 números que muestra la aplicación en su celular. Funciona sin internet.</p>
+    <Toggle label="Permitir entrar con el código de la aplicación" hint={sec.totp ? 'Activado y vinculado a un celular' : 'Al activarlo vas a escanear un código QR'} on={sec.totp} set={(v: boolean) => (v ? (setSecret(newTotpSecret()), setMode('totp')) : set({ totp: false, totpSecret: '' }))} />
+    {sec.totp && <p className="sec-ok"><ShieldCheck /> Vinculado. Para usar otro celular, apagalo y volvé a activarlo.</p>}
+
+    <h2>Pantalla completa</h2>
+    <p className="cfg-hint">Oculta la barra del navegador y ocupa toda la pantalla. Si está activada, el primer toque la pone en pantalla completa y, si alguien la cierra, vuelve al tocar de nuevo.</p>
+    <Toggle label="Pantalla completa" hint="Recomendado para el tótem" on={sec.fullscreen} set={(v: boolean) => { set({ fullscreen: v }); if (v) enterFullscreen(); else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}) }} />
+    <button className="cfg-ghost sec-btn" onClick={enterFullscreen}><Maximize /> Probar ahora</button>
+    {!sec.lock && sec.totp && <p className="cfg-warn"><Check /> El código de respaldo solo sirve cuando "Pedir contraseña" está activado.</p>}
+  </>
+}

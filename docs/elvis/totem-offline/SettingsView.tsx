@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Image as ImageIcon, LayoutGrid, Layers, Monitor, Palette, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
+import { SecurityTab } from './SecurityTab'
+import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, Image as ImageIcon, LayoutGrid, Layers, Monitor, Palette, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
 import { allThemes, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
@@ -88,6 +89,7 @@ export function SettingsView() {
     { key: 'screens', label: 'Pantallas', icon: <Monitor /> },
     { key: 'groups', label: 'Grupos', icon: <Layers /> },
     { key: 'buttons', label: 'Botones', icon: <LayoutGrid /> },
+    { key: 'security', label: 'Seguridad', icon: <Lock /> },
   ]
 
   return (
@@ -274,6 +276,8 @@ export function SettingsView() {
           <button className="cfg-big-add" onClick={() => { const key = uid('b'); setButtons([...L.buttons, { key, label: 'Nuevo botón', hint: '', icon: 'consulta', asksVehicle: false }]); setOpenBtn(key) }}><Plus /> Añadir botón</button>
         </>}
 
+        {tab === 'security' && <SecurityTab s={s} up={up} Toggle={Toggle} />}
+
         <button className="cfg-reset" onClick={() => confirmThen('¿Volver toda la configuración a como venía de fábrica? Se pierden los sonidos, temas e imágenes propios.', 'Restablecer', () => { const d = defaultSettings(); setS(d); saveSettings(d) })}><RotateCcw /> Restablecer todo</button>
       </main>
 
@@ -290,7 +294,7 @@ export function SettingsView() {
   )
 }
 
-type TabKey = 'sound' | 'look' | 'images' | 'screens' | 'groups' | 'buttons'
+type TabKey = 'sound' | 'look' | 'images' | 'screens' | 'groups' | 'buttons' | 'security'
 
 function Toggle({ label, hint, on, set, small }: { label: string; hint?: string; on: boolean; set: (v: boolean) => void; small?: boolean }) {
   return (
