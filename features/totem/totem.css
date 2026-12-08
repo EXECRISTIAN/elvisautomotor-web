@@ -237,7 +237,12 @@
 .tvb-recent-place{align-items:flex-start;font-size:1.1em;line-height:1.2}.tvb-recent-place svg{margin-top:.1em}
 @media (orientation:portrait){.tvb-recent{grid-template-columns:repeat(2,minmax(0,1fr))}.tvb-recent li:nth-child(n+5){display:none}}
 /* Ícono para habilitar el sonido: solo aparece si el navegador lo bloqueó (nadie tocó la pantalla todavía). */
-.tvb-unmute{position:absolute;left:clamp(12px,2vw,28px);bottom:calc(clamp(12px,2vw,28px) + 5vh);z-index:5;width:clamp(56px,5vw,76px);height:clamp(56px,5vw,76px);display:grid;place-items:center;border-radius:50%;border:2px solid var(--t-neon);background:rgba(7,7,7,.85);color:var(--t-neon);cursor:pointer;animation:tvb-unmute 1.8s ease-in-out infinite}
-.tvb-unmute svg{width:55%;height:55%}
-@keyframes tvb-unmute{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--t-neon) 40%,transparent)}50%{box-shadow:0 0 0 12px transparent}}
+.tvb-title-wrap{display:flex;align-items:center;justify-content:center;gap:1.4vh}
+/* Al lado de TURNOS, del mismo alto que el título: sin borde ni fondo, con el color secundario del texto. */
+.tvb-unmute{display:inline-grid;place-items:center;width:5.6vh;height:5.6vh;padding:0;border:0;border-radius:.8vh;background:transparent;color:var(--t-mute);cursor:pointer;animation:tvb-unmute 2.4s ease-in-out infinite}
+.tvb-unmute svg{width:4.4vh;height:4.4vh;stroke-width:2}
+.tvb-unmute:hover,.tvb-unmute:focus-visible{color:var(--t-neon);background:var(--t-panel-2)}
+@keyframes tvb-unmute{0%,100%{opacity:1}50%{opacity:.45}}
+@media (orientation:portrait){.tvb-unmute{width:6.4vw;height:6.4vw}.tvb-unmute svg{width:5vw;height:5vw}}
 @media (prefers-reduced-motion:reduce){.tvb-unmute{animation:none}}
+.tvb-title-wrap:has(.tvb-unmute){padding-left:7vh}@media (orientation:portrait){.tvb-title-wrap:has(.tvb-unmute){padding-left:7.8vw}}

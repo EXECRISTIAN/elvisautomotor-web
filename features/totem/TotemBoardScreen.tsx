@@ -182,7 +182,14 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
     <main className="totem-screen tvb">
       <header className="tvb-bar">
         <ElvisLogo className="tvb-logo" />
-        <h1 className="tvb-title">{board.title}</h1>
+        <div className="tvb-title-wrap">
+          <h1 className="tvb-title">{board.title}</h1>
+          {board.sound && blocked && (
+            <button type="button" className="tvb-unmute" aria-label="Habilitar el sonido" title="Habilitar el sonido" onClick={() => void audio.current?.resume()}>
+              <VolumeX aria-hidden />
+            </button>
+          )}
+        </div>
         <div className="tvb-clock" suppressHydrationWarning>{now ? clock(now) : ''}</div>
       </header>
 
@@ -247,11 +254,6 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
         {offline && <span className="tvb-offline">Reconectando…</span>}
       </footer>
 
-      {board.sound && blocked && (
-        <button type="button" className="tvb-unmute" aria-label="Habilitar el sonido" title="Habilitar el sonido" onClick={() => void audio.current?.resume()}>
-          <VolumeX aria-hidden />
-        </button>
-      )}
     </main>
   )
 }
