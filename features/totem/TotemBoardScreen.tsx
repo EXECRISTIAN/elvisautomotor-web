@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { MapPin, VolumeX } from 'lucide-react'
 
 import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
 import { getTotemBoard } from './actions'
@@ -89,6 +89,15 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
   const [now, setNow] = useState<Date | null>(null)
   const [flashKey, setFlashKey] = useState<string | null>(null)
   const audio = useRef<AudioContext | null>(getAudio())
+  // El navegador bloqueó el audio (nadie tocó la pantalla todavía): se muestra un ícono para habilitarlo.
+  const [blocked, setBlocked] = useState(false)
+  useEffect(() => {
+    const a = audio.current; if (!a) return
+    const r = () => setBlocked(a.state !== 'running')
+    const t = window.setTimeout(r, 800)
+    a.addEventListener('statechange', r)
+    return () => { window.clearTimeout(t); a.removeEventListener('statechange', r) }
+  }, [])
   // Llamados ya anunciados: los que estaban al abrir la pantalla no se vuelven a anunciar.
   const announced = useRef(new Set(initialBoard.called.map(callKey)))
   // Los anuncios van de a uno: si llaman a dos seguidos, el segundo espera al primero.
@@ -238,6 +247,11 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
         {offline && <span className="tvb-offline">Reconectando…</span>}
       </footer>
 
+      {board.sound && blocked && (
+        <button type="button" className="tvb-unmute" aria-label="Habilitar el sonido" title="Habilitar el sonido" onClick={() => void audio.current?.resume()}>
+          <VolumeX aria-hidden />
+        </button>
+      )}
     </main>
   )
 }
