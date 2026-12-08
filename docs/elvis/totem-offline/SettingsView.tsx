@@ -11,14 +11,27 @@ const COLOR_FIELDS: [string, string, string, string][] = [
   ['--t-ink', 'Texto', '#f5f3ee', 'Letras comunes'], ['--t-neon', 'Color principal', '#fff459', 'Códigos, títulos, botón principal'], ['--t-fire', 'Color secundario', '#e83000', 'Próximo turno, resplandor, sombras'],
 ]
 function readFile(f: File) { return new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsDataURL(f) }) }
-/** Achica la imagen para que entre en el navegador (logo en PNG, fondo en JPG). */
-async function shrinkImage(f: File, max: number, type: 'image/png' | 'image/jpeg') {
-  const url = await readFile(f)
+/** Achica la imagen para que entre en el navegador: WebP (más liviano con la misma calidad, y mantiene la transparencia del logo). */
+async function shrinkUrl(url: string, max: number, fallback: 'image/png' | 'image/jpeg') {
   const img = new Image(); img.src = url; await img.decode()
   const k = Math.min(1, max / Math.max(img.width, img.height))
   const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
-  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
-  return c.toDataURL(type, 0.85)
+  const g = c.getContext('2d')!; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'
+  g.drawImage(img, 0, 0, c.width, c.height)
+  const webp = c.toDataURL('image/webp', 0.9)
+  return webp.startsWith('data:image/webp') ? webp : c.toDataURL(fallback, 0.9)
+}
+const IMG_MAX = { logo: 800, background: 1600 } as const
+async function shrinkImage(f: File, kind: 'logo' | 'background') { return shrinkUrl(await readFile(f), IMG_MAX[kind], kind === 'logo' ? 'image/png' : 'image/jpeg') }
+/** Las imágenes que se subieron antes (más grandes): se pasan una vez al tamaño nuevo, solo si quedan más livianas. */
+async function slimStored(s: Settings, up: (p: Partial<Settings>) => void) {
+  const out = { ...s.images }; let changed = false
+  for (const kind of ['logo', 'background'] as const) {
+    const v = out[kind]
+    if (!v.startsWith('data:image/') || v.startsWith('data:image/webp') || v.length < 150_000) continue
+    try { const n = await shrinkUrl(v, IMG_MAX[kind], kind === 'logo' ? 'image/png' : 'image/jpeg'); if (n.length < v.length) { out[kind] = n; changed = true } } catch {}
+  }
+  if (changed) up({ images: out })
 }
 
 const ICON_NAMES = Object.keys(TOTEM_ICONS)
@@ -54,6 +67,8 @@ export function SettingsView() {
     setTimeout(() => document.querySelector('.cfg-theme-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   }
   const [busy, setBusy] = useState('')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void slimStored(s, up) }, [])
   async function addSound(f: File | undefined) {
     if (!f) return
     if (f.size > 2_000_000) { alert('El sonido pesa más de 2 MB. Usá uno más corto (lo ideal: menos de 5 segundos).'); return }
@@ -70,7 +85,7 @@ export function SettingsView() {
   async function setImage(kind: 'logo' | 'background', f: File | undefined) {
     if (!f) return
     setBusy(kind)
-    try { up({ images: { ...s.images, [kind]: kind === 'logo' ? await shrinkImage(f, 800, 'image/png') : await shrinkImage(f, 1920, 'image/jpeg') } }) }
+    try { up({ images: { ...s.images, [kind]: await shrinkImage(f, kind) } }) }
     catch { alert('No se pudo leer esa imagen.') }
     setBusy('')
   }
