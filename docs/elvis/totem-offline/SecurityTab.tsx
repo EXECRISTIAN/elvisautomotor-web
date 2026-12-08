@@ -56,6 +56,10 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
     <Toggle label="Permitir entrar con el código de la aplicación" hint={sec.totp ? 'Activado y vinculado a un celular' : 'Al activarlo vas a escanear un código QR'} on={sec.totp} set={(v: boolean) => (v ? (setSecret(newTotpSecret()), setMode('totp')) : set({ totp: false, totpSecret: '' }))} />
     {sec.totp && <p className="sec-ok"><ShieldCheck /> Vinculado. Para usar otro celular, apagalo y volvé a activarlo.</p>}
 
+    <h2>Menú de navegación</h2>
+    <p className="cfg-hint">El botón redondo de la esquina de abajo a la derecha, que lleva al Tótem, la Pantalla de turnos, Recepción y Configuraciones.</p>
+    <Toggle label="Ocultar el botón del menú" hint={sec.hideMenu ? 'Oculto. Para que aparezca: mantené apretada esa esquina 20 segundos.' : 'Así los clientes no lo ven ni lo tocan'} on={sec.hideMenu} set={(v: boolean) => set({ hideMenu: v })} />
+    <Toggle label="Bloquear el menú con la contraseña" hint={sec.hash ? 'Para abrir el menú hay que poner la contraseña o el código de la aplicación' : 'Primero activá "Pedir contraseña" (arriba)'} on={sec.lockMenu && !!sec.hash} set={(v: boolean) => { if (!v) set({ lockMenu: false }); else if (sec.hash) set({ lockMenu: true, lock: true }); else setMode('new1') }} />
     {!sec.lock && sec.totp && <p className="cfg-warn"><Check /> El código de respaldo solo sirve cuando "Pedir contraseña" está activado.</p>}
   </>
 }

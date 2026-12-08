@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TotemScreen } from '@/features/totem/TotemScreen'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
@@ -62,24 +62,37 @@ function App() {
   // Se desbloquea al poner la contraseña y se vuelve a bloquear al salir de Configuraciones.
   const [unlocked, setUnlocked] = useState(false)
   const [menu, setMenu] = useState(false)
+  // Botón del menú oculto: aparece al mantener apretada la esquina 20 s. Menú bloqueado: pide la contraseña para abrirlo.
+  const [revealed, setRevealed] = useState(false)
+  const [askMenu, setAskMenu] = useState(false)
+  const [holding, setHolding] = useState(false)
+  const hold = useRef<number>(0)
+  const pass = useRef(false)
+  const startHold = () => { setHolding(true); hold.current = window.setTimeout(() => { setHolding(false); setRevealed(true); openMenu() }, 20000) }
+  const stopHold = () => { clearTimeout(hold.current); setHolding(false) }
   // Al entrar sin contraseña activa queda abierto (si la activan adentro, se bloquea recién al salir).
-  useEffect(() => { setUnlocked(view === 'configuraciones' && !(loadSettings().security.lock && loadSettings().security.hash)) }, [view])
+  useEffect(() => { setUnlocked(view === 'configuraciones' && (pass.current || !(loadSettings().security.lock && loadSettings().security.hash))); pass.current = false }, [view])
   // Pantalla completa: el navegador solo la permite después de un toque; si alguien sale, vuelve al tocar.
   useEffect(() => {
     if (!st.security.fullscreen) return
     const k = () => enterFullscreen()
     window.addEventListener('pointerdown', k); return () => window.removeEventListener('pointerdown', k)
   }, [st.security.fullscreen])
+  const menuLocked = st.security.lockMenu && !!st.security.hash
+  function openMenu() { if (menuLocked) setAskMenu(true); else setMenu(true) }
+  const closeMenu = () => { setMenu(false); setRevealed(false) }
+  const showButton = !st.security.hideMenu || revealed || menu
   const locked = st.security.lock && !!st.security.hash && !unlocked
   const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
     <div className="totem" style={themeVars(st.theme, st) as any} data-theme={st.theme}>
       <style>{imagesCss(st)}</style>
-      <nav className={'off-nav' + (menu ? ' open' : '')}>
-        {menu && VIEWS.map(([k, t]) => <a key={k} href={'#' + k} className={view === k ? 'on' : ''} onClick={() => setMenu(false)}>{t}</a>)}
-        <button type="button" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenu(!menu)}>{menu ? '✕' : '☰'}</button>
-      </nav>
+      {showButton ? <nav className={'off-nav' + (menu ? ' open' : '')}>
+        {menu && VIEWS.map(([k, t]) => <a key={k} href={'#' + k} className={view === k ? 'on' : ''} onClick={() => { if (menuLocked) pass.current = true; closeMenu() }}>{t}</a>)}
+        <button type="button" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} onClick={() => (menu ? closeMenu() : openMenu())}>{menu ? '✕' : '☰'}</button>
+      </nav> : <div className={'off-hotspot' + (holding ? ' holding' : '')} aria-hidden onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()} />}
+      {askMenu && <div className="off-lock-over"><LockScreen s={st} title="Menú" onUnlock={() => { setAskMenu(false); setMenu(true) }} onCancel={() => { setAskMenu(false); setRevealed(false) }} /></div>}
       {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? (locked ? <LockScreen s={st} onUnlock={() => setUnlocked(true)} onCancel={() => { location.hash = 'totem' }} /> : <SettingsView />) : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
     </div>
   )

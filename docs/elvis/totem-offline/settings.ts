@@ -19,7 +19,7 @@ export type Settings = {
   welcomeTitle: string; welcomeSubtitle: string; thankYouMessage: string
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
-  security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean }
+  security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean }
   screens: { identify: boolean; dni: boolean; phone: boolean; anonymous: boolean; name: boolean; vehicle: boolean; groups: boolean }
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
@@ -32,7 +32,7 @@ export function defaultSettings(): Settings {
   return {
     customSounds: [], customThemes: [], images: { logo: '', background: '', backgroundDim: 55 },
     reasonsMode: 'all',
-    security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false },
+    security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false, hideMenu: false, lockMenu: false },
     idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, boost: 1, repeat: 1, theme: 'elvis',
     welcomeTitle: 'Bienvenido a Elvis Automotores', welcomeSubtitle: '', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
     screens: { identify: true, dni: true, phone: true, anonymous: true, name: true, vehicle: true, groups: true },

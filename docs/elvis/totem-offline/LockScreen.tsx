@@ -5,7 +5,7 @@ import { PinPad } from './PinPad'
 import type { Settings } from './settings'
 
 /** Pide la contraseña (o el código de Google Authenticator) antes de mostrar Configuraciones. */
-export function LockScreen({ s, onUnlock, onCancel }: { s: Settings; onUnlock: () => void; onCancel: () => void }) {
+export function LockScreen({ s, onUnlock, onCancel, title = "Configuraciones" }: { s: Settings; onUnlock: () => void; onCancel: () => void; title?: string }) {
   const sec = s.security
   const [useApp, setUseApp] = useState(false)
   const [fails, setFails] = useState(0)
@@ -23,7 +23,7 @@ export function LockScreen({ s, onUnlock, onCancel }: { s: Settings; onUnlock: (
           onSubmit={(c) => blocked() || (checkTotp(sec.totpSecret, c) ? onUnlock() : fail('Código incorrecto.'))}
           extra={<button className="pin-alt" onClick={() => setUseApp(false)}>Usar la contraseña</button>} />
       ) : (
-        <PinPad key="pw" title="Configuraciones" hint="Ingresá la contraseña" onCancel={onCancel}
+        <PinPad key="pw" title={title} hint="Ingresá la contraseña" onCancel={onCancel}
           onSubmit={(c) => blocked() || (hashPassword(c, sec.salt) === sec.hash ? onUnlock() : fail('Contraseña incorrecta.'))}
           extra={sec.totp ? <button className="pin-alt" onClick={() => setUseApp(true)}><Smartphone /> ¿Te olvidaste? Usá el código de Google Authenticator</button> : undefined} />
       )}
