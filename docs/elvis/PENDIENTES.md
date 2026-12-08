@@ -347,3 +347,11 @@ Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
 - Hecho (dic 2026): pie corto, Contacto pasó a "Cómo llegar" (sin formulario), Nosotros sin bloque de visita, Mi cuenta sin compras/consultas, Club en 3 grupos, WhatsApp flotante lleva al Canal (solo novedades), /rey y /rey/salon eliminadas. Detalle en docs/elvis/SITIO-TEXTOS.md.
 - Confirmado: la subasta queda en el Club. Confirmar con Elvis: "Pregúntale a Elvis"; reemplazar reseñas de ejemplo por reales.
 - Google Maps: la ficha "AUTOMOTORES ELVIS" (con las reseñas) sigue en el LOCAL ANTERIOR, a ~5 km. Elvis tiene que cambiar la dirección a Andrés Baranda 2134 en su Perfil de Empresa de Google (las reseñas se mantienen). Mientras tanto, todos los enlaces del sitio llevan al local actual.
+
+## Tótem y recepción — revisión de pedidos (08/12/2026)
+- Hecho: tótem con/sin datos (DNI, celular), motivos (todos juntos o por grupos), códigos tipo banco y formatos, CRM + webhooks Google/Microsoft + API + IA, Pantalla de turnos, lugares y frases de llamado, recorridos aprendidos, voz con IA, app Elvis TV (red automática/manual, orientación, temas, control remoto, actualizaciones), app del celular/tablet con actualizaciones configurables.
+- Versión offline (`docs/elvis/totem-offline/totem-offline.html`): Configuraciones táctil en 5 pestañas, sonidos reales de autos, Amplificar, temas/imágenes/sonidos propios, contraseña + Google Authenticator, pantalla completa, ocultar el botón del menú (se muestra manteniendo apretada la esquina 20 s) y bloquear el menú con contraseña.
+- **Falta**: pasar esas opciones de la versión offline al Panel del sistema real (hoy solo existen en el HTML offline).
+- **Falta**: los sonidos de `C:\Users\cristiantt\Downloads` (la PC no estaba conectada).
+- **No se hace**: revisión "automática y recurrente" como proceso en segundo plano (las reglas del proyecto no permiten procesos programados); se revisa en cada sesión.
+- Punto de configuración automática de las TV: listo para usar cuando definan la dirección.
