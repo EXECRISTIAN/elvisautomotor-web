@@ -24,10 +24,12 @@ export type Settings = {
   keyboard?: 'auto' | 'always' | 'never'
   /** 'quick': los pasos que se elijan (como siempre). 'full': pide todos los datos (DNI, celular, nombre y apellido, motivo y auto). */
   registration?: 'quick' | 'full'
+  /** Nombre en la Pantalla de turnos: si se muestra y cómo va el apellido. */
+  boardName?: { show: boolean; surname: 'hide' | 'initial' | 'full' }
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
   security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean }
-  screens: { identify: boolean; dni: boolean; phone: boolean; anonymous: boolean; name: boolean; vehicle: boolean; groups: boolean }
+  screens: { identify: boolean; dni: boolean; phone: boolean; anonymous: boolean; name: boolean; surname?: boolean; vehicle: boolean; groups: boolean }
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]

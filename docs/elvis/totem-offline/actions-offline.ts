@@ -4,7 +4,7 @@ import { loadSettings } from './settings'
 import { pushVisits } from './sync'
 import { renderAnnouncement, DEFAULT_SCREEN_TEMPLATE, DEFAULT_VOICE_TEMPLATE } from '@/features/totem/announce'
 
-export type Visit = { id: string; code: string; name: string; reason: TotemReasonKey; vehicle: string; status: 'waiting' | 'attending' | 'done' | 'left'; createdAt: string; calledAt: string | null; location: string; updatedAt?: string; dni?: string; phone?: string }
+export type Visit = { id: string; code: string; name: string; reason: TotemReasonKey; vehicle: string; status: 'waiting' | 'attending' | 'done' | 'left'; createdAt: string; calledAt: string | null; location: string; updatedAt?: string; dni?: string; phone?: string; surname?: string }
 const KEY = 'elvis-totem-offline-visits'
 export function loadVisits(): Visit[] { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
 /** Guarda los turnos. Marca la hora de cada cambio (para unir lo de varios equipos) y lo manda al Principal si hay conexión. */
@@ -24,16 +24,21 @@ export function offlineConfig(): PublicTotemConfig {
   const picked = sc.identify ? [...(sc.dni ? ['dni'] : []), ...(sc.phone ? ['phone'] : []), ...(sc.anonymous !== false ? ['anonymous'] : [])] : ['anonymous']
   // Si se apagan las tres formas, la persona entra igual sin datos (el tótem nunca queda trabado).
   const ids = picked.length ? picked : ['anonymous']
-  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, idOptions: ids as any, fullRegistration: st.registration === 'full' }
+  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, askSurname: sc.name && !!sc.surname, idOptions: ids as any, fullRegistration: st.registration === 'full' }
 }
 
 export async function getTotemBoard(): Promise<TotemBoard | null> { return buildBoard() }
 export function buildBoard(): TotemBoard {
   const visits = loadVisits()
+  const bn = loadSettings().boardName ?? { show: false, surname: 'initial' }
   const entry = (v: Visit) => {
     const short = v.name ? v.name.split(' ')[0] : ''
+    // Nombre en pantalla: el nombre (sin el apellido) y el apellido según la configuración.
+    const sur = v.surname ?? ''
+    const first = sur && v.name.endsWith(' ' + sur) ? v.name.slice(0, -sur.length - 1) : v.name
+    const shown = !bn.show || !first ? '' : bn.surname === 'full' && sur ? `${first} ${sur}` : bn.surname === 'initial' && sur ? `${first} ${sur[0].toUpperCase()}.` : first
     return {
-      id: v.id, code: v.code, location: v.location, directions: '', label: '', reasonLabel: label(v.reason), advisor: '',
+      id: v.id, code: v.code, location: v.location, directions: '', label: shown, reasonLabel: label(v.reason), advisor: '',
       screenText: renderAnnouncement(DEFAULT_SCREEN_TEMPLATE, { lugar: v.location }) || 'Acercate, por favor',
       announcement: renderAnnouncement(DEFAULT_VOICE_TEMPLATE, { codigo: v.code, nombre: short, lugar: v.location }),
       audioUrl: '', calledAt: v.calledAt, status: v.status,
@@ -45,7 +50,7 @@ export function buildBoard(): TotemBoard {
   return { active: true, title: 'Turnos', sound: st.sound, callSound: st.callSound, callSoundUrl: '', callVolume: st.volume * (st.boost || 1), callRepeat: st.repeat, voiceMode: 'browser', now: new Date().toISOString(), called: called.slice(0, 6).map(entry), waiting: waiting.map(entry), waitingCount: waiting.length }
 }
 
-export type TotemVisitInput = { identification: string; dni?: string; phone?: string; name?: string; reason: string; vehicleDetail?: string; rooftopSlug?: string; idempotencyKey: string }
+export type TotemVisitInput = { identification: string; dni?: string; phone?: string; name?: string; lastName?: string; reason: string; vehicleDetail?: string; rooftopSlug?: string; idempotencyKey: string }
 export type TotemVisitResult = { success: true; ticketCode: string; greetingName: string } | { success: false; error: string }
 
 export async function submitTotemVisitAction(input: TotemVisitInput): Promise<TotemVisitResult> {
@@ -57,7 +62,7 @@ export async function submitTotemVisitAction(input: TotemVisitInput): Promise<To
   const order = visits.filter((v) => v.reason === reason).length + 1
   const code = buildTicketCode(settings, known, order)
   const name = (input.name || '').trim()
-  visits.push({ id: input.idempotencyKey + Date.now(), code, name, reason, vehicle: input.vehicleDetail || '', status: 'waiting', createdAt: new Date().toISOString(), calledAt: null, location: '', ...(input.dni ? { dni: input.dni } : {}), ...(input.phone ? { phone: input.phone } : {}) })
+  visits.push({ id: input.idempotencyKey + Date.now(), code, name, reason, vehicle: input.vehicleDetail || '', status: 'waiting', createdAt: new Date().toISOString(), calledAt: null, location: '', ...(input.dni ? { dni: input.dni } : {}), ...(input.phone ? { phone: input.phone } : {}), ...(input.lastName ? { surname: input.lastName.trim() } : {}) })
   saveVisits(visits)
   return { success: true, ticketCode: code, greetingName: name.split(' ')[0] || '' }
 }

@@ -41,6 +41,8 @@ export type TotemVisitInput = {
   dni?: string
   phone?: string
   name?: string
+  /** Apellido solo (ya va incluido en name). */
+  lastName?: string
   reason: string
   vehicleDetail?: string
   rooftopSlug?: string
@@ -60,7 +62,7 @@ export async function submitTotemVisitAction(input: TotemVisitInput): Promise<To
       `mutation SubmitTotemVisit($data: SubmitTotemVisitInput!) {
         submitTotemVisit(data: $data) { ok errorCode errorMessage visitId ticketCode greetingName reused }
       }`,
-      { data: input }
+      { data: (({ lastName: _lastName, ...rest }) => rest)(input) }
     )
     const payload = data.submitTotemVisit
     if (!payload?.ok) return { success: false, error: payload?.errorMessage || FAILED }

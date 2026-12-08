@@ -62,6 +62,8 @@ export type PublicTotemConfig = {
   askVehicle: boolean
   /** Registro completo: pide DNI, celular, nombre y apellido, motivo y auto, uno después del otro (todo obligatorio salvo el auto). */
   fullRegistration?: boolean
+  /** Paso aparte para el apellido, después del nombre (en el registro completo es obligatorio). */
+  askSurname?: boolean
   showTurnNumber: boolean
   idleSeconds: number
   ticketType: TotemTicketType

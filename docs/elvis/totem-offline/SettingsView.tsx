@@ -130,6 +130,11 @@ export function SettingsView() {
 
       <main className="cfg-body">
         {tab === 'sound' && <>
+          <h2>Nombres en pantalla</h2>
+          <Toggle label="Mostrar el nombre de la persona" hint="Debajo del código, cuando la llaman y en la lista" on={!!s.boardName?.show} set={(v) => up({ boardName: { surname: 'initial', ...s.boardName, show: v } })} />
+          {s.boardName?.show && <div className="cfg-indent">
+            <Choice label="Apellido" hint="Si la persona lo puso en el tótem" value={['hide', 'initial', 'full'].indexOf(s.boardName.surname)} options={[[0, 'Ocultar (Juan)'], [1, 'Inicial (Juan P.)'], [2, 'Completo (Juan Pérez)']]} set={(v) => up({ boardName: { ...s.boardName!, surname: (['hide', 'initial', 'full'] as const)[v] } })} />
+          </div>}
           <h2>Sonido</h2>
           <Toggle label="Sonido en la Pantalla de turnos" hint="Suena cada vez que se llama un turno" on={s.sound} set={(v) => up({ sound: v })} />
           <div className={s.sound ? '' : 'cfg-dim'}>
@@ -264,7 +269,8 @@ export function SettingsView() {
               <Fixed n="✓" label="Bienvenida" />
               <Fixed n="✓" label="DNI" hint="Obligatorio" />
               <Fixed n="✓" label="Celular" hint="Obligatorio" />
-              <Fixed n="✓" label="Nombre y apellido" hint="Obligatorio" />
+              <Fixed n="✓" label="Nombre" hint="Obligatorio" />
+              <Fixed n="✓" label="Apellido" hint="Obligatorio" />
               <Fixed n="✓" label="Motivo de la visita" hint={s.reasonsMode === 'groups' ? 'Por grupos · se arma en Motivos' : 'Todos los botones juntos · se arma en Motivos'} />
               <Fixed n="✓" label="¿Con qué auto venís?" hint={'Se puede contestar "No traigo auto"'} />
               <Fixed n="✓" label="Gracias y código de turno" />
@@ -280,6 +286,9 @@ export function SettingsView() {
               <Toggle small label="Sin datos" hint="Solo avisa que llegó" on={s.screens.anonymous !== false} set={(v) => sc('anonymous', v)} />
             </div>}
             <Toggle label="¿Cómo te llamás?" on={s.screens.name} set={(v) => sc('name', v)} />
+            {s.screens.name && <div className="cfg-indent">
+              <Toggle small label="¿Cuál es tu apellido?" hint="Paso aparte, después del nombre (opcional para el cliente)" on={!!s.screens.surname} set={(v) => sc('surname', v)} />
+            </div>}
             <Fixed n="✓" label="Motivo de la visita" hint={s.reasonsMode === 'groups' ? 'Por grupos · se arma en Motivos' : 'Todos los botones juntos · se arma en Motivos'} />
             <Toggle label="¿Qué auto traés?" hint="Solo en los botones que lo piden" on={s.screens.vehicle} set={(v) => sc('vehicle', v)} />
             <Fixed n="✓" label="Gracias y código de turno" />

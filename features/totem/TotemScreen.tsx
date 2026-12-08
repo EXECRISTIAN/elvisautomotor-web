@@ -15,7 +15,7 @@ import {
   type PublicTotemConfig, type TotemIdKey, type TotemReasonKey,
 } from './options'
 
-type Step = 'welcome' | 'identify' | 'keypad' | 'name' | 'topic' | 'reason' | 'vehicle' | 'sending' | 'done'
+type Step = 'welcome' | 'identify' | 'keypad' | 'name' | 'surname' | 'topic' | 'reason' | 'vehicle' | 'sending' | 'done'
 
 const REASON_ICONS: Record<TotemReasonKey, LucideIcon> = {
   'buy-new': Sparkles,
@@ -86,6 +86,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   const [idMode, setIdMode] = useState<TotemIdKey>('anonymous')
   const [digits, setDigits] = useState('')
   const [name, setName] = useState('')
+  const [surname, setSurname] = useState('')
   const [reason, setReason] = useState<string | null>(null)
   const [topic, setTopic] = useState<string | null>(null)
   const [vehicle, setVehicle] = useState('')
@@ -101,6 +102,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
     setIdMode('anonymous')
     setDigits('')
     setName('')
+    setSurname('')
     setReason(null)
     setTopic(null)
     setVehicle('')
@@ -174,6 +176,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   }
 
   const full = !!config.fullRegistration
+  const askSurname = full || !!config.askSurname
   const savedDni = useRef('')
 
   function afterIdentify(mode: TotemIdKey) {
@@ -222,7 +225,8 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       identification: full ? 'dni' : idMode,
       dni: full ? savedDni.current : idMode === 'dni' ? digits : undefined,
       phone: idMode === 'phone' ? digits : undefined,
-      name: name.trim() || undefined,
+      name: [name.trim(), surname.trim()].filter(Boolean).join(' ') || undefined,
+      lastName: surname.trim() || undefined,
       reason: reasonKey,
       vehicleDetail: vehicleDetail.trim() || undefined,
       rooftopSlug: rooftopSlug || undefined,
@@ -306,13 +310,26 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
 
       {step === 'name' && (
         <section className="totem-step">
-          <h2>{full ? 'Tu nombre y apellido' : '¿Cómo te llamás?'}</h2>
-          <p className="totem-help">{full ? 'Así te registramos y te llamamos por tu nombre.' : 'Opcional. Así te llamamos por tu nombre.'}</p>
-          <output className={`totem-display totem-display-text${name ? '' : ' is-empty'}`}>{name || (full ? 'Nombre y apellido' : 'Tu nombre')}</output>
+          <h2>¿Cómo te llamás?</h2>
+          <p className="totem-help">{full ? 'Tu nombre. Así te llamamos.' : 'Opcional. Así te llamamos por tu nombre.'}</p>
+          <output className={`totem-display totem-display-text${name ? '' : ' is-empty'}`}>{name || 'Tu nombre'}</output>
           <TextKeyboard value={name} onChange={(v) => setName(v.slice(0, 40))} />
           <div className="totem-actions">
             {!full && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go(reasonStep) }}>Prefiero no decirlo</button>}
-            <button type="button" className="totem-btn" onClick={() => go(reasonStep)} disabled={!name.trim()}>Continuar <Check aria-hidden /></button>
+            <button type="button" className="totem-btn" onClick={() => go(askSurname ? 'surname' : reasonStep)} disabled={!name.trim()}>Continuar <Check aria-hidden /></button>
+          </div>
+        </section>
+      )}
+
+      {step === 'surname' && (
+        <section className="totem-step">
+          <h2>{name.trim() ? `${name.trim().split(' ')[0]}, ¿cuál es tu apellido?` : '¿Cuál es tu apellido?'}</h2>
+          <p className="totem-help">{full ? 'Así te registramos.' : 'Opcional.'}</p>
+          <output className={`totem-display totem-display-text${surname ? '' : ' is-empty'}`}>{surname || 'Tu apellido'}</output>
+          <TextKeyboard value={surname} onChange={(v) => setSurname(v.slice(0, 40))} />
+          <div className="totem-actions">
+            {!full && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setSurname(''); go(reasonStep) }}>Saltar</button>}
+            <button type="button" className="totem-btn" onClick={() => go(reasonStep)} disabled={!surname.trim()}>Continuar <Check aria-hidden /></button>
           </div>
         </section>
       )}
