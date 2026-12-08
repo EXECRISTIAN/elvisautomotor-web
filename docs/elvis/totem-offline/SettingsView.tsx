@@ -193,13 +193,14 @@ export function SettingsView() {
           </div>
           <h2>Imágenes</h2>
           <h3>Fondos listos</h3>
+          <p className="cfg-hint">Las fotos ya muestran el cartel de Elvis, así que al elegir una se apaga el logo de la bienvenida (lo podés volver a prender arriba). El fondo va solo en la pantalla de inicio.</p>
           <div className="cfg-bgs">
-            <button className={!s.images.background ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: '' } })}>
+            <button className={!s.images.background ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: '' }, contrast: { ...s.contrast, welcomeLogo: true } })}>
               <span className="cfg-bg-none">Sin imagen</span><b><span className="cfg-radio">{!s.images.background && <Check />}</span>Solo el color del tema</b>
             </button>
             {PRESET_BACKGROUNDS.map((b) => {
               const on = s.images.background === 'preset:' + b.key
-              return <button key={b.key} className={on ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: 'preset:' + b.key } })}>
+              return <button key={b.key} className={on ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: 'preset:' + b.key }, contrast: { ...s.contrast, welcomeLogo: false } })}>
                 <img src={resolveImage('preset:' + b.key)} alt="" /><b><span className="cfg-radio">{on && <Check />}</span>{b.label}</b>
               </button>
             })}

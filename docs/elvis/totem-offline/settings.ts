@@ -89,7 +89,10 @@ export function imagesCss(s: Settings) {
   const background = resolveImage(s.images.background)
   let css = ''
   if (logo) css += `.totem-logo,.totem-bar-logo,.tvb-logo{background:url("${logo}") center/contain no-repeat}.totem-logo>*,.totem-bar-logo>*,.tvb-logo>*{visibility:hidden}`
-  if (background) css += `.totem-screen:not(.tvb){background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center/cover no-repeat!important}`
+  // Solo en la bienvenida (los demás pasos quedan con el color del tema, así se leen bien los botones).
+  // Con el logo de la bienvenida apagado, el texto baja para que se vea el cartel de la foto.
+  if (background) css += `.totem-screen:not(.tvb):has(.totem-welcome){background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center 30%/cover no-repeat!important}`
+  if (background && !s.contrast.welcomeLogo) css += `.totem-welcome{justify-content:flex-end!important;padding-bottom:18vh!important}`
   // Sombra y contorno de textos y logo (activables por separado) y logo de la bienvenida.
   const c = s.contrast
   const O = (n: number) => [[-n, -n], [n, -n], [-n, n], [n, n], [0, -n], [0, n], [-n, 0], [n, 0]]
