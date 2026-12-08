@@ -64,7 +64,6 @@ function App() {
         <a href="#pantalla" className={view === 'pantalla' ? 'on' : ''}>Pantalla de turnos</a>
         <a href="#recepcion" className={view === 'recepcion' ? 'on' : ''}>Recepción</a>
         <a href="#configuraciones" className={view === 'configuraciones' ? 'on' : ''}>Configuraciones</a>
-        <span>Versión offline · los datos quedan en este navegador</span>
       </nav>
       {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? <SettingsView /> : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
     </div>
