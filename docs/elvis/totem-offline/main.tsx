@@ -4,7 +4,7 @@ import { TotemScreen } from '@/features/totem/TotemScreen'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
 import { buildBoard, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
-import { loadSettings, themeVars } from './settings'
+import { imagesCss, loadSettings, registerSounds, themeVars } from './settings'
 import { SettingsView } from './SettingsView'
 
 const PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
@@ -55,10 +55,12 @@ function App() {
   const [rev, setRev] = useState(0)
   useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
   const st = loadSettings()
+  registerSounds(st)
   const layout = { buttons: st.layout.buttons, groups: st.screens.groups ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
-    <div className="totem" style={themeVars(st.theme) as any} data-theme={st.theme}>
+    <div className="totem" style={themeVars(st.theme, st) as any} data-theme={st.theme}>
+      <style>{imagesCss(st)}</style>
       <nav className="off-nav">
         <a href="#totem" className={view === 'totem' ? 'on' : ''}>Tótem</a>
         <a href="#pantalla" className={view === 'pantalla' ? 'on' : ''}>Pantalla de turnos</a>

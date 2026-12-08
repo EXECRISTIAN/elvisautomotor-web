@@ -48,8 +48,9 @@ const PATTERNS: Record<string, Note[]> = {
 const RECORDED_SECONDS: Record<string, number> = { 'auto-arranque': 3.2, 'auto-arranque-clasico': 4.3, 'auto-arranque-acelera': 10.2, 'auto-pasando': 4.2, 'auto-bocina': 1.8, 'auto-doble-bocina': 1.2, 'auto-cierre': 0.7 }
 export const RECORDED_SOUNDS = Object.keys(RECORDED_SECONDS)
 export function recordedSoundUrl(sound: string): string | null {
-  if (!RECORDED_SOUNDS.includes(sound)) return null
   const embedded = typeof window !== 'undefined' ? (window as any).__TOTEM_SOUNDS__?.[sound] : undefined
+  // Sonidos propios (cargados desde Configuraciones en la versión offline): solo existen embebidos.
+  if (!RECORDED_SOUNDS.includes(sound)) return sound.startsWith('propio-') && embedded ? embedded : null
   return embedded || `/sounds/totem/${sound}.mp3`
 }
 
@@ -85,7 +86,7 @@ export function playCallSound(ctx: AudioContext, sound: string, volume = 0.8): n
   if (recorded) {
     // Por el mismo AudioContext que los sonidos sintetizados (no lo frena la política de reproducción automática).
     void playRecorded(ctx, sound, recorded, volume)
-    return RECORDED_SECONDS[sound]
+    return RECORDED_SECONDS[sound] ?? (window as any).__TOTEM_SOUND_SECONDS__?.[sound] ?? 2
   }
   const notes = PATTERNS[sound]
   if (!notes) return 0

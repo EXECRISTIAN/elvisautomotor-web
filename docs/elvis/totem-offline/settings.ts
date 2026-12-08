@@ -19,11 +19,15 @@ export type Settings = {
   welcomeTitle: string; welcomeSubtitle: string; thankYouMessage: string
   screens: { identify: boolean; dni: boolean; phone: boolean; name: boolean; vehicle: boolean; groups: boolean }
   layout: TotemLayout
+  customSounds: { key: string; label: string; data: string; seconds: number }[]
+  customThemes: Theme[]
+  images: { logo: string; background: string; backgroundDim: number }
 }
 
 const ICON_OF: Record<string, string> = { 'buy-new': 'nuevo', 'buy-used': 'auto', 'sell-used': 'dinero', 'plan-canje': 'canje', 'trade-new': 'cambio', financing: 'banco', pickup: 'llave', appointment: 'agenda', paperwork: 'papeles', other: 'consulta' }
 export function defaultSettings(): Settings {
   return {
+    customSounds: [], customThemes: [], images: { logo: '', background: '', backgroundDim: 55 },
     idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, repeat: 1, theme: 'elvis',
     welcomeTitle: 'Bienvenido a Elvis Automotores', welcomeSubtitle: 'Tocá la pantalla para avisarnos que llegaste', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
     screens: { identify: true, dni: true, phone: true, name: true, vehicle: true, groups: true },
@@ -43,8 +47,32 @@ export function defaultSettings(): Settings {
 const KEY = 'elvis-totem-offline-settings'
 export function loadSettings(): Settings {
   const d = defaultSettings()
-  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return { ...d, ...s, screens: { ...d.screens, ...s.screens }, layout: s.layout ?? d.layout } } catch {}
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return { ...d, ...s, screens: { ...d.screens, ...s.screens }, layout: s.layout ?? d.layout, images: { ...d.images, ...s.images } } } catch {}
   return d
 }
-export function saveSettings(s: Settings) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch {} window.dispatchEvent(new Event('elvis-settings')) }
-export function themeVars(key: string) { return THEMES.find((t) => t.key === key)?.vars ?? {} }
+/** Guarda. Devuelve false si el navegador no tiene lugar (imágenes o sonidos muy pesados). */
+export function saveSettings(s: Settings): boolean {
+  let ok = true
+  try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { ok = false }
+  registerSounds(s)
+  window.dispatchEvent(new Event('elvis-settings'))
+  return ok
+}
+/** Pone los sonidos propios donde los busca sounds.ts. */
+export function registerSounds(s: Settings) {
+  const w = window as any
+  w.__TOTEM_SOUNDS__ = w.__TOTEM_SOUNDS__ || {}
+  w.__TOTEM_SOUND_SECONDS__ = w.__TOTEM_SOUND_SECONDS__ || {}
+  for (const c of s.customSounds) { w.__TOTEM_SOUNDS__[c.key] = c.data; w.__TOTEM_SOUND_SECONDS__[c.key] = c.seconds }
+}
+export function allThemes(s: Settings) { return [...THEMES, ...s.customThemes] }
+export function themeVars(key: string, s?: Settings) { return (s ? allThemes(s) : THEMES).find((t) => t.key === key)?.vars ?? {} }
+
+/** CSS de las imágenes propias: logo (tótem y pantalla de turnos) y fondo de la bienvenida. */
+export function imagesCss(s: Settings) {
+  const { logo, background, backgroundDim } = s.images
+  let css = ''
+  if (logo) css += `.totem-logo,.totem-bar-logo,.tvb-logo{background:url("${logo}") center/contain no-repeat}.totem-logo>*,.totem-bar-logo>*,.tvb-logo>*{visibility:hidden}`
+  if (background) css += `.totem-screen:not(.tvb){background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center/cover no-repeat!important}`
+  return css
+}
