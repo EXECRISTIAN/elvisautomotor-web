@@ -361,3 +361,5 @@ html,body{margin:0;background:#070707}
 html.osk-open .cfg-body,html.osk-open .off-rec{padding-bottom:min(48vh,380px)!important}
 html.osk-open .off-nav{display:none}
 @media (max-width:600px){.osk-row{gap:4px}.osk-key{font-size:17px;border-radius:8px}.osk-shift,.osk-del,.osk-mode{max-width:70px}}
+.cfg .reg-modes .cfg-pick{padding:0!important;width:100%;text-align:left;color:var(--t-ink);background:var(--t-panel)!important;border:2px solid var(--t-line)!important;border-radius:14px!important}
+.cfg .reg-modes .cfg-pick.on{border-color:var(--t-neon)!important}

@@ -4,7 +4,7 @@ import { loadSettings } from './settings'
 import { pushVisits } from './sync'
 import { renderAnnouncement, DEFAULT_SCREEN_TEMPLATE, DEFAULT_VOICE_TEMPLATE } from '@/features/totem/announce'
 
-export type Visit = { id: string; code: string; name: string; reason: TotemReasonKey; vehicle: string; status: 'waiting' | 'attending' | 'done' | 'left'; createdAt: string; calledAt: string | null; location: string; updatedAt?: string }
+export type Visit = { id: string; code: string; name: string; reason: TotemReasonKey; vehicle: string; status: 'waiting' | 'attending' | 'done' | 'left'; createdAt: string; calledAt: string | null; location: string; updatedAt?: string; dni?: string; phone?: string }
 const KEY = 'elvis-totem-offline-visits'
 export function loadVisits(): Visit[] { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
 /** Guarda los turnos. Marca la hora de cada cambio (para unir lo de varios equipos) y lo manda al Principal si hay conexión. */
@@ -24,7 +24,7 @@ export function offlineConfig(): PublicTotemConfig {
   const picked = sc.identify ? [...(sc.dni ? ['dni'] : []), ...(sc.phone ? ['phone'] : []), ...(sc.anonymous !== false ? ['anonymous'] : [])] : ['anonymous']
   // Si se apagan las tres formas, la persona entra igual sin datos (el tótem nunca queda trabado).
   const ids = picked.length ? picked : ['anonymous']
-  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, idOptions: ids as any }
+  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, idOptions: ids as any, fullRegistration: st.registration === 'full' }
 }
 
 export async function getTotemBoard(): Promise<TotemBoard | null> { return buildBoard() }
@@ -57,7 +57,7 @@ export async function submitTotemVisitAction(input: TotemVisitInput): Promise<To
   const order = visits.filter((v) => v.reason === reason).length + 1
   const code = buildTicketCode(settings, known, order)
   const name = (input.name || '').trim()
-  visits.push({ id: input.idempotencyKey + Date.now(), code, name, reason, vehicle: input.vehicleDetail || '', status: 'waiting', createdAt: new Date().toISOString(), calledAt: null, location: '' })
+  visits.push({ id: input.idempotencyKey + Date.now(), code, name, reason, vehicle: input.vehicleDetail || '', status: 'waiting', createdAt: new Date().toISOString(), calledAt: null, location: '', ...(input.dni ? { dni: input.dni } : {}), ...(input.phone ? { phone: input.phone } : {}) })
   saveVisits(visits)
   return { success: true, ticketCode: code, greetingName: name.split(' ')[0] || '' }
 }

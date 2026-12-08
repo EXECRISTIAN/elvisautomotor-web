@@ -249,7 +249,27 @@ export function SettingsView() {
 
 
         {tab === 'screens' && <>
+          <h2>Forma de registro</h2>
+          <div className="cfg-grid reg-modes">
+            {([['quick', 'Rápida', 'Los pasos que elijas abajo. Lo más ágil para el cliente.'], ['full', 'Completa', 'Pide todos los datos: DNI, celular, nombre y apellido, motivo y auto.']] as const).map(([k, label, hint]) => (
+              <button key={k} className={`cfg-pick${(s.registration ?? 'quick') === k ? ' on' : ''}`} onClick={() => up({ registration: k })}>
+                <span className="cfg-pick-main"><span className="cfg-radio">{(s.registration ?? 'quick') === k && <Check />}</span><span>{label}<small>{hint}</small></span></span>
+              </button>
+            ))}
+          </div>
           <h2>Pasos del tótem</h2>
+          {s.registration === 'full' ? <>
+            <p className="cfg-hint">Registro completo: la persona pasa por todos estos pasos. Para elegir cuáles, cambiá a "Rápida".</p>
+            <div className="cfg-flow">
+              <Fixed n="✓" label="Bienvenida" />
+              <Fixed n="✓" label="DNI" hint="Obligatorio" />
+              <Fixed n="✓" label="Celular" hint="Obligatorio" />
+              <Fixed n="✓" label="Nombre y apellido" hint="Obligatorio" />
+              <Fixed n="✓" label="Motivo de la visita" hint={s.reasonsMode === 'groups' ? 'Por grupos · se arma en Motivos' : 'Todos los botones juntos · se arma en Motivos'} />
+              <Fixed n="✓" label="¿Con qué auto venís?" hint={'Se puede contestar "No traigo auto"'} />
+              <Fixed n="✓" label="Gracias y código de turno" />
+            </div>
+          </> : <>
           <p className="cfg-hint">La persona los recorre de arriba hacia abajo. Los apagados se saltean.</p>
           <div className="cfg-flow">
             <Fixed n="✓" label="Bienvenida" />
@@ -264,6 +284,7 @@ export function SettingsView() {
             <Toggle label="¿Qué auto traés?" hint="Solo en los botones que lo piden" on={s.screens.vehicle} set={(v) => sc('vehicle', v)} />
             <Fixed n="✓" label="Gracias y código de turno" />
           </div>
+          </>}
           <h2>Funcionamiento</h2>
           <Choice label="Volver al inicio si nadie toca la pantalla" value={s.idleSeconds} options={[[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]} set={(v) => up({ idleSeconds: v })} />
           <Choice label="Teclado en pantalla" hint="Para escribir en Configuraciones y Recepción sin un teclado conectado" value={['auto', 'always', 'never'].indexOf(s.keyboard ?? 'auto')} options={[[0, 'Automático (pantallas táctiles)'], [1, 'Siempre'], [2, 'Nunca']]} set={(v) => up({ keyboard: (['auto', 'always', 'never'] as const)[v] })} />

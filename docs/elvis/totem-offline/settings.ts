@@ -22,6 +22,8 @@ export type Settings = {
   places?: string[]
   /** Teclado en pantalla en Configuraciones y Recepción: automático (solo táctil), siempre o nunca. */
   keyboard?: 'auto' | 'always' | 'never'
+  /** 'quick': los pasos que se elijan (como siempre). 'full': pide todos los datos (DNI, celular, nombre y apellido, motivo y auto). */
+  registration?: 'quick' | 'full'
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
   security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean }

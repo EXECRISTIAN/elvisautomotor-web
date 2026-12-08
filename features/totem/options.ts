@@ -60,6 +60,8 @@ export type PublicTotemConfig = {
   thankYouMessage: string
   askName: boolean
   askVehicle: boolean
+  /** Registro completo: pide DNI, celular, nombre y apellido, motivo y auto, uno después del otro (todo obligatorio salvo el auto). */
+  fullRegistration?: boolean
   showTurnNumber: boolean
   idleSeconds: number
   ticketType: TotemTicketType

@@ -86,22 +86,23 @@ function BackupSection() {
   const visits = loadVisits()
   const reason = (k: string) => loadSettings().layout.buttons.find((b) => b.key === k)?.label ?? TOTEM_REASONS.find((r) => r.key === k)?.label ?? k
   const turnos = () => {
-    save(`turnos-${today()}.csv`, csv([['Código', 'Nombre', 'Motivo', 'Auto', 'Estado', 'Llegó', 'Llamado', 'Lugar'],
-      ...visits.map((v) => [v.code, v.name, reason(v.reason), v.vehicle, STATUS[v.status] ?? v.status, fecha(v.createdAt), fecha(v.calledAt), v.location])]), 'text/csv')
+    save(`turnos-${today()}.csv`, csv([['Código', 'Nombre', 'DNI', 'Celular', 'Motivo', 'Auto', 'Estado', 'Llegó', 'Llamado', 'Lugar'],
+      ...visits.map((v) => [v.code, v.name, v.dni ?? '', v.phone ?? '', reason(v.reason), v.vehicle, STATUS[v.status] ?? v.status, fecha(v.createdAt), fecha(v.calledAt), v.location])]), 'text/csv')
     setMsg(`Se descargaron ${visits.length} turnos.`)
   }
   const clientes = () => {
-    const by = new Map<string, { name: string; vehicle: string; n: number; first: string; last: string; reasons: Set<string> }>()
+    const by = new Map<string, { name: string; dni: string; phone: string; vehicle: string; n: number; first: string; last: string; reasons: Set<string> }>()
     for (const v of visits) {
-      if (!v.name?.trim()) continue
-      const k = v.name.trim().toLowerCase(); const c = by.get(k) ?? { name: v.name.trim(), vehicle: '', n: 0, first: v.createdAt, last: v.createdAt, reasons: new Set() }
-      c.n++; if (v.vehicle) c.vehicle = v.vehicle; c.reasons.add(reason(v.reason))
+      if (!v.name?.trim() && !v.dni && !v.phone) continue
+      // La misma persona: por DNI, si no por celular, si no por nombre.
+      const k = v.dni ? 'd' + v.dni : v.phone ? 'p' + v.phone : 'n' + v.name.trim().toLowerCase(); const c = by.get(k) ?? { name: v.name.trim(), dni: '', phone: '', vehicle: '', n: 0, first: v.createdAt, last: v.createdAt, reasons: new Set() }
+      c.n++; if (v.vehicle) c.vehicle = v.vehicle; if (v.dni) c.dni = v.dni; if (v.phone) c.phone = v.phone; if (v.name?.trim()) c.name = v.name.trim(); c.reasons.add(reason(v.reason))
       if (v.createdAt < c.first) c.first = v.createdAt; if (v.createdAt > c.last) c.last = v.createdAt
       by.set(k, c)
     }
     const list = [...by.values()].sort((a, b) => (a.last < b.last ? 1 : -1))
-    save(`clientes-${today()}.csv`, csv([['Nombre', 'Auto', 'Visitas', 'Motivos', 'Primera visita', 'Última visita'], ...list.map((c) => [c.name, c.vehicle, c.n, [...c.reasons].join(', '), fecha(c.first), fecha(c.last)])]), 'text/csv')
-    setMsg(`Se descargaron ${list.length} clientes (los que dejaron su nombre).`)
+    save(`clientes-${today()}.csv`, csv([['Nombre', 'DNI', 'Celular', 'Auto', 'Visitas', 'Motivos', 'Primera visita', 'Última visita'], ...list.map((c) => [c.name, c.dni, c.phone, c.vehicle, c.n, [...c.reasons].join(', '), fecha(c.first), fecha(c.last)])]), 'text/csv')
+    setMsg(`Se descargaron ${list.length} clientes (los que dejaron algún dato).`)
   }
   const copia = () => {
     const data: Record<string, string> = {}
@@ -130,7 +131,7 @@ function BackupSection() {
     <h2>Descargar datos</h2>
     <p className="cfg-hint">Los archivos de clientes y turnos se abren con Excel o Google Sheets.</p>
     <div className="cfg-grid bk-grid">
-      <Item icon={Users} title="Clientes" hint={`Nombre, auto y cantidad de visitas · Excel`} onClick={clientes} />
+      <Item icon={Users} title="Clientes" hint="Nombre, DNI, celular, auto y visitas · Excel" onClick={clientes} />
       <Item icon={ListOrdered} title="Turnos" hint={`${visits.length} ${visits.length === 1 ? "turno" : "turnos"} con estado, horarios y lugar · Excel`} onClick={turnos} />
       <Item icon={Download} title="Copia completa" hint="Configuración del programa y turnos, para guardar o pasar a otro equipo" onClick={copia} />
       <label className="cfg-pick bk-item"><span className="cfg-pick-main"><Upload /><span>Cargar una copia<small>Reemplaza todo por lo de un archivo de copia</small></span></span>

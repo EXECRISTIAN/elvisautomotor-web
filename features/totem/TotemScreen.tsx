@@ -168,9 +168,13 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
     setError('')
     const prev = history[history.length - 1]
     if (!prev || prev === 'welcome') { reset(); return }
+    if (full && step === 'keypad' && idMode === 'phone') { setIdMode('dni'); setDigits(savedDni.current) }
     setHistory(history.slice(0, -1))
     setStep(prev)
   }
+
+  const full = !!config.fullRegistration
+  const savedDni = useRef('')
 
   function afterIdentify(mode: TotemIdKey) {
     setIdMode(mode)
@@ -181,6 +185,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
 
   function start() {
     if (!ready) return
+    if (full) { setIdMode('dni'); setDigits(''); savedDni.current = ''; setHistory(['welcome']); setStep('keypad'); return }
     if (idOptions.length === 1) {
       const only = idOptions[0].key
       setIdMode(only)
@@ -197,13 +202,15 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       setError(idMode === 'dni' ? 'El DNI tiene 7 u 8 números.' : 'Ingresá código de área y número, sin 0 ni 15 (10 números).')
       return
     }
-    go(config.askName ? 'name' : reasonStep)
+    // Registro completo: después del DNI pide el celular, y después el nombre.
+    if (full && idMode === 'dni') { savedDni.current = digits; setIdMode('phone'); setDigits(''); go('keypad'); return }
+    go(full || config.askName ? 'name' : reasonStep)
   }
 
   function chooseReason(key: string) {
     setReason(key)
     const r = reasons.find((x) => x.key === key)
-    if (config.askVehicle && r?.asksVehicle) go('vehicle')
+    if (full || (config.askVehicle && r?.asksVehicle)) go('vehicle')
     else void send(key, '')
   }
 
@@ -212,8 +219,8 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
     setStep('sending')
     setError('')
     const response = await submitTotemVisitAction({
-      identification: idMode,
-      dni: idMode === 'dni' ? digits : undefined,
+      identification: full ? 'dni' : idMode,
+      dni: full ? savedDni.current : idMode === 'dni' ? digits : undefined,
       phone: idMode === 'phone' ? digits : undefined,
       name: name.trim() || undefined,
       reason: reasonKey,
@@ -227,7 +234,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       setStep('done')
     } else {
       setError(response.error)
-      setStep(config.askVehicle && reasons.find((x) => x.key === reasonKey)?.asksVehicle ? 'vehicle' : reasonStep)
+      setStep(full || (config.askVehicle && reasons.find((x) => x.key === reasonKey)?.asksVehicle) ? 'vehicle' : reasonStep)
       setHistory((h) => h.slice(0, -1))
     }
   }
@@ -299,12 +306,12 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
 
       {step === 'name' && (
         <section className="totem-step">
-          <h2>¿Cómo te llamás?</h2>
-          <p className="totem-help">Opcional. Así te llamamos por tu nombre.</p>
-          <output className={`totem-display totem-display-text${name ? '' : ' is-empty'}`}>{name || 'Tu nombre'}</output>
+          <h2>{full ? 'Tu nombre y apellido' : '¿Cómo te llamás?'}</h2>
+          <p className="totem-help">{full ? 'Así te registramos y te llamamos por tu nombre.' : 'Opcional. Así te llamamos por tu nombre.'}</p>
+          <output className={`totem-display totem-display-text${name ? '' : ' is-empty'}`}>{name || (full ? 'Nombre y apellido' : 'Tu nombre')}</output>
           <TextKeyboard value={name} onChange={(v) => setName(v.slice(0, 40))} />
           <div className="totem-actions">
-            <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go(reasonStep) }}>Prefiero no decirlo</button>
+            {!full && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go(reasonStep) }}>Prefiero no decirlo</button>}
             <button type="button" className="totem-btn" onClick={() => go(reasonStep)} disabled={!name.trim()}>Continuar <Check aria-hidden /></button>
           </div>
         </section>
@@ -348,13 +355,13 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
 
       {step === 'vehicle' && reason && (
         <section className="totem-step">
-          <h2>¿Qué auto traés?</h2>
-          <p className="totem-help">Opcional. Marca, modelo y año. Ej.: Fiat Cronos 2021</p>
+          <h2>{full ? '¿Con qué auto venís?' : '¿Qué auto traés?'}</h2>
+          <p className="totem-help">{full ? 'Marca, modelo y año. Ej.: Fiat Cronos 2021. Si no viniste en auto, tocá "No traigo auto".' : 'Opcional. Marca, modelo y año. Ej.: Fiat Cronos 2021'}</p>
           <output className={`totem-display totem-display-text${vehicle ? '' : ' is-empty'}`}><Car aria-hidden className="totem-inline-icon" />{vehicle || 'Marca, modelo y año'}</output>
           {error && <p className="totem-error" role="alert">{error}</p>}
           <TextKeyboard value={vehicle} onChange={(v) => setVehicle(v.slice(0, 60))} withNumbers />
           <div className="totem-actions">
-            <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setVehicle(''); void send(reason, '') }}>Saltar</button>
+            <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setVehicle(''); void send(reason, '') }}>{full ? 'No traigo auto' : 'Saltar'}</button>
             <button type="button" className="totem-btn" onClick={() => void send(reason, vehicle)} disabled={!vehicle.trim()}>Listo <Check aria-hidden /></button>
           </div>
         </section>
