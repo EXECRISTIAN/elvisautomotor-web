@@ -10,4 +10,4 @@
 | auto-cierre.mp3 | "Old Maruti car unlock sound (keyless entry beep)" de arunangshubanerjee (Pixabay) | Pixabay Content License |
 | broma-freezer.mp3 | Fragmento de Dragon Ball Z (subido por el usuario, solo para uso interno / broma). Tiene derechos de autor: no usar en público sin permiso. | Derechos de su autor |
 
-Todos normalizados a -16 LUFS, mono, MP3 96 kbps.
+Todos normalizados a -16 LUFS, mono, MP3 64 kbps (livianos para que entren en la versión de un solo archivo).

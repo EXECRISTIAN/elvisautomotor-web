@@ -88,7 +88,10 @@ async function playRecorded(ctx: AudioContext, sound: string, url: string, volum
     src.buffer = buffer
     src.connect(gain).connect(output(ctx, volume))
     src.start()
-  } catch {}
+  } catch {
+    // Si la grabación no se pudo cargar (archivo incompleto, sin conexión), el llamado igual suena: campanita.
+    playCallSound(ctx, 'chime', volume)
+  }
 }
 
 /** Toca un sonido de la lista. Devuelve cuántos segundos dura, para encadenar la voz después. */
