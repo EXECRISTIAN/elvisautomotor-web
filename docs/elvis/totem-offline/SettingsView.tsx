@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Image as ImageIcon, LayoutGrid, Layers, Monitor, Palette, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
 import { allThemes, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
@@ -24,7 +25,7 @@ function move<T>(list: T[], i: number, d: number) { const j = i + d; if (j < 0 |
 
 function IconPick({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="off-icons">
+    <div className="cfg-icons">
       {ICON_NAMES.map((n) => { const I = TOTEM_ICONS[n]; return <button key={n} type="button" title={n} className={value === n ? 'on' : ''} onClick={() => onChange(n)}><I /></button> })}
     </div>
   )
@@ -71,170 +72,255 @@ export function SettingsView() {
     void audio.current.resume(); playCallSound(audio.current, sound, s.volume / 100)
   }
   const loose = L.buttons.filter((b) => !L.groups.some((g) => g.buttons.includes(b.key)))
+  const [tab, setTab] = useState<TabKey>(() => { try { return (sessionStorage.getItem('off-tab') as TabKey) || 'sound' } catch { return 'sound' } })
+  const [ask, setAsk] = useState<{ text: string; yes: string; run: () => void } | null>(null)
+  const [openBtn, setOpenBtn] = useState<string | null>(null)
+  const [openGroup, setOpenGroup] = useState<string | null>(null)
+  useEffect(() => { try { sessionStorage.setItem('off-tab', tab) } catch {} }, [tab])
+  const confirmThen = (text: string, yes: string, run: () => void) => setAsk({ text, yes, run })
+  const editBtn = (key: string, patch: Partial<typeof L.buttons[number]>) => setButtons(L.buttons.map((x) => (x.key === key ? { ...x, ...patch } : x)))
+  const editGroup = (key: string, patch: Partial<typeof L.groups[number]>) => setGroups(L.groups.map((x) => (x.key === key ? { ...x, ...patch } : x)))
+
+  const TABS: { key: TabKey; label: string; icon: ReactNode }[] = [
+    { key: 'sound', label: 'Sonido', icon: <Volume2 /> },
+    { key: 'look', label: 'Apariencia', icon: <Palette /> },
+    { key: 'images', label: 'Imágenes', icon: <ImageIcon /> },
+    { key: 'screens', label: 'Pantallas', icon: <Monitor /> },
+    { key: 'groups', label: 'Grupos', icon: <Layers /> },
+    { key: 'buttons', label: 'Botones', icon: <LayoutGrid /> },
+  ]
 
   return (
-    <div className="off-rec off-set">
-      <h1>Configuraciones</h1>
-      <p>Todo se guarda solo, en este navegador. {saved && <b className="off-saved">✓ Guardado</b>}</p>
+    <div className="cfg">
+      <header className="cfg-head">
+        <h1>Configuraciones</h1>
+        <span className={`cfg-saved${saved ? ' on' : ''}`}><Check /> Guardado</span>
+      </header>
+      <nav className="cfg-tabs">
+        {TABS.map((t) => <button key={t.key} className={tab === t.key ? 'on' : ''} onClick={() => setTab(t.key)}>{t.icon}<span>{t.label}</span></button>)}
+      </nav>
 
-      <section><h2>Sonido de la Pantalla de turnos</h2>
-        <label className="off-check"><input type="checkbox" checked={s.sound} onChange={(e) => up({ sound: e.target.checked })} /> Sonido activado</label>
-        <div className={s.sound ? '' : 'off-dim'}>
-          <h3>Sonido de llamada</h3>
-          <div className="off-cat">
-            {CALL_SOUNDS.filter((x) => x.value !== 'custom').map((x) => (
-              <div key={x.value} className={`off-tile${s.callSound === x.value ? ' on' : ''}`}>
-                <button type="button" className="off-tile-main" onClick={() => up({ callSound: x.value })}>{x.label}</button>
-                {x.value !== 'none' && <button type="button" onClick={() => preview(x.value)}>▶ Probar</button>}
+      <main className="cfg-body">
+        {tab === 'sound' && <>
+          <Toggle label="Sonido en la Pantalla de turnos" hint="Suena cada vez que se llama un turno" on={s.sound} set={(v) => up({ sound: v })} />
+          <div className={s.sound ? '' : 'cfg-dim'}>
+            <h2>Sonido de llamada</h2>
+            <div className="cfg-grid">
+              {[...CALL_SOUNDS.filter((x) => x.value !== 'custom').map((x) => ({ key: x.value as string, label: x.label, own: false })), ...s.customSounds.map((x) => ({ key: x.key, label: x.label, own: true }))].map((x) => (
+                <div key={x.key} className={`cfg-pick${s.callSound === x.key ? ' on' : ''}`}>
+                  <button className="cfg-pick-main" onClick={() => up({ callSound: x.key })}>
+                    <span className="cfg-radio">{s.callSound === x.key && <Check />}</span>
+                    <span>{x.label.replace(' (grabación real)', '')}{x.label.includes('grabación real') && <small>Grabación real</small>}{x.own && <small>Propio</small>}</span>
+                  </button>
+                  {x.key !== 'none' && <button className="cfg-icon-btn" aria-label="Probar" onClick={() => preview(x.key)}><Play /></button>}
+                  {x.own && <button className="cfg-icon-btn" aria-label="Quitar" onClick={() => confirmThen(`¿Quitar el sonido "${x.label}"?`, 'Quitar', () => up({ customSounds: s.customSounds.filter((c) => c.key !== x.key), callSound: s.callSound === x.key ? 'chime' : s.callSound }))}><Trash2 /></button>}
+                </div>
+              ))}
+              <label className="cfg-pick cfg-add"><Upload /><span>{busy === 'sound' ? 'Cargando…' : 'Subir un sonido propio'}<small>MP3 o WAV, hasta 2 MB</small></span>
+                <input type="file" accept="audio/*" onChange={(e) => { void addSound(e.target.files?.[0]); e.target.value = '' }} />
+              </label>
+            </div>
+            <Stepper label="Volumen" value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
+            <Choice label="Repetir el llamado" value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
+          </div>
+        </>}
+
+        {tab === 'look' && <>
+          <h2>Tema de apariencia</h2>
+          <div className="cfg-grid">
+            {allThemes(s).map((t) => (
+              <div key={t.key} className={`cfg-theme${s.theme === t.key ? ' on' : ''}`}>
+                <button className="cfg-theme-main" onClick={() => up({ theme: t.key })}>
+                  <span className="cfg-swatch" style={{ background: t.vars['--t-bg'] ?? '#070707' }}>
+                    <i style={{ background: t.vars['--t-panel'] ?? '#121212' }} /><i style={{ background: t.vars['--t-neon'] ?? '#fff459' }} /><i style={{ background: t.vars['--t-fire'] ?? '#e83000' }} />
+                  </span>
+                  <span className="cfg-theme-name"><span className="cfg-radio">{s.theme === t.key && <Check />}</span>{t.label}</span>
+                </button>
+                {t.key.startsWith('propio-') && <div className="cfg-row-btns">
+                  <button onClick={() => setDraft(t)}>Editar</button>
+                  <button onClick={() => confirmThen(`¿Quitar el tema "${t.label}"?`, 'Quitar', () => up({ customThemes: s.customThemes.filter((c) => c.key !== t.key), theme: s.theme === t.key ? 'elvis' : s.theme }))}><Trash2 /></button>
+                </div>}
               </div>
             ))}
-            {s.customSounds.map((x) => (
-              <div key={x.key} className={`off-tile${s.callSound === x.key ? ' on' : ''}`}>
-                <button type="button" className="off-tile-main" onClick={() => up({ callSound: x.key })}>{x.label} <small>(propio)</small></button>
-                <button type="button" onClick={() => preview(x.key)}>▶</button>
-                <button type="button" title="Quitar" onClick={() => confirm(`¿Quitar "${x.label}"?`) && up({ customSounds: s.customSounds.filter((c) => c.key !== x.key), callSound: s.callSound === x.key ? 'chime' : s.callSound })}>✕</button>
+            {!draft && <button className="cfg-pick cfg-add" onClick={() => setDraft({ key: uid('propio'), label: 'Mi tema', vars: Object.fromEntries(COLOR_FIELDS.map(([k, , d]) => [k, d])) })}><Plus /><span>Crear un tema propio<small>Elegí tus colores</small></span></button>}
+          </div>
+          {draft && (
+            <div className="cfg-card">
+              <h2>{s.customThemes.some((c) => c.key === draft.key) ? 'Editar tema' : 'Nuevo tema'}</h2>
+              <label className="cfg-field"><span>Nombre</span><input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
+              <div className="cfg-colors">
+                {COLOR_FIELDS.map(([k, name, d]) => (
+                  <label key={k} className="cfg-color"><input type="color" value={draft.vars[k] ?? d} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /><span>{name}</span></label>
+                ))}
               </div>
-            ))}
-          </div>
-          <label className="off-upload">{busy === 'sound' ? 'Cargando…' : '+ Subir un sonido propio (MP3 o WAV, hasta 2 MB)'}
-            <input type="file" accept="audio/*" onChange={(e) => { void addSound(e.target.files?.[0]); e.target.value = '' }} />
-          </label>
-          <label>Volumen: {s.volume}% <input type="range" min={10} max={100} step={5} value={s.volume} onChange={(e) => up({ volume: Number(e.target.value) })} /></label>
-          <label>Repetir el llamado: <select value={s.repeat} onChange={(e) => up({ repeat: Number(e.target.value) })}>{[1, 2, 3].map((n) => <option key={n} value={n}>{n} {n === 1 ? 'vez' : 'veces'}</option>)}</select></label>
-        </div>
-      </section>
-
-      <section><h2>Tema de apariencia</h2>
-        <div className="off-cat">
-          {allThemes(s).map((t) => (
-            <button key={t.key} type="button" className={`off-theme${s.theme === t.key ? ' on' : ''}`} onClick={() => up({ theme: t.key })}>
-              <span className="off-swatch" style={{ background: t.vars['--t-bg'] ?? '#070707' }}>
-                <i style={{ background: t.vars['--t-panel'] ?? '#121212' }} /><i style={{ background: t.vars['--t-neon'] ?? '#fff459' }} /><i style={{ background: t.vars['--t-fire'] ?? '#e83000' }} />
-              </span>
-              {t.label}
-              {t.key.startsWith('propio-') && <span className="off-theme-tools">
-                <span role="button" onClick={(e) => { e.stopPropagation(); setDraft(t) }}>Editar</span>
-                <span role="button" onClick={(e) => { e.stopPropagation(); if (confirm(`¿Quitar el tema "${t.label}"?`)) up({ customThemes: s.customThemes.filter((c) => c.key !== t.key), theme: s.theme === t.key ? 'elvis' : s.theme }) }}>Quitar</span>
-              </span>}
-            </button>
-          ))}
-        </div>
-        {!draft && <button onClick={() => setDraft({ key: uid('propio'), label: 'Mi tema', vars: Object.fromEntries(COLOR_FIELDS.map(([k, , d]) => [k, d])) })}>+ Crear un tema propio</button>}
-        {draft && (
-          <div className="off-card">
-            <label className="off-field">Nombre del tema <input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
-            <div className="off-colors">
-              {COLOR_FIELDS.map(([k, name, d]) => (
-                <label key={k} className="off-color"><input type="color" value={draft.vars[k] ?? d} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} />{name}</label>
-              ))}
-            </div>
-            <div className="off-theme-preview" style={{ background: draft.vars['--t-bg'], color: draft.vars['--t-ink'] }}>
-              <div style={{ background: draft.vars['--t-panel'], border: `1px solid ${draft.vars['--t-line']}` }}>
-                <b style={{ color: draft.vars['--t-ink'] }}>Comprar un auto</b><span style={{ color: draft.vars['--t-ink'], opacity: .7 }}>0 km o usado</span>
+              <div className="cfg-preview" style={{ background: draft.vars['--t-bg'], color: draft.vars['--t-ink'] }}>
+                <div style={{ background: draft.vars['--t-panel'], border: `2px solid ${draft.vars['--t-line']}` }}><b>Comprar un auto</b><span>0 km o usado</span></div>
+                <i style={{ background: draft.vars['--t-neon'] }}>Tocá para empezar</i>
+                <i style={{ background: draft.vars['--t-fire'], color: '#fff' }}>1</i>
               </div>
-              <i style={{ background: draft.vars['--t-neon'] }}>Tocá para empezar</i>
-              <i style={{ background: draft.vars['--t-fire'] }}>1</i>
+              <div className="cfg-actions">
+                <button className="cfg-ghost" onClick={() => setDraft(null)}>Cancelar</button>
+                <button className="cfg-primary" onClick={() => {
+                  const t = { ...draft, vars: { ...draft.vars, '--t-panel-2': draft.vars['--t-panel'], '--t-mute': draft.vars['--t-ink'] + 'aa' } }
+                  up({ customThemes: [...s.customThemes.filter((c) => c.key !== t.key), t], theme: t.key }); setDraft(null)
+                }}><Check /> Guardar y usar</button>
+              </div>
             </div>
-            <button onClick={() => {
-              const t = { ...draft, vars: { ...draft.vars, '--t-panel-2': draft.vars['--t-panel'], '--t-mute': draft.vars['--t-ink'] + 'aa' } }
-              up({ customThemes: [...s.customThemes.filter((c) => c.key !== t.key), t], theme: t.key }); setDraft(null)
-            }}>Guardar y usar este tema</button>
-            <button onClick={() => setDraft(null)}>Cancelar</button>
-          </div>
-        )}
-      </section>
+          )}
+        </>}
 
-      <section><h2>Imágenes propias</h2>
-        <div className="off-images">
-          <div className="off-card">
-            <h3>Logo</h3>
-            <p className="off-empty">Reemplaza el logo de Elvis en el tótem y en la Pantalla de turnos. Mejor un PNG con fondo transparente.</p>
-            <div className="off-img-prev">{s.images.logo ? <img src={s.images.logo} alt="Logo propio" /> : <span>Logo de Elvis (original)</span>}</div>
-            <label className="off-upload">{busy === 'logo' ? 'Cargando…' : s.images.logo ? 'Cambiar logo' : '+ Subir logo'}<input type="file" accept="image/*" onChange={(e) => { void setImage('logo', e.target.files?.[0]); e.target.value = '' }} /></label>
-            {s.images.logo && <button onClick={() => up({ images: { ...s.images, logo: '' } })}>Volver al logo original</button>}
+        {tab === 'images' && <div className="cfg-two">
+          <ImageCard title="Logo" hint="Reemplaza el logo de Elvis en el tótem y en la Pantalla de turnos. Mejor PNG con fondo transparente."
+            src={s.images.logo} busy={busy === 'logo'} pick={(f) => void setImage('logo', f)} clear={() => up({ images: { ...s.images, logo: '' } })} clearLabel="Volver al logo original" />
+          <ImageCard title="Fondo de la bienvenida" hint="Una foto de la agencia o de un auto detrás de la pantalla de inicio."
+            src={s.images.background} dim={s.images.backgroundDim} busy={busy === 'background'} pick={(f) => void setImage('background', f)} clear={() => up({ images: { ...s.images, background: '' } })} clearLabel="Quitar imagen">
+            {s.images.background && <Stepper label="Oscurecer" value={s.images.backgroundDim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, backgroundDim: v } })} />}
+          </ImageCard>
+        </div>}
+
+        {tab === 'screens' && <>
+          <h2>Pantallas del tótem</h2>
+          <p className="cfg-hint">Se recorren en este orden. Las que están apagadas se saltean.</p>
+          <div className="cfg-flow">
+            <Fixed n="1" label="Bienvenida" />
+            <Toggle label="¿Cómo te identificás?" hint="DNI, celular o sin datos" on={s.screens.identify} set={(v) => sc('identify', v)} />
+            {s.screens.identify && <div className="cfg-indent">
+              <Toggle small label="Con DNI" on={s.screens.dni} set={(v) => sc('dni', v)} />
+              <Toggle small label="Con celular" on={s.screens.phone} set={(v) => sc('phone', v)} />
+            </div>}
+            <Toggle label="¿Cómo te llamás?" on={s.screens.name} set={(v) => sc('name', v)} />
+            <Toggle label="Grupos" hint="Primero el grupo, después el botón" on={s.screens.groups} set={(v) => sc('groups', v)} />
+            <Fixed n="✓" label="Botones del motivo" />
+            <Toggle label="¿Qué auto traés?" hint="Solo en los botones que lo piden" on={s.screens.vehicle} set={(v) => sc('vehicle', v)} />
+            <Fixed n="✓" label="Gracias y código de turno" />
           </div>
-          <div className="off-card">
-            <h3>Fondo de la bienvenida</h3>
-            <p className="off-empty">Una foto de la agencia o de un auto detrás de la pantalla del tótem.</p>
-            <div className="off-img-prev">{s.images.background ? <img src={s.images.background} alt="Fondo propio" style={{ filter: `brightness(${1 - s.images.backgroundDim / 100})` }} /> : <span>Sin imagen de fondo</span>}</div>
-            <label className="off-upload">{busy === 'background' ? 'Cargando…' : s.images.background ? 'Cambiar imagen' : '+ Subir imagen'}<input type="file" accept="image/*" onChange={(e) => { void setImage('background', e.target.files?.[0]); e.target.value = '' }} /></label>
-            {s.images.background && <>
-              <label>Oscurecer la imagen para que se lea el texto: {s.images.backgroundDim}% <input type="range" min={0} max={90} step={5} value={s.images.backgroundDim} onChange={(e) => up({ images: { ...s.images, backgroundDim: Number(e.target.value) } })} /></label>
-              <button onClick={() => up({ images: { ...s.images, background: '' } })}>Quitar imagen</button>
-            </>}
+          <Choice label="Volver al inicio si nadie toca la pantalla" value={s.idleSeconds} options={[[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]} set={(v) => up({ idleSeconds: v })} />
+          <h2>Textos</h2>
+          <label className="cfg-field"><span>Título de bienvenida</span><input value={s.welcomeTitle} onChange={(e) => up({ welcomeTitle: e.target.value })} /></label>
+          <label className="cfg-field"><span>Subtítulo de bienvenida</span><input value={s.welcomeSubtitle} onChange={(e) => up({ welcomeSubtitle: e.target.value })} /></label>
+          <label className="cfg-field"><span>Mensaje final</span><input value={s.thankYouMessage} onChange={(e) => up({ thankYouMessage: e.target.value })} /></label>
+        </>}
+
+        {tab === 'groups' && <>
+          <p className="cfg-hint">Ejemplo: un grupo "Asesor comercial" con todo lo de compra y venta. Un grupo con un solo botón pasa directo.{!s.screens.groups && ' Los grupos están apagados en Pantallas.'}</p>
+          {loose.length > 0 && s.screens.groups && L.groups.length > 0 && <p className="cfg-warn">Sin grupo (no aparecen en el tótem): {loose.map((b) => b.label).join(', ')}</p>}
+          {L.groups.map((g, i) => {
+            const Icon = TOTEM_ICONS[g.icon] ?? Layers
+            const open = openGroup === g.key
+            return (
+              <div key={g.key} className={`cfg-item${open ? ' open' : ''}`}>
+                <div className="cfg-item-head">
+                  <button className="cfg-item-main" onClick={() => setOpenGroup(open ? null : g.key)}>
+                    <Icon className="cfg-item-icon" /><span><b>{g.label || 'Sin nombre'}</b><small>{g.buttons.length} {g.buttons.length === 1 ? 'botón' : 'botones'}</small></span>
+                    <ChevronRight className="cfg-chev" />
+                  </button>
+                  <Order i={i} n={L.groups.length} move={(d) => setGroups(move(L.groups, i, d))} />
+                </div>
+                {open && <div className="cfg-item-body">
+                  <label className="cfg-field"><span>Nombre</span><input value={g.label} onChange={(e) => editGroup(g.key, { label: e.target.value })} /></label>
+                  <label className="cfg-field"><span>Descripción</span><input value={g.hint} onChange={(e) => editGroup(g.key, { hint: e.target.value })} /></label>
+                  <h3>Ícono</h3><IconPick value={g.icon} onChange={(v) => editGroup(g.key, { icon: v })} />
+                  <h3>Botones de este grupo</h3>
+                  <div className="cfg-chips">
+                    {L.buttons.map((b) => {
+                      const on = g.buttons.includes(b.key)
+                      return <button key={b.key} className={`cfg-chip${on ? ' on' : ''}`} onClick={() => editGroup(g.key, { buttons: on ? g.buttons.filter((k) => k !== b.key) : [...g.buttons, b.key] })}>{on ? <Check /> : <Plus />}{b.label}</button>
+                    })}
+                  </div>
+                  <button className="cfg-danger" onClick={() => confirmThen(`¿Quitar el grupo "${g.label}"? Los botones no se borran.`, 'Quitar grupo', () => setGroups(L.groups.filter((x) => x.key !== g.key)))}><Trash2 /> Quitar grupo</button>
+                </div>}
+              </div>
+            )
+          })}
+          <button className="cfg-big-add" onClick={() => { const key = uid('g'); setGroups([...L.groups, { key, label: 'Nuevo grupo', hint: '', icon: 'asesor', buttons: [] }]); setOpenGroup(key) }}><Plus /> Añadir grupo</button>
+        </>}
+
+        {tab === 'buttons' && <>
+          <p className="cfg-hint">Los motivos de visita que la persona puede tocar en el tótem.</p>
+          {L.buttons.map((b, i) => {
+            const Icon = TOTEM_ICONS[b.icon] ?? LayoutGrid
+            const open = openBtn === b.key
+            return (
+              <div key={b.key} className={`cfg-item${open ? ' open' : ''}`}>
+                <div className="cfg-item-head">
+                  <button className="cfg-item-main" onClick={() => setOpenBtn(open ? null : b.key)}>
+                    <Icon className="cfg-item-icon" /><span><b>{b.label || 'Sin nombre'}</b><small>{b.hint || 'Sin descripción'}</small></span>
+                    <ChevronRight className="cfg-chev" />
+                  </button>
+                  <Order i={i} n={L.buttons.length} move={(d) => setButtons(move(L.buttons, i, d))} />
+                </div>
+                {open && <div className="cfg-item-body">
+                  <label className="cfg-field"><span>Texto del botón</span><input value={b.label} onChange={(e) => editBtn(b.key, { label: e.target.value })} /></label>
+                  <label className="cfg-field"><span>Descripción</span><input value={b.hint} onChange={(e) => editBtn(b.key, { hint: e.target.value })} /></label>
+                  <Toggle small label="Preguntar qué auto trae" on={b.asksVehicle} set={(v) => editBtn(b.key, { asksVehicle: v })} />
+                  <h3>Ícono</h3><IconPick value={b.icon} onChange={(v) => editBtn(b.key, { icon: v })} />
+                  <button className="cfg-danger" onClick={() => confirmThen(`¿Quitar el botón "${b.label}"?`, 'Quitar botón', () => setButtons(L.buttons.filter((x) => x.key !== b.key)))}><Trash2 /> Quitar botón</button>
+                </div>}
+              </div>
+            )
+          })}
+          <button className="cfg-big-add" onClick={() => { const key = uid('b'); setButtons([...L.buttons, { key, label: 'Nuevo botón', hint: '', icon: 'consulta', asksVehicle: false }]); setOpenBtn(key) }}><Plus /> Añadir botón</button>
+        </>}
+
+        <button className="cfg-reset" onClick={() => confirmThen('¿Volver toda la configuración a como venía de fábrica? Se pierden los sonidos, temas e imágenes propios.', 'Restablecer', () => { const d = defaultSettings(); setS(d); saveSettings(d) })}><RotateCcw /> Restablecer todo</button>
+      </main>
+
+      {ask && <div className="cfg-modal" onClick={() => setAsk(null)}>
+        <div className="cfg-modal-box" onClick={(e) => e.stopPropagation()}>
+          <p>{ask.text}</p>
+          <div className="cfg-actions">
+            <button className="cfg-ghost" onClick={() => setAsk(null)}><X /> Cancelar</button>
+            <button className="cfg-danger-solid" onClick={() => { ask.run(); setAsk(null) }}><Trash2 /> {ask.yes}</button>
           </div>
         </div>
-      </section>
+      </div>}
+    </div>
+  )
+}
 
-      <section><h2>Pantallas del tótem</h2>
-        <p className="off-empty">Activá o quitá cada pantalla. Se recorren en este orden.</p>
-        <div className="off-screens">
-          <div className="off-row"><b>1</b><span>Bienvenida (siempre)</span></div>
-          <label className="off-row"><input type="checkbox" checked={s.screens.identify} onChange={(e) => sc('identify', e.target.checked)} /><span>¿Cómo te identificás? (DNI, celular o sin datos)</span></label>
-          {s.screens.identify && <div className="off-sub">
-            <label className="off-check"><input type="checkbox" checked={s.screens.dni} onChange={(e) => sc('dni', e.target.checked)} /> Con DNI</label>
-            <label className="off-check"><input type="checkbox" checked={s.screens.phone} onChange={(e) => sc('phone', e.target.checked)} /> Con celular</label>
-          </div>}
-          <label className="off-row"><input type="checkbox" checked={s.screens.name} onChange={(e) => sc('name', e.target.checked)} /><span>¿Cómo te llamás?</span></label>
-          <label className="off-row"><input type="checkbox" checked={s.screens.groups} onChange={(e) => sc('groups', e.target.checked)} /><span>Grupos (primero el grupo, después el botón)</span></label>
-          <div className="off-row"><b>✓</b><span>Botones del motivo (siempre)</span></div>
-          <label className="off-row"><input type="checkbox" checked={s.screens.vehicle} onChange={(e) => sc('vehicle', e.target.checked)} /><span>¿Qué auto traés? (solo en los botones que lo piden)</span></label>
-          <div className="off-row"><b>✓</b><span>Gracias y código de turno (siempre)</span></div>
-        </div>
-        <h3>Volver al inicio si nadie toca la pantalla</h3>
-        <label>Después de <select value={s.idleSeconds} onChange={(e) => up({ idleSeconds: Number(e.target.value) })}>
-          {[15, 30, 45, 60, 90, 120, 180, 300].map((n) => <option key={n} value={n}>{n < 60 ? `${n} segundos` : n === 60 ? '1 minuto' : `${n / 60} minutos`}</option>)}
-        </select> sin tocar. <span className="off-empty">(El conteo se reinicia con cada toque.)</span></label>
-        <h3>Textos</h3>
-        <label className="off-field">Título de bienvenida <input value={s.welcomeTitle} onChange={(e) => up({ welcomeTitle: e.target.value })} /></label>
-        <label className="off-field">Subtítulo de bienvenida <input value={s.welcomeSubtitle} onChange={(e) => up({ welcomeSubtitle: e.target.value })} /></label>
-        <label className="off-field">Mensaje final <input value={s.thankYouMessage} onChange={(e) => up({ thankYouMessage: e.target.value })} /></label>
-      </section>
+type TabKey = 'sound' | 'look' | 'images' | 'screens' | 'groups' | 'buttons'
 
-      <section><h2>Grupos</h2>
-        <p className="off-empty">Ejemplo: un grupo "Asesor comercial" con todo lo de compra y venta. Un grupo con un solo botón pasa directo.</p>
-        {L.groups.map((g, i) => (
-          <div className="off-card" key={g.key}>
-            <div className="off-card-head">
-              <input className="off-title" value={g.label} onChange={(e) => setGroups(L.groups.map((x) => x.key === g.key ? { ...x, label: e.target.value } : x))} />
-              <button onClick={() => setGroups(move(L.groups, i, -1))} title="Subir">↑</button>
-              <button onClick={() => setGroups(move(L.groups, i, 1))} title="Bajar">↓</button>
-              <button onClick={() => confirm(`¿Quitar el grupo "${g.label}"? Los botones no se borran.`) && setGroups(L.groups.filter((x) => x.key !== g.key))}>Quitar</button>
-            </div>
-            <label className="off-field">Descripción <input value={g.hint} onChange={(e) => setGroups(L.groups.map((x) => x.key === g.key ? { ...x, hint: e.target.value } : x))} /></label>
-            <IconPick value={g.icon} onChange={(v) => setGroups(L.groups.map((x) => x.key === g.key ? { ...x, icon: v } : x))} />
-            <div className="off-chips">
-              {L.buttons.map((b) => (
-                <label key={b.key} className={`off-chip${g.buttons.includes(b.key) ? ' on' : ''}`}>
-                  <input type="checkbox" checked={g.buttons.includes(b.key)} onChange={(e) => setGroups(L.groups.map((x) => x.key === g.key ? { ...x, buttons: e.target.checked ? [...x.buttons, b.key] : x.buttons.filter((k) => k !== b.key) } : x))} />
-                  {b.label}
-                </label>
-              ))}
-            </div>
-          </div>
-        ))}
-        {loose.length > 0 && s.screens.groups && L.groups.length > 0 && <p className="off-warn">Sin grupo (no aparecen en el tótem): {loose.map((b) => b.label).join(', ')}</p>}
-        <button onClick={() => setGroups([...L.groups, { key: uid('g'), label: 'Nuevo grupo', hint: '', icon: 'asesor', buttons: [] }])}>+ Añadir grupo</button>
-      </section>
-
-      <section><h2>Botones (motivos de visita)</h2>
-        {L.buttons.map((b, i) => (
-          <div className="off-card" key={b.key}>
-            <div className="off-card-head">
-              <input className="off-title" value={b.label} onChange={(e) => setButtons(L.buttons.map((x) => x.key === b.key ? { ...x, label: e.target.value } : x))} />
-              <button onClick={() => setButtons(move(L.buttons, i, -1))} title="Subir">↑</button>
-              <button onClick={() => setButtons(move(L.buttons, i, 1))} title="Bajar">↓</button>
-              <button onClick={() => confirm(`¿Quitar el botón "${b.label}"?`) && setButtons(L.buttons.filter((x) => x.key !== b.key))}>Quitar</button>
-            </div>
-            <label className="off-field">Descripción <input value={b.hint} onChange={(e) => setButtons(L.buttons.map((x) => x.key === b.key ? { ...x, hint: e.target.value } : x))} /></label>
-            <label className="off-check"><input type="checkbox" checked={b.asksVehicle} onChange={(e) => setButtons(L.buttons.map((x) => x.key === b.key ? { ...x, asksVehicle: e.target.checked } : x))} /> Preguntar qué auto trae</label>
-            <IconPick value={b.icon} onChange={(v) => setButtons(L.buttons.map((x) => x.key === b.key ? { ...x, icon: v } : x))} />
-          </div>
-        ))}
-        <button onClick={() => setButtons([...L.buttons, { key: uid('b'), label: 'Nuevo botón', hint: '', icon: 'consulta', asksVehicle: false }])}>+ Añadir botón</button>
-      </section>
-
-      <button className="off-clear" onClick={() => { if (confirm('¿Volver toda la configuración a como venía?')) { const d = defaultSettings(); setS(d); saveSettings(d) } }}>Restablecer todo</button>
+function Toggle({ label, hint, on, set, small }: { label: string; hint?: string; on: boolean; set: (v: boolean) => void; small?: boolean }) {
+  return (
+    <button role="switch" aria-checked={on} className={`cfg-toggle${on ? ' on' : ''}${small ? ' small' : ''}`} onClick={() => set(!on)}>
+      <span><b>{label}</b>{hint && <small>{hint}</small>}</span>
+      <i className="cfg-switch"><i /></i>
+    </button>
+  )
+}
+function Fixed({ n, label }: { n: string; label: string }) {
+  return <div className="cfg-fixed"><span>{n}</span><b>{label}</b><small>Siempre</small></div>
+}
+function Stepper({ label, value, min, max, step, show, set }: { label: string; value: number; min: number; max: number; step: number; show: (v: number) => string; set: (v: number) => void }) {
+  return (
+    <div className="cfg-stepper"><b>{label}</b>
+      <div><button aria-label="Menos" disabled={value <= min} onClick={() => set(Math.max(min, value - step))}>−</button><output>{show(value)}</output><button aria-label="Más" disabled={value >= max} onClick={() => set(Math.min(max, value + step))}>+</button></div>
+    </div>
+  )
+}
+function Choice({ label, value, options, set }: { label: string; value: number; options: [number, string][]; set: (v: number) => void }) {
+  return (
+    <div className="cfg-choice"><b>{label}</b>
+      <div>{options.map(([v, l]) => <button key={v} className={value === v ? 'on' : ''} onClick={() => set(v)}>{l}</button>)}</div>
+    </div>
+  )
+}
+function Order({ i, n, move }: { i: number; n: number; move: (d: number) => void }) {
+  return <div className="cfg-order"><button aria-label="Subir" disabled={i === 0} onClick={() => move(-1)}><ArrowUp /></button><button aria-label="Bajar" disabled={i === n - 1} onClick={() => move(1)}><ArrowDown /></button></div>
+}
+function ImageCard({ title, hint, src, dim, busy, pick, clear, clearLabel, children }: { title: string; hint: string; src: string; dim?: number; busy: boolean; pick: (f: File | undefined) => void; clear: () => void; clearLabel: string; children?: ReactNode }) {
+  return (
+    <div className="cfg-card">
+      <h2>{title}</h2><p className="cfg-hint">{hint}</p>
+      <label className="cfg-img">
+        {src ? <img src={src} alt="" style={dim !== undefined ? { filter: `brightness(${1 - dim / 100})` } : undefined} /> : <span><Upload />{busy ? 'Cargando…' : 'Tocá para elegir una imagen'}</span>}
+        <input type="file" accept="image/*" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
+      </label>
+      {children}
+      {src && <div className="cfg-actions">
+        <label className="cfg-ghost cfg-file"><Upload /> Cambiar<input type="file" accept="image/*" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} /></label>
+        <button className="cfg-ghost" onClick={clear}><Trash2 /> {clearLabel}</button>
+      </div>}
     </div>
   )
 }

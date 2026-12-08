@@ -13,7 +13,7 @@ export const CALL_SOUNDS = [
   { value: 'gong', label: 'Gong grave' },
   { value: 'auto-arranque', label: 'Auto arrancando (grabación real)' },
   { value: 'auto-arranque-clasico', label: 'Auto clásico arrancando (grabación real)' },
-  { value: 'auto-arranque-acelera', label: 'Auto arranca y acelera (grabación real, 10 s)' },
+  { value: 'auto-arranque-acelera', label: 'Auto arranca y acelera, 10 s (grabación real)' },
   { value: 'auto-pasando', label: 'Auto que pasa (grabación real)' },
   { value: 'auto-bocina', label: 'Bocina (grabación real)' },
   { value: 'auto-doble-bocina', label: 'Doble bocina (grabación real)' },
