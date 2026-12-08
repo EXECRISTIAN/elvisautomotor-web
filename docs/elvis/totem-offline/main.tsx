@@ -2,8 +2,10 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
 import { TotemScreen } from '@/features/totem/TotemScreen'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
-import { toPublicTotemConfig, TOTEM_REASONS } from '@/features/totem/options'
-import { buildBoard, loadVisits, saveVisits, type Visit } from './actions-offline'
+import { TOTEM_REASONS } from '@/features/totem/options'
+import { buildBoard, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
+import { loadSettings, themeVars } from './settings'
+import { SettingsView } from './SettingsView'
 
 const PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
 
@@ -16,7 +18,7 @@ function Reception() {
     return () => { window.removeEventListener('storage', r); window.removeEventListener('elvis-visits', r) }
   }, [])
   const set = (id: string, patch: Partial<Visit>) => saveVisits(loadVisits().map((v) => (v.id === id ? { ...v, ...patch } : v)))
-  const label = (k: string) => TOTEM_REASONS.find((r) => r.key === k)?.label
+  const label = (k: string) => loadSettings().layout.buttons.find((b) => b.key === k)?.label ?? TOTEM_REASONS.find((r) => r.key === k)?.label
   const groups: [string, Visit['status']][] = [['Esperando', 'waiting'], ['En atención', 'attending'], ['Atendidos', 'done']]
   return (
     <div className="off-rec">
@@ -50,16 +52,21 @@ function Board() {
 
 function App() {
   const [view, setView] = useState(location.hash.slice(1) || 'totem')
+  const [rev, setRev] = useState(0)
+  useEffect(() => { const r = () => setRev((n) => n + 1); window.addEventListener('elvis-settings', r); window.addEventListener('storage', r); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', r) } }, [])
+  const st = loadSettings()
+  const layout = { buttons: st.layout.buttons, groups: st.screens.groups ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
-    <div className="totem">
+    <div className="totem" style={themeVars(st.theme) as any} data-theme={st.theme}>
       <nav className="off-nav">
         <a href="#totem" className={view === 'totem' ? 'on' : ''}>Tótem</a>
         <a href="#pantalla" className={view === 'pantalla' ? 'on' : ''}>Pantalla de turnos</a>
         <a href="#recepcion" className={view === 'recepcion' ? 'on' : ''}>Recepción</a>
+        <a href="#configuraciones" className={view === 'configuraciones' ? 'on' : ''}>Configuraciones</a>
         <span>Versión offline · los datos quedan en este navegador</span>
       </nav>
-      {view === 'pantalla' ? <Board /> : view === 'recepcion' ? <Reception /> : <TotemScreen initialConfig={toPublicTotemConfig(null)} rooftopSlug="" />}
+      {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? <SettingsView /> : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
     </div>
   )
 }

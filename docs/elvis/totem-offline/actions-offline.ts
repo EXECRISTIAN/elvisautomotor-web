@@ -1,14 +1,20 @@
 // Reemplazo de features/totem/actions.ts para la versión offline: todo vive en el navegador (localStorage).
 import { toPublicTotemConfig, ticketSettingsFrom, buildTicketCode, TOTEM_REASONS, type PublicTotemConfig, type TotemBoard, type TotemReasonKey } from '@/features/totem/options'
+import { loadSettings } from './settings'
 import { renderAnnouncement, DEFAULT_SCREEN_TEMPLATE, DEFAULT_VOICE_TEMPLATE } from '@/features/totem/announce'
 
 export type Visit = { id: string; code: string; name: string; reason: TotemReasonKey; vehicle: string; status: 'waiting' | 'attending' | 'done' | 'left'; createdAt: string; calledAt: string | null; location: string }
 const KEY = 'elvis-totem-offline-visits'
 export function loadVisits(): Visit[] { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
 export function saveVisits(v: Visit[]) { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch {} window.dispatchEvent(new Event('elvis-visits')) }
-const label = (k: string) => TOTEM_REASONS.find((r) => r.key === k)?.label ?? ''
+const label = (k: string) => loadSettings().layout.buttons.find((b) => b.key === k)?.label ?? TOTEM_REASONS.find((r) => r.key === k)?.label ?? ''
 
-export async function getTotemConfig(): Promise<PublicTotemConfig> { return toPublicTotemConfig(null) }
+export async function getTotemConfig(): Promise<PublicTotemConfig> { return offlineConfig() }
+export function offlineConfig(): PublicTotemConfig {
+  const st = loadSettings(); const sc = st.screens
+  const ids = sc.identify ? [...(sc.dni ? ['dni'] : []), ...(sc.phone ? ['phone'] : []), 'anonymous'] : ['anonymous']
+  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, askName: sc.name, askVehicle: sc.vehicle, idOptions: ids as any }
+}
 
 export async function getTotemBoard(): Promise<TotemBoard | null> { return buildBoard() }
 export function buildBoard(): TotemBoard {
@@ -24,7 +30,8 @@ export function buildBoard(): TotemBoard {
   }
   const called = visits.filter((v) => v.calledAt && v.status === 'attending').sort((a, b) => (b.calledAt! > a.calledAt! ? 1 : -1))
   const waiting = visits.filter((v) => v.status === 'waiting')
-  return { active: true, title: 'Turnos', sound: true, callSound: 'chime', callSoundUrl: '', callVolume: 80, callRepeat: 1, voiceMode: 'browser', now: new Date().toISOString(), called: called.slice(0, 6).map(entry), waiting: waiting.map(entry), waitingCount: waiting.length }
+  const st = loadSettings()
+  return { active: true, title: 'Turnos', sound: st.sound, callSound: st.callSound, callSoundUrl: '', callVolume: st.volume, callRepeat: st.repeat, voiceMode: 'browser', now: new Date().toISOString(), called: called.slice(0, 6).map(entry), waiting: waiting.map(entry), waitingCount: waiting.length }
 }
 
 export type TotemVisitInput = { identification: string; dni?: string; phone?: string; name?: string; reason: string; vehicleDetail?: string; rooftopSlug?: string; idempotencyKey: string }
@@ -34,9 +41,10 @@ export async function submitTotemVisitAction(input: TotemVisitInput): Promise<To
   await new Promise((r) => setTimeout(r, 500))
   const visits = loadVisits()
   const reason = input.reason as TotemReasonKey
+  const known = TOTEM_REASONS.some((r) => r.key === reason) ? reason : ('other' as TotemReasonKey)
   const settings = ticketSettingsFrom(null)
   const order = visits.filter((v) => v.reason === reason).length + 1
-  const code = buildTicketCode(settings, reason, order)
+  const code = buildTicketCode(settings, known, order)
   const name = (input.name || '').trim()
   visits.push({ id: input.idempotencyKey + Date.now(), code, name, reason, vehicle: input.vehicleDetail || '', status: 'waiting', createdAt: new Date().toISOString(), calledAt: null, location: '' })
   saveVisits(visits)

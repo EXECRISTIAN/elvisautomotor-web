@@ -7,6 +7,10 @@ export const CALL_SOUNDS = [
   { value: 'bell', label: 'Campana de recepción' },
   { value: 'airport', label: 'Aeropuerto (cuatro notas)' },
   { value: 'soft', label: 'Suave (una nota)' },
+  { value: 'marimba', label: 'Marimba (tres notas)' },
+  { value: 'triple', label: 'Triple aviso' },
+  { value: 'rise', label: 'Subida (cinco notas)' },
+  { value: 'gong', label: 'Gong grave' },
   { value: 'custom', label: 'Sonido propio (dirección de un MP3)' },
   { value: 'none', label: 'Sin sonido (solo voz)' },
 ] as const
@@ -25,6 +29,10 @@ const PATTERNS: Record<string, Note[]> = {
   bell: [{ freq: 1318, at: 0, len: 1.4, harmonics: [2.01, 3.02] }],
   airport: [{ freq: 523, at: 0, len: 0.5 }, { freq: 659, at: 0.22, len: 0.5 }, { freq: 784, at: 0.44, len: 0.5 }, { freq: 1046, at: 0.66, len: 0.9 }],
   soft: [{ freq: 587, at: 0, len: 1.1, type: 'triangle' }],
+  marimba: [{ freq: 784, at: 0, len: 0.35, type: 'triangle' }, { freq: 988, at: 0.18, len: 0.35, type: 'triangle' }, { freq: 1175, at: 0.36, len: 0.7, type: 'triangle' }],
+  triple: [{ freq: 1047, at: 0, len: 0.18 }, { freq: 1047, at: 0.25, len: 0.18 }, { freq: 1047, at: 0.5, len: 0.4 }],
+  rise: [{ freq: 440, at: 0, len: 0.3 }, { freq: 554, at: 0.14, len: 0.3 }, { freq: 659, at: 0.28, len: 0.3 }, { freq: 880, at: 0.42, len: 0.3 }, { freq: 1109, at: 0.56, len: 0.8 }],
+  gong: [{ freq: 196, at: 0, len: 2.2, harmonics: [2.4, 3.9] }],
 }
 
 /** Toca un sonido de la lista. Devuelve cuántos segundos dura, para encadenar la voz después. */

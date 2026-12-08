@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeftRight, BadgeDollarSign, CalendarCheck, Car, CarFront, Check, ChevronLeft, Delete, FileText,
   IdCard, KeyRound, Landmark, MessageCircle, Repeat, Smartphone, Sparkles, UserRound, X,
+  Wrench, ShieldCheck, Users, Briefcase, Handshake, Star,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -41,6 +42,23 @@ const TOPICS: { key: string; label: string; hint: string; icon: LucideIcon; reas
 ]
 const DIRECT_MAX = 4
 
+/** Íconos que se pueden elegir para un botón o un grupo armado a mano. */
+export const TOTEM_ICONS: Record<string, LucideIcon> = {
+  auto: CarFront, nuevo: Sparkles, dinero: BadgeDollarSign, canje: Repeat, cambio: ArrowLeftRight, banco: Landmark,
+  llave: KeyRound, agenda: CalendarCheck, papeles: FileText, consulta: MessageCircle, taller: Wrench, seguro: ShieldCheck,
+  personas: Users, asesor: Briefcase, acuerdo: Handshake, destacado: Star,
+}
+
+/**
+ * Pantallas armadas a mano (versión offline / configuración): botones propios y grupos propios.
+ * Si hay grupos, primero se elige el grupo y después el botón; sin grupos, los botones van directo.
+ */
+export type TotemLayout = {
+  buttons: { key: string; label: string; hint: string; icon: string; asksVehicle: boolean }[]
+  groups: { key: string; label: string; hint: string; icon: string; buttons: string[] }[]
+}
+type ShownReason = { key: string; label: string; hint: string; asksVehicle: boolean; Icon: LucideIcon }
+
 const ID_ICONS: Record<TotemIdKey, LucideIcon> = { dni: IdCard, phone: Smartphone, anonymous: UserRound }
 
 const DONE_SECONDS = 10
@@ -62,14 +80,14 @@ function formatPhone(digits: string) {
   return `${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6)}`
 }
 
-export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: PublicTotemConfig; rooftopSlug: string }) {
+export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialConfig: PublicTotemConfig; rooftopSlug: string; layout?: TotemLayout }) {
   const [config, setConfig] = useState(initialConfig)
   const [step, setStep] = useState<Step>('welcome')
   const [history, setHistory] = useState<Step[]>([])
   const [idMode, setIdMode] = useState<TotemIdKey>('anonymous')
   const [digits, setDigits] = useState('')
   const [name, setName] = useState('')
-  const [reason, setReason] = useState<TotemReasonKey | null>(null)
+  const [reason, setReason] = useState<string | null>(null)
   const [topic, setTopic] = useState<string | null>(null)
   const [vehicle, setVehicle] = useState('')
   const [error, setError] = useState('')
@@ -118,11 +136,16 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
     return () => clearTimeout(timer)
   }, [step, doneLeft, reset])
 
-  const reasons = TOTEM_REASONS.filter((r) => config.reasons.includes(r.key))
+  const reasons: ShownReason[] = layout
+    ? layout.buttons.map((b) => ({ ...b, Icon: TOTEM_ICONS[b.icon] ?? MessageCircle }))
+    : TOTEM_REASONS.filter((r) => config.reasons.includes(r.key)).map((r) => ({ ...r, Icon: REASON_ICONS[r.key] }))
   const idOptions = TOTEM_ID_OPTIONS.filter((o) => config.idOptions.includes(o.key))
   const ready = config.active && reasons.length > 0 && idOptions.length > 0
-  const topics = TOPICS.map((t) => ({ ...t, active: reasons.filter((r) => t.reasons.includes(r.key)) })).filter((t) => t.active.length > 0)
-  const grouped = reasons.length > DIRECT_MAX && topics.length > 1
+  const topics = (layout
+    ? layout.groups.map((g) => ({ key: g.key, label: g.label, hint: g.hint, icon: TOTEM_ICONS[g.icon] ?? MessageCircle, reasons: g.buttons }))
+    : TOPICS.map((t) => ({ ...t, reasons: t.reasons as string[] }))
+  ).map((t) => ({ ...t, active: reasons.filter((r) => t.reasons.includes(r.key)) })).filter((t) => t.active.length > 0)
+  const grouped = layout ? topics.length > 0 : reasons.length > DIRECT_MAX && topics.length > 1
   /** Paso del motivo: por temas si hay muchos motivos, o la lista directa si son pocos. */
   const reasonStep: Step = grouped ? 'topic' : 'reason'
   const shownReasons = grouped && topic ? (topics.find((t) => t.key === topic)?.active ?? reasons) : reasons
@@ -177,14 +200,14 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
     go(config.askName ? 'name' : reasonStep)
   }
 
-  function chooseReason(key: TotemReasonKey) {
+  function chooseReason(key: string) {
     setReason(key)
-    const r = TOTEM_REASONS.find((x) => x.key === key)
+    const r = reasons.find((x) => x.key === key)
     if (config.askVehicle && r?.asksVehicle) go('vehicle')
     else void send(key, '')
   }
 
-  async function send(reasonKey: TotemReasonKey, vehicleDetail: string) {
+  async function send(reasonKey: string, vehicleDetail: string) {
     setHistory((h) => [...h, step])
     setStep('sending')
     setError('')
@@ -199,12 +222,12 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
       idempotencyKey: idempotencyKey.current,
     })
     if (response.success) {
-      setResult({ ticketCode: response.ticketCode, greetingName: response.greetingName, reasonLabel: TOTEM_REASONS.find((x) => x.key === reasonKey)?.label ?? '' })
+      setResult({ ticketCode: response.ticketCode, greetingName: response.greetingName, reasonLabel: reasons.find((x) => x.key === reasonKey)?.label ?? '' })
       setDoneLeft(DONE_SECONDS)
       setStep('done')
     } else {
       setError(response.error)
-      setStep(config.askVehicle && TOTEM_REASONS.find((x) => x.key === reasonKey)?.asksVehicle ? 'vehicle' : reasonStep)
+      setStep(config.askVehicle && reasons.find((x) => x.key === reasonKey)?.asksVehicle ? 'vehicle' : reasonStep)
       setHistory((h) => h.slice(0, -1))
     }
   }
@@ -306,7 +329,7 @@ export function TotemScreen({ initialConfig, rooftopSlug }: { initialConfig: Pub
           {error && <p className="totem-error" role="alert">{error}</p>}
           <div className={`totem-grid ${grouped && topic ? `totem-grid-${Math.min(shownReasons.length, 3)}` : 'totem-grid-reasons'}`}>
             {shownReasons.map((r) => {
-              const Icon = REASON_ICONS[r.key]
+              const Icon = r.Icon
               return (
                 <button key={r.key} type="button" className={`totem-card${reason === r.key ? ' is-selected' : ''}`} onClick={() => chooseReason(r.key)}>
                   <Icon className="totem-card-icon" aria-hidden />
