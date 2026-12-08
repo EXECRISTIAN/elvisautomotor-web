@@ -176,6 +176,21 @@ export function SettingsView() {
               </div>
             </div>
           )}
+          <h2>Logo y textos</h2>
+          <p className="cfg-hint">El contorno oscuro y la sombra ayudan a que se lean sobre fondos claros o fotos. Con fondo oscuro se pueden sacar.</p>
+          <Toggle label="Mostrar el logo en la bienvenida" hint="Si lo apagás, se sigue viendo en la barra de arriba y en la Pantalla de turnos" on={s.contrast.welcomeLogo} set={(v) => up({ contrast: { ...s.contrast, welcomeLogo: v } })} />
+          <div className="cfg-two cfg-two-tight">
+            <div>
+              <h3>Logo</h3>
+              <Toggle small label="Contorno" on={s.contrast.logoOutline} set={(v) => up({ contrast: { ...s.contrast, logoOutline: v } })} />
+              <Toggle small label="Sombra" on={s.contrast.logoShadow} set={(v) => up({ contrast: { ...s.contrast, logoShadow: v } })} />
+            </div>
+            <div>
+              <h3>Textos (bienvenida y títulos)</h3>
+              <Toggle small label="Contorno" on={s.contrast.textOutline} set={(v) => up({ contrast: { ...s.contrast, textOutline: v } })} />
+              <Toggle small label="Sombra" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
+            </div>
+          </div>
           <h2>Imágenes</h2>
           <div className="cfg-two">
           <ImageCard title="Logo" hint="Reemplaza el logo de Elvis en el tótem y en la Pantalla de turnos. Mejor PNG con fondo transparente."

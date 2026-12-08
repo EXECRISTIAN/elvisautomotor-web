@@ -264,3 +264,4 @@ html,body{margin:0;background:#070707}
 .off-hotspot.holding::after{content:"";position:absolute;inset:14px;border-radius:50%;border:3px solid rgba(255,255,255,.5);clip-path:inset(0 100% 0 0);animation:off-hold 20s linear forwards}
 @keyframes off-hold{0%,60%{opacity:0;clip-path:inset(0 100% 0 0)}61%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0)}}
 .off-lock-over{position:fixed;inset:0;z-index:60}
+.cfg-two-tight h3{margin-top:4px}

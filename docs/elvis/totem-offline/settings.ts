@@ -25,12 +25,14 @@ export type Settings = {
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]
   images: { logo: string; background: string; backgroundDim: number }
+  contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean }
 }
 
 const ICON_OF: Record<string, string> = { 'buy-new': 'nuevo', 'buy-used': 'auto', 'sell-used': 'dinero', 'plan-canje': 'canje', 'trade-new': 'cambio', financing: 'banco', pickup: 'llave', appointment: 'agenda', paperwork: 'papeles', other: 'consulta' }
 export function defaultSettings(): Settings {
   return {
     customSounds: [], customThemes: [], images: { logo: '', background: '', backgroundDim: 55 },
+    contrast: { textShadow: true, textOutline: true, logoShadow: true, logoOutline: true, welcomeLogo: true },
     reasonsMode: 'all',
     security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false, hideMenu: false, lockMenu: false },
     idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, boost: 1, repeat: 1, theme: 'elvis',
@@ -52,7 +54,7 @@ export function defaultSettings(): Settings {
 const KEY = 'elvis-totem-offline-settings'
 export function loadSettings(): Settings {
   const d = defaultSettings()
-  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s?.welcomeSubtitle === 'Tocá la pantalla para avisarnos que llegaste') s.welcomeSubtitle = ''; if (s) return { ...d, ...s, screens: { ...d.screens, ...s.screens }, layout: s.layout ?? d.layout, images: { ...d.images, ...s.images }, security: { ...d.security, ...s.security } } } catch {}
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s?.welcomeSubtitle === 'Tocá la pantalla para avisarnos que llegaste') s.welcomeSubtitle = ''; if (s) return { ...d, ...s, screens: { ...d.screens, ...s.screens }, layout: s.layout ?? d.layout, images: { ...d.images, ...s.images }, contrast: { ...d.contrast, ...s.contrast }, security: { ...d.security, ...s.security } } } catch {}
   return d
 }
 /** Guarda. Devuelve false si el navegador no tiene lugar (imágenes o sonidos muy pesados). */
@@ -79,5 +81,13 @@ export function imagesCss(s: Settings) {
   let css = ''
   if (logo) css += `.totem-logo,.totem-bar-logo,.tvb-logo{background:url("${logo}") center/contain no-repeat}.totem-logo>*,.totem-bar-logo>*,.tvb-logo>*{visibility:hidden}`
   if (background) css += `.totem-screen:not(.tvb){background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center/cover no-repeat!important}`
+  // Sombra y contorno de textos y logo (activables por separado) y logo de la bienvenida.
+  const c = s.contrast
+  const O = (n: number) => [[-n, -n], [n, -n], [-n, n], [n, n], [0, -n], [0, n], [-n, 0], [n, 0]]
+  const text = [...(c.textOutline ? O(1.5).map(([x, y]) => `${x}px ${y}px 0 #000`) : []), ...(c.textShadow ? ['0 4px 14px rgba(0,0,0,.6)'] : [])]
+  css += `.totem-welcome h1,.totem-welcome .totem-sub,.totem-step h2,.totem-help,.totem-center h1,.totem-center .totem-sub{text-shadow:${text.join(',') || 'none'}!important}`
+  const logoF = [...(c.logoOutline ? O(1).slice(0, 4).map(([x, y]) => `drop-shadow(${x}px ${y}px 0 #000)`) : []), ...(c.logoShadow ? ['drop-shadow(0 4px 10px rgba(0,0,0,.55))'] : [])]
+  css += `.totem-logo,.totem-bar-logo,.tvb-logo{filter:${logoF.join(' ') || 'none'}!important}`
+  if (!c.welcomeLogo) css += `.totem-welcome .totem-logo{display:none!important}`
   return css
 }
