@@ -67,7 +67,7 @@ function Reception() {
       <h1>Recepción</h1>
       <p>Llamá a cada visita desde acá: aparece en la Pantalla de turnos.</p>
       {editing
-        ? <PlacesEditor onDone={(l) => { setPlaces(l); setEditing(false) }} />
+        ? <PlacesEditor onDone={(l) => { const i = places.indexOf(place); if (!l.includes(place)) setPlace(l[Math.min(Math.max(i, 0), l.length - 1)]); setPlaces(l); setEditing(false) }} />
         : <div className="off-places"><span className="off-places-head">Llamar a<button className="off-places-edit-btn" aria-label="Editar lugares" title="Editar lugares" onClick={() => setEditing(true)}><Pencil /></button></span>{places.map((p) => <button key={p} className={p === place ? 'on' : ''} onClick={() => setPlace(p)}>{p}</button>)}</div>}
       <button className="off-next" disabled={!next} onClick={callNext} autoFocus>
         <PhoneForwarded aria-hidden />
@@ -135,12 +135,15 @@ function App() {
     const k = () => enterFullscreen()
     window.addEventListener('pointerdown', k); return () => window.removeEventListener('pointerdown', k)
   }, [st.security.fullscreen])
-  const menuLocked = st.security.lockMenu && !!st.security.hash
+  const menuLocked = st.security.lockMenu && st.security.lock && !!st.security.hash
   function openMenu() { if (menuLocked) setAskMenu(true); else setMenu(true) }
   // Control remoto: OK mantenido 20 s o la tecla Menú muestran el menú (con la contraseña si está bloqueado).
   useEffect(() => { const r = () => { setRevealed(true); openMenu() }; window.addEventListener('elvis-reveal-menu', r); return () => window.removeEventListener('elvis-reveal-menu', r) })
   const closeMenu = () => { setMenu(false); setRevealed(false) }
-  const showButton = !st.security.hideMenu || revealed || menu
+  // Ocultar el botón es para lo que ve el cliente (tótem y Pantalla de turnos). En Recepción y Configuraciones
+  // siempre se ve: si no, quien lo oculta desde Configuraciones no tendría cómo salir.
+  const customerView = view === 'totem' || view === 'pantalla'
+  const showButton = !st.security.hideMenu || !customerView || revealed || menu
   const locked = st.security.lock && !!st.security.hash && !unlocked
   const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])

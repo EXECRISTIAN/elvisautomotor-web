@@ -51,7 +51,7 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
   return <>
     <h2>Contraseña de Configuraciones</h2>
     <p className="cfg-hint">Si está activada, para entrar a Configuraciones hay que poner la contraseña. Al salir de Configuraciones se vuelve a bloquear.</p>
-    <Toggle label="Pedir contraseña" hint={sec.hash ? 'Contraseña de 4 a 8 números' : 'Al activarla vas a elegir la contraseña'} on={sec.lock && !!sec.hash} set={(v: boolean) => (v ? (sec.hash ? set({ lock: true }) : setMode('new1')) : set({ lock: false }))} />
+    <Toggle label="Pedir contraseña" hint={sec.hash ? 'Contraseña de 4 a 8 números' : 'Al activarla vas a elegir la contraseña'} on={sec.lock && !!sec.hash} set={(v: boolean) => (v ? (sec.hash ? set({ lock: true }) : setMode('new1')) : set({ lock: false, lockMenu: false }))} />
     {sec.hash && <button className="cfg-ghost sec-btn" onClick={() => setMode('new1')}><KeyRound /> Cambiar contraseña</button>}
 
     <h2>Código de respaldo (Google Authenticator)</h2>
@@ -61,8 +61,8 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
 
     <h2>Menú de navegación</h2>
     <p className="cfg-hint">El botón redondo de la esquina de abajo a la derecha, que lleva al Tótem, la Pantalla de turnos, Recepción y Configuraciones.</p>
-    <Toggle label="Ocultar el botón del menú" hint={sec.hideMenu ? 'Oculto. Para que aparezca: mantené apretada esa esquina 20 segundos.' : 'Así los clientes no lo ven ni lo tocan'} on={sec.hideMenu} set={(v: boolean) => set({ hideMenu: v })} />
-    <Toggle label="Bloquear el menú con la contraseña" hint={sec.hash ? 'Para abrir el menú hay que poner la contraseña o el código de la aplicación' : 'Primero activá "Pedir contraseña" (arriba)'} on={sec.lockMenu && !!sec.hash} set={(v: boolean) => { if (!v) set({ lockMenu: false }); else if (sec.hash) set({ lockMenu: true, lock: true }); else setMode('new1') }} />
+    <Toggle label="Ocultar el botón del menú" hint={sec.hideMenu ? 'Oculto en el Tótem y la Pantalla de turnos (acá y en Recepción se sigue viendo). Para que aparezca ahí: mantené apretada esa esquina 20 segundos.' : 'En el Tótem y la Pantalla de turnos, así los clientes no lo ven ni lo tocan'} on={sec.hideMenu} set={(v: boolean) => set({ hideMenu: v })} />
+    <Toggle label="Bloquear el menú con la contraseña" hint={sec.lock && sec.hash ? 'Para abrir el menú hay que poner la contraseña o el código de la aplicación' : 'Primero activá "Pedir contraseña" (arriba)'} on={sec.lockMenu && sec.lock && !!sec.hash} set={(v: boolean) => { if (!v) set({ lockMenu: false }); else if (sec.hash) set({ lockMenu: true, lock: true }); else setMode('new1') }} />
     {!sec.lock && sec.totp && <p className="cfg-warn"><Check /> El código de respaldo solo sirve cuando "Pedir contraseña" está activado.</p>}
     <BackupSection />
   </>
