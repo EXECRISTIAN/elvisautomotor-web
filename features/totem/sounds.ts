@@ -53,13 +53,38 @@ export function recordedSoundUrl(sound: string): string | null {
   return embedded || `/sounds/totem/${sound}.mp3`
 }
 
+const decoded = new Map<string, Promise<AudioBuffer>>()
+function loadRecorded(ctx: AudioContext, sound: string, url: string) {
+  let p = decoded.get(sound)
+  if (!p) {
+    const bytes = url.startsWith('data:')
+      ? Promise.resolve(Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0)).buffer)
+      : fetch(url).then((r) => r.arrayBuffer())
+    p = bytes.then((b) => ctx.decodeAudioData(b))
+    p.catch(() => decoded.delete(sound))
+    decoded.set(sound, p)
+  }
+  return p
+}
+async function playRecorded(ctx: AudioContext, sound: string, url: string, volume: number) {
+  try {
+    if (ctx.state === 'suspended') await ctx.resume()
+    const buffer = await loadRecorded(ctx, sound, url)
+    const src = ctx.createBufferSource()
+    const gain = ctx.createGain()
+    gain.gain.value = Math.max(0.02, Math.min(1, volume))
+    src.buffer = buffer
+    src.connect(gain).connect(ctx.destination)
+    src.start()
+  } catch {}
+}
+
 /** Toca un sonido de la lista. Devuelve cuántos segundos dura, para encadenar la voz después. */
 export function playCallSound(ctx: AudioContext, sound: string, volume = 0.8): number {
   const recorded = recordedSoundUrl(sound)
   if (recorded) {
-    const el = new Audio(recorded)
-    el.volume = Math.max(0, Math.min(1, volume))
-    void el.play().catch(() => {})
+    // Por el mismo AudioContext que los sonidos sintetizados (no lo frena la política de reproducción automática).
+    void playRecorded(ctx, sound, recorded, volume)
     return RECORDED_SECONDS[sound]
   }
   const notes = PATTERNS[sound]

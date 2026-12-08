@@ -53,7 +53,7 @@ function Board() {
 function App() {
   const [view, setView] = useState(location.hash.slice(1) || 'totem')
   const [rev, setRev] = useState(0)
-  useEffect(() => { const r = () => setRev((n) => n + 1); window.addEventListener('elvis-settings', r); window.addEventListener('storage', r); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', r) } }, [])
+  useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
   const st = loadSettings()
   const layout = { buttons: st.layout.buttons, groups: st.screens.groups ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
