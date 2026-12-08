@@ -20,6 +20,8 @@ export type Settings = {
   welcomeTitle: string; welcomeSubtitle: string; thankYouMessage: string
   /** Lugares a los que Recepción llama (Box 1, Gestoría…). Se editan desde Recepción. */
   places?: string[]
+  /** Teclado en pantalla en Configuraciones y Recepción: automático (solo táctil), siempre o nunca. */
+  keyboard?: 'auto' | 'always' | 'never'
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
   security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean }

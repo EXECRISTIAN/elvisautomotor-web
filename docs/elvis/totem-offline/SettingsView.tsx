@@ -266,6 +266,7 @@ export function SettingsView() {
           </div>
           <h2>Funcionamiento</h2>
           <Choice label="Volver al inicio si nadie toca la pantalla" value={s.idleSeconds} options={[[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]} set={(v) => up({ idleSeconds: v })} />
+          <Choice label="Teclado en pantalla" hint="Para escribir en Configuraciones y Recepción sin un teclado conectado" value={['auto', 'always', 'never'].indexOf(s.keyboard ?? 'auto')} options={[[0, 'Automático (pantallas táctiles)'], [1, 'Siempre'], [2, 'Nunca']]} set={(v) => up({ keyboard: (['auto', 'always', 'never'] as const)[v] })} />
           <Toggle label="Pantalla completa" hint="Oculta la barra del navegador. Si alguien la cierra, vuelve al tocar la pantalla. Recomendado para el tótem." on={s.security.fullscreen} set={(v) => { up({ security: { ...s.security, fullscreen: v } }); if (v) enterFullscreen(); else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}) }} />
           <h2>Textos</h2>
           <label className="cfg-field"><span>Título de bienvenida</span><input value={s.welcomeTitle} onChange={(e) => up({ welcomeTitle: e.target.value })} /></label>
