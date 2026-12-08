@@ -303,7 +303,8 @@ html,body{margin:0;background:#070707}
 .cfg-row-btns button+button{flex:0 0 auto;padding:0 16px!important;min-width:76px}
 .cfg-row-btns svg{width:22px;height:22px}
 .cfg-tag{display:block;font-size:13px;font-weight:600;color:var(--t-neon)}
-.off-rec .off-places-edit-btn{background:transparent!important;border-style:dashed!important;color:var(--t-mute)!important;display:inline-flex;gap:8px;align-items:center}
+.off-places-head{display:inline-flex;align-items:center;gap:6px}
+.off-rec .off-places .off-places-edit-btn{min-height:36px;width:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;border:0!important;color:var(--t-mute)!important}.off-rec .off-places .off-places-edit-btn:hover{color:var(--t-neon)!important}
 .off-places-edit-btn svg,.off-icon svg,.off-place-save svg{width:18px;height:18px}
 .off-places-edit{margin:16px 0;padding:14px;border:1px solid var(--t-line);border-radius:14px;background:var(--t-panel);display:flex;flex-direction:column;gap:8px;max-width:520px}
 .off-place-row{display:flex;gap:8px}

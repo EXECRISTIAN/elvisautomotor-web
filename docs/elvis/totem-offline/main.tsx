@@ -68,7 +68,7 @@ function Reception() {
       <p>Llamá a cada visita desde acá: aparece en la Pantalla de turnos.</p>
       {editing
         ? <PlacesEditor onDone={(l) => { setPlaces(l); setEditing(false) }} />
-        : <div className="off-places"><span>Llamar a</span>{places.map((p) => <button key={p} className={p === place ? 'on' : ''} onClick={() => setPlace(p)}>{p}</button>)}<button className="off-places-edit-btn" onClick={() => setEditing(true)}><Pencil /> Editar</button></div>}
+        : <div className="off-places"><span className="off-places-head">Llamar a<button className="off-places-edit-btn" aria-label="Editar lugares" title="Editar lugares" onClick={() => setEditing(true)}><Pencil /></button></span>{places.map((p) => <button key={p} className={p === place ? 'on' : ''} onClick={() => setPlace(p)}>{p}</button>)}</div>}
       <button className="off-next" disabled={!next} onClick={callNext} autoFocus>
         <PhoneForwarded aria-hidden />
         <span><b>{next ? `Llamar al siguiente: ${next.code}` : 'No hay nadie esperando'}</b><small>{next ? `${next.name || 'Sin nombre'} · a ${place}` : 'Cuando alguien se registre en el tótem, aparece acá'}</small></span>
