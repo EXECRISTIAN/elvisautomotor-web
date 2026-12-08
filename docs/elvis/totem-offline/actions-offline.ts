@@ -1,12 +1,21 @@
 // Reemplazo de features/totem/actions.ts para la versión offline: todo vive en el navegador (localStorage).
 import { toPublicTotemConfig, ticketSettingsFrom, buildTicketCode, TOTEM_REASONS, type PublicTotemConfig, type TotemBoard, type TotemReasonKey } from '@/features/totem/options'
 import { loadSettings } from './settings'
+import { pushVisits } from './sync'
 import { renderAnnouncement, DEFAULT_SCREEN_TEMPLATE, DEFAULT_VOICE_TEMPLATE } from '@/features/totem/announce'
 
-export type Visit = { id: string; code: string; name: string; reason: TotemReasonKey; vehicle: string; status: 'waiting' | 'attending' | 'done' | 'left'; createdAt: string; calledAt: string | null; location: string }
+export type Visit = { id: string; code: string; name: string; reason: TotemReasonKey; vehicle: string; status: 'waiting' | 'attending' | 'done' | 'left'; createdAt: string; calledAt: string | null; location: string; updatedAt?: string }
 const KEY = 'elvis-totem-offline-visits'
 export function loadVisits(): Visit[] { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
-export function saveVisits(v: Visit[]) { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch {} window.dispatchEvent(new Event('elvis-visits')) }
+/** Guarda los turnos. Marca la hora de cada cambio (para unir lo de varios equipos) y lo manda al Principal si hay conexión. */
+export function saveVisits(v: Visit[]) {
+  const before = new Map(loadVisits().map((x) => [x.id, JSON.stringify(x)]))
+  const now = new Date().toISOString()
+  const list = v.map((x) => (before.get(x.id) === JSON.stringify(x) ? x : { ...x, updatedAt: now }))
+  try { localStorage.setItem(KEY, JSON.stringify(list)) } catch {}
+  window.dispatchEvent(new Event('elvis-visits'))
+  void pushVisits(list, list.length === 0)
+}
 const label = (k: string) => loadSettings().layout.buttons.find((b) => b.key === k)?.label ?? TOTEM_REASONS.find((r) => r.key === k)?.label ?? ''
 
 export async function getTotemConfig(): Promise<PublicTotemConfig> { return offlineConfig() }

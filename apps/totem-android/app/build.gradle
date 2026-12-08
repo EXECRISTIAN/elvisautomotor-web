@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+def appVersionCode = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+def appVersionName = (project.findProperty('versionName') ?: '1.0.0').toString()
+
+android {
+    namespace 'com.elvisautomotores.totem'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.elvisautomotores.totem'
+        minSdk 21
+        targetSdk 34
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    signingConfigs {
+        release {
+            // Misma clave que Elvis TV (variables de entorno / secretos del repositorio). Sin ellas, clave de debug.
+            def ks = System.getenv('ELVIS_TV_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ELVIS_TV_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ELVIS_TV_KEY_ALIAS')
+                keyPassword System.getenv('ELVIS_TV_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('ELVIS_TV_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // El tótem completo (el mismo HTML de la versión offline) va dentro de la app: funciona sin internet.
+    sourceSets {
+        main.assets.srcDirs += ["$buildDir/generated/totem"]
+    }
+}
+
+tasks.register('copyTotem', Copy) {
+    from "${rootDir}/../../docs/elvis/totem-offline/totem-offline.html"
+    into "$buildDir/generated/totem/totem"
+    rename { 'index.html' }
+}
+preBuild.dependsOn copyTotem

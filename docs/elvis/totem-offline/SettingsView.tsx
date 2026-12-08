@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SecurityTab, enterFullscreen } from './SecurityTab'
-import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, LayoutGrid, Layers, Maximize, Monitor, Palette, Tv, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
+import { NetTab } from './NetTab'
+import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, LayoutGrid, Layers, Maximize, Monitor, Palette, Tv, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
 import { PRESET_BACKGROUNDS, resolveImage, allThemes, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
@@ -35,6 +36,8 @@ function IconPick({ value, onChange }: { value: string; onChange: (v: string) =>
 export function SettingsView() {
   const [s, setS] = useState<Settings>(loadSettings())
   const [saved, setSaved] = useState(false)
+  // Si otro equipo cambió la configuración, se ve acá sin salir.
+  useEffect(() => { const r = () => setS(loadSettings()); window.addEventListener('elvis-settings-remote', r); return () => window.removeEventListener('elvis-settings-remote', r) }, [])
   const audio = useRef<AudioContext | null>(null)
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 1500); return () => clearTimeout(t) }, [saved])
   const up = (patch: Partial<Settings>) => {
@@ -89,6 +92,7 @@ export function SettingsView() {
     { key: 'buttons', label: 'Motivos', icon: <LayoutGrid /> },
     { key: 'sound', label: 'Pantalla de turnos', icon: <Tv /> },
     { key: 'look', label: 'Apariencia', icon: <Palette /> },
+    { key: 'net', label: 'Conexión', icon: <Wifi /> },
     { key: 'security', label: 'Seguridad', icon: <Lock /> },
   ]
 
@@ -318,6 +322,8 @@ export function SettingsView() {
           </>}
         </>}
 
+        {tab === 'net' && <NetTab />}
+
         {tab === 'security' && <><SecurityTab s={s} up={up} Toggle={Toggle} />
         <h2>Valores de fábrica</h2>
         <p className="cfg-hint">Vuelve todo a como venía. Se pierden sonidos, temas, imágenes y botones propios.</p>
@@ -337,8 +343,8 @@ export function SettingsView() {
   )
 }
 
-type TabKey = 'screens' | 'buttons' | 'sound' | 'look' | 'security'
-const TAB_KEYS: TabKey[] = ['screens', 'buttons', 'sound', 'look', 'security']
+type TabKey = 'screens' | 'buttons' | 'sound' | 'look' | 'net' | 'security'
+const TAB_KEYS: TabKey[] = ['screens', 'buttons', 'sound', 'look', 'net', 'security']
 
 function Toggle({ label, hint, on, set, small }: { label: string; hint?: string; on: boolean; set: (v: boolean) => void; small?: boolean }) {
   return (

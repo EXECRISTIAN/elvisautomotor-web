@@ -1,3 +1,4 @@
+import { pushSettings } from './sync'
 // Configuraciones de la versión offline: se guardan en este navegador (localStorage).
 import { TOTEM_REASONS } from '@/features/totem/options'
 import type { TotemLayout } from '@/features/totem/TotemScreen'
@@ -60,7 +61,9 @@ export function loadSettings(): Settings {
 /** Guarda. Devuelve false si el navegador no tiene lugar (imágenes o sonidos muy pesados). */
 export function saveSettings(s: Settings): boolean {
   let ok = true
-  try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { ok = false }
+  const json = JSON.stringify(s)
+  try { localStorage.setItem(KEY, json) } catch { ok = false }
+  if (ok) void pushSettings(json)
   registerSounds(s)
   window.dispatchEvent(new Event('elvis-settings'))
   return ok

@@ -8,13 +8,18 @@ import { imagesCss, loadSettings, registerSounds, themeVars } from './settings'
 import { SettingsView } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
+import { startSync } from './sync'
+import { installRemote } from './remote'
+import { PhoneForwarded } from 'lucide-react'
 
 const VIEWS: [string, string][] = [['totem', 'Tótem'], ['pantalla', 'Pantalla de turnos'], ['recepcion', 'Recepción'], ['configuraciones', 'Configuraciones']]
 const PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
 
 function Reception() {
   const [visits, setVisits] = useState<Visit[]>(loadVisits())
-  const [place, setPlace] = useState(PLACES[0])
+  // Cada equipo recuerda su lugar (ej. el celular del vendedor del Box 2).
+  const [place, setPlaceState] = useState(() => { try { return localStorage.getItem('elvis-place') || PLACES[0] } catch { return PLACES[0] } })
+  const setPlace = (p: string) => { setPlaceState(p); try { localStorage.setItem('elvis-place', p) } catch {} }
   useEffect(() => {
     const r = () => setVisits(loadVisits())
     window.addEventListener('storage', r); window.addEventListener('elvis-visits', r)
@@ -22,12 +27,18 @@ function Reception() {
   }, [])
   const set = (id: string, patch: Partial<Visit>) => saveVisits(loadVisits().map((v) => (v.id === id ? { ...v, ...patch } : v)))
   const label = (k: string) => loadSettings().layout.buttons.find((b) => b.key === k)?.label ?? TOTEM_REASONS.find((r) => r.key === k)?.label
+  const next = visits.filter((v) => v.status === 'waiting').sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))[0]
+  const callNext = () => { if (next) set(next.id, { status: 'attending', calledAt: new Date().toISOString(), location: place }) }
   const groups: [string, Visit['status']][] = [['Esperando', 'waiting'], ['En atención', 'attending'], ['Atendidos', 'done']]
   return (
     <div className="off-rec">
       <h1>Recepción</h1>
       <p>Llamá a cada visita desde acá: aparece en la Pantalla de turnos.</p>
       <div className="off-places"><span>Llamar a</span>{PLACES.map((p) => <button key={p} className={p === place ? 'on' : ''} onClick={() => setPlace(p)}>{p}</button>)}</div>
+      <button className="off-next" disabled={!next} onClick={callNext} autoFocus>
+        <PhoneForwarded aria-hidden />
+        <span><b>{next ? `Llamar al siguiente: ${next.code}` : 'No hay nadie esperando'}</b><small>{next ? `${next.name || 'Sin nombre'} · a ${place}` : 'Cuando alguien se registre en el tótem, aparece acá'}</small></span>
+      </button>
       {groups.map(([title, st]) => (
         <section key={st}>
           <h2>{title} <small>{visits.filter((v) => v.status === st).length}</small></h2>
@@ -49,7 +60,7 @@ function Reception() {
 
 function Board() {
   const [, tick] = useState(0)
-  useEffect(() => { const r = () => tick((n) => n + 1); window.addEventListener('storage', r); return () => window.removeEventListener('storage', r) }, [])
+  useEffect(() => { const r = () => tick((n) => n + 1); window.addEventListener('storage', r); window.addEventListener('elvis-visits', r); return () => { window.removeEventListener('storage', r); window.removeEventListener('elvis-visits', r) } }, [])
   return <TotemBoardScreen initialBoard={buildBoard()} />
 }
 
@@ -80,6 +91,8 @@ function App() {
   }, [st.security.fullscreen])
   const menuLocked = st.security.lockMenu && !!st.security.hash
   function openMenu() { if (menuLocked) setAskMenu(true); else setMenu(true) }
+  // Control remoto: OK mantenido 20 s o la tecla Menú muestran el menú (con la contraseña si está bloqueado).
+  useEffect(() => { const r = () => { setRevealed(true); openMenu() }; window.addEventListener('elvis-reveal-menu', r); return () => window.removeEventListener('elvis-reveal-menu', r) })
   const closeMenu = () => { setMenu(false); setRevealed(false) }
   const showButton = !st.security.hideMenu || revealed || menu
   const locked = st.security.lock && !!st.security.hash && !unlocked
@@ -97,4 +110,6 @@ function App() {
     </div>
   )
 }
+installRemote()
+startSync()
 createRoot(document.getElementById('root')!).render(<App />)

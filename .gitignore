@@ -51,3 +51,7 @@ docs/elvis/elvis-logo.zip
 /apps/tv-android/build/
 /apps/tv-android/app/build/
 /apps/tv-android/local.properties
+/apps/totem-android/.gradle/
+/apps/totem-android/build/
+/apps/totem-android/app/build/
+/apps/totem-android/local.properties

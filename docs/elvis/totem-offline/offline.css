@@ -273,3 +273,29 @@ html,body{margin:0;background:#070707}
 .cfg-bgs b{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:16px;min-height:56px}
 .cfg-bgs .cfg-radio{width:26px;height:26px}
 .cfg-bgs .on .cfg-radio{background:var(--t-neon);border-color:var(--t-neon);color:#111}
+/* Llamar al siguiente: un solo toque (o OK en el control remoto) */
+.off-next{display:flex;align-items:center;gap:18px;width:100%;margin:8px 0 6px;padding:18px 24px!important;min-height:96px;border-radius:18px!important;background:var(--t-neon)!important;border:0!important;text-align:left;cursor:pointer}
+.off-next,.off-next *{color:#120e06!important}
+.off-next svg{width:40px;height:40px;flex:none}
+.off-next b{display:block;font-size:clamp(22px,2.6vw,30px)}
+.off-next small{display:block;font-size:16px;opacity:.8}
+.off-next:disabled{background:var(--t-panel)!important;cursor:default}
+.off-next:disabled,.off-next:disabled *{color:var(--t-mute)!important}
+/* Foco visible para control remoto y teclado */
+.totem :focus-visible{outline:4px solid var(--t-neon)!important;outline-offset:3px;border-radius:12px}
+.off-next:focus-visible{outline-color:#fff!important;box-shadow:0 0 0 7px var(--t-neon)}
+/* Conexión */
+.net-mode{padding:0!important;text-align:left;width:100%}
+.net-mode .cfg-pick-main svg:not(.cfg-radio svg){color:var(--t-neon)}
+.net-mode:disabled{opacity:.45}
+.net-status{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px 18px;border-radius:14px;background:var(--t-panel);font-size:18px}
+.net-status small{display:block;font-size:15px;color:var(--t-mute)}
+.net-status.ok svg{color:var(--t-ok)}.net-status.bad svg{color:var(--t-bad)}
+.net-address{padding:18px 20px;border-radius:14px;background:var(--t-panel);border:2px solid var(--t-neon);margin-bottom:12px}
+.net-address small{display:block;color:var(--t-mute);font-size:15px}
+.net-address b{font-size:clamp(28px,4vw,44px);letter-spacing:.02em;color:var(--t-neon);font-variant-numeric:tabular-nums}
+.net-searching{display:flex;gap:10px;align-items:center;color:var(--t-mute)}
+.net-searching svg{animation:net-spin 1.2s linear infinite}@keyframes net-spin{to{transform:rotate(360deg)}}
+.net-connect{margin-top:12px}
+.cfg .net-mode{background:var(--t-panel)!important;border:2px solid var(--t-line)!important;border-radius:14px!important}
+.cfg .net-mode.on{border-color:var(--t-neon)!important}
