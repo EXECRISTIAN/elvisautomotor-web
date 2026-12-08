@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeftRight, BadgeDollarSign, CalendarCheck, Car, CarFront, Check, ChevronLeft, Delete, FileText,
   IdCard, KeyRound, Landmark, MessageCircle, Repeat, Smartphone, Sparkles, UserRound, X,
-  Wrench, ShieldCheck, Users, Briefcase, Handshake, Star,
+  Pointer, Wrench, ShieldCheck, Users, Briefcase, Handshake, Star,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -248,8 +248,12 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
           <h1>{config.welcomeTitle}</h1>
           {ready ? (
             <>
-              <p className="totem-sub">{config.welcomeSubtitle}</p>
-              <span className="totem-tap">Tocá para comenzar</span>
+              {config.welcomeSubtitle && <p className="totem-sub">{config.welcomeSubtitle}</p>}
+              <span className="totem-tap-wrap">
+                <span className="totem-tap">Tocá para comenzar</span>
+                {/* Una mano que va y toca el botón, para que se entienda qué hacer. */}
+                <span className="totem-hand" aria-hidden><Pointer /></span>
+              </span>
             </>
           ) : (
             <p className="totem-sub">Acercate a recepción y te atendemos enseguida.</p>

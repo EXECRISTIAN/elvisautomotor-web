@@ -29,7 +29,7 @@ export function defaultSettings(): Settings {
   return {
     customSounds: [], customThemes: [], images: { logo: '', background: '', backgroundDim: 55 },
     idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, repeat: 1, theme: 'elvis',
-    welcomeTitle: 'Bienvenido a Elvis Automotores', welcomeSubtitle: 'Tocá la pantalla para avisarnos que llegaste', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
+    welcomeTitle: 'Bienvenido a Elvis Automotores', welcomeSubtitle: '', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
     screens: { identify: true, dni: true, phone: true, name: true, vehicle: true, groups: true },
     layout: {
       buttons: TOTEM_REASONS.filter((r) => r.defaultOn).map((r) => ({ key: r.key, label: r.label, hint: r.hint, icon: ICON_OF[r.key], asksVehicle: r.asksVehicle })),
@@ -47,7 +47,7 @@ export function defaultSettings(): Settings {
 const KEY = 'elvis-totem-offline-settings'
 export function loadSettings(): Settings {
   const d = defaultSettings()
-  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return { ...d, ...s, screens: { ...d.screens, ...s.screens }, layout: s.layout ?? d.layout, images: { ...d.images, ...s.images } } } catch {}
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s?.welcomeSubtitle === 'Tocá la pantalla para avisarnos que llegaste') s.welcomeSubtitle = ''; if (s) return { ...d, ...s, screens: { ...d.screens, ...s.screens }, layout: s.layout ?? d.layout, images: { ...d.images, ...s.images } } } catch {}
   return d
 }
 /** Guarda. Devuelve false si el navegador no tiene lugar (imágenes o sonidos muy pesados). */

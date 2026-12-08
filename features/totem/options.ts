@@ -70,7 +70,8 @@ export type PublicTotemConfig = {
 export const TOTEM_DEFAULTS = {
   active: true,
   welcomeTitle: 'Bienvenido a Elvis Automotores',
-  welcomeSubtitle: 'Tocá la pantalla para avisarnos que llegaste',
+  /** Vacío: la bienvenida muestra solo el título y el botón (con la mano animada). */
+  welcomeSubtitle: '',
   thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
   askName: true,
   askVehicle: true,
@@ -116,7 +117,8 @@ export function toPublicTotemConfig(row: Record<string, any> | null | undefined)
   return {
     active: Boolean(pick('active', TOTEM_DEFAULTS.active)),
     welcomeTitle: String(pick('welcomeTitle', TOTEM_DEFAULTS.welcomeTitle)),
-    welcomeSubtitle: String(pick('welcomeSubtitle', TOTEM_DEFAULTS.welcomeSubtitle)),
+    // El texto viejo de fábrica ya no se muestra: lo reemplaza la mano animada sobre el botón.
+    welcomeSubtitle: ((v) => (v === 'Tocá la pantalla para avisarnos que llegaste' ? '' : v))(String(pick('welcomeSubtitle', TOTEM_DEFAULTS.welcomeSubtitle))),
     thankYouMessage: String(pick('thankYouMessage', TOTEM_DEFAULTS.thankYouMessage)),
     askName: Boolean(pick('askName', TOTEM_DEFAULTS.askName)),
     askVehicle: Boolean(pick('askVehicle', TOTEM_DEFAULTS.askVehicle)),

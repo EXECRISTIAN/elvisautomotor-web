@@ -185,3 +185,27 @@
   .tvb-sound{bottom:auto;top:calc(100% - 9vh - 44px);right:3vw;padding:8px 14px;font-size:14px;gap:8px}
   .tvb-sound svg{width:18px;height:18px}
 }
+
+/* Bienvenida: una mano que va y toca "Tocá para comenzar" (se repite) */
+.totem-tap-wrap{position:relative;display:inline-block;margin-top:28px}
+.totem-tap-wrap .totem-tap{margin-top:0;animation:totem-pulse 2.2s ease-out infinite,totem-press 3.2s ease-in-out infinite}
+.totem-hand{position:absolute;left:58%;top:62%;width:clamp(56px,6vw,84px);height:clamp(56px,6vw,84px);pointer-events:none;color:#fff;
+  filter:drop-shadow(0 0 2px #000) drop-shadow(0 4px 10px rgba(0,0,0,.6));animation:totem-hand 3.2s ease-in-out infinite}
+.totem-hand svg{width:100%;height:100%;fill:rgba(255,255,255,.95);stroke:#111;stroke-width:1.4}
+@keyframes totem-hand{
+  0%{transform:translate(90%,120%) rotate(-8deg);opacity:0}
+  15%{opacity:1}
+  45%{transform:translate(0,0) rotate(-8deg)}
+  52%{transform:translate(0,0) rotate(-8deg) scale(.86)}
+  60%{transform:translate(0,0) rotate(-8deg) scale(1)}
+  80%{transform:translate(90%,120%) rotate(-8deg);opacity:1}
+  100%{transform:translate(90%,120%) rotate(-8deg);opacity:0}
+}
+@keyframes totem-press{0%,48%,62%,100%{transform:scale(1)}53%{transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.totem-hand{animation:none;transform:none}.totem-tap-wrap .totem-tap{animation:none}}
+
+/* Contraste: texto y logo con borde oscuro, para que se lean sobre cualquier fondo (incluso blanco o una foto clara) */
+.totem-welcome h1,.totem-welcome .totem-sub,.totem-step h2,.totem-help,.totem-center h1,.totem-center .totem-sub{
+  text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 -1.5px 0 #000,0 1.5px 0 #000,-1.5px 0 0 #000,1.5px 0 0 #000,0 4px 14px rgba(0,0,0,.6)}
+.totem-logo,.totem-bar-logo,.tvb-logo{filter:drop-shadow(1px 1px 0 #000) drop-shadow(-1px -1px 0 #000) drop-shadow(1px -1px 0 #000) drop-shadow(-1px 1px 0 #000) drop-shadow(0 4px 10px rgba(0,0,0,.55))!important}
+.totem-tap{box-shadow:0 0 0 2px rgba(0,0,0,.55),0 6px 18px rgba(0,0,0,.45)}
