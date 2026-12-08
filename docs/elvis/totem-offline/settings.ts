@@ -100,7 +100,7 @@ export function themeVars(key: string, s?: Settings) { return (s ? allThemes(s) 
 /** Fondos listos para usar (fotos de la fachada con el logo). Van guardados como "preset:clave". */
 export const PRESET_BACKGROUNDS: { key: string; label: string }[] = [
   { key: 'fachada-dia', label: 'Fachada de día' }, { key: 'fachada-noche', label: 'Fachada de noche' },
-  { key: 'cartel-dia', label: 'Cartel de día' }, { key: 'cartel-noche', label: 'Cartel de noche' }, { key: 'neon-ae', label: 'Neón AE' },
+  { key: 'cartel-dia', label: 'Cartel de día' }, { key: 'cartel-noche', label: 'Cartel de noche' },
 ]
 export function resolveImage(src: string) {
   return src.startsWith('preset:') ? ((window as any).__TOTEM_BACKGROUNDS__?.[src.slice(7)] ?? '') : src
