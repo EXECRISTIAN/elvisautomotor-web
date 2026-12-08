@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Volume2 } from 'lucide-react'
+import { MapPin, Volume2 } from 'lucide-react'
 
 import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
 import { getTotemBoard } from './actions'
@@ -19,6 +19,24 @@ const MAX_WAITING_SHOWN = 10
 
 function clock(date: Date) {
   return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })
+}
+
+/** Hace cuánto se llamó: "recién", "hace 3 min", "hace 1 h 10 min". */
+function ago(calledAt: string, nowMs: number) {
+  const min = Math.max(0, Math.floor((nowMs - new Date(calledAt).getTime()) / 60_000))
+  if (min < 1) return 'recién'
+  if (min < 60) return `hace ${min} min`
+  const h = Math.floor(min / 60), m = min % 60
+  return `hace ${h} h${m ? ` ${m} min` : ''}`
+}
+
+/** La frase del llamado con el lugar bien marcado (si la frase no lo nombra, va al final). */
+function WhereText({ text, place }: { text: string; place: string }) {
+  if (!place) return <>{text}</>
+  const badge = <b className="tvb-place"><MapPin aria-hidden />{place}</b>
+  const i = text.indexOf(place)
+  if (i < 0) return <>{text} {badge}</>
+  return <>{text.slice(0, i)}{badge}{text.slice(i + place.length)}</>
 }
 
 function callKey(entry: TotemBoardEntry) {
@@ -154,8 +172,7 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
             <div key={callKey(spotlight)} className={`tvb-call ${flashKey === callKey(spotlight) ? 'is-new' : ''}`}>
               <div className="tvb-call-code">{spotlight.code}</div>
               {spotlight.label && <div className="tvb-call-name">{spotlight.label}</div>}
-              {spotlight.reasonLabel && <div className="tvb-call-reason">{spotlight.reasonLabel}</div>}
-              <div className="tvb-call-where">{spotlight.screenText}</div>
+              <div className="tvb-call-where"><WhereText text={spotlight.screenText} place={spotlight.location || spotlight.advisor || ''} /></div>
               {spotlight.directions && <div className="tvb-call-directions">{spotlight.directions}</div>}
             </div>
           ) : (
@@ -173,8 +190,9 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
                 <li key={callKey(c)}>
                   <span className="tvb-code">{c.code}</span>
                   <span className="tvb-recent-meta">
-                    {(c.label || c.reasonLabel) && <span>{[c.label, c.reasonLabel].filter(Boolean).join(' · ')}</span>}
-                    <span>{[c.location || c.advisor, c.calledAt ? clock(new Date(c.calledAt)) : ''].filter(Boolean).join(' · ')}</span>
+                    {(c.location || c.advisor) && <span className="tvb-recent-place"><MapPin aria-hidden />{c.location || c.advisor}</span>}
+                    {c.label && <span>{c.label}</span>}
+                    {c.calledAt && <span className="tvb-ago">{ago(c.calledAt, serverNow)}</span>}
                   </span>
                 </li>
               ))}
@@ -193,7 +211,6 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
                   <span className="tvb-pos">{index + 1}</span>
                   <span className="tvb-code">{w.code}</span>
                   <span className="tvb-queue-meta">
-                    {w.reasonLabel && <span className="tvb-queue-reason">{w.reasonLabel}</span>}
                     {(w.label || w.location) && <small>{[w.label, w.location && `para ${w.location}`].filter(Boolean).join(' · ')}</small>}
                   </span>
                 </li>

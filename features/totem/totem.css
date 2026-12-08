@@ -226,3 +226,13 @@
   .totem-kb-key{min-height:clamp(76px,5.6vh,104px);font-size:clamp(24px,3vw,34px)}
   .totem-keyboard{gap:12px}.totem-kb-row{gap:10px}
 }
+/* Pantalla de turnos: el lugar al que hay que ir, bien marcado; sin motivo de la visita (es privado). */
+.tvb-call-where{font-size:4.2vh;line-height:1.5}
+.tvb-call-where b.tvb-place,.tvb-place{display:inline-flex;align-items:center;gap:.5em;padding:.15em .6em;margin:0 .15em;border-radius:.5em;background:var(--t-neon);color:#120e06;font-weight:800;font-size:1.35em;line-height:1.2;vertical-align:middle;white-space:nowrap}
+.tvb-place svg{width:.9em;height:.9em;stroke-width:2.6}
+.tvb-recent-place{display:inline-flex;align-items:center;gap:.4em;color:var(--t-neon);font-weight:700;font-size:1.25em}
+.tvb-recent-place svg{width:1em;height:1em;flex:none}
+.tvb-ago{font-variant-numeric:tabular-nums}
+@media (orientation:portrait){.tvb-call-where{font-size:4.6vw}}
+.tvb-recent-place{align-items:flex-start;font-size:1.1em;line-height:1.2}.tvb-recent-place svg{margin-top:.1em}
+@media (orientation:portrait){.tvb-recent{grid-template-columns:repeat(2,minmax(0,1fr))}.tvb-recent li:nth-child(n+5){display:none}}
