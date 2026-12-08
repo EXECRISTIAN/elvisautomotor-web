@@ -82,6 +82,7 @@ function Reception() {
               <b>{v.code}</b><span className="off-who">{v.name || 'Sin nombre'} · {label(v.reason)}{v.vehicle ? ` · ${v.vehicle}` : ''}</span>
               {st === 'waiting' && <button className="off-primary" onClick={() => set(v.id, { status: 'attending', calledAt: new Date().toISOString(), location: place })}>Llamar</button>}
               {st === 'attending' && <button onClick={() => set(v.id, { calledAt: new Date().toISOString() })}>Volver a llamar</button>}
+              {st === 'attending' && <button onClick={() => set(v.id, { status: 'waiting', calledAt: undefined, location: undefined })}>Poner en espera</button>}
               {st === 'attending' && <button onClick={() => set(v.id, { status: 'done' })}>Terminar</button>}
             </div>
           ))}
