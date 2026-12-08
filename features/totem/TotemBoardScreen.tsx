@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { MapPin, Volume2 } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 
 import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
 import { getTotemBoard } from './actions'
@@ -39,6 +39,26 @@ function WhereText({ text, place }: { text: string; place: string }) {
   return <>{text.slice(0, i)}{badge}{text.slice(i + place.length)}</>
 }
 
+/**
+ * Un solo motor de audio para toda la página. Los navegadores lo dejan "en pausa" hasta el primer toque o tecla
+ * en cualquier parte (por ejemplo, al abrir el menú para entrar a la Pantalla de turnos); ahí se activa solo, sin
+ * botón. En la app de Android y en navegadores de tótem configurados para reproducir sin toque, suena desde el inicio.
+ */
+let sharedAudio: AudioContext | null = null
+function getAudio() {
+  if (typeof window === 'undefined') return null
+  try {
+    if (!sharedAudio) {
+      sharedAudio = new AudioContext()
+      const unlock = () => { void sharedAudio?.resume() }
+      for (const ev of ['pointerdown', 'keydown', 'touchstart', 'click']) window.addEventListener(ev, unlock, { capture: true, passive: true })
+    }
+    if (sharedAudio.state === 'suspended') void sharedAudio.resume().catch(() => {})
+  } catch { /* sin audio: la pantalla funciona igual */ }
+  return sharedAudio
+}
+if (typeof window !== 'undefined') getAudio()
+
 function callKey(entry: TotemBoardEntry) {
   return `${entry.id}:${entry.calledAt}`
 }
@@ -67,9 +87,8 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
   const [board, setBoard] = useState(initialBoard)
   const [offline, setOffline] = useState(false)
   const [now, setNow] = useState<Date | null>(null)
-  const [soundOn, setSoundOn] = useState(false)
   const [flashKey, setFlashKey] = useState<string | null>(null)
-  const audio = useRef<AudioContext | null>(null)
+  const audio = useRef<AudioContext | null>(getAudio())
   // Llamados ya anunciados: los que estaban al abrir la pantalla no se vuelven a anunciar.
   const announced = useRef(new Set(initialBoard.called.map(callKey)))
   // Los anuncios van de a uno: si llaman a dos seguidos, el segundo espera al primero.
@@ -85,7 +104,8 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
 
   const announce = useCallback((entry: TotemBoardEntry, b: TotemBoard) => {
     setFlashKey(callKey(entry))
-    if (!soundOn || !b.sound) return
+    if (!b.sound) return
+    audio.current = audio.current ?? getAudio()
     const volume = b.callVolume / 100
     queue.current = queue.current.then(async () => {
       // El mismo llamado (sonido + frase) se repite las veces elegidas; el audio de IA es siempre el mismo.
@@ -97,7 +117,7 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
       }
       await wait(600)
     })
-  }, [soundOn, playSound])
+  }, [playSound])
 
   const refresh = useCallback(async () => {
     const next = await getTotemBoard()
@@ -130,14 +150,6 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
     return () => window.clearTimeout(timer)
   }, [flashKey])
 
-  function enableSound() {
-    try {
-      audio.current = audio.current ?? new AudioContext()
-      void audio.current.resume()
-      if (board.callSound !== 'custom') playCallSound(audio.current, board.callSound, board.callVolume / 100)
-    } catch { /* sin audio: la pantalla funciona igual */ }
-    setSoundOn(true)
-  }
 
   const serverNow = new Date(board.now).getTime()
   const latest = board.called[0]
@@ -226,11 +238,6 @@ export function TotemBoardScreen({ initialBoard }: { initialBoard: TotemBoard })
         {offline && <span className="tvb-offline">Reconectando…</span>}
       </footer>
 
-      {board.sound && !soundOn && (
-        <button type="button" className="tvb-sound" onClick={enableSound}>
-          <Volume2 aria-hidden /> Tocá para activar el sonido
-        </button>
-      )}
     </main>
   )
 }
