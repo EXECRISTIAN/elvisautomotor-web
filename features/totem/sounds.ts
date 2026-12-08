@@ -15,7 +15,7 @@ export const CALL_SOUNDS = [
   { value: 'auto-arranque-acelera', label: 'Auto arranca y acelera (grabación real, 10 s)' },
   { value: 'auto-bocina', label: 'Bocina (grabación real)' },
   { value: 'auto-doble-bocina', label: 'Doble bocina (grabación real)' },
-  { value: 'auto-cierre', label: 'Cierre del auto con la llave (grabación real)' },
+  { value: 'auto-cierre', label: 'Alarma: apertura con la llave (grabación real)' },
   { value: 'custom', label: 'Sonido propio (dirección de un MP3)' },
   { value: 'none', label: 'Sin sonido (solo voz)' },
 ] as const
@@ -43,7 +43,7 @@ const PATTERNS: Record<string, Note[]> = {
 
 /** Grabaciones reales (en public/sounds/totem). La versión offline las trae dentro del HTML. */
 /** Duración en segundos de cada grabación (para encadenar la voz después). */
-const RECORDED_SECONDS: Record<string, number> = { 'auto-arranque': 3.2, 'auto-arranque-acelera': 10.2, 'auto-bocina': 1.8, 'auto-doble-bocina': 1.2, 'auto-cierre': 2.1 }
+const RECORDED_SECONDS: Record<string, number> = { 'auto-arranque': 3.2, 'auto-arranque-acelera': 10.2, 'auto-bocina': 1.8, 'auto-doble-bocina': 1.2, 'auto-cierre': 0.7 }
 export const RECORDED_SOUNDS = Object.keys(RECORDED_SECONDS)
 export function recordedSoundUrl(sound: string): string | null {
   if (!RECORDED_SOUNDS.includes(sound)) return null
