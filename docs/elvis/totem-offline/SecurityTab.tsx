@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import qrcode from 'qrcode-generator'
 import { Check, Download, KeyRound, ListOrdered, Maximize, ShieldCheck, Upload, Users } from 'lucide-react'
 import { loadVisits } from './actions-offline'
+import { pushSettings, pushVisits } from './sync'
 import { loadSettings } from './settings'
 import { TOTEM_REASONS } from '@/features/totem/options'
 import { checkTotp, hashPassword, newSalt, newTotpSecret, otpauthUrl } from './lock'
@@ -113,7 +114,12 @@ function BackupSection() {
     try {
       const j = JSON.parse(await f.text()); if (j.app !== 'elvis-totem' || !j.data) throw 0
       if (!confirm('Esto reemplaza la configuración y los turnos de este equipo por los del archivo. ¿Seguir?')) return
-      for (const [k, v] of Object.entries(j.data)) localStorage.setItem(k, String(v))
+      // La conexión Wi-Fi y el lugar elegido son de cada equipo: no se copian.
+      for (const [k, v] of Object.entries(j.data)) if (k !== 'elvis-net' && k !== 'elvis-place') localStorage.setItem(k, String(v))
+      // Conectado por Wi-Fi: la copia se manda también al Principal (si no, él le volvería a pasar su configuración).
+      const st = localStorage.getItem('elvis-totem-offline-settings'); const vs = localStorage.getItem('elvis-totem-offline-visits')
+      if (st) await pushSettings(st)
+      if (vs) await pushVisits(JSON.parse(vs), true)
       location.reload()
     } catch { setMsg('Ese archivo no es una copia del tótem.') }
   }
