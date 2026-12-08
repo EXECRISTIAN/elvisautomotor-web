@@ -4,7 +4,7 @@ import { NetTab } from './NetTab'
 import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, LayoutGrid, Layers, Maximize, Monitor, Palette, Tv, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
-import { PRESET_BACKGROUNDS, resolveImage, allThemes, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
+import { PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
 const COLOR_FIELDS: [string, string, string][] = [
   ['--t-bg', 'Fondo', '#070707'], ['--t-panel', 'Tarjetas', '#121212'], ['--t-line', 'Bordes', '#2a2a2a'],
@@ -46,6 +46,13 @@ export function SettingsView() {
     setS(n); setSaved(true)
   }
   const [draft, setDraft] = useState<Theme | null>(null)
+  const [draftBase, setDraftBase] = useState<Record<string, string>>({})
+  /** Abre el editor con los colores actuales del tema (los de fábrica se completan con los de Elvis noche). */
+  const editTheme = (t: Theme) => {
+    const vars = { ...Object.fromEntries(COLOR_FIELDS.map(([k, , d]) => [k, d])), ...t.vars }
+    setDraftBase(vars); setDraft({ key: t.key, label: t.label, vars })
+    setTimeout(() => document.querySelector('.cfg-theme-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
   const [busy, setBusy] = useState('')
   async function addSound(f: File | undefined) {
     if (!f) return
@@ -147,19 +154,21 @@ export function SettingsView() {
                   <span className="cfg-swatch" style={{ background: t.vars['--t-bg'] ?? '#070707' }}>
                     <i style={{ background: t.vars['--t-panel'] ?? '#121212' }} /><i style={{ background: t.vars['--t-neon'] ?? '#fff459' }} /><i style={{ background: t.vars['--t-fire'] ?? '#e83000' }} />
                   </span>
-                  <span className="cfg-theme-name"><span className="cfg-radio">{s.theme === t.key && <Check />}</span>{t.label}</span>
+                  <span className="cfg-theme-name"><span className="cfg-radio">{s.theme === t.key && <Check />}</span><span>{t.label}{t.edited && <small className="cfg-tag">Personalizado</small>}</span></span>
                 </button>
-                {t.key.startsWith('propio-') && <div className="cfg-row-btns">
-                  <button onClick={() => setDraft(t)}>Editar</button>
-                  <button onClick={() => confirmThen(`¿Quitar el tema "${t.label}"?`, 'Quitar', () => up({ customThemes: s.customThemes.filter((c) => c.key !== t.key), theme: s.theme === t.key ? 'elvis' : s.theme }))}><Trash2 /></button>
-                </div>}
+                <div className="cfg-row-btns">
+                  <button onClick={() => editTheme(t)}><Palette /> {isBuiltInTheme(t.key) ? 'Personalizar' : 'Editar'}</button>
+                  {isBuiltInTheme(t.key)
+                    ? t.edited && <button onClick={() => confirmThen(`¿Volver "${builtInTheme(t.key)!.label}" a sus colores originales?`, 'Volver al original', () => up({ customThemes: s.customThemes.filter((c) => c.key !== t.key) }))}><RotateCcw /> Original</button>
+                    : <button aria-label="Quitar" onClick={() => confirmThen(`¿Quitar el tema "${t.label}"?`, 'Quitar', () => up({ customThemes: s.customThemes.filter((c) => c.key !== t.key), theme: s.theme === t.key ? 'elvis' : s.theme }))}><Trash2 /></button>}
+                </div>
               </div>
             ))}
-            {!draft && <button className="cfg-pick cfg-add" onClick={() => setDraft({ key: uid('propio'), label: 'Mi tema', vars: Object.fromEntries(COLOR_FIELDS.map(([k, , d]) => [k, d])) })}><Plus /><span>Crear un tema propio<small>Elegí tus colores</small></span></button>}
+            {!draft && <button className="cfg-pick cfg-add" onClick={() => editTheme({ key: uid('propio'), label: 'Mi tema', vars: {} })}><Plus /><span>Crear un tema propio<small>Elegí tus colores</small></span></button>}
           </div>
           {draft && (
-            <div className="cfg-card">
-              <h2>{s.customThemes.some((c) => c.key === draft.key) ? 'Editar tema' : 'Nuevo tema'}</h2>
+            <div className="cfg-card cfg-theme-editor">
+              <h2>{isBuiltInTheme(draft.key) ? `Personalizar "${builtInTheme(draft.key)!.label}"` : s.customThemes.some((c) => c.key === draft.key) ? 'Editar tema' : 'Nuevo tema'}</h2>
               <label className="cfg-field"><span>Nombre</span><input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
               <div className="cfg-colors">
                 {COLOR_FIELDS.map(([k, name, d]) => (
@@ -174,7 +183,11 @@ export function SettingsView() {
               <div className="cfg-actions">
                 <button className="cfg-ghost" onClick={() => setDraft(null)}>Cancelar</button>
                 <button className="cfg-primary" onClick={() => {
-                  const t = { ...draft, vars: { ...draft.vars, '--t-panel-2': draft.vars['--t-panel'], '--t-mute': draft.vars['--t-ink'] + 'aa' } }
+                  // Los tonos intermedios se recalculan solo si cambió el color del que salen (así un tema de fábrica conserva los suyos).
+                  const v = { ...draft.vars }
+                  if (!v['--t-panel-2'] || v['--t-panel'] !== draftBase['--t-panel']) v['--t-panel-2'] = v['--t-panel']
+                  if (!v['--t-mute'] || v['--t-ink'] !== draftBase['--t-ink']) v['--t-mute'] = v['--t-ink'] + 'aa'
+                  const t = { ...draft, vars: v }
                   up({ customThemes: [...s.customThemes.filter((c) => c.key !== t.key), t], theme: t.key }); setDraft(null)
                 }}><Check /> Guardar y usar</button>
               </div>

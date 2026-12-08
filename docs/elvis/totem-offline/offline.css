@@ -299,3 +299,6 @@ html,body{margin:0;background:#070707}
 .net-connect{margin-top:12px}
 .cfg .net-mode{background:var(--t-panel)!important;border:2px solid var(--t-line)!important;border-radius:14px!important}
 .cfg .net-mode.on{border-color:var(--t-neon)!important}
+.cfg-row-btns button+button{flex:0 0 auto;padding:0 16px!important;min-width:76px}
+.cfg-row-btns svg{width:22px;height:22px}
+.cfg-tag{display:block;font-size:13px;font-weight:600;color:var(--t-neon)}

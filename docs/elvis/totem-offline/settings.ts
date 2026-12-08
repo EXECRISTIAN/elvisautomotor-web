@@ -75,7 +75,13 @@ export function registerSounds(s: Settings) {
   w.__TOTEM_SOUND_SECONDS__ = w.__TOTEM_SOUND_SECONDS__ || {}
   for (const c of s.customSounds) { w.__TOTEM_SOUNDS__[c.key] = c.data; w.__TOTEM_SOUND_SECONDS__[c.key] = c.seconds }
 }
-export function allThemes(s: Settings) { return [...THEMES, ...s.customThemes] }
+/** Temas de fábrica (con los cambios que se les hayan hecho) y después los propios. */
+export function allThemes(s: Settings): (Theme & { edited?: boolean })[] {
+  const own = (k: string) => s.customThemes.find((c) => c.key === k)
+  return [...THEMES.map((t) => (own(t.key) ? { ...own(t.key)!, edited: true } : t)), ...s.customThemes.filter((c) => !THEMES.some((t) => t.key === c.key))]
+}
+export const isBuiltInTheme = (key: string) => THEMES.some((t) => t.key === key)
+export const builtInTheme = (key: string) => THEMES.find((t) => t.key === key)
 export function themeVars(key: string, s?: Settings) { return (s ? allThemes(s) : THEMES).find((t) => t.key === key)?.vars ?? {} }
 
 /** CSS de las imágenes propias: logo (tótem y pantalla de turnos) y fondo de la bienvenida. */
