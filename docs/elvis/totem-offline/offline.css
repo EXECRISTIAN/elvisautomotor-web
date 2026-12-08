@@ -335,3 +335,11 @@ html,body{margin:0;background:#070707}
 .off-rec-cfg{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-panel);color:var(--t-ink);text-decoration:none;font-size:16px;font-weight:600}
 .off-rec-cfg:hover,.off-rec-cfg:focus-visible{border-color:var(--t-neon);color:var(--t-neon)}
 .off-rec-cfg svg{width:20px;height:20px}
+.net-sub{margin:18px 0 8px!important;font-size:17px!important;color:var(--t-ink)!important}
+.net-steps{margin:0 0 12px;padding-left:22px;color:var(--t-mute);line-height:1.6;font-size:15px}
+.net-steps code{color:var(--t-neon)}
+.net-manual{display:flex;gap:10px;flex-wrap:wrap}
+.net-manual input{flex:1 1 260px;min-height:56px;padding:0 16px;font-size:18px;border-radius:12px;border:1px solid var(--t-line);background:var(--t-bg);color:var(--t-ink)}
+.net-manual .net-connect{min-height:56px;margin:0!important}
+.net-manual .net-connect:disabled{opacity:.45}
+.net-now{display:flex;align-items:center;gap:8px}.net-now svg{width:18px;height:18px}.net-now.ok{color:var(--t-neon)!important}

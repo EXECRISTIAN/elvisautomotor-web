@@ -53,10 +53,11 @@ export function NetTab() {
     </>}
 
     {net.mode === 'client' && <>
-      <h2>Equipo Principal</h2>
+      <h2>¿A qué equipo te conectás?</h2>
+      <p className="cfg-hint">Uno de los equipos del local tiene que estar como <b>Principal</b> (lo elegís en ese equipo, en esta misma pantalla). Ese equipo guarda los turnos y este los va a usar.</p>
       {a && <>
-        <p className="cfg-hint">Equipos encontrados en la red:</p>
-        {found.length === 0 && <p className="net-searching"><RefreshCw /> Buscando…</p>}
+        <h3 className="net-sub">Equipos encontrados en el Wi-Fi</h3>
+        {found.length === 0 && <p className="net-searching"><RefreshCw /> Buscando… (si no aparece, usá la dirección de abajo)</p>}
         <div className="cfg-grid">
           {found.map((f) => (
             <button key={f.host} className={`cfg-pick${net.host === f.host ? ' on' : ''}`} onClick={() => { setManual(f.host); pick('client', f.host) }}>
@@ -65,10 +66,17 @@ export function NetTab() {
           ))}
         </div>
       </>}
-      <label className="cfg-field"><span>O escribí la dirección (la muestra el Principal)</span>
-        <input inputMode="decimal" placeholder={`192.168.0.10:${PORT}`} value={manual} onChange={(e) => setManual(e.target.value.trim())} />
-      </label>
-      <button className="cfg-primary net-connect" disabled={!manual} onClick={() => pick('client', manual)}><Check /> Conectar</button>
+      <h3 className="net-sub">{a ? 'O escribí su dirección' : 'Escribí la dirección del Principal'}</h3>
+      <ol className="net-steps">
+        <li>En el equipo Principal, entrá a Configuraciones → Conexión.</li>
+        <li>Ahí aparece <b>"Dirección de este equipo"</b>, por ejemplo <code>192.168.0.10:8787</code>.</li>
+        <li>Escribila acá abajo, tal cual, y tocá <b>Conectar</b>.</li>
+      </ol>
+      <div className="net-manual">
+        <input aria-label="Dirección del equipo Principal" inputMode="decimal" placeholder="Ej.: 192.168.0.10:8787" value={manual} onChange={(e) => setManual(e.target.value.trim())} onKeyDown={(e) => { if (e.key === 'Enter' && manual) pick('client', manual) }} />
+        <button className="cfg-primary net-connect" disabled={!manual} onClick={() => pick('client', manual)}><Check /> Conectar</button>
+      </div>
+      {net.host && <p className={`cfg-hint net-now ${st.ok ? 'ok' : ''}`}>{st.ok ? <Wifi /> : <WifiOff />} {st.ok ? `Conectado a ${net.host}` : `Intentando conectar a ${net.host}…`}</p>}
     </>}
   </>
 }
