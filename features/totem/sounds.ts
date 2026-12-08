@@ -11,11 +11,11 @@ export const CALL_SOUNDS = [
   { value: 'triple', label: 'Triple aviso' },
   { value: 'rise', label: 'Subida (cinco notas)' },
   { value: 'gong', label: 'Gong grave' },
-  { value: 'car-horn', label: 'Bocina de auto' },
-  { value: 'car-horn-double', label: 'Doble bocinazo' },
-  { value: 'car-engine', label: 'Motor acelerando' },
-  { value: 'car-blinker', label: 'Guiño (tic-tac)' },
-  { value: 'car-lock', label: 'Alarma: cierre del auto' },
+  { value: 'auto-arranque', label: 'Auto arrancando (grabación real)' },
+  { value: 'auto-arranque-acelera', label: 'Auto arranca y acelera (grabación real, 10 s)' },
+  { value: 'auto-bocina', label: 'Bocina (grabación real)' },
+  { value: 'auto-doble-bocina', label: 'Doble bocina (grabación real)' },
+  { value: 'auto-cierre', label: 'Cierre del auto con la llave (grabación real)' },
   { value: 'custom', label: 'Sonido propio (dirección de un MP3)' },
   { value: 'none', label: 'Sin sonido (solo voz)' },
 ] as const
@@ -39,16 +39,27 @@ const PATTERNS: Record<string, Note[]> = {
   triple: [{ freq: 1047, at: 0, len: 0.18 }, { freq: 1047, at: 0.25, len: 0.18 }, { freq: 1047, at: 0.5, len: 0.4 }],
   rise: [{ freq: 440, at: 0, len: 0.3 }, { freq: 554, at: 0.14, len: 0.3 }, { freq: 659, at: 0.28, len: 0.3 }, { freq: 880, at: 0.42, len: 0.3 }, { freq: 1109, at: 0.56, len: 0.8 }],
   gong: [{ freq: 196, at: 0, len: 2.2, harmonics: [2.4, 3.9] }],
-  // Sonidos de autos, sintetizados: la bocina son dos notas cuadradas juntas (como un claxon real).
-  'car-horn': [{ freq: 415, at: 0, len: 0.75, type: 'square', harmonics: [1.26], gain: 0.5 }],
-  'car-horn-double': [{ freq: 415, at: 0, len: 0.22, type: 'square', harmonics: [1.26], gain: 0.5 }, { freq: 415, at: 0.32, len: 0.5, type: 'square', harmonics: [1.26], gain: 0.5 }],
-  'car-engine': [{ freq: 55, to: 150, at: 0, len: 1.1, type: 'sawtooth', harmonics: [2, 3], gain: 0.7 }, { freq: 150, to: 95, at: 1.05, len: 0.6, type: 'sawtooth', harmonics: [2, 3], gain: 0.6 }],
-  'car-blinker': [0, 0.38, 0.76, 1.14].flatMap((at) => [{ freq: 2600, at, len: 0.04, type: 'square' as OscillatorType, gain: 0.35 }, { freq: 1800, at: at + 0.19, len: 0.04, type: 'square' as OscillatorType, gain: 0.3 }]),
-  'car-lock': [{ freq: 2200, at: 0, len: 0.09, type: 'square', gain: 0.4 }, { freq: 2200, at: 0.16, len: 0.09, type: 'square', gain: 0.4 }],
+}
+
+/** Grabaciones reales (en public/sounds/totem). La versión offline las trae dentro del HTML. */
+/** Duración en segundos de cada grabación (para encadenar la voz después). */
+const RECORDED_SECONDS: Record<string, number> = { 'auto-arranque': 3.2, 'auto-arranque-acelera': 10.2, 'auto-bocina': 1.8, 'auto-doble-bocina': 1.2, 'auto-cierre': 2.1 }
+export const RECORDED_SOUNDS = Object.keys(RECORDED_SECONDS)
+export function recordedSoundUrl(sound: string): string | null {
+  if (!RECORDED_SOUNDS.includes(sound)) return null
+  const embedded = typeof window !== 'undefined' ? (window as any).__TOTEM_SOUNDS__?.[sound] : undefined
+  return embedded || `/sounds/totem/${sound}.mp3`
 }
 
 /** Toca un sonido de la lista. Devuelve cuántos segundos dura, para encadenar la voz después. */
 export function playCallSound(ctx: AudioContext, sound: string, volume = 0.8): number {
+  const recorded = recordedSoundUrl(sound)
+  if (recorded) {
+    const el = new Audio(recorded)
+    el.volume = Math.max(0, Math.min(1, volume))
+    void el.play().catch(() => {})
+    return RECORDED_SECONDS[sound]
+  }
   const notes = PATTERNS[sound]
   if (!notes) return 0
   const peak = Math.max(0.02, Math.min(1, volume)) * 0.45

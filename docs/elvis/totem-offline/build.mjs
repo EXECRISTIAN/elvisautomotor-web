@@ -15,6 +15,7 @@ const alias = {
 const r = await build({ entryPoints: [path.join(here, 'main.tsx')], bundle: true, minify: true, write: false, format: 'iife', jsx: 'automatic', plugins: [alias], define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning' })
 const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script')
 const css = fs.readFileSync(path.join(root, 'features/totem/totem.css'), 'utf8') + fs.readFileSync(path.join(here, 'offline.css'), 'utf8')
-const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#070707"><title>Tótem · Elvis Automotores (offline)</title><style>${css}</style></head><body><div id="root"></div><script>${js}</script></body></html>`
+const sounds = Object.fromEntries(fs.readdirSync(path.join(root, 'public/sounds/totem')).filter((f) => f.endsWith('.mp3')).map((f) => [f.slice(0, -4), 'data:audio/mpeg;base64,' + fs.readFileSync(path.join(root, 'public/sounds/totem', f)).toString('base64')]))
+const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#070707"><title>Tótem · Elvis Automotores (offline)</title><style>${css}</style></head><body><div id="root"></div><script>window.__TOTEM_SOUNDS__=${JSON.stringify(sounds)}</script><script>${js}</script></body></html>`
 fs.writeFileSync(path.join(here, 'totem-offline.html'), html)
 console.log('totem-offline.html', Math.round(html.length / 1024), 'KB')
