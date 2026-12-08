@@ -312,3 +312,9 @@ html,body{margin:0;background:#070707}
 .off-rec .off-icon{width:52px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 .off-place-actions{display:flex;gap:8px;margin-top:6px}.off-place-actions button{flex:1}
 .off-rec .off-place-save{background:var(--t-neon)!important;color:var(--t-bg)!important;border-color:var(--t-neon)!important;display:inline-flex;gap:8px;align-items:center;justify-content:center;font-weight:700}
+.bk-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.cfg .bk-item{display:flex!important;align-items:center;min-height:88px;padding:14px 16px!important;text-align:left;cursor:pointer;background:var(--t-panel-2)!important;border:1px solid var(--t-line)!important;border-radius:14px!important;color:var(--t-ink)!important;font-size:18px;font-weight:600}
+.cfg .bk-item:hover,.cfg .bk-item:focus-visible{border-color:var(--t-neon)!important}
+.bk-item .cfg-pick-main{display:flex;align-items:center;gap:14px}.bk-item .cfg-pick-main>span{display:flex;flex-direction:column;gap:3px}.bk-item small{font-size:13px;font-weight:400;color:var(--t-mute)}
+.bk-item .cfg-pick-main>svg{width:28px;height:28px;flex:none;color:var(--t-neon)}
+.bk-msg{display:flex;align-items:center;gap:8px}.bk-msg svg{width:18px;height:18px;color:var(--t-neon)}

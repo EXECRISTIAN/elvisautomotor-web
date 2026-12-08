@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
 import qrcode from 'qrcode-generator'
-import { Check, Download, KeyRound, Maximize, ShieldCheck, Upload } from 'lucide-react'
+import { Check, Download, KeyRound, ListOrdered, Maximize, ShieldCheck, Upload, Users } from 'lucide-react'
+import { loadVisits } from './actions-offline'
+import { loadSettings } from './settings'
+import { TOTEM_REASONS } from '@/features/totem/options'
 import { checkTotp, hashPassword, newSalt, newTotpSecret, otpauthUrl } from './lock'
 import { PinPad } from './PinPad'
 import type { Settings } from './settings'
@@ -65,34 +68,68 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
   </>
 }
 
-/** Todo lo guardado por el tótem en este navegador (configuración, temas, lugares; opcional los turnos). */
+const STATUS: Record<string, string> = { waiting: 'Esperando', attending: 'En atención', done: 'Atendido', left: 'Se fue' }
+const fecha = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('es-AR') : '')
+function save(name: string, text: string, type: string) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click()
+}
+/** CSV que Excel abre bien en español (separado por ; y con acentos). */
+function csv(rows: (string | number)[][]) {
+  return '\ufeff' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n')
+}
+const today = () => new Date().toISOString().slice(0, 10)
+
+/** Descargar clientes, turnos y la configuración; y volver a cargar una copia. */
 function BackupSection() {
-  const [withVisits, setWithVisits] = useState(false)
   const [msg, setMsg] = useState('')
-  const download = () => {
+  const visits = loadVisits()
+  const reason = (k: string) => loadSettings().layout.buttons.find((b) => b.key === k)?.label ?? TOTEM_REASONS.find((r) => r.key === k)?.label ?? k
+  const turnos = () => {
+    save(`turnos-${today()}.csv`, csv([['Código', 'Nombre', 'Motivo', 'Auto', 'Estado', 'Llegó', 'Llamado', 'Lugar'],
+      ...visits.map((v) => [v.code, v.name, reason(v.reason), v.vehicle, STATUS[v.status] ?? v.status, fecha(v.createdAt), fecha(v.calledAt), v.location])]), 'text/csv')
+    setMsg(`Se descargaron ${visits.length} turnos.`)
+  }
+  const clientes = () => {
+    const by = new Map<string, { name: string; vehicle: string; n: number; first: string; last: string; reasons: Set<string> }>()
+    for (const v of visits) {
+      if (!v.name?.trim()) continue
+      const k = v.name.trim().toLowerCase(); const c = by.get(k) ?? { name: v.name.trim(), vehicle: '', n: 0, first: v.createdAt, last: v.createdAt, reasons: new Set() }
+      c.n++; if (v.vehicle) c.vehicle = v.vehicle; c.reasons.add(reason(v.reason))
+      if (v.createdAt < c.first) c.first = v.createdAt; if (v.createdAt > c.last) c.last = v.createdAt
+      by.set(k, c)
+    }
+    const list = [...by.values()].sort((a, b) => (a.last < b.last ? 1 : -1))
+    save(`clientes-${today()}.csv`, csv([['Nombre', 'Auto', 'Visitas', 'Motivos', 'Primera visita', 'Última visita'], ...list.map((c) => [c.name, c.vehicle, c.n, [...c.reasons].join(', '), fecha(c.first), fecha(c.last)])]), 'text/csv')
+    setMsg(`Se descargaron ${list.length} clientes (los que dejaron su nombre).`)
+  }
+  const copia = () => {
     const data: Record<string, string> = {}
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith('elvis') && (withVisits || !k.includes('visits'))) data[k] = localStorage.getItem(k)! }
-    const blob = new Blob([JSON.stringify({ app: 'elvis-totem', at: new Date().toISOString(), data }, null, 1)], { type: 'application/json' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `elvis-totem-config-${new Date().toISOString().slice(0, 10)}.json`; a.click()
-    setMsg('Listo: se descargó el archivo.')
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith('elvis')) data[k] = localStorage.getItem(k)! }
+    save(`elvis-totem-copia-${today()}.json`, JSON.stringify({ app: 'elvis-totem', at: new Date().toISOString(), data }), 'application/json')
+    setMsg('Se descargó la copia completa (configuración y turnos).')
   }
   const load = async (f?: File) => {
     if (!f) return
     try {
       const j = JSON.parse(await f.text()); if (j.app !== 'elvis-totem' || !j.data) throw 0
-      if (!confirm('Esto reemplaza la configuración de este equipo por la del archivo. ¿Seguir?')) return
+      if (!confirm('Esto reemplaza la configuración y los turnos de este equipo por los del archivo. ¿Seguir?')) return
       for (const [k, v] of Object.entries(j.data)) localStorage.setItem(k, String(v))
       location.reload()
     } catch { setMsg('Ese archivo no es una copia del tótem.') }
   }
+  const Item = ({ icon: I, title, hint, onClick }: { icon: typeof Download; title: string; hint: string; onClick: () => void }) => (
+    <button className="cfg-pick bk-item" onClick={onClick}><span className="cfg-pick-main"><I /><span>{title}<small>{hint}</small></span></span></button>
+  )
   return <>
-    <h2>Copia de la configuración</h2>
-    <p className="cfg-hint">Descargá un archivo con todo lo que configuraste (temas, colores, logo, fondos, sonidos, lugares, textos) para guardarlo o pasarlo a otro equipo.</p>
-    <label className="cfg-pick"><input type="checkbox" checked={withVisits} onChange={(e) => setWithVisits(e.target.checked)} /> <span>Incluir también los turnos</span></label>
-    <div className="cfg-grid">
-      <button className="cfg-primary" onClick={download}><Download /> Descargar copia</button>
-      <label className="cfg-file"><Upload /> Cargar una copia<input type="file" accept="application/json,.json" hidden onChange={(e) => load(e.target.files?.[0])} /></label>
+    <h2>Descargar datos</h2>
+    <p className="cfg-hint">Los archivos de clientes y turnos se abren con Excel o Google Sheets.</p>
+    <div className="cfg-grid bk-grid">
+      <Item icon={Users} title="Clientes" hint={`Nombre, auto y cantidad de visitas · Excel`} onClick={clientes} />
+      <Item icon={ListOrdered} title="Turnos" hint={`${visits.length} ${visits.length === 1 ? "turno" : "turnos"} con estado, horarios y lugar · Excel`} onClick={turnos} />
+      <Item icon={Download} title="Copia completa" hint="Configuración del programa y turnos, para guardar o pasar a otro equipo" onClick={copia} />
+      <label className="cfg-pick bk-item"><span className="cfg-pick-main"><Upload /><span>Cargar una copia<small>Reemplaza todo por lo de un archivo de copia</small></span></span>
+        <input type="file" accept="application/json,.json" hidden onChange={(e) => load(e.target.files?.[0])} /></label>
     </div>
-    {msg && <p className="cfg-hint">{msg}</p>}
+    {msg && <p className="cfg-hint bk-msg"><Check /> {msg}</p>}
   </>
 }
