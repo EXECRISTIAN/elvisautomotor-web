@@ -56,10 +56,6 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
     <Toggle label="Permitir entrar con el código de la aplicación" hint={sec.totp ? 'Activado y vinculado a un celular' : 'Al activarlo vas a escanear un código QR'} on={sec.totp} set={(v: boolean) => (v ? (setSecret(newTotpSecret()), setMode('totp')) : set({ totp: false, totpSecret: '' }))} />
     {sec.totp && <p className="sec-ok"><ShieldCheck /> Vinculado. Para usar otro celular, apagalo y volvé a activarlo.</p>}
 
-    <h2>Pantalla completa</h2>
-    <p className="cfg-hint">Oculta la barra del navegador y ocupa toda la pantalla. Si está activada, el primer toque la pone en pantalla completa y, si alguien la cierra, vuelve al tocar de nuevo.</p>
-    <Toggle label="Pantalla completa" hint="Recomendado para el tótem" on={sec.fullscreen} set={(v: boolean) => { set({ fullscreen: v }); if (v) enterFullscreen(); else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}) }} />
-    <button className="cfg-ghost sec-btn" onClick={enterFullscreen}><Maximize /> Probar ahora</button>
     {!sec.lock && sec.totp && <p className="cfg-warn"><Check /> El código de respaldo solo sirve cuando "Pedir contraseña" está activado.</p>}
   </>
 }

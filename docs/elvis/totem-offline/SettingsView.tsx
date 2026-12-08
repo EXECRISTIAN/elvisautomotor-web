@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { SecurityTab } from './SecurityTab'
-import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, Image as ImageIcon, LayoutGrid, Layers, Monitor, Palette, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
+import { SecurityTab, enterFullscreen } from './SecurityTab'
+import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, LayoutGrid, Layers, Maximize, Monitor, Palette, Tv, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
 import { allThemes, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
@@ -72,8 +72,10 @@ export function SettingsView() {
     audio.current ??= new AudioContext()
     void audio.current.resume(); playCallSound(audio.current, sound, s.volume / 100)
   }
+  const allSounds = [...CALL_SOUNDS.filter((x) => x.value !== 'custom').map((x) => ({ key: x.value as string, label: x.label.replace(' (grabación real)', ''), real: x.label.includes('grabación real'), own: false })), ...s.customSounds.map((x) => ({ key: x.key, label: x.label, real: false, own: true }))]
+  const soundGroups: [string, typeof allSounds][] = [['Autos (grabaciones reales)', allSounds.filter((x) => x.real)], ['Tonos', allSounds.filter((x) => !x.real && !x.own)], ['Sonidos propios', allSounds.filter((x) => x.own)]]
   const loose = L.buttons.filter((b) => !L.groups.some((g) => g.buttons.includes(b.key)))
-  const [tab, setTab] = useState<TabKey>(() => { try { return (sessionStorage.getItem('off-tab') as TabKey) || 'sound' } catch { return 'sound' } })
+  const [tab, setTab] = useState<TabKey>(() => { try { const t = sessionStorage.getItem('off-tab') as TabKey; return (TAB_KEYS.includes(t) ? t : null) || 'screens' } catch { return 'screens' } })
   const [ask, setAsk] = useState<{ text: string; yes: string; run: () => void } | null>(null)
   const [openBtn, setOpenBtn] = useState<string | null>(null)
   const [openGroup, setOpenGroup] = useState<string | null>(null)
@@ -83,12 +85,10 @@ export function SettingsView() {
   const editGroup = (key: string, patch: Partial<typeof L.groups[number]>) => setGroups(L.groups.map((x) => (x.key === key ? { ...x, ...patch } : x)))
 
   const TABS: { key: TabKey; label: string; icon: ReactNode }[] = [
-    { key: 'sound', label: 'Sonido', icon: <Volume2 /> },
+    { key: 'screens', label: 'Tótem', icon: <Monitor /> },
+    { key: 'buttons', label: 'Motivos', icon: <LayoutGrid /> },
+    { key: 'sound', label: 'Pantalla de turnos', icon: <Tv /> },
     { key: 'look', label: 'Apariencia', icon: <Palette /> },
-    { key: 'images', label: 'Imágenes', icon: <ImageIcon /> },
-    { key: 'screens', label: 'Pantallas', icon: <Monitor /> },
-    { key: 'groups', label: 'Grupos', icon: <Layers /> },
-    { key: 'buttons', label: 'Botones', icon: <LayoutGrid /> },
     { key: 'security', label: 'Seguridad', icon: <Lock /> },
   ]
 
@@ -104,24 +104,30 @@ export function SettingsView() {
 
       <main className="cfg-body">
         {tab === 'sound' && <>
+          <h2>Sonido</h2>
           <Toggle label="Sonido en la Pantalla de turnos" hint="Suena cada vez que se llama un turno" on={s.sound} set={(v) => up({ sound: v })} />
           <div className={s.sound ? '' : 'cfg-dim'}>
             <h2>Sonido de llamada</h2>
-            <div className="cfg-grid">
-              {[...CALL_SOUNDS.filter((x) => x.value !== 'custom').map((x) => ({ key: x.value as string, label: x.label, own: false })), ...s.customSounds.map((x) => ({ key: x.key, label: x.label, own: true }))].map((x) => (
-                <div key={x.key} className={`cfg-pick${s.callSound === x.key ? ' on' : ''}`}>
-                  <button className="cfg-pick-main" onClick={() => up({ callSound: x.key })}>
-                    <span className="cfg-radio">{s.callSound === x.key && <Check />}</span>
-                    <span>{x.label.replace(' (grabación real)', '')}{x.label.includes('grabación real') && <small>Grabación real</small>}{x.own && <small>Propio</small>}</span>
-                  </button>
-                  {x.key !== 'none' && <button className="cfg-icon-btn" aria-label="Probar" onClick={() => preview(x.key)}><Play /></button>}
-                  {x.own && <button className="cfg-icon-btn" aria-label="Quitar" onClick={() => confirmThen(`¿Quitar el sonido "${x.label}"?`, 'Quitar', () => up({ customSounds: s.customSounds.filter((c) => c.key !== x.key), callSound: s.callSound === x.key ? 'chime' : s.callSound }))}><Trash2 /></button>}
-                </div>
-              ))}
-              <label className="cfg-pick cfg-add"><Upload /><span>{busy === 'sound' ? 'Cargando…' : 'Subir un sonido propio'}<small>MP3 o WAV, hasta 2 MB</small></span>
-                <input type="file" accept="audio/*" onChange={(e) => { void addSound(e.target.files?.[0]); e.target.value = '' }} />
-              </label>
-            </div>
+            <p className="cfg-hint">Tocá ▶ para escucharlo antes de elegirlo.</p>
+            {soundGroups.map(([title, list]) => list.length > 0 && <div key={title}>
+              <h3>{title}</h3>
+              <div className="cfg-grid">
+                {list.map((x) => (
+                  <div key={x.key} className={`cfg-pick${s.callSound === x.key ? ' on' : ''}`}>
+                    <button className="cfg-pick-main" onClick={() => up({ callSound: x.key })}>
+                      <span className="cfg-radio">{s.callSound === x.key && <Check />}</span>
+                      <span>{x.label}</span>
+                    </button>
+                    {x.key !== 'none' && <button className="cfg-icon-btn" aria-label="Probar" onClick={() => preview(x.key)}><Play /></button>}
+                    {x.own && <button className="cfg-icon-btn" aria-label="Quitar" onClick={() => confirmThen(`¿Quitar el sonido "${x.label}"?`, 'Quitar', () => up({ customSounds: s.customSounds.filter((c) => c.key !== x.key), callSound: s.callSound === x.key ? 'chime' : s.callSound }))}><Trash2 /></button>}
+                  </div>
+                ))}
+              </div>
+            </div>)}
+            <label className="cfg-pick cfg-add cfg-add-wide"><Upload /><span>{busy === 'sound' ? 'Cargando…' : 'Subir un sonido propio'}<small>MP3 o WAV, hasta 2 MB</small></span>
+              <input type="file" accept="audio/*" onChange={(e) => { void addSound(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+            <h2>Cómo suena</h2>
             <Stepper label="Volumen" value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
             <Choice label="Repetir el llamado" value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
           </div>
@@ -169,22 +175,23 @@ export function SettingsView() {
               </div>
             </div>
           )}
-        </>}
-
-        {tab === 'images' && <div className="cfg-two">
+          <h2>Imágenes</h2>
+          <div className="cfg-two">
           <ImageCard title="Logo" hint="Reemplaza el logo de Elvis en el tótem y en la Pantalla de turnos. Mejor PNG con fondo transparente."
             src={s.images.logo} busy={busy === 'logo'} pick={(f) => void setImage('logo', f)} clear={() => up({ images: { ...s.images, logo: '' } })} clearLabel="Volver al logo original" />
           <ImageCard title="Fondo de la bienvenida" hint="Una foto de la agencia o de un auto detrás de la pantalla de inicio."
             src={s.images.background} dim={s.images.backgroundDim} busy={busy === 'background'} pick={(f) => void setImage('background', f)} clear={() => up({ images: { ...s.images, background: '' } })} clearLabel="Quitar imagen">
             {s.images.background && <Stepper label="Oscurecer" value={s.images.backgroundDim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, backgroundDim: v } })} />}
           </ImageCard>
-        </div>}
+          </div>
+        </>}
+
 
         {tab === 'screens' && <>
-          <h2>Pantallas del tótem</h2>
-          <p className="cfg-hint">Se recorren en este orden. Las que están apagadas se saltean.</p>
+          <h2>Pasos del tótem</h2>
+          <p className="cfg-hint">La persona los recorre de arriba hacia abajo. Los apagados se saltean.</p>
           <div className="cfg-flow">
-            <Fixed n="1" label="Bienvenida" />
+            <Fixed n="✓" label="Bienvenida" />
             <Toggle label="¿Cómo te identificás?" hint="DNI, celular o sin datos" on={s.screens.identify} set={(v) => sc('identify', v)} />
             {s.screens.identify && <div className="cfg-indent">
               <Toggle small label="Con DNI" on={s.screens.dni} set={(v) => sc('dni', v)} />
@@ -192,8 +199,24 @@ export function SettingsView() {
               <Toggle small label="Sin datos" hint="Solo avisa que llegó" on={s.screens.anonymous !== false} set={(v) => sc('anonymous', v)} />
             </div>}
             <Toggle label="¿Cómo te llamás?" on={s.screens.name} set={(v) => sc('name', v)} />
+            <Fixed n="✓" label="Motivo de la visita" hint={s.reasonsMode === 'groups' ? 'Por grupos · se arma en Motivos' : 'Todos los botones juntos · se arma en Motivos'} />
+            <Toggle label="¿Qué auto traés?" hint="Solo en los botones que lo piden" on={s.screens.vehicle} set={(v) => sc('vehicle', v)} />
+            <Fixed n="✓" label="Gracias y código de turno" />
+          </div>
+          <h2>Funcionamiento</h2>
+          <Choice label="Volver al inicio si nadie toca la pantalla" value={s.idleSeconds} options={[[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]} set={(v) => up({ idleSeconds: v })} />
+          <Toggle label="Pantalla completa" hint="Oculta la barra del navegador. Si alguien la cierra, vuelve al tocar la pantalla. Recomendado para el tótem." on={s.security.fullscreen} set={(v) => { up({ security: { ...s.security, fullscreen: v } }); if (v) enterFullscreen(); else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}) }} />
+          <h2>Textos</h2>
+          <label className="cfg-field"><span>Título de bienvenida</span><input value={s.welcomeTitle} onChange={(e) => up({ welcomeTitle: e.target.value })} /></label>
+          <label className="cfg-field"><span>Subtítulo de bienvenida</span><input value={s.welcomeSubtitle} onChange={(e) => up({ welcomeSubtitle: e.target.value })} /></label>
+          <label className="cfg-field"><span>Mensaje final</span><input value={s.thankYouMessage} onChange={(e) => up({ thankYouMessage: e.target.value })} /></label>
+        </>}
+
+
+        {tab === 'buttons' && <>
+          <h2>Cómo se muestran</h2>
             <div className="cfg-modes">
-              <b>¿Cómo se muestran los motivos?</b>
+              
               <div>
                 <button className={s.reasonsMode === 'all' ? 'on' : ''} onClick={() => up({ reasonsMode: 'all' })}>
                   <span className="cfg-mode-pic all">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</span>
@@ -201,22 +224,38 @@ export function SettingsView() {
                 </button>
                 <button className={s.reasonsMode === 'groups' ? 'on' : ''} onClick={() => up({ reasonsMode: 'groups' })}>
                   <span className="cfg-mode-pic groups">{Array.from({ length: 4 }, (_, i) => <i key={i} />)}</span>
-                  <span><b>Por grupos</b><small>Primero el grupo, después el botón (se arman en la pestaña Grupos)</small></span>
+                  <span><b>Por grupos</b><small>Primero el grupo, después el botón</small></span>
                 </button>
               </div>
             </div>
-            <Toggle label="¿Qué auto traés?" hint="Solo en los botones que lo piden" on={s.screens.vehicle} set={(v) => sc('vehicle', v)} />
-            <Fixed n="✓" label="Gracias y código de turno" />
-          </div>
-          <Choice label="Volver al inicio si nadie toca la pantalla" value={s.idleSeconds} options={[[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]} set={(v) => up({ idleSeconds: v })} />
-          <h2>Textos</h2>
-          <label className="cfg-field"><span>Título de bienvenida</span><input value={s.welcomeTitle} onChange={(e) => up({ welcomeTitle: e.target.value })} /></label>
-          <label className="cfg-field"><span>Subtítulo de bienvenida</span><input value={s.welcomeSubtitle} onChange={(e) => up({ welcomeSubtitle: e.target.value })} /></label>
-          <label className="cfg-field"><span>Mensaje final</span><input value={s.thankYouMessage} onChange={(e) => up({ thankYouMessage: e.target.value })} /></label>
-        </>}
-
-        {tab === 'groups' && <>
-          <p className="cfg-hint">Ejemplo: un grupo "Asesor comercial" con todo lo de compra y venta. Un grupo con un solo botón pasa directo.{s.reasonsMode !== 'groups' && ' Ahora el tótem muestra todos los botones juntos: para usar los grupos, elegí "Por grupos" en Pantallas.'}</p>
+          <h2>Botones</h2>
+          <p className="cfg-hint">Los motivos de visita que la persona puede tocar. Tocá uno para cambiar texto, ícono o quitarlo.</p>
+          {L.buttons.map((b, i) => {
+            const Icon = TOTEM_ICONS[b.icon] ?? LayoutGrid
+            const open = openBtn === b.key
+            return (
+              <div key={b.key} className={`cfg-item${open ? ' open' : ''}`}>
+                <div className="cfg-item-head">
+                  <button className="cfg-item-main" onClick={() => setOpenBtn(open ? null : b.key)}>
+                    <Icon className="cfg-item-icon" /><span><b>{b.label || 'Sin nombre'}</b><small>{b.hint || 'Sin descripción'}</small></span>
+                    <ChevronRight className="cfg-chev" />
+                  </button>
+                  <Order i={i} n={L.buttons.length} move={(d) => setButtons(move(L.buttons, i, d))} />
+                </div>
+                {open && <div className="cfg-item-body">
+                  <label className="cfg-field"><span>Texto del botón</span><input value={b.label} onChange={(e) => editBtn(b.key, { label: e.target.value })} /></label>
+                  <label className="cfg-field"><span>Descripción</span><input value={b.hint} onChange={(e) => editBtn(b.key, { hint: e.target.value })} /></label>
+                  <Toggle small label="Preguntar qué auto trae" on={b.asksVehicle} set={(v) => editBtn(b.key, { asksVehicle: v })} />
+                  <h3>Ícono</h3><IconPick value={b.icon} onChange={(v) => editBtn(b.key, { icon: v })} />
+                  <button className="cfg-danger" onClick={() => confirmThen(`¿Quitar el botón "${b.label}"?`, 'Quitar botón', () => setButtons(L.buttons.filter((x) => x.key !== b.key)))}><Trash2 /> Quitar botón</button>
+                </div>}
+              </div>
+            )
+          })}
+          <button className="cfg-big-add" onClick={() => { const key = uid('b'); setButtons([...L.buttons, { key, label: 'Nuevo botón', hint: '', icon: 'consulta', asksVehicle: false }]); setOpenBtn(key) }}><Plus /> Añadir botón</button>
+          {s.reasonsMode === 'groups' && <>
+          <h2>Grupos</h2>
+          <p className="cfg-hint">Ejemplo: un grupo "Asesor comercial" con todo lo de compra y venta. Un grupo con un solo botón pasa directo.</p>
           {loose.length > 0 && s.reasonsMode === 'groups' && L.groups.length > 0 && <p className="cfg-warn">Sin grupo (no aparecen en el tótem): {loose.map((b) => b.label).join(', ')}</p>}
           {L.groups.map((g, i) => {
             const Icon = TOTEM_ICONS[g.icon] ?? Layers
@@ -247,38 +286,13 @@ export function SettingsView() {
             )
           })}
           <button className="cfg-big-add" onClick={() => { const key = uid('g'); setGroups([...L.groups, { key, label: 'Nuevo grupo', hint: '', icon: 'asesor', buttons: [] }]); setOpenGroup(key) }}><Plus /> Añadir grupo</button>
+          </>}
         </>}
 
-        {tab === 'buttons' && <>
-          <p className="cfg-hint">Los motivos de visita que la persona puede tocar en el tótem.</p>
-          {L.buttons.map((b, i) => {
-            const Icon = TOTEM_ICONS[b.icon] ?? LayoutGrid
-            const open = openBtn === b.key
-            return (
-              <div key={b.key} className={`cfg-item${open ? ' open' : ''}`}>
-                <div className="cfg-item-head">
-                  <button className="cfg-item-main" onClick={() => setOpenBtn(open ? null : b.key)}>
-                    <Icon className="cfg-item-icon" /><span><b>{b.label || 'Sin nombre'}</b><small>{b.hint || 'Sin descripción'}</small></span>
-                    <ChevronRight className="cfg-chev" />
-                  </button>
-                  <Order i={i} n={L.buttons.length} move={(d) => setButtons(move(L.buttons, i, d))} />
-                </div>
-                {open && <div className="cfg-item-body">
-                  <label className="cfg-field"><span>Texto del botón</span><input value={b.label} onChange={(e) => editBtn(b.key, { label: e.target.value })} /></label>
-                  <label className="cfg-field"><span>Descripción</span><input value={b.hint} onChange={(e) => editBtn(b.key, { hint: e.target.value })} /></label>
-                  <Toggle small label="Preguntar qué auto trae" on={b.asksVehicle} set={(v) => editBtn(b.key, { asksVehicle: v })} />
-                  <h3>Ícono</h3><IconPick value={b.icon} onChange={(v) => editBtn(b.key, { icon: v })} />
-                  <button className="cfg-danger" onClick={() => confirmThen(`¿Quitar el botón "${b.label}"?`, 'Quitar botón', () => setButtons(L.buttons.filter((x) => x.key !== b.key)))}><Trash2 /> Quitar botón</button>
-                </div>}
-              </div>
-            )
-          })}
-          <button className="cfg-big-add" onClick={() => { const key = uid('b'); setButtons([...L.buttons, { key, label: 'Nuevo botón', hint: '', icon: 'consulta', asksVehicle: false }]); setOpenBtn(key) }}><Plus /> Añadir botón</button>
-        </>}
-
-        {tab === 'security' && <SecurityTab s={s} up={up} Toggle={Toggle} />}
-
-        <button className="cfg-reset" onClick={() => confirmThen('¿Volver toda la configuración a como venía de fábrica? Se pierden los sonidos, temas e imágenes propios.', 'Restablecer', () => { const d = defaultSettings(); setS(d); saveSettings(d) })}><RotateCcw /> Restablecer todo</button>
+        {tab === 'security' && <><SecurityTab s={s} up={up} Toggle={Toggle} />
+        <h2>Valores de fábrica</h2>
+        <p className="cfg-hint">Vuelve todo a como venía. Se pierden sonidos, temas, imágenes y botones propios.</p>
+        <button className="cfg-reset" onClick={() => confirmThen('¿Volver toda la configuración a como venía de fábrica? Se pierden los sonidos, temas e imágenes propios.', 'Restablecer', () => { const d = defaultSettings(); setS(d); saveSettings(d) })}><RotateCcw /> Restablecer todo</button></>}
       </main>
 
       {ask && <div className="cfg-modal" onClick={() => setAsk(null)}>
@@ -294,7 +308,8 @@ export function SettingsView() {
   )
 }
 
-type TabKey = 'sound' | 'look' | 'images' | 'screens' | 'groups' | 'buttons' | 'security'
+type TabKey = 'screens' | 'buttons' | 'sound' | 'look' | 'security'
+const TAB_KEYS: TabKey[] = ['screens', 'buttons', 'sound', 'look', 'security']
 
 function Toggle({ label, hint, on, set, small }: { label: string; hint?: string; on: boolean; set: (v: boolean) => void; small?: boolean }) {
   return (
@@ -304,8 +319,8 @@ function Toggle({ label, hint, on, set, small }: { label: string; hint?: string;
     </button>
   )
 }
-function Fixed({ n, label }: { n: string; label: string }) {
-  return <div className="cfg-fixed"><span>{n}</span><b>{label}</b><small>Siempre</small></div>
+function Fixed({ n, label, hint }: { n: string; label: string; hint?: string }) {
+  return <div className="cfg-fixed"><span className="cfg-fixed-n">{n}</span><span className="cfg-fixed-t"><b>{label}</b>{hint && <small>{hint}</small>}</span><small>Siempre</small></div>
 }
 function Stepper({ label, value, min, max, step, show, set }: { label: string; value: number; min: number; max: number; step: number; show: (v: number) => string; set: (v: number) => void }) {
   return (
