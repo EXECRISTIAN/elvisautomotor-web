@@ -1,7 +1,7 @@
 # Una chapa sola, sacada de la chapa más limpia del cartel sin logo (cartel-dia-sin-logo.jpg).
 # Las chapas del frente se repiten cada 265,63 px (medido por correlación); se toma una, se detecta cada
 # agujero y se redibuja redondo, nítido y oscuro. Los que tocan un borde siguen del otro lado: la chapa
-# empalma consigo misma, así que se puede repetir hacia los costados sin costuras.
+# empalma consigo misma, así que se puede repetir hacia los costados y hacia arriba/abajo sin costuras.
 import sys, numpy as np, cv2
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -25,8 +25,9 @@ for i in range(1,n):
     if not (0<=cx<PW): continue
     r=min(np.sqrt(a/np.pi)*1.04, 7.0); cnt+=1
     for off in (-PW,0,PW):
-        x=(cx+off+.5)*K*S; y=(cy+.5)*K*S; R=r*K*S
-        dw.ellipse((x-R,y-R,x+R,y+R),fill=255)
+        for voff in (-H,0,H):   # también empalma arriba/abajo: se pueden apilar chapas
+            x=(cx+off+.5)*K*S; y=(cy+voff+.5)*K*S; R=r*K*S
+            dw.ellipse((x-R,y-R,x+R,y+R),fill=255)
 cov=np.asarray(can.resize((PW*S,H*S),Image.BOX)).astype(np.float32)[...,None]/255
 # metal: color parejo con un grano muy suave tomado de la foto (que también empalma)
 grain=nd.gaussian_filter(np.random.default_rng(1).normal(0,1,(H*S,PW*S)),1.2*S,mode='wrap')[...,None]*2.0
