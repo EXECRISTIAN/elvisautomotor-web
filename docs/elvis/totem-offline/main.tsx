@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { TotemScreen } from '@/features/totem/TotemScreen'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
-import { buildBoard, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
+import { buildBoard, closeOldVisits, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
 import { imagesCss, loadSettings, saveSettings, registerSounds, themeVars } from './settings'
 import { SettingsView } from './SettingsView'
 import { LockScreen } from './LockScreen'
@@ -62,7 +62,9 @@ function Reception() {
   const label = (k: string) => loadSettings().layout.buttons.find((b) => b.key === k)?.label ?? TOTEM_REASONS.find((r) => r.key === k)?.label
   const next = visits.filter((v) => v.status === 'waiting').sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))[0]
   const callNext = () => { if (next) set(next.id, { status: 'attending', calledAt: new Date().toISOString(), location: place }) }
-  const groups: [string, Visit['status']][] = [['Esperando', 'waiting'], ['En atención', 'attending'], ['Atendidos', 'done']]
+  const groups: [string, Visit['status']][] = [['Esperando', 'waiting'], ['En atención', 'attending'], ['Atendidos hoy', 'done']]
+  const today = new Date().toDateString()
+  const inGroup = (v: Visit, st: Visit['status']) => v.status === st && (st !== 'done' || new Date(v.createdAt).toDateString() === today)
   return (
     <div className="off-rec">
       <div className="off-rec-head"><h1>Recepción</h1><span className="off-rec-actions"><KeyboardButton /><a className="off-rec-cfg" href="#configuraciones"><Settings2 aria-hidden /> Configuraciones</a></span></div>
@@ -76,9 +78,9 @@ function Reception() {
       </button>
       {groups.map(([title, st]) => (
         <section key={st}>
-          <h2>{title} <small>{visits.filter((v) => v.status === st).length}</small></h2>
-          {visits.filter((v) => v.status === st).length === 0 && <p className="off-empty">Nadie por ahora.</p>}
-          {visits.filter((v) => v.status === st).map((v) => (
+          <h2>{title} <small>{visits.filter((v) => inGroup(v, st)).length}</small></h2>
+          {visits.filter((v) => inGroup(v, st)).length === 0 && <p className="off-empty">Nadie por ahora.</p>}
+          {visits.filter((v) => inGroup(v, st)).map((v) => (
             <div className="off-row" key={v.id}>
               <b>{v.code}</b><span className="off-who">{v.name || 'Sin nombre'} · {label(v.reason)}{v.vehicle ? ` · ${v.vehicle}` : ''}</span>
               {st === 'waiting' && <button className="off-primary" onClick={() => set(v.id, { status: 'attending', calledAt: new Date().toISOString(), location: place })}>Llamar</button>}
@@ -163,5 +165,6 @@ function App() {
   )
 }
 installRemote()
+closeOldVisits(); window.setInterval(closeOldVisits, 10 * 60_000)
 startSync()
 createRoot(document.getElementById('root')!).render(<App />)

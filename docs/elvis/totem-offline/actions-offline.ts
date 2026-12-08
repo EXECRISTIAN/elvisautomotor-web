@@ -12,9 +12,27 @@ export function saveVisits(v: Visit[]) {
   const before = new Map(loadVisits().map((x) => [x.id, JSON.stringify(x)]))
   const now = new Date().toISOString()
   const list = v.map((x) => (before.get(x.id) === JSON.stringify(x) ? x : { ...x, updatedAt: now }))
-  try { localStorage.setItem(KEY, JSON.stringify(list)) } catch {}
+  // Si el navegador se queda sin lugar (meses de turnos), se borran primero los más viejos ya terminados.
+  // Antes conviene descargarlos (Configuraciones → Seguridad → Descargar datos).
+  let keep = list
+  for (let i = 0; i < 40; i++) {
+    try { localStorage.setItem(KEY, JSON.stringify(keep)); break } catch {
+      const old = keep.filter((x) => x.status === 'done' || x.status === 'left').sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
+      if (!old.length) break
+      const drop = new Set(old.slice(0, Math.max(50, Math.ceil(old.length / 5))).map((x) => x.id))
+      keep = keep.filter((x) => !drop.has(x.id))
+    }
+  }
   window.dispatchEvent(new Event('elvis-visits'))
-  void pushVisits(list, list.length === 0)
+  void pushVisits(keep, keep.length === 0)
+}
+/** Al cambiar el día, los que quedaron esperando o en atención de días anteriores pasan a "Se fue":
+ *  así la Pantalla de turnos y "Llamar al siguiente" no muestran gente de ayer. */
+export function closeOldVisits() {
+  const today = new Date().toDateString()
+  const list = loadVisits()
+  if (!list.some((v) => (v.status === 'waiting' || v.status === 'attending') && new Date(v.createdAt).toDateString() !== today)) return
+  saveVisits(list.map((v) => ((v.status === 'waiting' || v.status === 'attending') && new Date(v.createdAt).toDateString() !== today ? { ...v, status: 'left' as const } : v)))
 }
 const label = (k: string) => loadSettings().layout.buttons.find((b) => b.key === k)?.label ?? TOTEM_REASONS.find((r) => r.key === k)?.label ?? ''
 
@@ -59,7 +77,9 @@ export async function submitTotemVisitAction(input: TotemVisitInput): Promise<To
   const reason = input.reason as TotemReasonKey
   const known = TOTEM_REASONS.some((r) => r.key === reason) ? reason : ('other' as TotemReasonKey)
   const settings = ticketSettingsFrom(null)
-  const order = visits.filter((v) => v.reason === reason).length + 1
+  // Los números arrancan de nuevo cada día (A001 a la mañana, no A1234 al mes) y no pasan de 3 cifras.
+  const today = new Date().toDateString()
+  const order = (visits.filter((v) => v.reason === reason && new Date(v.createdAt).toDateString() === today).length % 999) + 1
   const code = buildTicketCode(settings, known, order)
   const name = (input.name || '').trim()
   visits.push({ id: input.idempotencyKey + Date.now(), code, name, reason, vehicle: input.vehicleDetail || '', status: 'waiting', createdAt: new Date().toISOString(), calledAt: null, location: '', ...(input.dni ? { dni: input.dni } : {}), ...(input.phone ? { phone: input.phone } : {}), ...(input.lastName ? { surname: input.lastName.trim() } : {}) })

@@ -53,14 +53,26 @@ async function call(path: string, body?: unknown) {
   return r.json()
 }
 
+/** Opciones de cada aparato que no se copian a los demás: pantalla completa y teclado en pantalla
+ *  (el celular de recepción no tiene por qué ir a pantalla completa porque el tótem sí). */
+function keepDeviceOptions(remote: string) {
+  try {
+    const r = JSON.parse(remote); const mine = JSON.parse(localStorage.getItem(SETTINGS) || 'null')
+    if (!mine) return remote
+    r.keyboard = mine.keyboard
+    r.security = { ...r.security, fullscreen: mine.security?.fullscreen ?? false }
+    return JSON.stringify(r)
+  } catch { return remote }
+}
+
 /** Aplica lo que vino del Principal sin volver a mandarlo. */
 function apply(state: { rev: number; visits: unknown[]; settings: string | null }) {
   lastRev = state.rev
   const v = JSON.stringify(state.visits ?? [])
   if (localStorage.getItem(VISITS) !== v) { try { localStorage.setItem(VISITS, v) } catch {} window.dispatchEvent(new Event('elvis-visits')) }
-  if (state.settings && state.settings !== lastSettings && state.settings !== localStorage.getItem(SETTINGS)) {
+  if (state.settings && state.settings !== lastSettings && keepDeviceOptions(state.settings) !== localStorage.getItem(SETTINGS)) {
     lastSettings = state.settings
-    try { localStorage.setItem(SETTINGS, state.settings) } catch {}
+    try { localStorage.setItem(SETTINGS, keepDeviceOptions(state.settings)) } catch {}
     window.dispatchEvent(new Event('elvis-settings'))
     window.dispatchEvent(new Event('elvis-settings-remote'))
   }
