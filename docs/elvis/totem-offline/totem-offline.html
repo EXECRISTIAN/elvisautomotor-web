@@ -8,7 +8,7 @@
 .totem button:disabled{cursor:default}
 .totem svg{flex:none}
 .totem-screen{position:relative;height:100%;display:flex;flex-direction:column;
-  background:radial-gradient(120% 80% at 50% -10%,rgba(232,48,0,.16),transparent 60%),radial-gradient(90% 60% at 50% 120%,rgba(255,244,89,.07),transparent 60%)}
+  background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--t-fire) 16%,transparent),transparent 60%),radial-gradient(90% 60% at 50% 120%,color-mix(in srgb,var(--t-neon) 7%,transparent),transparent 60%)}
 
 /* Barra superior */
 .totem-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,3vw,40px);border-bottom:1px solid var(--t-line)}
@@ -19,7 +19,7 @@
 
 /* Saludo */
 .totem-welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:40px 24px;border:0;background:transparent;text-align:center}
-.totem-logo{width:min(560px,80vw);height:auto;margin-bottom:24px;filter:drop-shadow(0 0 40px rgba(232,48,0,.25))}
+.totem-logo{width:min(560px,80vw);height:auto;margin-bottom:24px;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--t-fire) 25%,transparent))}
 .totem h1{margin:0;font-size:clamp(34px,5.2vw,68px);font-weight:700;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
 .totem h2{margin:0;font-size:clamp(28px,3.6vw,46px);font-weight:700;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .totem-sub{margin:0;max-width:40ch;color:#d8d3c9;font-size:clamp(19px,2.2vw,28px);line-height:1.4;text-wrap:balance}
@@ -44,7 +44,7 @@
 .totem-card:active,.totem-card.is-selected{transform:scale(.98);border-color:var(--t-neon);background:#1d1b10}
 .totem-card strong{font-size:clamp(21px,2.1vw,28px);font-weight:700;line-height:1.15}
 .totem-card span{color:var(--t-mute);font-size:clamp(15px,1.4vw,18px);line-height:1.35}
-.totem-card-icon{width:clamp(40px,4.2vw,56px);height:clamp(40px,4.2vw,56px);color:var(--t-neon);stroke-width:1.6;filter:drop-shadow(0 0 10px rgba(232,48,0,.55))}
+.totem-card-icon{width:clamp(40px,4.2vw,56px);height:clamp(40px,4.2vw,56px);color:var(--t-neon);stroke-width:1.6;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--t-fire) 55%,transparent))}
 
 /* Visor de lo que se escribe */
 .totem-display{display:flex;align-items:center;justify-content:center;gap:12px;width:min(640px,100%);min-height:88px;padding:0 24px;border:2px solid var(--t-neon);border-radius:6px;background:#0d0d0d;
@@ -87,7 +87,7 @@
 .totem-check svg{width:60px;height:60px;stroke-width:3}
 .totem-turn{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0;padding:14px 48px;border:2px solid var(--t-neon);border-radius:6px}
 .totem-turn span{font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--t-mute)}
-.totem-turn strong{font-size:clamp(72px,10vw,128px);line-height:1;color:var(--t-neon);font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap;text-shadow:0 0 28px rgba(232,48,0,.55)}
+.totem-turn strong{font-size:clamp(72px,10vw,128px);line-height:1;color:var(--t-neon);font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap;text-shadow:0 0 28px color-mix(in srgb,var(--t-fire) 55%,transparent)}
 .totem-turn small{font-size:16px;color:var(--t-mute);margin-top:6px}
 .totem-reason{margin:4px 0 0;font-size:22px;color:var(--t-mute)}
 .totem-reason b{color:var(--t-ink);font-weight:600}
