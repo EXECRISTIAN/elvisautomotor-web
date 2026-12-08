@@ -9,6 +9,7 @@ import { SettingsView } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
 
+const VIEWS: [string, string][] = [['totem', 'Tótem'], ['pantalla', 'Pantalla de turnos'], ['recepcion', 'Recepción'], ['configuraciones', 'Configuraciones']]
 const PLACES = ['Box 1', 'Box 2', 'Escritorio de ventas', 'Gestoría']
 
 function Reception() {
@@ -26,15 +27,15 @@ function Reception() {
     <div className="off-rec">
       <h1>Recepción</h1>
       <p>Llamá a cada visita desde acá: aparece en la Pantalla de turnos.</p>
-      <label>Llamar a: <select value={place} onChange={(e) => setPlace(e.target.value)}>{PLACES.map((p) => <option key={p}>{p}</option>)}</select></label>
+      <div className="off-places"><span>Llamar a</span>{PLACES.map((p) => <button key={p} className={p === place ? 'on' : ''} onClick={() => setPlace(p)}>{p}</button>)}</div>
       {groups.map(([title, st]) => (
         <section key={st}>
-          <h2>{title}</h2>
+          <h2>{title} <small>{visits.filter((v) => v.status === st).length}</small></h2>
           {visits.filter((v) => v.status === st).length === 0 && <p className="off-empty">Nadie por ahora.</p>}
           {visits.filter((v) => v.status === st).map((v) => (
             <div className="off-row" key={v.id}>
-              <b>{v.code}</b><span>{v.name || 'Sin nombre'} · {label(v.reason)}{v.vehicle ? ` · ${v.vehicle}` : ''}</span>
-              {st === 'waiting' && <button onClick={() => set(v.id, { status: 'attending', calledAt: new Date().toISOString(), location: place })}>Llamar</button>}
+              <b>{v.code}</b><span className="off-who">{v.name || 'Sin nombre'} · {label(v.reason)}{v.vehicle ? ` · ${v.vehicle}` : ''}</span>
+              {st === 'waiting' && <button className="off-primary" onClick={() => set(v.id, { status: 'attending', calledAt: new Date().toISOString(), location: place })}>Llamar</button>}
               {st === 'attending' && <button onClick={() => set(v.id, { calledAt: new Date().toISOString() })}>Volver a llamar</button>}
               {st === 'attending' && <button onClick={() => set(v.id, { status: 'done' })}>Terminar</button>}
             </div>
@@ -60,6 +61,7 @@ function App() {
   registerSounds(st)
   // Se desbloquea al poner la contraseña y se vuelve a bloquear al salir de Configuraciones.
   const [unlocked, setUnlocked] = useState(false)
+  const [menu, setMenu] = useState(false)
   // Al entrar sin contraseña activa queda abierto (si la activan adentro, se bloquea recién al salir).
   useEffect(() => { setUnlocked(view === 'configuraciones' && !(loadSettings().security.lock && loadSettings().security.hash)) }, [view])
   // Pantalla completa: el navegador solo la permite después de un toque; si alguien sale, vuelve al tocar.
@@ -74,11 +76,9 @@ function App() {
   return (
     <div className="totem" style={themeVars(st.theme, st) as any} data-theme={st.theme}>
       <style>{imagesCss(st)}</style>
-      <nav className="off-nav">
-        <a href="#totem" className={view === 'totem' ? 'on' : ''}>Tótem</a>
-        <a href="#pantalla" className={view === 'pantalla' ? 'on' : ''}>Pantalla de turnos</a>
-        <a href="#recepcion" className={view === 'recepcion' ? 'on' : ''}>Recepción</a>
-        <a href="#configuraciones" className={view === 'configuraciones' ? 'on' : ''}>Configuraciones</a>
+      <nav className={'off-nav' + (menu ? ' open' : '')}>
+        {menu && VIEWS.map(([k, t]) => <a key={k} href={'#' + k} className={view === k ? 'on' : ''} onClick={() => setMenu(false)}>{t}</a>)}
+        <button type="button" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenu(!menu)}>{menu ? '✕' : '☰'}</button>
       </nav>
       {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? (locked ? <LockScreen s={st} onUnlock={() => setUnlocked(true)} onCancel={() => { location.hash = 'totem' }} /> : <SettingsView />) : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
     </div>

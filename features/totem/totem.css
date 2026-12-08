@@ -209,3 +209,20 @@
   text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 -1.5px 0 #000,0 1.5px 0 #000,-1.5px 0 0 #000,1.5px 0 0 #000,0 4px 14px rgba(0,0,0,.6)}
 .totem-logo,.totem-bar-logo,.tvb-logo{filter:drop-shadow(1px 1px 0 #000) drop-shadow(-1px -1px 0 #000) drop-shadow(1px -1px 0 #000) drop-shadow(-1px 1px 0 #000) drop-shadow(0 4px 10px rgba(0,0,0,.55))!important}
 .totem-tap{box-shadow:0 0 0 2px rgba(0,0,0,.55),0 6px 18px rgba(0,0,0,.45)}
+/* 13" apaisada (≤800 px de alto): teclado más bajo para que "Saltar / Listo" entren sin scroll. */
+@media (max-height:800px) and (orientation:landscape){
+  .totem-step{gap:12px;padding-top:16px;padding-bottom:16px}
+  .totem-kb-key{min-height:48px}
+  .totem-keyboard{gap:6px}.totem-kb-row{gap:6px}
+  .totem-key{min-height:60px}
+}
+/* Tótem vertical: el contenido se centra en la pantalla y los teclados crecen, sin dejar media pantalla vacía. */
+@media (orientation:portrait) and (min-height:1200px){
+  .totem-step{justify-content:safe center;gap:clamp(18px,2.4vh,36px)}
+  .totem-step h2{font-size:clamp(40px,4.4vw,64px)}
+  .totem-help{font-size:clamp(20px,2.2vw,28px)}
+  .totem-keypad{width:min(640px,100%);gap:16px}
+  .totem-key{min-height:clamp(96px,8vh,140px);font-size:clamp(40px,4.6vw,56px)}
+  .totem-kb-key{min-height:clamp(76px,5.6vh,104px);font-size:clamp(24px,3vw,34px)}
+  .totem-keyboard{gap:12px}.totem-kb-row{gap:10px}
+}
