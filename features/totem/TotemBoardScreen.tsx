@@ -232,7 +232,7 @@ export function TotemBoardScreen({ initialBoard, status }: { initialBoard: Totem
         </section>
 
         <aside className="tvb-side">
-          <h2 className="tvb-label">Próximos <span className="tvb-count">{board.waitingCount}</span></h2>
+          <h2 className="tvb-label">Próximos <span className="tvb-count"><span>{board.waitingCount}</span></span></h2>
           {waiting.length === 0 ? (
             <p className="tvb-empty">No hay nadie esperando.</p>
           ) : (
