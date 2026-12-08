@@ -81,6 +81,10 @@ export function SettingsView() {
           <label className="off-row"><input type="checkbox" checked={s.screens.vehicle} onChange={(e) => sc('vehicle', e.target.checked)} /><span>¿Qué auto traés? (solo en los botones que lo piden)</span></label>
           <div className="off-row"><b>✓</b><span>Gracias y código de turno (siempre)</span></div>
         </div>
+        <h3>Volver al inicio si nadie toca la pantalla</h3>
+        <label>Después de <select value={s.idleSeconds} onChange={(e) => up({ idleSeconds: Number(e.target.value) })}>
+          {[15, 30, 45, 60, 90, 120, 180, 300].map((n) => <option key={n} value={n}>{n < 60 ? `${n} segundos` : n === 60 ? '1 minuto' : `${n / 60} minutos`}</option>)}
+        </select> sin tocar. <span className="off-empty">(El conteo se reinicia con cada toque.)</span></label>
         <h3>Textos</h3>
         <label className="off-field">Título de bienvenida <input value={s.welcomeTitle} onChange={(e) => up({ welcomeTitle: e.target.value })} /></label>
         <label className="off-field">Subtítulo de bienvenida <input value={s.welcomeSubtitle} onChange={(e) => up({ welcomeSubtitle: e.target.value })} /></label>

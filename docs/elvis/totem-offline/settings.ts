@@ -15,7 +15,7 @@ export const THEMES: Theme[] = [
 ]
 
 export type Settings = {
-  sound: boolean; callSound: string; volume: number; repeat: number; theme: string
+  idleSeconds: number; sound: boolean; callSound: string; volume: number; repeat: number; theme: string
   welcomeTitle: string; welcomeSubtitle: string; thankYouMessage: string
   screens: { identify: boolean; dni: boolean; phone: boolean; name: boolean; vehicle: boolean; groups: boolean }
   layout: TotemLayout
@@ -24,7 +24,7 @@ export type Settings = {
 const ICON_OF: Record<string, string> = { 'buy-new': 'nuevo', 'buy-used': 'auto', 'sell-used': 'dinero', 'plan-canje': 'canje', 'trade-new': 'cambio', financing: 'banco', pickup: 'llave', appointment: 'agenda', paperwork: 'papeles', other: 'consulta' }
 export function defaultSettings(): Settings {
   return {
-    sound: true, callSound: 'chime', volume: 80, repeat: 1, theme: 'elvis',
+    idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, repeat: 1, theme: 'elvis',
     welcomeTitle: 'Bienvenido a Elvis Automotores', welcomeSubtitle: 'Tocá la pantalla para avisarnos que llegaste', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
     screens: { identify: true, dni: true, phone: true, name: true, vehicle: true, groups: true },
     layout: {

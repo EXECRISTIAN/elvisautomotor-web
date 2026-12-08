@@ -13,7 +13,7 @@ export async function getTotemConfig(): Promise<PublicTotemConfig> { return offl
 export function offlineConfig(): PublicTotemConfig {
   const st = loadSettings(); const sc = st.screens
   const ids = sc.identify ? [...(sc.dni ? ['dni'] : []), ...(sc.phone ? ['phone'] : []), 'anonymous'] : ['anonymous']
-  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, askName: sc.name, askVehicle: sc.vehicle, idOptions: ids as any }
+  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, idOptions: ids as any }
 }
 
 export async function getTotemBoard(): Promise<TotemBoard | null> { return buildBoard() }
