@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowBigUp, Check, Delete } from 'lucide-react'
+import { ArrowBigUp, Check, Delete, Keyboard as KeyboardIcon } from 'lucide-react'
 import { loadSettings } from './settings'
 
 // Teclado en pantalla para Configuraciones y Recepción: aparece al tocar cualquier campo de texto,
@@ -16,7 +16,29 @@ const NUMPAD = ['123', '456', '789']
 const TEXT_INPUT = 'input:not([type]),input[type=text],input[type=search],input[type=url],input[type=email],input[type=tel],input[type=number],textarea'
 
 /** ¿Hay que mostrarlo? En automático: solo en pantallas táctiles (en una PC con teclado no molesta). */
+/** Encendido a mano con el botón del teclado (por si no detecta la pantalla táctil). Dura hasta cerrar el programa. */
+export function keyboardForced() { try { return sessionStorage.getItem('elvis-osk') === '1' } catch { return false } }
+export function toggleKeyboard() {
+  const on = !keyboardForced()
+  try { if (on) sessionStorage.setItem('elvis-osk', '1'); else sessionStorage.removeItem('elvis-osk') } catch {}
+  window.dispatchEvent(new Event('elvis-osk'))
+  return on
+}
+
+/** Botón para encender o apagar el teclado en pantalla a mano. */
+export function KeyboardButton() {
+  const [on, setOn] = useState(keyboardWanted())
+  useEffect(() => { const r = () => setOn(keyboardWanted()); window.addEventListener('elvis-osk', r); window.addEventListener('elvis-settings', r); return () => { window.removeEventListener('elvis-osk', r); window.removeEventListener('elvis-settings', r) } }, [])
+  return (
+    <button type="button" className={'osk-toggle' + (on ? ' on' : '')} aria-pressed={on} title={on ? 'Teclado en pantalla activado: tocá un campo para escribir' : 'Activar el teclado en pantalla'}
+      onPointerDown={(e) => e.preventDefault()} onClick={() => { toggleKeyboard() }}>
+      <KeyboardIcon aria-hidden /><span>{on ? 'Teclado activado' : 'Teclado'}</span>
+    </button>
+  )
+}
+
 export function keyboardWanted(mode: KeyboardMode = loadSettings().keyboard ?? 'auto') {
+  if (keyboardForced()) return true
   if (mode === 'never') return false
   if (mode === 'always') return true
   return matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0
@@ -56,8 +78,14 @@ export function OnScreenKeyboard() {
       // Si el foco pasó a otro campo, onFocus ya lo tomó; si no, se cierra.
       setTimeout(() => { if (!document.activeElement?.matches?.(TEXT_INPUT)) setField(null) }, 0)
     }
-    document.addEventListener('focusin', onFocus); document.addEventListener('focusout', onBlur)
-    return () => { document.removeEventListener('focusin', onFocus); document.removeEventListener('focusout', onBlur) }
+    const onToggle = () => {
+      if (!keyboardWanted()) { (document.activeElement as HTMLElement | null)?.blur?.(); setField(null); return }
+      const a = document.activeElement
+      const first = a?.matches?.(TEXT_INPUT) ? (a as HTMLInputElement) : document.querySelector<HTMLInputElement>('.cfg-body ' + TEXT_INPUT.split(',').join(',.cfg-body ') + ',.off-rec ' + TEXT_INPUT.split(',').join(',.off-rec '))
+      if (first) { first.blur(); first.focus() }
+    }
+    document.addEventListener('focusin', onFocus); document.addEventListener('focusout', onBlur); window.addEventListener('elvis-osk', onToggle)
+    return () => { document.removeEventListener('focusin', onFocus); document.removeEventListener('focusout', onBlur); window.removeEventListener('elvis-osk', onToggle) }
   }, [])
 
   useEffect(() => { document.documentElement.classList.toggle('osk-open', !!field) }, [field])

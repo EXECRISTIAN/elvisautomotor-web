@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { KeyboardButton } from './OnScreenKeyboard'
 import { SecurityTab, enterFullscreen } from './SecurityTab'
 import { NetTab } from './NetTab'
 import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, LayoutGrid, Layers, Maximize, Monitor, Palette, Tv, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
@@ -123,6 +124,7 @@ export function SettingsView() {
       <header className="cfg-head">
         <h1>Configuraciones</h1>
         <span className={`cfg-saved${saved ? ' on' : ''}`}><Check /> Guardado</span>
+        <KeyboardButton />
       </header>
       <nav className="cfg-tabs">
         {TABS.map((t) => <button key={t.key} className={tab === t.key ? 'on' : ''} onClick={() => setTab(t.key)}>{t.icon}<span>{t.label}</span></button>)}

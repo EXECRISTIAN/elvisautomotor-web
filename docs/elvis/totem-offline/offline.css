@@ -363,3 +363,10 @@ html.osk-open .off-nav{display:none}
 @media (max-width:600px){.osk-row{gap:4px}.osk-key{font-size:17px;border-radius:8px}.osk-shift,.osk-del,.osk-mode{max-width:70px}}
 .cfg .reg-modes .cfg-pick{padding:0!important;width:100%;text-align:left;color:var(--t-ink);background:var(--t-panel)!important;border:2px solid var(--t-line)!important;border-radius:14px!important}
 .cfg .reg-modes .cfg-pick.on{border-color:var(--t-neon)!important}
+/* Botón para activar el teclado en pantalla a mano (Configuraciones y Recepción). */
+.osk-toggle{display:inline-flex!important;align-items:center;gap:8px;min-height:44px;padding:0 14px!important;border:1px solid var(--t-line)!important;border-radius:12px!important;background:var(--t-panel)!important;color:var(--t-mute);font:600 15px var(--totem-sans,inherit);cursor:pointer}
+.osk-toggle svg{width:22px;height:22px}
+.osk-toggle:hover,.osk-toggle:focus-visible{border-color:var(--t-neon);color:var(--t-ink)}
+.osk-toggle.on{border-color:var(--t-neon)!important;color:var(--t-neon)}
+.off-rec-actions{display:inline-flex;gap:10px;flex-wrap:wrap}
+.off-rec .osk-toggle{min-height:48px;padding:0 18px!important;font-size:16px}
