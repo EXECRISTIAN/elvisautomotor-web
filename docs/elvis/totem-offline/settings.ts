@@ -101,6 +101,8 @@ export function themeVars(key: string, s?: Settings) { return (s ? allThemes(s) 
 export const PRESET_BACKGROUNDS: { key: string; label: string }[] = [
   { key: 'fachada-dia', label: 'Fachada de día' }, { key: 'fachada-noche', label: 'Fachada de noche' },
   { key: 'cartel-dia', label: 'Cartel de día' }, { key: 'cartel-noche', label: 'Cartel de noche' },
+  { key: 'pared-logo', label: 'Pared con logo' }, { key: 'pared-logo-brillo', label: 'Pared con logo y brillo' },
+  { key: 'pared-lisa', label: 'Pared lisa' }, { key: 'pared-brillo', label: 'Pared con brillo' },
 ]
 export function resolveImage(src: string) {
   return src.startsWith('preset:') ? ((window as any).__TOTEM_BACKGROUNDS__?.[src.slice(7)] ?? '') : src
