@@ -381,3 +381,15 @@ html.osk-open .off-nav{display:none}
 .off-rec .off-snd{display:inline-flex!important;align-items:center;gap:8px;min-height:48px;padding:0 18px!important;border:1px solid var(--t-fire)!important;border-radius:12px!important;background:var(--t-panel)!important;color:var(--t-fire)!important;font:600 16px var(--totem-sans,inherit);cursor:pointer}
 .off-rec .off-snd.on{border-color:var(--t-neon)!important;color:var(--t-neon)!important}
 .off-snd svg{width:22px;height:22px}
+/* Las pestañas nunca se salen de la pantalla: si no entran en una fila, pasan a la siguiente. */
+.cfg-tabs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));overflow:visible!important}
+.cfg-tabs button{min-width:0!important}
+/* Pantallas angostas (celular, ventana chica): las pestañas de Configuraciones se acomodan en filas y entran todas. */
+@media (max-width:760px){
+  .cfg-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible!important;gap:6px!important;padding:8px 12px 10px!important}
+  .cfg-tabs button{min-width:0!important;min-height:58px!important;padding:6px 4px!important;flex-direction:column!important;gap:4px!important;font-size:13px!important;line-height:1.15;text-align:center}
+  .cfg-tabs button svg{width:20px;height:20px}
+  .cfg-head{flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:8px 12px!important;padding:12px!important}
+  .cfg-head h1{font-size:26px!important;margin-right:auto!important}
+  .osk-toggle{min-height:40px;padding:0 12px!important;font-size:14px}
+}
