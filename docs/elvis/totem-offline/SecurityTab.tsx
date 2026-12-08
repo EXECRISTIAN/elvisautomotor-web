@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import qrcode from 'qrcode-generator'
-import { Check, KeyRound, Maximize, ShieldCheck } from 'lucide-react'
+import { Check, Download, KeyRound, Maximize, ShieldCheck, Upload } from 'lucide-react'
 import { checkTotp, hashPassword, newSalt, newTotpSecret, otpauthUrl } from './lock'
 import { PinPad } from './PinPad'
 import type { Settings } from './settings'
@@ -61,5 +61,38 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
     <Toggle label="Ocultar el botón del menú" hint={sec.hideMenu ? 'Oculto. Para que aparezca: mantené apretada esa esquina 20 segundos.' : 'Así los clientes no lo ven ni lo tocan'} on={sec.hideMenu} set={(v: boolean) => set({ hideMenu: v })} />
     <Toggle label="Bloquear el menú con la contraseña" hint={sec.hash ? 'Para abrir el menú hay que poner la contraseña o el código de la aplicación' : 'Primero activá "Pedir contraseña" (arriba)'} on={sec.lockMenu && !!sec.hash} set={(v: boolean) => { if (!v) set({ lockMenu: false }); else if (sec.hash) set({ lockMenu: true, lock: true }); else setMode('new1') }} />
     {!sec.lock && sec.totp && <p className="cfg-warn"><Check /> El código de respaldo solo sirve cuando "Pedir contraseña" está activado.</p>}
+    <BackupSection />
+  </>
+}
+
+/** Todo lo guardado por el tótem en este navegador (configuración, temas, lugares; opcional los turnos). */
+function BackupSection() {
+  const [withVisits, setWithVisits] = useState(false)
+  const [msg, setMsg] = useState('')
+  const download = () => {
+    const data: Record<string, string> = {}
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith('elvis') && (withVisits || !k.includes('visits'))) data[k] = localStorage.getItem(k)! }
+    const blob = new Blob([JSON.stringify({ app: 'elvis-totem', at: new Date().toISOString(), data }, null, 1)], { type: 'application/json' })
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `elvis-totem-config-${new Date().toISOString().slice(0, 10)}.json`; a.click()
+    setMsg('Listo: se descargó el archivo.')
+  }
+  const load = async (f?: File) => {
+    if (!f) return
+    try {
+      const j = JSON.parse(await f.text()); if (j.app !== 'elvis-totem' || !j.data) throw 0
+      if (!confirm('Esto reemplaza la configuración de este equipo por la del archivo. ¿Seguir?')) return
+      for (const [k, v] of Object.entries(j.data)) localStorage.setItem(k, String(v))
+      location.reload()
+    } catch { setMsg('Ese archivo no es una copia del tótem.') }
+  }
+  return <>
+    <h2>Copia de la configuración</h2>
+    <p className="cfg-hint">Descargá un archivo con todo lo que configuraste (temas, colores, logo, fondos, sonidos, lugares, textos) para guardarlo o pasarlo a otro equipo.</p>
+    <label className="cfg-pick"><input type="checkbox" checked={withVisits} onChange={(e) => setWithVisits(e.target.checked)} /> <span>Incluir también los turnos</span></label>
+    <div className="cfg-grid">
+      <button className="cfg-primary" onClick={download}><Download /> Descargar copia</button>
+      <label className="cfg-file"><Upload /> Cargar una copia<input type="file" accept="application/json,.json" hidden onChange={(e) => load(e.target.files?.[0])} /></label>
+    </div>
+    {msg && <p className="cfg-hint">{msg}</p>}
   </>
 }
