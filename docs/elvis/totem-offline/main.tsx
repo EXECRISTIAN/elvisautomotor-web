@@ -134,9 +134,9 @@ function App() {
   const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
-    <div className="totem" style={themeVars(st.theme, st) as any} data-theme={st.theme}>
+    <div className={'totem' + (showButton ? ' with-menu' : '')} style={themeVars(st.theme, st) as any} data-theme={st.theme}>
       <style>{imagesCss(st)}</style>
-      {showButton ? <nav className={'off-nav' + (menu ? ' open' : '')}>
+      {showButton ? <nav className={'off-nav v-' + view + (menu ? ' open' : '')}>
         {menu && VIEWS.map(([k, t]) => <a key={k} href={'#' + k} className={view === k ? 'on' : ''} onClick={() => { if (menuLocked) pass.current = true; closeMenu() }}>{t}</a>)}
         <button type="button" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} onClick={() => (menu ? closeMenu() : openMenu())}>{menu ? '✕' : '☰'}</button>
       </nav> : <div className={'off-hotspot' + (holding ? ' holding' : '')} aria-hidden onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()} />}

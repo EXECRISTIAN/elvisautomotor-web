@@ -326,3 +326,7 @@ html,body{margin:0;background:#070707}
 .off-nav.open{opacity:1;padding:6px!important;gap:4px!important;border-radius:16px 0 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.35)}
 .off-nav a{color:var(--t-ink)!important;border-radius:10px!important}
 .off-nav a.on{background:var(--t-neon)!important;color:var(--t-bg)!important}
+/* Cerrado, el botón es solo el ícono en la esquina (sin caja); en la Pantalla de turnos es la última celda de la barra de abajo. */
+.off-nav:not(.open){background:transparent!important;border-color:transparent!important;opacity:.75}
+.with-menu .tvb-foot{height:65px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;padding-right:calc(3vw + 72px)}
+.off-nav.v-pantalla:not(.open){border-left-color:var(--t-line)!important;border-radius:0!important;opacity:1}
