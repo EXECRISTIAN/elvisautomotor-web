@@ -26,12 +26,7 @@ const sharp = (await import('sharp')).default
 const lite = {}
 for (const f of fs.readdirSync(bgDir).filter((f) => f.endsWith('.webp'))) lite[f.slice(0, -5)] = 'data:image/webp;base64,' + (await sharp(path.join(bgDir, f)).resize({ width: 360 }).webp({ quality: 35 }).toBuffer()).toString('base64')
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#070707"><title>Tótem · Elvis Automotores (offline)</title><style>${css}</style></head><body><div id="root"></div><script>window.__TOTEM_SOUNDS__=${JSON.stringify(sounds)}</script><script>${js}</script><script>window.__TOTEM_BACKGROUNDS_LITE__=${JSON.stringify(lite)};window.dispatchEvent(new Event('elvis-settings'))</script><script>window.__TOTEM_BACKGROUNDS__=${JSON.stringify(backgrounds)};window.dispatchEvent(new Event('elvis-settings'))</script></body></html>`
-// Control: los sonidos y la app tienen que entrar al principio del archivo. Algunas vistas previas (Claude Code) cortan
-// el final de los archivos grandes; así lo que se corta son solo las fotos de fondo, nunca los sonidos ni el tótem.
-// En la vista previa de Claude Code se vieron los fondos livianos, que terminan cerca de los 830 KB: el corte está más
-// allá, así que 790 KB deja margen.
-const essential = html.indexOf('<script>window.__TOTEM_BACKGROUNDS_LITE__')
-if (essential > 790_000) { console.error(`ERROR: sonidos + app ocupan ${Math.round(essential / 1000)} KB (máximo 790 KB). Achicá los sonidos.`); process.exit(1) }
+// El HTML se abre solo en Chrome: no hay límite de tamaño (antes se limitaba a 790 KB por la vista previa de Claude Code).
 fs.writeFileSync(path.join(here, 'totem-offline.html'), html)
 console.log('totem-offline.html', Math.round(html.length / 1024), 'KB')
 
