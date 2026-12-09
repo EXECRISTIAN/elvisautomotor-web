@@ -126,7 +126,7 @@ export function SettingsView() {
           </button>
         })}
       </div>
-      {val && <Stepper label="Oscurecer" value={dim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, [dimKey]: v } })} />}
+      {val && <Stepper label="Oscurecer" hint="Oscurece la foto para que los botones y las letras se lean mejor. 0% es la foto tal cual." value={dim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, [dimKey]: v } })} />}
     </ImageCard>
   }
   // Ajustes como en el celular: una lista principal y cada opción abre su página ("‹ Volver" para subir un nivel).
@@ -144,7 +144,7 @@ export function SettingsView() {
   const regLabel = s.registration === 'full' ? 'Registro completo' : 'Registro rápido'
   const bgName = (v?: string) => (v ? (PRESET_BACKGROUNDS.find((b) => 'preset:' + b.key === v)?.label ?? 'Imagen propia') : 'Sin imagen')
   const themeName = allThemes(s).find((t) => t.key === s.theme)?.label ?? ''
-  const START: [string, string][] = [['totem', 'Tótem'], ['pantalla', 'Pantalla de turnos'], ['recepcion', 'Recepción']]
+  const START: [string, string, string][] = [['totem', 'Tótem', 'La pantalla táctil de la entrada, donde el cliente saca su turno'], ['pantalla', 'Pantalla de turnos', 'El televisor de la sala de espera que muestra a quién llaman'], ['recepcion', 'Recepción', 'La pantalla del personal, para ver la lista y llamar a cada cliente']]
   const start = loadStart()
 
   return (
@@ -190,7 +190,7 @@ export function SettingsView() {
             <Row icon={<Type />} title="Mensajes" sub={s.welcomeTitle || 'Bienvenida y mensaje final'} onClick={() => go('totem/texts')} />
             <Row icon={<ImageIcon />} title="Fondo de pantalla" sub={`Bienvenida: ${bgName(s.images.background)} · resto: ${bgName(s.images.general)}`} onClick={() => go('totem/bg')} />
           </div>
-          <Choice label="Volver al inicio si nadie toca la pantalla" value={s.idleSeconds} options={[[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]} set={(v) => up({ idleSeconds: v })} />
+          <Choice label="Volver al inicio si nadie toca la pantalla" hint="Si una persona deja el registro a medias, después de este tiempo sin tocar nada el tótem borra lo que escribió y vuelve a la bienvenida para el siguiente cliente." value={s.idleSeconds} options={[[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]} set={(v) => up({ idleSeconds: v })} />
         </>}
         {page === 'totem/steps' && <>
           <h2>Tipo de registro</h2>
@@ -205,32 +205,32 @@ export function SettingsView() {
           {s.registration === 'full' ? <>
             <p className="cfg-hint">Registro completo: la persona pasa por todos estos pasos. Para elegir cuáles, cambiá a "Rápida".</p>
             <div className="cfg-flow">
-              <Fixed n="✓" label="Bienvenida" />
+              <Fixed n="✓" label="Bienvenida" hint="La primera pantalla: el cliente toca para empezar" />
               <Fixed n="✓" label="DNI" hint="Obligatorio" />
               <Fixed n="✓" label="Celular" hint="Obligatorio" />
               <Fixed n="✓" label="Nombre" hint="Obligatorio" />
               <Fixed n="✓" label="Apellido" hint="Obligatorio" />
               <Fixed n="✓" label="Motivo de la visita" hint={s.reasonsMode === 'groups' ? 'Por grupos · se arma en Motivos' : 'Todos los botones juntos · se arma en Motivos'} />
               <Fixed n="✓" label="¿Con qué auto venís?" hint={'Se puede contestar "No traigo auto"'} />
-              <Fixed n="✓" label="Gracias y código de turno" />
+              <Fixed n="✓" label="Gracias y código de turno" hint="Le muestra su código (por ejemplo K001) para que lo vea en la Pantalla de turnos" />
             </div>
           </> : <>
           <p className="cfg-hint">La persona los recorre de arriba hacia abajo. Los apagados se saltean.</p>
           <div className="cfg-flow">
-            <Fixed n="✓" label="Bienvenida" />
+            <Fixed n="✓" label="Bienvenida" hint="La primera pantalla: el cliente toca para empezar" />
             <Toggle label="¿Cómo te identificás?" hint="DNI, celular o sin datos" on={s.screens.identify} set={(v) => sc('identify', v)} />
             {s.screens.identify && <div className="cfg-indent">
-              <Toggle small label="Con DNI" on={s.screens.dni} set={(v) => sc('dni', v)} />
-              <Toggle small label="Con celular" on={s.screens.phone} set={(v) => sc('phone', v)} />
+              <Toggle small label="Con DNI" hint="Escribe su número de documento" on={s.screens.dni} set={(v) => sc('dni', v)} />
+              <Toggle small label="Con celular" hint="Escribe su número de celular" on={s.screens.phone} set={(v) => sc('phone', v)} />
               <Toggle small label="Sin datos" hint="Solo avisa que llegó" on={s.screens.anonymous !== false} set={(v) => sc('anonymous', v)} />
             </div>}
-            <Toggle label="¿Cómo te llamás?" on={s.screens.name} set={(v) => sc('name', v)} />
+            <Toggle label="¿Cómo te llamás?" hint="Escribe su nombre; sirve para llamarlo por su nombre en la Pantalla de turnos" on={s.screens.name} set={(v) => sc('name', v)} />
             {s.screens.name && <div className="cfg-indent">
               <Toggle small label="¿Cuál es tu apellido?" hint="Paso aparte, después del nombre (opcional para el cliente)" on={!!s.screens.surname} set={(v) => sc('surname', v)} />
             </div>}
             <Fixed n="✓" label="Motivo de la visita" hint={s.reasonsMode === 'groups' ? 'Por grupos · se arma en Motivos' : 'Todos los botones juntos · se arma en Motivos'} />
             <Toggle label="¿Qué auto traés?" hint="Solo en los botones que lo piden" on={s.screens.vehicle} set={(v) => sc('vehicle', v)} />
-            <Fixed n="✓" label="Gracias y código de turno" />
+            <Fixed n="✓" label="Gracias y código de turno" hint="Le muestra su código (por ejemplo K001) para que lo vea en la Pantalla de turnos" />
           </div>
           </>}
         </>}
@@ -264,9 +264,9 @@ export function SettingsView() {
                   <Order i={i} n={L.buttons.length} move={(d) => setButtons(move(L.buttons, i, d))} />
                 </div>
                 {open && <div className="cfg-item-body">
-                  <label className="cfg-field"><span>Texto del botón</span><input value={b.label} onChange={(e) => editBtn(b.key, { label: e.target.value })} /></label>
-                  <label className="cfg-field"><span>Descripción</span><input value={b.hint} onChange={(e) => editBtn(b.key, { hint: e.target.value })} /></label>
-                  <Toggle small label="Preguntar qué auto trae" on={b.asksVehicle} set={(v) => editBtn(b.key, { asksVehicle: v })} />
+                  <label className="cfg-field"><span>Texto del botón<small>Lo que dice el botón grande en el tótem, por ejemplo "Comprar un auto"</small></span><input value={b.label} onChange={(e) => editBtn(b.key, { label: e.target.value })} /></label>
+                  <label className="cfg-field"><span>Descripción<small>La línea chica debajo del texto, por ejemplo "0 km o usado"</small></span><input value={b.hint} onChange={(e) => editBtn(b.key, { hint: e.target.value })} /></label>
+                  <Toggle small label="Preguntar qué auto trae" hint="Al tocar este botón, el tótem pregunta marca y modelo del auto (por ejemplo, para el taller)" on={b.asksVehicle} set={(v) => editBtn(b.key, { asksVehicle: v })} />
                   <h3>Ícono</h3><IconPick value={b.icon} onChange={(v) => editBtn(b.key, { icon: v })} />
                   <button className="cfg-danger" onClick={() => confirmThen(`¿Quitar el botón "${b.label}"?`, 'Quitar botón', () => setButtons(L.buttons.filter((x) => x.key !== b.key)))}><Trash2 /> Quitar botón</button>
                 </div>}
@@ -291,8 +291,8 @@ export function SettingsView() {
                   <Order i={i} n={L.groups.length} move={(d) => setGroups(move(L.groups, i, d))} />
                 </div>
                 {open && <div className="cfg-item-body">
-                  <label className="cfg-field"><span>Nombre</span><input value={g.label} onChange={(e) => editGroup(g.key, { label: e.target.value })} /></label>
-                  <label className="cfg-field"><span>Descripción</span><input value={g.hint} onChange={(e) => editGroup(g.key, { hint: e.target.value })} /></label>
+                  <label className="cfg-field"><span>Nombre<small>Lo que dice el botón del grupo, por ejemplo "Asesor comercial"</small></span><input value={g.label} onChange={(e) => editGroup(g.key, { label: e.target.value })} /></label>
+                  <label className="cfg-field"><span>Descripción<small>La línea chica debajo del nombre del grupo</small></span><input value={g.hint} onChange={(e) => editGroup(g.key, { hint: e.target.value })} /></label>
                   <h3>Ícono</h3><IconPick value={g.icon} onChange={(v) => editGroup(g.key, { icon: v })} />
                   <h3>Botones de este grupo</h3>
                   <div className="cfg-chips">
@@ -310,9 +310,9 @@ export function SettingsView() {
           </>}
         </>}
         {page === 'totem/texts' && <>
-          <label className="cfg-field"><span>Título de bienvenida</span><input value={s.welcomeTitle} onChange={(e) => up({ welcomeTitle: e.target.value })} /></label>
-          <label className="cfg-field"><span>Subtítulo de bienvenida</span><input value={s.welcomeSubtitle} onChange={(e) => up({ welcomeSubtitle: e.target.value })} /></label>
-          <label className="cfg-field"><span>Mensaje final</span><input value={s.thankYouMessage} onChange={(e) => up({ thankYouMessage: e.target.value })} /></label>
+          <label className="cfg-field"><span>Título de bienvenida<small>El texto grande de la primera pantalla, por ejemplo "Bienvenido!"</small></span><input value={s.welcomeTitle} onChange={(e) => up({ welcomeTitle: e.target.value })} /></label>
+          <label className="cfg-field"><span>Subtítulo de bienvenida<small>Una línea más chica debajo del título. Si lo dejás vacío no aparece.</small></span><input value={s.welcomeSubtitle} onChange={(e) => up({ welcomeSubtitle: e.target.value })} /></label>
+          <label className="cfg-field"><span>Mensaje final<small>Lo que lee el cliente al terminar, junto a su código de turno</small></span><input value={s.thankYouMessage} onChange={(e) => up({ thankYouMessage: e.target.value })} /></label>
         </>}
         {page === 'totem/bg' && <>
           <h2>Bienvenida</h2>
@@ -339,7 +339,7 @@ export function SettingsView() {
                 </button>
               ))}
             </div>}
-            {s.images.background && <Stepper label="Oscurecer" value={s.images.backgroundDim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, backgroundDim: v } })} />}
+            {s.images.background && <Stepper label="Oscurecer" hint="Oscurece la foto para que los botones y las letras se lean mejor. 0% es la foto tal cual." value={s.images.backgroundDim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, backgroundDim: v } })} />}
           </ImageCard>
           {bgCard('general', 'Fondo de los demás pasos', 'Los pasos del tótem y el final (y la Pantalla de turnos, si no le ponés uno propio).')}
           </div>
@@ -395,9 +395,9 @@ export function SettingsView() {
               <input type="file" accept="audio/*" onChange={(e) => { void addSound(e.target.files?.[0]); e.target.value = '' }} />
             </label>
             <h2>Volumen</h2>
-            <Stepper label="Volumen" value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
+            <Stepper label="Volumen" hint="Qué tan fuerte suena la Pantalla de turnos cuando llaman a alguien. 100% es el máximo del equipo." value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
             <Choice label="Amplificar" hint={(s.boost || 1) > 1 ? 'Más fuerte que el máximo del equipo, sin distorsionar. La voz que dice el turno no se amplifica.' : 'Para salones grandes o con ruido: sube el sonido por encima del 100%.'} value={s.boost || 1} options={[[1, 'Normal'], [1.5, '×1,5'], [2, '×2'], [3, '×3']]} set={(v) => { up({ boost: v }); if (s.sound) preview(s.callSound, v) }} />
-            <Choice label="Repetir el llamado" hint={s.repeat > 1 ? `Cada vez que llaman a alguien, el sonido y la voz que dice el turno ("K001, Box 1") se escuchan ${s.repeat} veces seguidas, por si alguien no escuchó.` : 'Cada vez que llaman a alguien, la Pantalla de turnos toca el sonido y dice el turno una sola vez. Con 2 o 3 se repite, por si alguien no escuchó.'} value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
+            <Choice label="Repetir el llamado" hint={s.repeat > 1 ? `Cada vez que tocan "Llamar" en Recepción, la Pantalla de turnos toca el sonido y dice el turno ("K001, Box 1") ${s.repeat} veces seguidas: termina, espera 1 segundo y lo repite. Todo dura unos ${s.repeat === 2 ? 9 : 14} segundos. Después no vuelve a llamar sola; para llamar de nuevo, se toca "Llamar" otra vez.` : 'Cada vez que tocan "Llamar" en Recepción, la Pantalla de turnos toca el sonido y dice el turno ("K001, Box 1") una sola vez (unos 4 segundos). Con 2 o 3 veces lo repite enseguida, con 1 segundo de pausa. Nunca vuelve a llamar sola más tarde.'} value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
           </div>
           <div className="cfg-list">
             <Row icon={<MapPin />} title="Sonidos personalizados" sub={Object.keys(s.placeSounds ?? {}).length ? `${Object.keys(s.placeSounds ?? {}).length} lugares con sonido propio` : 'Un sonido distinto para cada lugar'} onClick={() => go('sound/places')} />
@@ -454,7 +454,7 @@ export function SettingsView() {
           {draft && (
             <div className="cfg-card cfg-theme-editor">
               <h2>{isBuiltInTheme(draft.key) ? `Personalizar "${builtInTheme(draft.key)!.label}"` : s.customThemes.some((c) => c.key === draft.key) ? 'Editar tema' : 'Nuevo tema'}</h2>
-              <label className="cfg-field"><span>Nombre</span><input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
+              <label className="cfg-field"><span>Nombre<small>Cómo se va a llamar este tema en la lista</small></span><input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
               <div className="cfg-colors">
                 {COLOR_FIELDS.map(([k, name, d, hint]) => (
                   <label key={k} className="cfg-color"><input type="color" value={draft.vars[k] ?? d} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /><span>{name}<small>{hint}</small></span></label>
@@ -484,13 +484,13 @@ export function SettingsView() {
           <div className="cfg-two cfg-two-tight">
             <div>
               <h3>Logo</h3>
-              <Toggle small label="Contorno" on={s.contrast.logoOutline} set={(v) => up({ contrast: { ...s.contrast, logoOutline: v } })} />
-              <Toggle small label="Sombra" on={s.contrast.logoShadow} set={(v) => up({ contrast: { ...s.contrast, logoShadow: v } })} />
+              <Toggle small label="Contorno" hint="Una línea oscura alrededor del logo" on={s.contrast.logoOutline} set={(v) => up({ contrast: { ...s.contrast, logoOutline: v } })} />
+              <Toggle small label="Sombra" hint="Una sombra suave detrás del logo" on={s.contrast.logoShadow} set={(v) => up({ contrast: { ...s.contrast, logoShadow: v } })} />
             </div>
             <div>
               <h3>Letras (bienvenida y títulos)</h3>
-              <Toggle small label="Contorno" on={s.contrast.textOutline} set={(v) => up({ contrast: { ...s.contrast, textOutline: v } })} />
-              <Toggle small label="Sombra" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
+              <Toggle small label="Contorno" hint="Una línea oscura alrededor de cada letra" on={s.contrast.textOutline} set={(v) => up({ contrast: { ...s.contrast, textOutline: v } })} />
+              <Toggle small label="Sombra" hint="Una sombra suave detrás de las letras" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
             </div>
           </div>
           <div className="cfg-two">
@@ -511,8 +511,8 @@ export function SettingsView() {
           <h2>Qué muestra este equipo</h2>
           <p className="cfg-hint">Lo que aparece al abrir el programa en este equipo.</p>
           <div className="cfg-grid reg-modes">
-            {START.map(([k, label]) => <button key={k} className={`cfg-pick${start === k ? ' on' : ''}`} onClick={() => { saveStart(k); tick((n) => n + 1) }}>
-              <span className="cfg-pick-main"><span className="cfg-radio">{start === k && <Check />}</span><span>{label}</span></span>
+            {START.map(([k, label, hint]) => <button key={k} className={`cfg-pick${start === k ? ' on' : ''}`} onClick={() => { saveStart(k); tick((n) => n + 1) }}>
+              <span className="cfg-pick-main"><span className="cfg-radio">{start === k && <Check />}</span><span>{label}<small>{hint}</small></span></span>
             </button>)}
           </div>
           <h2>Pantalla</h2>
@@ -569,9 +569,9 @@ function Toggle({ label, hint, on, set, small }: { label: string; hint?: string;
 function Fixed({ n, label, hint }: { n: string; label: string; hint?: string }) {
   return <div className="cfg-fixed"><span className="cfg-fixed-n">{n}</span><span className="cfg-fixed-t"><b>{label}</b>{hint && <small>{hint}</small>}</span><small>Siempre</small></div>
 }
-function Stepper({ label, value, min, max, step, show, set }: { label: string; value: number; min: number; max: number; step: number; show: (v: number) => string; set: (v: number) => void }) {
+function Stepper({ label, hint, value, min, max, step, show, set }: { label: string; hint?: string; value: number; min: number; max: number; step: number; show: (v: number) => string; set: (v: number) => void }) {
   return (
-    <div className="cfg-stepper"><b>{label}</b>
+    <div className="cfg-stepper"><span><b>{label}</b>{hint && <small>{hint}</small>}</span>
       <div><button aria-label="Menos" disabled={value <= min} onClick={() => set(Math.max(min, value - step))}>−</button><output>{show(value)}</output><button aria-label="Más" disabled={value >= max} onClick={() => set(Math.min(max, value + step))}>+</button></div>
     </div>
   )

@@ -448,3 +448,6 @@ html.osk-open .off-nav{display:none}
 .cfg-now{display:flex;margin:4px 0 12px}
 .cfg-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;margin:0 0 8px;border-radius:12px;border:1px solid var(--t-line);text-decoration:none;color:var(--t-ink);font-weight:600}
 .cfg-head .cfg-saved{position:absolute;right:clamp(16px,4vw,48px);top:50%;transform:translateY(-50%);pointer-events:none}
+.cfg-stepper>span{flex:1 1 260px;min-width:0}.cfg-stepper>span small,.cfg-choice>span small{display:block;margin-top:2px;font-size:15px;font-weight:400;color:var(--t-mute);line-height:1.4}
+.cfg-field span small{display:block;margin-top:2px;font-size:14px;font-weight:400;line-height:1.4}
+.cfg-pick-main small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--t-mute)}
