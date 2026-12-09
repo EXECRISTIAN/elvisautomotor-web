@@ -5,7 +5,7 @@ import type { TotemLayout } from '@/features/totem/TotemScreen'
 
 export type Theme = { key: string; label: string; vars: Record<string, string> }
 export const THEMES: Theme[] = [
-  { key: 'elvis', label: 'Elvis noche (original)', vars: {} },
+  { key: 'elvis', label: 'Elvis noche (original)', vars: { '--t-bg': '#070707', '--t-panel': '#121212', '--t-line': '#2a2a2a', '--t-ink': '#f5f3ee', '--t-neon': '#fff459', '--t-fire': '#fff459', '--t-panel-2': '#121212', '--t-mute': '#f5f3eeaa' } },
   { key: 'chapa', label: 'Chapa Elvis (marca)', vars: { '--t-bg': '#141c2c', '--t-panel': '#1d283d', '--t-panel-2': '#25324b', '--t-line': '#3a4c70', '--t-ink': '#f7f5f0', '--t-mute': '#aab6cf', '--t-neon': '#ffe94a', '--t-fire': '#c9a04a' } },
   { key: 'fuego', label: 'Fuego', vars: { '--t-bg': '#0d0302', '--t-panel': '#1b0806', '--t-panel-2': '#260c08', '--t-line': '#3a1610', '--t-neon': '#ff7a3d', '--t-fire': '#ff3b1f' } },
   { key: 'grafito', label: 'Grafito', vars: { '--t-bg': '#16181c', '--t-panel': '#20232a', '--t-panel-2': '#2a2e37', '--t-line': '#353a45', '--t-neon': '#e9eef7', '--t-fire': '#8aa4ff', '--t-mute': '#a3abb9' } },
@@ -43,12 +43,15 @@ export type Settings = {
 const ICON_OF: Record<string, string> = { 'buy-new': 'nuevo', 'buy-used': 'auto', 'sell-used': 'dinero', 'plan-canje': 'canje', 'trade-new': 'cambio', financing: 'banco', pickup: 'llave', appointment: 'agenda', paperwork: 'papeles', other: 'consulta' }
 export function defaultSettings(): Settings {
   return {
-    customSounds: [], customThemes: [], images: { logo: '', background: '', backgroundDim: 55, fit: 'cover' },
-    contrast: { textShadow: true, textOutline: true, logoShadow: true, logoOutline: true, welcomeLogo: true },
+    // Predeterminado elegido por la agencia: Elvis noche con amarillo neón, fachada de día en la bienvenida y pared lisa en el resto.
+    customSounds: [],
+    customThemes: [],
+    images: { logo: '', background: 'preset:fachada-dia', backgroundDim: 0, fit: 'cover', general: 'preset:pared-lisa', generalDim: 80 },
+    contrast: { textShadow: true, textOutline: false, logoShadow: true, logoOutline: false, welcomeLogo: false },
     reasonsMode: 'all',
     security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false, hideMenu: false, lockMenu: false },
     idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, boost: 1, repeat: 1, theme: 'elvis',
-    welcomeTitle: 'Bienvenido a Elvis Automotores', welcomeSubtitle: '', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
+    welcomeTitle: 'Bienvenido!', welcomeSubtitle: '', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
     screens: { identify: true, dni: true, phone: true, anonymous: true, name: true, vehicle: true, groups: true },
     layout: {
       buttons: TOTEM_REASONS.filter((r) => r.defaultOn).map((r) => ({ key: r.key, label: r.label, hint: r.hint, icon: ICON_OF[r.key], asksVehicle: r.asksVehicle })),
