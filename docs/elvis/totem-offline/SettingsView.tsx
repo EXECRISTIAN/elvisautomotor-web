@@ -8,7 +8,7 @@ import { NetTab } from './NetTab'
 import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, ClipboardList, Database, Image as ImageIcon, LayoutGrid, Layers, ListChecks, MapPin, Monitor, MonitorSmartphone, Palette, Tv, Type, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
-import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, SHAPES, readable, themeWarnings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
+import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, SHAPES, readable, themeWarnings, loadDevice, saveDevice, isNight, type Device, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
 /** Colores que se pueden cambiar en un tema: [variable, nombre, color de fábrica, dónde se ve, grupo]. */
 const COLOR_FIELDS: [string, string, string, string, string][] = [
@@ -96,6 +96,8 @@ export function SettingsView() {
     setS(n); setSaved(true)
   }
   const [draft, setDraft] = useState<Theme | null>(null)
+  /** Vista previa con luz alrededor: 0 sala oscura, 1 sala iluminada, 2 con sol (simulación). */
+  const [pvLight, setPvLight] = useState(0)
   const [draftBase, setDraftBase] = useState<Record<string, string>>({})
   /** Abre el editor con los colores actuales del tema (los de fábrica se completan con los de Elvis noche). */
   const editTheme = (t: Theme) => {
@@ -139,6 +141,13 @@ export function SettingsView() {
   const loose = L.buttons.filter((b) => !L.groups.some((g) => g.buttons.includes(b.key)))
   const [page, setPage] = useState<Page>(() => { try { const t = sessionStorage.getItem('off-page') as Page; return t && t in PAGE_KEYS ? t : '' } catch { return '' } })
   const [, tick] = useState(0)
+  // Este equipo: luz del lugar, tipo de pantalla y tema de noche.
+  const [dev, setDev] = useState<Device>(loadDevice)
+  const upDev = (p: Partial<Device>) => { const d = { ...dev, ...p }; setDev(d); saveDevice(d) }
+  const [testCard, setTestCard] = useState(false)
+  const pad = (t: string) => t.slice(0, 5)
+  const hourOf = (t: string) => Number(t.split(':')[0]) || 0
+  const lightSummary = [{ normal: 'Luz normal', bright: 'Mucha luz', dim: 'Poca luz' }[dev.light], { auto: 'pantalla automática', tv: 'televisor', kiosk: 'tótem táctil', phone: 'celular o tablet' }[dev.screen], dev.night.on ? `tema de noche de ${pad(dev.night.from)} a ${pad(dev.night.to)}` : 'sin tema de noche'].join(' · ')
   const [ask, setAsk] = useState<{ text: string; yes: string; run: () => void } | null>(null)
   const [openBtn, setOpenBtn] = useState<string | null>(null)
   const [openGroup, setOpenGroup] = useState<string | null>(null)
@@ -170,7 +179,7 @@ export function SettingsView() {
     board: { title: 'Pantalla de turnos', parent: '' }, 'board/bg': { title: 'Fondo de pantalla', parent: 'board' },
     reception: { title: 'Recepción', parent: '' }, 'reception/bg': { title: 'Fondo de pantalla', parent: 'reception' },
     sound: { title: 'Sonido', parent: '' }, 'sound/places': { title: 'Sonidos personalizados', parent: 'sound' },
-    look: { title: 'Apariencia', parent: '' }, device: { title: 'Este equipo', parent: '' }, net: { title: 'Conexión Wi-Fi', parent: '' },
+    look: { title: 'Apariencia', parent: '' }, device: { title: 'Este equipo', parent: '' }, 'device/light': { title: 'Luz y pantalla', parent: 'device' }, net: { title: 'Conexión Wi-Fi', parent: '' },
     security: { title: 'Seguridad', parent: '' }, data: { title: 'Copia de seguridad', parent: '' },
   }
   const go = (p: Page) => { setPage(p); document.querySelector('.cfg-body')?.scrollTo(0, 0) }
@@ -470,6 +479,7 @@ export function SettingsView() {
 
         {page === 'look' && <>
           <h2>Tema</h2>
+          <div className="cfg-list"><Row icon={<Monitor />} title="Luz y tema de noche de este equipo" sub={lightSummary} onClick={() => go('device/light')} /></div>
           <button className="cfg-brand" onClick={() => up({ theme: 'chapa', images: { ...s.images, background: 'preset:pared-logo', fit: 'cover', backgroundDim: 10, general: 'preset:pared-lisa', generalDim: 55 }, contrast: { ...s.contrast, welcomeLogo: false, textShadow: true } })}>
             <span className="cfg-brand-sw"><i style={{ background: '#ffe94a' }} /><i style={{ background: '#c9a04a' }} /><i style={{ background: '#f7f5f0' }} /><i style={{ background: '#5a6e95' }} /><i style={{ background: '#141c2c' }} /></span>
             <span><b>Aplicar la marca Elvis completa</b><small>Tema Chapa Elvis, la pared con el logo en la bienvenida, la pared lisa en el resto y los botones con los colores de la marca. Después podés cambiar cualquier cosa.</small></span>
@@ -512,8 +522,12 @@ export function SettingsView() {
                   {w.map((x) => <p key={x}><b>Atención:</b> {x}</p>)}
                 </div>) })()}
               <h3>Cómo queda</h3>
+              <p className="cfg-hint">Elegí con qué luz mirarlo: la luz de la sala o del sol se refleja en la pantalla y hace que todo se vea más lavado. Si con "Con sol" algo se pierde, no conviene usar el tema en una pantalla cerca de una ventana.</p>
+              <div className="pv-light" role="radiogroup" aria-label="Luz alrededor de la pantalla">
+                {['Sala oscura', 'Sala iluminada', 'Con sol'].map((l, i) => <button key={l} role="radio" aria-checked={pvLight === i} className={pvLight === i ? 'on' : ''} onClick={() => setPvLight(i)}>{l}</button>)}
+              </div>
               {(() => { const v = readable(draft.vars).vars; const card = { background: v['--t-panel'], border: `2px solid ${v['--t-line']}` }; return (
-                <div className="cfg-preview" style={{ background: v['--t-bg'], color: v['--t-ink'] }}>
+                <div className={`cfg-preview pv-glare-${pvLight}`} style={{ background: v['--t-bg'], color: v['--t-ink'] }}>
                   <div className="pv-col">
                     <small className="pv-tag" style={{ color: v['--t-mute'] }}>Tótem</small>
                     <b className="pv-title">Bienvenido!</b>
@@ -522,8 +536,8 @@ export function SettingsView() {
                   </div>
                   <div className="pv-col">
                     <small className="pv-tag" style={{ color: v['--t-mute'] }}>Pantalla de turnos</small>
-                    <div className="pv-card" style={card}><span style={{ color: v['--t-mute'] }}>Llamando</span><b style={{ color: v['--t-neon'], fontSize: 30 }}>K001</b><span>Box 1</span></div>
-                    <div className="pv-row" style={{ ...card, outline: `2px solid ${v['--t-fire']}`, outlineOffset: -2 }}><i className="cx-pos" style={{ background: v['--t-fire'] }}>1</i><b>K002</b><span style={{ color: v['--t-mute'] }}>Próximo</span></div>
+                    <div className="pv-card" style={card}><span style={{ color: v['--t-mute'] }}>Llamando</span><b style={{ color: v['--t-accent'], fontSize: 30 }}>K001</b><span>Box 1</span></div>
+                    <div className="pv-row" style={{ ...card, outline: `2px solid ${v['--t-fire']}`, outlineOffset: -2 }}><i className="cx-pos" style={{ background: v['--t-fire'], color: v['--t-on-fire'] }}>1</i><b>K002</b><span style={{ color: v['--t-mute'] }}>Próximo</span></div>
                     <div className="pv-row" style={card}><span className="cx-in" style={{ background: v['--t-panel-2'] }}>K003</span><span style={{ color: v['--t-ok'] }}>✓ Atendido</span><span style={{ color: v['--t-bad'] }}>✕ Se fue</span></div>
                   </div>
                 </div>) })()}
@@ -589,12 +603,35 @@ export function SettingsView() {
             </button>)}
           </div>
           <h2>Pantalla</h2>
+          <div className="cfg-list"><Row icon={<Monitor />} title="Luz y pantalla" sub={lightSummary} onClick={() => go('device/light')} /></div>
           <Toggle label="Pantalla completa" hint="Oculta la barra del navegador. Si alguien la cierra, vuelve al tocar la pantalla. Recomendado para el tótem." on={s.security.fullscreen} set={(v) => { up({ security: { ...s.security, fullscreen: v } }); if (v) enterFullscreen(); else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}) }} />
           <div className="cfg-now"><FullscreenButton className="osk-toggle" withLabel /></div>
           <h2>Teclado</h2>
           <Choice label="Teclado en pantalla" hint="Para escribir en Configuraciones y Recepción sin un teclado conectado" value={['auto', 'always', 'never'].indexOf(s.keyboard ?? 'auto')} options={[[0, 'Automático (pantallas táctiles)'], [1, 'Siempre'], [2, 'Nunca']]} set={(v) => up({ keyboard: (['auto', 'always', 'never'] as const)[v] })} />
           <div className="cfg-now"><KeyboardButton /></div>
           <SecurityTab s={s} up={up} Toggle={Toggle} part="menu" />
+        </>}
+
+        {page === 'device/light' && <>
+          <p className="cfg-hint">Esto vale solo para este equipo: el tótem al lado de la puerta y el televisor de la sala pueden tener luz distinta.</p>
+          <h2>Luz del lugar</h2>
+          <Choice label="¿Cuánta luz hay alrededor de la pantalla?" hint={dev.light === 'bright' ? 'Mucha luz: bordes más gruesos, las letras suaves pasan a letra normal y sin brillos alrededor de los códigos. Para una pantalla cerca de una ventana o de la puerta.' : dev.light === 'dim' ? 'Poca luz: en los temas claros baja un poco el blanco para que no encandile. Los temas oscuros quedan igual.' : 'Normal: se ve tal como está el tema.'} value={['normal', 'bright', 'dim'].indexOf(dev.light)} options={[[0, 'Normal'], [1, 'Mucha luz'], [2, 'Poca luz']]} set={(v) => upDev({ light: (['normal', 'bright', 'dim'] as const)[v] })} />
+          <h2>Tipo de pantalla</h2>
+          <Choice label="¿Qué pantalla es este equipo?" hint={dev.screen === 'tv' ? 'Televisor: deja un margen del 5 % en los bordes (muchos televisores recortan la imagen) y agranda las letras chicas para leerlas de lejos.' : dev.screen === 'kiosk' ? 'Tótem táctil: teclas y botones con borde bien marcado, para verlos parado y en ángulo.' : dev.screen === 'phone' ? 'Celular o tablet: el botón del menú va abajo al centro para no tapar los botones.' : 'Automático: se ajusta solo según el tamaño de la pantalla.'} value={['auto', 'tv', 'kiosk', 'phone'].indexOf(dev.screen)} options={[[0, 'Automático'], [1, 'Televisor'], [2, 'Tótem táctil'], [3, 'Celular o tablet']]} set={(v) => upDev({ screen: (['auto', 'tv', 'kiosk', 'phone'] as const)[v] })} />
+          <div className="cfg-now"><button className="cfg-ghost" onClick={() => setTestCard(true)}><Monitor /> Pantalla de prueba</button></div>
+          <p className="cfg-hint">Escalones de gris y letras de muestra con los colores del tema. Sirve para ajustar el brillo y el contraste del televisor el día que se instala: tienen que distinguirse todos los cuadros.</p>
+          <h2>Tema de noche</h2>
+          <Toggle label="Cambiar de tema a la noche" hint={dev.night.on ? `De ${pad(dev.night.from)} a ${pad(dev.night.to)} usa "${allThemes(s).find((t) => t.key === dev.night.theme)?.label ?? ''}"; el resto del día, el tema de Apariencia. ${isNight(dev) ? 'Ahora es de noche.' : 'Ahora es de día.'}` : 'Usa siempre el tema elegido en Apariencia'} on={dev.night.on} set={(v) => upDev({ night: { ...dev.night, on: v } })} />
+          {dev.night.on && <div className="cfg-indent">
+            <Stepper label="Desde las" hint="A esta hora cambia al tema de noche" value={hourOf(dev.night.from)} min={0} max={23} step={1} show={(h) => `${String(h).padStart(2, '0')}:00`} set={(h) => upDev({ night: { ...dev.night, from: `${String(h).padStart(2, '0')}:00` } })} />
+            <Stepper label="Hasta las" hint="A esta hora vuelve al tema de día" value={hourOf(dev.night.to)} min={0} max={23} step={1} show={(h) => `${String(h).padStart(2, '0')}:00`} set={(h) => upDev({ night: { ...dev.night, to: `${String(h).padStart(2, '0')}:00` } })} />
+            <h3>Tema de noche</h3>
+            <div className="cfg-grid reg-modes">
+              {allThemes(s).map((t) => <button key={t.key} className={`cfg-pick${dev.night.theme === t.key ? ' on' : ''}`} onClick={() => upDev({ night: { ...dev.night, theme: t.key } })}>
+                <span className="cfg-pick-main"><span className="cfg-radio">{dev.night.theme === t.key && <Check />}</span><span>{t.label}</span></span>
+              </button>)}
+            </div>
+          </div>}
         </>}
 
         {page === 'net' && <NetTab />}
@@ -606,6 +643,7 @@ export function SettingsView() {
         <button className="cfg-reset" onClick={() => confirmThen('¿Volver toda la configuración a como venía de fábrica? Se pierden los sonidos, temas e imágenes propios.' + (loadNet().mode !== 'solo' ? ' Como este equipo está conectado por Wi-Fi, también cambia en todos los demás equipos.' : ''), 'Restablecer', () => { const d = defaultSettings(); setS(d); saveSettings(d) })}><RotateCcw /> Restablecer todo</button></>}
       </main>
 
+      {testCard && <TestCard onClose={() => setTestCard(false)} />}
       {ask && <div className="cfg-modal" onClick={() => setAsk(null)}>
         <div className="cfg-modal-box" onClick={(e) => e.stopPropagation()}>
           <p>{ask.text}</p>
@@ -619,14 +657,37 @@ export function SettingsView() {
   )
 }
 
-type Page = '' | 'totem' | 'totem/steps' | 'totem/reasons' | 'totem/texts' | 'totem/bg' | 'board' | 'board/bg' | 'reception' | 'reception/bg' | 'sound' | 'sound/places' | 'look' | 'device' | 'net' | 'security' | 'data'
-const PAGE_KEYS: Record<string, true> = Object.fromEntries(['', 'totem', 'totem/steps', 'totem/reasons', 'totem/texts', 'totem/bg', 'board', 'board/bg', 'reception', 'reception/bg', 'sound', 'sound/places', 'look', 'device', 'net', 'security', 'data'].map((k) => [k, true]))
+type Page = '' | 'totem' | 'totem/steps' | 'totem/reasons' | 'totem/texts' | 'totem/bg' | 'board' | 'board/bg' | 'reception' | 'reception/bg' | 'sound' | 'sound/places' | 'look' | 'device' | 'device/light' | 'net' | 'security' | 'data'
+const PAGE_KEYS: Record<string, true> = Object.fromEntries(['', 'totem', 'totem/steps', 'totem/reasons', 'totem/texts', 'totem/bg', 'board', 'board/bg', 'reception', 'reception/bg', 'sound', 'sound/places', 'look', 'device', 'device/light', 'net', 'security', 'data'].map((k) => [k, true]))
 
 /** Qué muestra este equipo al abrir el programa (de cada equipo, no se comparte por Wi-Fi). */
 export function loadStart() { try { return localStorage.getItem('elvis-start') || 'totem' } catch { return 'totem' } }
 function saveStart(v: string) { try { localStorage.setItem('elvis-start', v) } catch {} }
 
 /** Una fila de la lista de Ajustes, como en el celular: ícono, título, resumen y flecha. */
+/** Pantalla de prueba: escalones de gris y textos con los colores del tema, para ajustar el televisor. Se cierra tocando. */
+function TestCard({ onClose }: { onClose: () => void }) {
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }; document.addEventListener('keydown', k, true); return () => document.removeEventListener('keydown', k, true) }, [onClose])
+  const darks = [0, 2, 4, 6, 8, 10, 12, 15, 20, 25]
+  const lights = [75, 80, 85, 88, 91, 94, 96, 98, 100]
+  const g = (p: number) => { const v = Math.round((p / 100) * 255); return `rgb(${v},${v},${v})` }
+  return (
+    <div className="tcard" role="dialog" aria-label="Pantalla de prueba" onClick={onClose}>
+      <p className="tcard-tip">Oscuros: tienen que verse separados al menos desde el segundo cuadro. Si se ven todos negros, subí el brillo del televisor o elegí "Mucha luz".</p>
+      <div className="tcard-steps">{darks.map((p) => <i key={p} style={{ background: g(p) }}><small>{p}%</small></i>)}</div>
+      <div className="tcard-steps">{lights.map((p) => <i key={p} style={{ background: g(p), color: '#000' }}><small>{p}%</small></i>)}</div>
+      <p className="tcard-tip">Claros: tienen que distinguirse hasta el penúltimo. Si se ven todos blancos, bajá el contraste del televisor.</p>
+      <div className="tcard-text">
+        <span style={{ fontSize: '9vh', color: 'var(--t-accent)' }}>K001</span>
+        <span style={{ fontSize: '4vh' }}>Acercate a Box 1</span>
+        <span style={{ fontSize: '2.2vh', color: 'var(--t-mute)' }}>hace 12 min · la letra más chica de la Pantalla de turnos</span>
+        <span className="tcard-boxes"><i>Tecla</i><i>Tecla</i><i className="on">Elegido</i></span>
+      </div>
+      <p className="tcard-tip">Tocá en cualquier lado para cerrar.</p>
+    </div>
+  )
+}
+
 function Row({ icon, title, sub, onClick }: { icon: ReactNode; title: string; sub?: string; onClick: () => void }) {
   return <button className="cfg-row" onClick={onClick}><span className="cfg-row-icon">{icon}</span><span className="cfg-row-text"><b>{title}</b>{sub && <small>{sub}</small>}</span><ChevronRight className="cfg-chev" /></button>
 }

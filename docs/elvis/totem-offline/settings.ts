@@ -125,23 +125,45 @@ const lum = (c: string) => { const v = rgb(c).slice(0, 3).map((x) => { x /= 255;
 export function contrast(a: string, b: string) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
 const bestText = (bg: string) => (contrast('#111111', bg) >= contrast('#f7f7f7', bg) ? '#111111' : '#f7f7f7')
 
-/** Revisa el tema y corrige lo que no se lee. Devuelve los colores finales y qué se cambió (para avisar en el editor). */
+/** Revisa el tema y corrige lo que no se lee. Devuelve los colores finales y qué se cambió (para avisar en el editor).
+ *  Además de lo ilegible, sube un poco lo justo para que aguante reflejos y luz de ventana (piso de legibilidad):
+ *  texto 7:1, texto suave 4,5:1 (sobre tarjetas y recuadros internos), bordes 1,6:1 contra el fondo.
+ *  Solo se avisa en el editor cuando algo de verdad no se leía; el refuerzo del piso es silencioso. */
 export function readable(vars: Record<string, string>): { vars: Record<string, string>; fixed: string[] } {
   const v = { ...BASE_VARS, ...vars }
   const fixed: string[] = []
   const P = v['--t-panel'], B = v['--t-bg']
   const set = (k: string, val: string, why: string) => { if (v[k] !== val) { v[k] = val; fixed.push(why) } }
-  // Texto: tiene que leerse sobre las tarjetas.
+  /** Acerca el color "c" a "toward" de a poco hasta que cumpla con todos los fondos. */
+  const lift = (c: string, toward: string, over: string[], min: number) => {
+    let out = c
+    for (let t = 0.08; over.some((o) => contrast(out, o) < min) && t <= 1.001; t += 0.08) out = mix(c, toward, t)
+    return out
+  }
+  // Texto: tiene que leerse sobre las tarjetas y el fondo.
   if (contrast(solid(v['--t-ink'], P), P) < 4) set('--t-ink', bestText(P), 'Texto')
+  v['--t-ink'] = lift(solid(v['--t-ink'], P), bestText(P), [P, B], 7)
   const I = v['--t-ink']
   // Recuadros internos: si el texto no se lee encima, pasan a ser un tono apenas distinto de las tarjetas.
   if (contrast(I, solid(v['--t-panel-2'], P)) < 4) set('--t-panel-2', mix(P, I, 0.07), 'Recuadros internos')
+  const P2 = solid(v['--t-panel-2'], P)
   // Texto suave: legible pero más tenue que el texto.
   if (contrast(solid(v['--t-mute'], P), P) < 2.8) set('--t-mute', mix(I, P, 0.35), 'Texto suave')
+  v['--t-mute'] = lift(solid(v['--t-mute'], P), I, [P, P2, solid(B, '#000')], 4.5)
   // Bordes: que se distingan de las tarjetas y del fondo.
   if (contrast(solid(v['--t-line'], P), P) < 1.2 && contrast(solid(v['--t-line'], B), B) < 1.2) set('--t-line', mix(P, I, 0.3), 'Bordes')
-  // Letras sobre el color principal.
+  v['--t-line'] = lift(solid(v['--t-line'], B), I, [B], 1.6)
+  v['--t-line'] = lift(v['--t-line'], I, [P], 1.3)
+  // Letras sobre el color principal y sobre el secundario.
   if (contrast(v['--t-on-neon'], solid(v['--t-neon'], P)) < 3.5) set('--t-on-neon', bestText(solid(v['--t-neon'], P)), 'Letras sobre el color principal')
+  else if (contrast(v['--t-on-neon'], solid(v['--t-neon'], P)) < 4.5) v['--t-on-neon'] = bestText(solid(v['--t-neon'], P))
+  v['--t-on-fire'] = bestText(solid(v['--t-fire'], P))
+  // Tonos derivados (antes eran grises fijos que en los temas claros no se veían):
+  v['--t-sub'] = mix(I, P, 0.15) // subtítulos ("En breve un asesor te atiende…", "Acercate a…")
+  v['--t-press'] = mix(P, I, 0.14) // tecla mientras se aprieta
+  // Placeholder ("Tu nombre", "__.___.___") y botones apagados: tenues pero visibles (3:1).
+  v['--t-hint'] = lift(mix(I, P, 0.62), I, [P, P2], 3)
+  v['--t-bad-ink'] = lift(solid(v['--t-bad'], P), I, [P], 4.5)
   // Color principal usado como letra, ícono o borde (códigos de turno, íconos, lo elegido): si casi no se ve
   // sobre las tarjetas, se usa un tono del mismo color acercado al texto. Los botones rellenos no cambian.
   // Si se eligió "Íconos y detalles" a mano, se parte de ese color.
@@ -152,6 +174,8 @@ export function readable(vars: Record<string, string>): { vars: Record<string, s
   if (acc !== base) fixed.push('Íconos y detalles')
   return { vars: v, fixed }
 }
+/** Tema claro o oscuro según el color de las tarjetas (no según el nombre): los temas propios claros también se arreglan. */
+export function isLightTheme(vars: Record<string, string>) { return lum(solid({ ...BASE_VARS, ...vars }['--t-panel'], '#ffffff')) > 0.35 }
 /** Avisos que no se corrigen solos (son decisiones de diseño): el color principal casi no se ve. */
 export function themeWarnings(vars: Record<string, string>) {
   const v = { ...BASE_VARS, ...vars }, P = v['--t-panel'], out: string[] = []
@@ -233,7 +257,7 @@ export function imagesCss(s: Settings) {
   css += `.totem-logo,.totem-bar-logo,.tvb-logo{filter:${logoF.join(' ') || 'none'}!important}`
   if (!c.welcomeLogo) css += `.totem-welcome .totem-logo{display:none!important}`
   // Temas claros: sobre la foto de la bienvenida las letras van blancas con sombra oscura (si no, no se leen).
-  if (background) css += `.totem:is([data-theme=blanco],[data-theme=claro]) .totem-welcome{--t-halo:#000}.totem:is([data-theme=blanco],[data-theme=claro]) .totem-welcome :is(h1,.totem-sub){color:#fff!important}`
+  if (background) css += `.totem[data-tone=light] .totem-welcome{--t-halo:#000}.totem[data-tone=light] .totem-welcome :is(h1,.totem-sub){color:#fff!important}`
   return css
 }
 
@@ -246,3 +270,31 @@ export const SHAPES: { key: string; label: string; hint: string; rk: number }[] 
   { key: 'flotante', label: 'Flotante', hint: 'Redondeado, sin bordes y con sombra: las tarjetas parecen flotar', rk: 2.4 },
   { key: 'marco', label: 'Marco grueso', hint: 'Redondeado con bordes más gruesos. Se distingue bien desde lejos', rk: 1.8 },
 ]
+
+// ===== Este equipo: luz del lugar, tipo de pantalla y tema de noche (cada equipo tiene lo suyo, no se copia) =====
+export type Device = {
+  /** normal | bright (cerca de una ventana o con sol) | dim (sala con poca luz) */
+  light: 'normal' | 'bright' | 'dim'
+  /** auto | tv (televisor) | kiosk (tótem táctil) | phone (celular o tablet) */
+  screen: 'auto' | 'tv' | 'kiosk' | 'phone'
+  /** Cambia de tema a la noche: desde/hasta en "HH:MM". */
+  night: { on: boolean; theme: string; from: string; to: string }
+}
+const DEVICE_KEY = 'elvis-device'
+export function loadDevice(): Device {
+  const d: Device = { light: 'normal', screen: 'auto', night: { on: false, theme: 'elvis', from: '20:00', to: '07:00' } }
+  try { const x = JSON.parse(localStorage.getItem(DEVICE_KEY) || 'null'); if (x) return { ...d, ...x, night: { ...d.night, ...x.night } } } catch {}
+  return d
+}
+export function saveDevice(d: Device) { try { localStorage.setItem(DEVICE_KEY, JSON.stringify(d)) } catch {} window.dispatchEvent(new Event('elvis-settings')) }
+const mins = (t: string) => { const [h, m] = t.split(':').map(Number); return (h || 0) * 60 + (m || 0) }
+/** ¿Es de noche según el horario de este equipo? (el horario puede pasar la medianoche: 20:00 a 07:00). */
+export function isNight(d: Device, now = new Date()) {
+  if (!d.night.on) return false
+  const n = now.getHours() * 60 + now.getMinutes(), a = mins(d.night.from), b = mins(d.night.to)
+  return a === b ? false : a < b ? n >= a && n < b : n >= a || n < b
+}
+/** Tema que se ve ahora en este equipo: el de noche dentro del horario, si no el elegido en Apariencia. */
+export function activeTheme(s: Settings, d = loadDevice(), now = new Date()) {
+  return isNight(d, now) && allThemes(s).some((t) => t.key === d.night.theme) ? d.night.theme : s.theme
+}

@@ -37,7 +37,8 @@ function WhereText({ text, place }: { text: string; place: string }) {
   const badge = <b className="tvb-place"><MapPin aria-hidden />{place}</b>
   const i = text.indexOf(place)
   if (i < 0) return <>{text} {badge}</>
-  return <>{text.slice(0, i)}{badge}{text.slice(i + place.length)}</>
+  // Sin el punto final pegado a la etiqueta del lugar (quedaba suelto: "Acercate a [Box 1] .").
+  return <>{text.slice(0, i)}{badge}{text.slice(i + place.length).replace(/^\.\s*$/, '')}</>
 }
 
 /**

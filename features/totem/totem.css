@@ -22,7 +22,7 @@
 .totem-logo{width:min(560px,80vw);height:auto;margin-bottom:24px;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--t-fire) 25%,transparent))}
 .totem h1{margin:0;font-size:clamp(34px,5.2vw,68px);font-weight:700;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
 .totem h2{margin:0;font-size:clamp(28px,3.6vw,46px);font-weight:700;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
-.totem-sub{margin:0;max-width:40ch;color:#d8d3c9;font-size:clamp(19px,2.2vw,28px);line-height:1.4;text-wrap:balance}
+.totem-sub{margin:0;max-width:40ch;color:var(--t-sub,#d8d3c9);font-size:clamp(19px,2.2vw,28px);line-height:1.4;text-wrap:balance}
 .totem-tap{margin-top:28px;display:inline-flex;align-items:center;min-height:76px;padding:0 44px;border-radius:6px;background:var(--t-neon);color:var(--t-on-neon,#120e06);font-size:clamp(20px,2.2vw,28px);font-weight:700;letter-spacing:.02em;
   box-shadow:0 0 0 0 color-mix(in srgb,var(--t-neon) 50%,transparent);animation:totem-pulse 2.2s ease-out infinite}
 @keyframes totem-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--t-neon) 45%,transparent)}70%{box-shadow:0 0 0 26px color-mix(in srgb,var(--t-neon) 0%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
@@ -31,7 +31,7 @@
 .totem-step{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:18px;padding:clamp(20px,4vh,48px) clamp(16px,4vw,56px);overflow-y:auto;text-align:center;animation:totem-in .35s ease both}
 @keyframes totem-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .totem-help{margin:-4px 0 6px;color:var(--t-mute);font-size:clamp(17px,1.8vw,22px);line-height:1.45}
-.totem-error{margin:0;padding:12px 20px;border:1px solid rgba(255,107,90,.45);border-radius:6px;background:rgba(255,107,90,.1);color:#ffb1a6;font-size:19px;font-weight:600}
+.totem-error{margin:0;padding:12px 20px;border:1px solid rgba(255,107,90,.45);border-radius:6px;background:rgba(255,107,90,.1);color:var(--t-bad-ink,#ffb1a6);font-size:19px;font-weight:600}
 
 /* Tarjetas grandes */
 .totem-grid{width:100%;max-width:1180px;display:grid;gap:clamp(12px,1.6vw,20px);margin-top:8px}
@@ -49,24 +49,24 @@
 /* Visor de lo que se escribe */
 .totem-display{display:flex;align-items:center;justify-content:center;gap:12px;width:min(640px,100%);min-height:88px;padding:0 24px;border:2px solid var(--t-accent,var(--t-neon));border-radius:6px;background:#0d0d0d;
   font-size:clamp(34px,4.6vw,56px);font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.totem-display.is-empty{border-color:var(--t-line);color:#4d4a44}
+.totem-display.is-empty{border-color:var(--t-line);color:var(--t-hint,#4d4a44)}
 .totem-display-text{font-size:clamp(26px,3.2vw,40px);letter-spacing:.01em;min-height:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .totem-inline-icon{width:34px;height:34px;color:var(--t-mute)}
 
 /* Teclado numérico */
 .totem-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(480px,100%)}
 .totem-key{min-height:clamp(72px,10vh,96px);border:1px solid var(--t-line);border-radius:6px;background:var(--t-panel-2);font-size:clamp(30px,3.6vw,42px);font-weight:600;display:flex;align-items:center;justify-content:center}
-.totem-key:active{background:#2a2a2a}
+.totem-key:active{background:var(--t-press,#2a2a2a)}
 .totem-key svg{width:34px;height:34px}
 .totem-key-muted{color:var(--t-mute)}
 .totem-key-ok{background:var(--t-neon);color:var(--t-on-neon,#120e06);border-color:var(--t-accent,var(--t-neon))}
-.totem-key-ok:disabled{background:var(--t-panel);color:#4d4a44;border-color:var(--t-line)}
+.totem-key-ok:disabled{background:var(--t-panel);color:var(--t-hint,#4d4a44);border-color:var(--t-line)}
 
 /* Teclado de letras */
 .totem-keyboard{display:flex;flex-direction:column;gap:8px;width:min(1000px,100%)}
 .totem-kb-row{display:flex;justify-content:center;gap:8px}
 .totem-kb-key{flex:1 1 0;max-width:88px;min-height:clamp(58px,8vh,76px);border:1px solid var(--t-line);border-radius:6px;background:var(--t-panel-2);font-size:clamp(20px,2.2vw,28px);font-weight:600;display:flex;align-items:center;justify-content:center}
-.totem-kb-key:active{background:#2a2a2a}
+.totem-kb-key:active{background:var(--t-press,#2a2a2a)}
 .totem-kb-space{flex:6 1 0;max-width:520px;font-size:18px;color:var(--t-mute)}
 .totem-kb-del{flex:2 1 0;max-width:180px}
 .totem-kb-del svg{width:30px;height:30px}
@@ -75,7 +75,7 @@
 .totem-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:6px}
 .totem-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:72px;min-width:240px;padding:0 34px;border:0;border-radius:6px;background:var(--t-neon);color:var(--t-on-neon,#120e06);font-size:22px;font-weight:700}
 .totem-btn svg{width:26px;height:26px}
-.totem-btn:disabled{background:var(--t-panel-2);color:#57534c}
+.totem-btn:disabled{background:var(--t-panel-2);color:var(--t-hint,#57534c)}
 .totem-btn-ghost{background:transparent;border:1px solid var(--t-line);color:var(--t-ink)}
 
 /* Enviando y gracias */
@@ -126,7 +126,7 @@
 .tvb-call-code{font-size:min(17vh,11vw);font-weight:700;line-height:1;letter-spacing:.06em;color:var(--t-accent,var(--t-neon));font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 40px color-mix(in srgb,var(--t-neon) 35%,transparent)}
 .tvb-call-name{font-size:5vh;font-weight:600}
 .tvb-call-reason{display:inline-block;margin:.4vh 0 1vh;padding:.6vh 1.6vw;border:1px solid var(--t-line);border-radius:999px;font-size:3.4vh;font-weight:600;color:var(--t-ink);background:var(--t-panel-2)}
-.tvb-call-where{font-size:3.6vh;color:#d8d3c9}
+.tvb-call-where{font-size:3.6vh;color:var(--t-sub,#d8d3c9)}
 .tvb-call-where b{color:var(--t-ink)}
 .tvb-call-directions{margin-top:1.4vh;font-size:2.8vh;color:var(--t-mute);max-width:60ch;margin-left:auto;margin-right:auto;line-height:1.3}
 .tvb-queue-meta small{font-size:.9em;color:var(--t-accent,var(--t-neon))}
@@ -141,7 +141,7 @@
 .tvb-queue li.is-next{outline:2px solid var(--t-fire);outline-offset:-2px;background:color-mix(in srgb,var(--t-fire) 14%,var(--t-panel))}
 .tvb-queue .tvb-code{font-size:min(4.2vh,2.6vw)}
 .tvb-pos{display:grid;place-items:center;width:4.5vh;height:4.5vh;border-radius:999px;background:var(--t-panel-2);font-size:2.2vh;font-weight:700;color:var(--t-mute)}
-.tvb-queue li.is-next .tvb-pos{background:var(--t-fire);color:#fff}
+.tvb-queue li.is-next .tvb-pos{background:var(--t-fire);color:var(--t-on-fire,#fff)}
 .tvb-queue-meta{min-width:0;display:flex;flex-direction:column;gap:.2vh;font-size:2.2vh;color:var(--t-mute)}
 .tvb-queue-meta>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tvb-queue-reason{font-size:2.6vh;font-weight:600;color:var(--t-ink)}

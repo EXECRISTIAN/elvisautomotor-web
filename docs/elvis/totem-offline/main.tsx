@@ -4,7 +4,7 @@ import { TotemScreen } from '@/features/totem/TotemScreen'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
 import { buildBoard, closeOldVisits, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
-import { imagesCss, revealMs, loadSettings, placesOf, saveSettings, registerSounds, themeVars } from './settings'
+import { imagesCss, revealMs, loadSettings, placesOf, saveSettings, registerSounds, themeVars, isLightTheme, loadDevice, activeTheme } from './settings'
 import { SettingsView, loadStart } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
@@ -136,6 +136,11 @@ function App() {
   const [rev, setRev] = useState(0)
   useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); if ((window as any).__TOTEM_BACKGROUNDS__ || (window as any).__TOTEM_BACKGROUNDS_LITE__) r(); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
   const st = loadSettings()
+  // Este equipo: luz del lugar, tipo de pantalla y tema de noche (se revisa la hora cada minuto).
+  const dev = loadDevice()
+  const themeNow = activeTheme(st, dev)
+  const [, setMinute] = useState(0)
+  useEffect(() => { const t = setInterval(() => setMinute((n) => n + 1), 60_000); return () => clearInterval(t) }, [])
   registerSounds(st)
   // Se desbloquea al poner la contraseña y se vuelve a bloquear al salir de Configuraciones.
   const [unlocked, setUnlocked] = useState(false)
@@ -170,7 +175,7 @@ function App() {
   const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || loadStart()); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
-    <div className={'totem' + (showButton ? ' with-menu' : '')} style={themeVars(st.theme, st) as any} data-theme={st.theme} data-shape={st.shape ?? 'actual'}>
+    <div className={'totem' + (showButton ? ' with-menu' : '')} style={themeVars(themeNow, st) as any} data-theme={themeNow} data-tone={isLightTheme(themeVars(themeNow, st)) ? 'light' : 'dark'} data-light={dev.light} data-screen={dev.screen} data-shape={st.shape ?? 'actual'}>
       <style>{imagesCss(st)}</style>
       {showButton ? <nav className={'off-nav v-' + view + (menu ? ' open' : '')}>
         {menu && VIEWS.map(([k, t]) => <a key={k} href={'#' + k} className={view === k ? 'on' : ''} onClick={() => { if (menuLocked) pass.current = true; closeMenu() }}>{t}</a>)}
