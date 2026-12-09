@@ -598,3 +598,7 @@ html.osk-open .off-nav{display:none}
 .trim .trim-btn.ghost{background:var(--t-panel-2);color:var(--t-ink);border:1px solid var(--t-line)}
 .trim .trim-btn svg{width:22px;height:22px}
 .trim-ok{padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--t-ok) 15%,transparent);color:var(--t-ink);font-size:17px}
+/* Buscador: un solo borde al escribir (sin el anillo de la etiqueta ni el del campo). */
+.cfg .cfg-search{border-width:2px}
+.cfg .cfg-search:focus-within{outline:none!important}
+.cfg .cfg-search input:focus,.cfg .cfg-search input:focus-visible{outline:none!important;box-shadow:none!important}
