@@ -64,6 +64,10 @@ export type PublicTotemConfig = {
   fullRegistration?: boolean
   /** Paso aparte para el apellido, después del nombre (en el registro completo es obligatorio). */
   askSurname?: boolean
+  /** Después del DNI pide también el celular. 'optional': con el botón "Prefiero no decirlo"; 'required': obligatorio. */
+  thenPhone?: 'off' | 'optional' | 'required'
+  /** Después del celular pide también el DNI (igual que thenPhone). */
+  thenDni?: 'off' | 'optional' | 'required'
   showTurnNumber: boolean
   idleSeconds: number
   ticketType: TotemTicketType

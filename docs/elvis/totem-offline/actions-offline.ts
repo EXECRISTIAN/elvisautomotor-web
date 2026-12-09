@@ -42,7 +42,7 @@ export function offlineConfig(): PublicTotemConfig {
   const picked = sc.identify ? [...(sc.dni ? ['dni'] : []), ...(sc.phone ? ['phone'] : []), ...(sc.anonymous !== false ? ['anonymous'] : [])] : ['anonymous']
   // Si se apagan las tres formas, la persona entra igual sin datos (el tótem nunca queda trabado).
   const ids = picked.length ? picked : ['anonymous']
-  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, askSurname: sc.name && !!sc.surname, idOptions: ids as any, fullRegistration: st.registration === 'full' }
+  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, askSurname: sc.name && !!sc.surname, thenPhone: !sc.dniThenPhone ? 'off' : sc.dniThenPhoneSkip === false ? 'required' : 'optional', thenDni: !sc.phoneThenDni ? 'off' : sc.phoneThenDniSkip === false ? 'required' : 'optional', idOptions: ids as any, fullRegistration: st.registration === 'full' }
 }
 
 export async function getTotemBoard(): Promise<TotemBoard | null> { return buildBoard() }

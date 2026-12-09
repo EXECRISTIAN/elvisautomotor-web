@@ -35,7 +35,9 @@ export type Settings = {
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
   security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean; revealSeconds?: number }
-  screens: { identify: boolean; dni: boolean; phone: boolean; anonymous: boolean; name: boolean; surname?: boolean; vehicle: boolean; groups: boolean }
+  screens: { identify: boolean; dni: boolean; phone: boolean; anonymous: boolean; name: boolean; surname?: boolean; vehicle: boolean; groups: boolean
+    /** Después del DNI pide el celular (y al revés). *Skip: muestra el botón "Prefiero no decirlo" en ese segundo paso. */
+    dniThenPhone?: boolean; dniThenPhoneSkip?: boolean; phoneThenDni?: boolean; phoneThenDniSkip?: boolean }
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]

@@ -255,7 +255,15 @@ export function SettingsView() {
             <Toggle label="¿Cómo te identificás?" hint="DNI, celular o sin datos" on={s.screens.identify} set={(v) => sc('identify', v)} />
             {s.screens.identify && <div className="cfg-indent">
               <Toggle small label="Con DNI" hint="Escribe su número de documento" on={s.screens.dni} set={(v) => sc('dni', v)} />
+              {s.screens.dni && <div className="cfg-indent">
+                <Toggle small label="Después, pedir el celular" hint={s.screens.dniThenPhone ? 'Al terminar el DNI aparece la pantalla para escribir el celular' : 'Solo pide el DNI'} on={!!s.screens.dniThenPhone} set={(v) => sc('dniThenPhone', v)} />
+                {s.screens.dniThenPhone && <Toggle small label='Botón "Prefiero no decirlo"' hint={s.screens.dniThenPhoneSkip !== false ? 'El cliente puede saltear el celular y seguir' : 'El celular es obligatorio: sin escribirlo no puede seguir'} on={s.screens.dniThenPhoneSkip !== false} set={(v) => sc('dniThenPhoneSkip', v)} />}
+              </div>}
               <Toggle small label="Con celular" hint="Escribe su número de celular" on={s.screens.phone} set={(v) => sc('phone', v)} />
+              {s.screens.phone && <div className="cfg-indent">
+                <Toggle small label="Después, pedir el DNI" hint={s.screens.phoneThenDni ? 'Al terminar el celular aparece la pantalla para escribir el DNI' : 'Solo pide el celular'} on={!!s.screens.phoneThenDni} set={(v) => sc('phoneThenDni', v)} />
+                {s.screens.phoneThenDni && <Toggle small label='Botón "Prefiero no decirlo"' hint={s.screens.phoneThenDniSkip !== false ? 'El cliente puede saltear el DNI y seguir' : 'El DNI es obligatorio: sin escribirlo no puede seguir'} on={s.screens.phoneThenDniSkip !== false} set={(v) => sc('phoneThenDniSkip', v)} />}
+              </div>}
               <Toggle small label="Sin datos" hint="Solo avisa que llegó" on={s.screens.anonymous !== false} set={(v) => sc('anonymous', v)} />
             </div>}
             <Toggle label="¿Cómo te llamás?" hint="Escribe su nombre; sirve para llamarlo por su nombre en la Pantalla de turnos" on={s.screens.name} set={(v) => sc('name', v)} />
