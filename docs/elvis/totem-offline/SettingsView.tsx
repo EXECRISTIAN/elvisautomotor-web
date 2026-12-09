@@ -213,6 +213,7 @@ export function SettingsView() {
     ['Sonidos personalizados por lugar', 'sonido lugar grabar subir propio', 'sound/places'],
     ['Tema de colores', 'tema colores apariencia oscuro claro editar crear', 'look'],
     ['Forma de los botones', 'forma botones redondeados cuadrados bordes', 'look'],
+    ['Mostrar el logo en la bienvenida', 'logo bienvenida inicio ocultar mostrar habilitar deshabilitar sacar', 'totem/bg'],
     ['Logo y contraste del texto', 'logo sombra contorno contraste letras', 'look'],
     ['Qué muestra este equipo', 'equipo tótem pantalla turnos recepcion inicio muestra', 'device'],
     ['Pantalla completa', 'pantalla completa fullscreen', 'device'],
@@ -428,8 +429,10 @@ export function SettingsView() {
         </>}
         {page === 'totem/bg' && <>
           <h2>Bienvenida</h2>
+          <Toggle label="Mostrar el logo en la bienvenida" hint={s.contrast.welcomeLogo ? 'El logo aparece en la pantalla de inicio, arriba del título' : 'Apagado: en la pantalla de inicio se ve solo el fondo y el título. El logo sigue en la barra de arriba y en la Pantalla de turnos.'} on={s.contrast.welcomeLogo} set={(v) => up({ contrast: { ...s.contrast, welcomeLogo: v } })} />
+          <p className="cfg-hint">Es el mismo ajuste que está en Apariencia › Logo y legibilidad.</p>
           <h3>Fondos incluidos</h3>
-          <p className="cfg-hint">Las fotos ya muestran el cartel de Elvis, así que al elegir una se apaga el logo de la bienvenida (lo podés volver a prender arriba). El fondo va solo en la pantalla de inicio.</p>
+          <p className="cfg-hint">Las fotos ya muestran el cartel de Elvis, así que al elegir una se apaga el logo de la bienvenida (lo podés volver a prender arriba, en "Mostrar el logo en la bienvenida"). El fondo va solo en la pantalla de inicio.</p>
           <div className="cfg-bgs">
             <button className={!s.images.background ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: '' }, contrast: { ...s.contrast, welcomeLogo: true } })}>
               <span className="cfg-bg-none">Sin imagen</span><b><span className="cfg-radio">{!s.images.background && <Check />}</span>Solo el color del tema</b>

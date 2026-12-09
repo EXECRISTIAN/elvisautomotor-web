@@ -32,6 +32,11 @@ Arriba de todo está la tarjeta "Este equipo muestra: …" con el botón **Cambi
 - Cada cosa tiene **un lugar principal.** El fondo de turnos, por ejemplo, vive en Pantalla de turnos.
 - Donde alguien también lo buscaría, hay **un atajo** que lleva a ese mismo lugar.
   Apariencia tiene accesos a los fondos de cada pantalla, pero no los duplica.
+- **Excepción: ajustes chicos e importantes en el lugar donde se usan.** Un interruptor simple que la persona
+  busca justo en esa pantalla (por ejemplo "Mostrar el logo en la bienvenida" en Tótem › Fondo de pantalla, u
+  "Ocultar el botón del menú" en Seguridad) se muestra **también ahí, como el mismo ajuste**: cambiarlo en un
+  lugar lo cambia en el otro. Debajo se aclara "Es el mismo ajuste que está en …". Esto vale solo para
+  interruptores o elecciones de una línea; las secciones grandes siguen con un solo lugar y atajos.
 
 ## 5. Mostrar el estado sin entrar
 Debajo de cada fila aparece lo que está elegido ahora, por ejemplo "Activado · volumen 80%" o
@@ -79,7 +84,7 @@ Debajo de cada fila aparece lo que está elegido ahora, por ejemplo "Activado ·
   celular, la tablet del tótem, la PC o el televisor.
 
 ## Antes de agregar un ajuste nuevo
-1. ¿A qué pantalla o grupo pertenece? Ponelo en **un solo lugar** y agregá atajos si hace falta.
+1. ¿A qué pantalla o grupo pertenece? Ponelo en **un solo lugar** y agregá atajos si hace falta. Si es un interruptor chico e importante donde también se usa, mostralo ahí también (el mismo ajuste, ver punto 4).
 2. ¿Es de este equipo o compartido? Si es de este equipo, va en "Este equipo" y no se copia.
 3. ¿Se usa seguido? Ponelo más arriba. ¿Es peligroso? Ponelo al final.
 4. Nombre en lenguaje común y una línea de estado debajo de la fila.
