@@ -259,3 +259,5 @@
 .totem-fs{position:fixed;z-index:60;left:max(10px,1vw);bottom:max(10px,1vw);display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(0,0,0,.35);color:rgba(255,255,255,.75);cursor:pointer;opacity:.55;transition:opacity .2s}
 .totem-fs:hover,.totem-fs:focus-visible{opacity:1}
 .totem-fs svg{width:22px;height:22px}
+/* Escala según la pantalla: se aplica al contenido, no al fondo, así el fondo siempre cubre todo. */
+.totem-screen>*{zoom:var(--fit,1)}

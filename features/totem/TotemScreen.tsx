@@ -94,7 +94,7 @@ function useFitScale() {
 
 export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialConfig: PublicTotemConfig; rooftopSlug: string; layout?: TotemLayout }) {
   const zoom = useFitScale()
-  const fitStyle = zoom === 1 ? undefined : ({ zoom } as React.CSSProperties)
+  const fitStyle = zoom === 1 ? undefined : ({ '--fit': zoom } as React.CSSProperties)
   const [config, setConfig] = useState(initialConfig)
   const [step, setStep] = useState<Step>('welcome')
   const [history, setHistory] = useState<Step[]>([])
