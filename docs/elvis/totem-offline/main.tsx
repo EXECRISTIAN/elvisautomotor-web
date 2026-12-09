@@ -5,7 +5,7 @@ import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
 import { buildBoard, closeOldVisits, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
 import { imagesCss, revealMs, loadSettings, placesOf, saveSettings, registerSounds, themeVars } from './settings'
-import { SettingsView } from './SettingsView'
+import { SettingsView, loadStart } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
 import { loadNet, netStatus, startSync } from './sync'
@@ -132,7 +132,7 @@ function NetIcon() {
 }
 
 function App() {
-  const [view, setView] = useState(location.hash.slice(1) || 'totem')
+  const [view, setView] = useState(location.hash.slice(1) || loadStart())
   const [rev, setRev] = useState(0)
   useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); if ((window as any).__TOTEM_BACKGROUNDS__ || (window as any).__TOTEM_BACKGROUNDS_LITE__) r(); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
   const st = loadSettings()
@@ -168,7 +168,7 @@ function App() {
   const showButton = !st.security.hideMenu || !customerView || revealed || menu
   const locked = st.security.lock && !!st.security.hash && !unlocked
   const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
-  useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
+  useEffect(() => { const r = () => setView(location.hash.slice(1) || loadStart()); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
     <div className={'totem' + (showButton ? ' with-menu' : '')} style={themeVars(st.theme, st) as any} data-theme={st.theme}>
       <style>{imagesCss(st)}</style>

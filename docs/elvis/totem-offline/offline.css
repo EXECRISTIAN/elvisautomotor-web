@@ -422,3 +422,27 @@ html.osk-open .off-nav{display:none}
 .cfg-brand-sw{display:flex;flex:none;border-radius:8px;overflow:hidden;border:1px solid #3a4c70}.cfg-brand-sw i{width:18px;height:42px}
 .totem[data-theme=chapa] .totem-display,.totem[data-theme=chapa] .totem-input{background:#101726;border:1px solid var(--chapa-wall);color:var(--t-ink)}
 .sec-secs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 14px;padding:12px 16px;border-radius:12px;background:var(--t-panel)}.sec-secs span{margin-right:6px;color:var(--t-mute);font-size:15px}.sec-secs button{min-width:64px;min-height:44px;border-radius:10px!important;border:1px solid var(--t-line)!important;background:var(--t-panel-2)!important;color:var(--t-ink)!important;font-size:16px;font-weight:600;cursor:pointer}.sec-secs button.on{border-color:var(--t-neon)!important;color:var(--t-neon)!important}
+/* ===== Configuraciones como en el celular: lista principal → página → detalle ===== */
+.cfg-tabs{display:none!important}
+.cfg{display:flex!important;flex-direction:column!important}
+.cfg-head{position:relative;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:flex-start!important;gap:6px 14px!important;padding:16px clamp(16px,4vw,48px) 14px!important;border-bottom:1px solid var(--t-line)}
+.cfg-head h1{flex:1 1 auto;margin:0!important}
+.cfg-back{display:inline-flex!important;align-items:center;gap:4px;flex-basis:100%;min-height:44px;padding:0 10px 0 2px!important;color:var(--t-neon)!important;font-size:18px!important;font-weight:600}
+.cfg-back svg{width:24px!important;height:24px!important}
+.cfg-body{max-width:900px!important}
+.cfg-group{margin:26px 0 8px!important;font-size:14px!important;font-weight:700!important;letter-spacing:.08em;text-transform:uppercase;color:var(--t-mute)!important}
+.cfg-list{display:flex;flex-direction:column;margin:10px 0 18px;border:1px solid var(--t-line);border-radius:16px;overflow:hidden;background:var(--t-panel)}
+.cfg-row{display:flex!important;align-items:center;gap:16px;width:100%;min-height:76px;padding:12px 16px!important;text-align:left;border-radius:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--t-line)!important}
+.cfg-row:last-child{border-bottom:0!important}
+.cfg-row:active,.cfg-row:hover{background:var(--t-panel-2)!important}
+.cfg-row-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;background:var(--t-panel-2);color:var(--t-neon)}
+.cfg-row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cfg-row-text b{font-size:19px;font-weight:600}
+.cfg-row-text small{font-size:14px;color:var(--t-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfg-row .cfg-chev{color:var(--t-mute)}
+.cfg-device{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:16px;border:1px solid var(--t-neon);background:var(--t-panel)}
+.cfg-device>svg{width:40px!important;height:40px!important;color:var(--t-neon)}
+.cfg-device span{flex:1;display:flex;flex-direction:column}.cfg-device small{color:var(--t-mute);font-size:14px}.cfg-device b{font-size:22px}
+.cfg-device button{min-height:48px;padding:0 18px!important;border-radius:12px!important;border:1px solid var(--t-line)!important;background:var(--t-panel-2)!important;font-weight:600}
+.cfg-now{display:flex;margin:4px 0 12px}
+.cfg-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;margin:0 0 8px;border-radius:12px;border:1px solid var(--t-line);text-decoration:none;color:var(--t-ink);font-weight:600}
