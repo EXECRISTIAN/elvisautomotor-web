@@ -40,7 +40,9 @@ export type Settings = {
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]
   images: { logo: string; background: string; backgroundDim: number; fit?: 'cover' | 'contain'; general?: string; generalDim?: number; board?: string; boardDim?: number; reception?: string; receptionDim?: number }
-  contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean; logoSpot?: number }
+  contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean
+    /** Sombras: oscuridad 0 (transparente) a 100 (negro absoluto) y área (desenfoque en px). */
+    logoShadowDark?: number; logoShadowSize?: number; textShadowDark?: number; textShadowSize?: number }
 }
 
 const ICON_OF: Record<string, string> = { 'buy-new': 'nuevo', 'buy-used': 'auto', 'sell-used': 'dinero', 'plan-canje': 'canje', 'trade-new': 'cambio', financing: 'banco', pickup: 'llave', appointment: 'agenda', paperwork: 'papeles', other: 'consulta' }
@@ -50,7 +52,7 @@ export function defaultSettings(): Settings {
     customSounds: [],
     customThemes: [],
     images: { logo: '', background: 'preset:fachada-dia', backgroundDim: 0, fit: 'cover', general: 'preset:pared-lisa', generalDim: 80 },
-    contrast: { textShadow: true, textOutline: false, logoShadow: true, logoOutline: false, welcomeLogo: false },
+    contrast: { textShadow: true, textOutline: false, logoShadow: true, logoOutline: false, welcomeLogo: false, logoShadowDark: 55, logoShadowSize: 10, textShadowDark: 60, textShadowSize: 14 },
     reasonsMode: 'all',
     security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false, hideMenu: false, lockMenu: false, revealSeconds: 20 },
     idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, boost: 1, repeat: 1, theme: 'elvis', shape: 'actual',
@@ -157,23 +159,24 @@ export function imagesCss(s: Settings) {
   if (background && !s.contrast.welcomeLogo) css += `.totem-welcome{justify-content:flex-end!important;padding-bottom:max(10vh,calc(50vh - 28vw))!important}@media (orientation:portrait){.totem-welcome{padding-bottom:12vh!important}}`
   // Sombra y contorno de textos y logo (activables por separado) y logo de la bienvenida.
   const c = s.contrast
+  // Sombra negra: una capa que se abre hacia abajo según el área y otra pegada que oscurece el centro;
+  // con oscuridad 100 queda negro absoluto alrededor.
+  const shadow = (dark: number, size: number): [number, number, string][] => {
+    const a = Math.max(0, Math.min(100, dark)) / 100
+    if (!a) return []
+    const col = `rgba(0,0,0,${a})`
+    const layers: [number, number, string][] = [[Math.round(size * 0.3), size, col], [0, Math.max(1, Math.round(size / 2)), col]]
+    // Más oscuridad = más capas apiladas, así con 100% el centro llega a negro absoluto.
+    if (a >= 0.6) layers.push([0, Math.max(1, Math.round(size / 3)), col])
+    if (a >= 0.9) layers.push([0, Math.max(1, Math.round(size / 4)), col], [0, Math.max(1, Math.round(size / 1.5)), col])
+    return layers
+  }
   const O = (n: number) => [[-n, -n], [n, -n], [-n, n], [n, n], [0, -n], [0, n], [-n, 0], [n, 0]]
-  const text = [...(c.textOutline ? O(1.5).map(([x, y]) => `${x}px ${y}px 0 var(--t-halo,#000)`) : []), ...(c.textShadow ? ['0 4px 14px color-mix(in srgb,var(--t-halo,#000) 60%,transparent)'] : [])]
+  const text = [...(c.textOutline ? O(1.5).map(([x, y]) => `${x}px ${y}px 0 var(--t-halo,#000)`) : []), ...(c.textShadow ? shadow(c.textShadowDark ?? 60, c.textShadowSize ?? 14).map(([y, b, col]) => `0 ${y}px ${b}px ${col}`) : [])]
   css += `.totem-welcome h1,.totem-welcome .totem-sub,.totem-step h2,.totem-help,.totem-center h1,.totem-center .totem-sub{text-shadow:${text.join(',') || 'none'}!important}`
-  const logoF = [...(c.logoOutline ? O(1).slice(0, 4).map(([x, y]) => `drop-shadow(${x}px ${y}px 0 var(--t-halo,#000))`) : []), ...(c.logoShadow ? ['drop-shadow(0 4px 10px color-mix(in srgb,var(--t-halo,#000) 55%,transparent))'] : [])]
+  const logoF = [...(c.logoOutline ? O(1).slice(0, 4).map(([x, y]) => `drop-shadow(${x}px ${y}px 0 var(--t-halo,#000))`) : []), ...(c.logoShadow ? shadow(c.logoShadowDark ?? 55, c.logoShadowSize ?? 10).map(([y, b, col]) => `drop-shadow(0 ${y}px ${b}px ${col})`) : [])]
   css += `.totem-logo,.totem-bar-logo,.tvb-logo{filter:${logoF.join(' ') || 'none'}!important}`
   if (!c.welcomeLogo) css += `.totem-welcome .totem-logo{display:none!important}`
-  // Óvalo oscuro detrás del logo: más grande que el logo, con el borde difuminado de afuera hacia adentro.
-  // El relleno agranda la caja (y el margen negativo la devuelve a su lugar) para que el óvalo pase el borde del logo.
-  const spot = [0, 0.35, 0.55, 0.75][c.logoSpot ?? 0] ?? 0
-  if (spot) {
-    const k = (f: number) => `rgba(0,0,0,${+(spot * f).toFixed(3)})`
-    const g = `radial-gradient(closest-side,${k(1)} 0%,${k(1)} 45%,${k(0.85)} 58%,${k(0.6)} 70%,${k(0.32)} 82%,${k(0.1)} 93%,transparent 100%)`
-    css += `.totem-bar-logo{background:${g};padding:18px 60px;margin:-18px -60px;box-sizing:content-box}`
-      + `.tvb-logo{background:${g};padding:2.2vh 7.5vh;margin:-2.2vh -7.5vh;box-sizing:content-box}`
-      + `.totem :is(.totem-logo,.totem-bar-logo,.tvb-logo) text[fill="#F7F5F0"]{fill:#F7F5F0!important}`
-      + `.totem-logo{background:${g};padding:min(70px,10vw) min(130px,18vw);margin:calc(-1*min(70px,10vw)) calc(-1*min(130px,18vw)) calc(24px - min(70px,10vw));box-sizing:content-box}`
-  }
   // Temas claros: sobre la foto de la bienvenida las letras van blancas con sombra oscura (si no, no se leen).
   if (background) css += `.totem:is([data-theme=blanco],[data-theme=claro]) .totem-welcome{--t-halo:#000}.totem:is([data-theme=blanco],[data-theme=claro]) .totem-welcome :is(h1,.totem-sub){color:#fff!important}`
   return css

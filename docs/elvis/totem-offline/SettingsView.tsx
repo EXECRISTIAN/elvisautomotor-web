@@ -541,16 +541,16 @@ export function SettingsView() {
             <div>
               <h3>Logo</h3>
               <Toggle small label="Contorno" hint="Una línea oscura alrededor del logo" on={s.contrast.logoOutline} set={(v) => up({ contrast: { ...s.contrast, logoOutline: v } })} />
-              <Toggle small label="Sombra" hint="Una sombra suave detrás del logo" on={s.contrast.logoShadow} set={(v) => up({ contrast: { ...s.contrast, logoShadow: v } })} />
+              <Toggle small label="Sombra" hint="Una sombra detrás del logo. Abajo elegís qué tan oscura y qué tan grande" on={s.contrast.logoShadow} set={(v) => up({ contrast: { ...s.contrast, logoShadow: v } })} />
+              {s.contrast.logoShadow && <><Stepper label="Oscuridad" hint="0% es transparente, 100% es negro absoluto" value={s.contrast.logoShadowDark ?? 55} min={0} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ contrast: { ...s.contrast, logoShadowDark: v } })} /><Stepper label="Área" hint="Más grande: la sombra se abre más y se ve más difusa" value={s.contrast.logoShadowSize ?? 10} min={2} max={60} step={2} show={(v) => `${v}`} set={(v) => up({ contrast: { ...s.contrast, logoShadowSize: v } })} /></>}
             </div>
             <div>
               <h3>Letras (bienvenida y títulos)</h3>
               <Toggle small label="Contorno" hint="Una línea oscura alrededor de cada letra" on={s.contrast.textOutline} set={(v) => up({ contrast: { ...s.contrast, textOutline: v } })} />
-              <Toggle small label="Sombra" hint="Una sombra suave detrás de las letras" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
+              <Toggle small label="Sombra" hint="Una sombra detrás de las letras. Abajo elegís qué tan oscura y qué tan grande" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
+              {s.contrast.textShadow && <><Stepper label="Oscuridad" hint="0% es transparente, 100% es negro absoluto" value={s.contrast.textShadowDark ?? 60} min={0} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ contrast: { ...s.contrast, textShadowDark: v } })} /><Stepper label="Área" hint="Más grande: la sombra se abre más y se ve más difusa" value={s.contrast.textShadowSize ?? 14} min={2} max={60} step={2} show={(v) => `${v}`} set={(v) => up({ contrast: { ...s.contrast, textShadowSize: v } })} /></>}
             </div>
           </div>
-          <Toggle label="Óvalo oscuro detrás del logo" hint="Oscurece suavemente alrededor del logo, con el borde difuminado, para que resalte sobre fondos claros o fotos. Se ve en la barra de arriba del tótem, en la Pantalla de turnos y en el logo de la bienvenida. Ideal con el tema Elvis blanco." on={(s.contrast.logoSpot ?? 0) > 0} set={(v) => up({ contrast: { ...s.contrast, logoSpot: v ? 2 : 0 } })} />
-          {(s.contrast.logoSpot ?? 0) > 0 && <Choice label="Qué tan oscuro" hint="Suave apenas se nota; Fuerte es casi negro en el centro." value={s.contrast.logoSpot ?? 2} options={[[1, 'Suave'], [2, 'Medio'], [3, 'Fuerte']]} set={(v) => up({ contrast: { ...s.contrast, logoSpot: v } })} />}
           <div className="cfg-two">
           <ImageCard title="Logo" hint="Reemplaza el logo de Elvis en el tótem y en la Pantalla de turnos. Mejor PNG con fondo transparente."
             src={s.images.logo} busy={busy === 'logo'} pick={(f) => void setImage('logo', f)} clear={() => up({ images: { ...s.images, logo: '' } })} clearLabel="Volver al logo original" />
