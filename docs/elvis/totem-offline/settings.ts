@@ -40,7 +40,7 @@ export type Settings = {
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]
   images: { logo: string; background: string; backgroundDim: number; fit?: 'cover' | 'contain'; general?: string; generalDim?: number; board?: string; boardDim?: number; reception?: string; receptionDim?: number }
-  contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean }
+  contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean; logoSpot?: number }
 }
 
 const ICON_OF: Record<string, string> = { 'buy-new': 'nuevo', 'buy-used': 'auto', 'sell-used': 'dinero', 'plan-canje': 'canje', 'trade-new': 'cambio', financing: 'banco', pickup: 'llave', appointment: 'agenda', paperwork: 'papeles', other: 'consulta' }
@@ -163,6 +163,17 @@ export function imagesCss(s: Settings) {
   const logoF = [...(c.logoOutline ? O(1).slice(0, 4).map(([x, y]) => `drop-shadow(${x}px ${y}px 0 var(--t-halo,#000))`) : []), ...(c.logoShadow ? ['drop-shadow(0 4px 10px color-mix(in srgb,var(--t-halo,#000) 55%,transparent))'] : [])]
   css += `.totem-logo,.totem-bar-logo,.tvb-logo{filter:${logoF.join(' ') || 'none'}!important}`
   if (!c.welcomeLogo) css += `.totem-welcome .totem-logo{display:none!important}`
+  // Óvalo oscuro detrás del logo: más grande que el logo, con el borde difuminado de afuera hacia adentro.
+  // El relleno agranda la caja (y el margen negativo la devuelve a su lugar) para que el óvalo pase el borde del logo.
+  const spot = [0, 0.35, 0.55, 0.75][c.logoSpot ?? 0] ?? 0
+  if (spot) {
+    const k = (f: number) => `rgba(0,0,0,${+(spot * f).toFixed(3)})`
+    const g = `radial-gradient(closest-side,${k(1)} 0%,${k(1)} 45%,${k(0.85)} 58%,${k(0.6)} 70%,${k(0.32)} 82%,${k(0.1)} 93%,transparent 100%)`
+    css += `.totem-bar-logo{background:${g};padding:18px 60px;margin:-18px -60px;box-sizing:content-box}`
+      + `.tvb-logo{background:${g};padding:2.2vh 7.5vh;margin:-2.2vh -7.5vh;box-sizing:content-box}`
+      + `.totem :is(.totem-logo,.totem-bar-logo,.tvb-logo) text[fill="#F7F5F0"]{fill:#F7F5F0!important}`
+      + `.totem-logo{background:${g};padding:min(70px,10vw) min(130px,18vw);margin:calc(-1*min(70px,10vw)) calc(-1*min(130px,18vw)) calc(24px - min(70px,10vw));box-sizing:content-box}`
+  }
   // Temas claros: sobre la foto de la bienvenida las letras van blancas con sombra oscura (si no, no se leen).
   if (background) css += `.totem:is([data-theme=blanco],[data-theme=claro]) .totem-welcome{--t-halo:#000}.totem:is([data-theme=blanco],[data-theme=claro]) .totem-welcome :is(h1,.totem-sub){color:#fff!important}`
   return css
