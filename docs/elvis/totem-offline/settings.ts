@@ -35,7 +35,7 @@ export type Settings = {
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]
-  images: { logo: string; background: string; backgroundDim: number; fit?: 'cover' | 'contain' }
+  images: { logo: string; background: string; backgroundDim: number; fit?: 'cover' | 'contain'; general?: string; generalDim?: number }
   contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean }
 }
 
@@ -125,6 +125,13 @@ export function imagesCss(s: Settings) {
     css += `${W}{background:var(--t-bg)!important;isolation:isolate;overflow:hidden}`
       + `${W}::before{content:"";position:absolute;inset:0;z-index:-2;background:url("${background}") center/cover no-repeat;filter:blur(28px) brightness(.45);transform:scale(1.12)}`
       + `${W}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center/${fit} no-repeat}`
+  }
+  // Fondo general: todas las demás pantallas del tótem (pasos, gracias) y la Pantalla de turnos. Siempre llena la pantalla.
+  const general = resolveImage(s.images.general || '')
+  if (general) {
+    const G = '.totem-screen:not(:has(.totem-welcome))'
+    const d = (s.images.generalDim ?? 60) / 100
+    css += `${G}{isolation:isolate}${G}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${general}") center/cover no-repeat}`
   }
   if (background && !s.contrast.welcomeLogo) css += `.totem-welcome{justify-content:flex-end!important;padding-bottom:max(10vh,calc(50vh - 28vw))!important}@media (orientation:portrait){.totem-welcome{padding-bottom:12vh!important}}`
   // Sombra y contorno de textos y logo (activables por separado) y logo de la bienvenida.

@@ -261,3 +261,4 @@
 .totem-fs svg{width:22px;height:22px}
 /* Escala según la pantalla: se aplica al contenido, no al fondo, así el fondo siempre cubre todo. */
 .totem-screen>*{zoom:var(--fit,1)}
+.totem:has(.totem-fs) .tvb-foot{padding-left:calc(max(10px,1vw) + 60px)}

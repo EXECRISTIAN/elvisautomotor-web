@@ -84,10 +84,10 @@ export function SettingsView() {
     } catch { alert('No se pudo leer ese archivo de sonido. Probá con un MP3 o WAV.') }
     setBusy('')
   }
-  async function setImage(kind: 'logo' | 'background', f: File | undefined) {
+  async function setImage(kind: 'logo' | 'background' | 'general', f: File | undefined) {
     if (!f) return
     setBusy(kind)
-    try { up({ images: { ...s.images, [kind]: await shrinkImage(f, kind) } }) }
+    try { up({ images: { ...s.images, [kind]: await shrinkImage(f, kind === 'logo' ? 'logo' : 'background') } }) }
     catch { alert('No se pudo leer esa imagen.') }
     setBusy('')
   }
@@ -279,6 +279,18 @@ export function SettingsView() {
               ))}
             </div>}
             {s.images.background && <Stepper label="Oscurecer" value={s.images.backgroundDim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, backgroundDim: v } })} />}
+          </ImageCard>
+          <ImageCard title="Fondo general" hint="Va en todas las demás pantallas: los pasos del tótem, el final y la Pantalla de turnos. La bienvenida usa su propio fondo."
+            src={resolveImage(s.images.general || '')} dim={s.images.generalDim ?? 60} busy={busy === 'general'} pick={(f) => void setImage('general', f)} clear={() => up({ images: { ...s.images, general: '' } })} clearLabel="Quitar imagen">
+            <div className="cfg-bgs cfg-bgs-sm">
+              {PRESET_BACKGROUNDS.map((b) => {
+                const on = s.images.general === 'preset:' + b.key
+                return <button key={b.key} className={on ? 'on' : ''} onClick={() => up({ images: { ...s.images, general: 'preset:' + b.key } })}>
+                  <img src={resolveImage('preset:' + b.key)} alt="" /><b><span className="cfg-radio">{on && <Check />}</span>{b.label}</b>
+                </button>
+              })}
+            </div>
+            {s.images.general && <Stepper label="Oscurecer" value={s.images.generalDim ?? 60} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, generalDim: v } })} />}
           </ImageCard>
           </div>
         </>}
