@@ -132,12 +132,12 @@ export function SettingsView() {
   // Ajustes como en el celular: una lista principal y cada opción abre su página ("‹ Volver" para subir un nivel).
   const PAGES: Record<Page, { title: string; parent: Page }> = {
     '': { title: 'Configuraciones', parent: '' },
-    totem: { title: 'Tótem', parent: '' }, 'totem/steps': { title: 'Registro y pasos', parent: 'totem' }, 'totem/reasons': { title: 'Motivos de visita', parent: 'totem' }, 'totem/texts': { title: 'Textos', parent: 'totem' }, 'totem/bg': { title: 'Fondos del tótem', parent: 'totem' },
-    board: { title: 'Pantalla de turnos', parent: '' }, 'board/bg': { title: 'Fondo de la Pantalla de turnos', parent: 'board' },
-    reception: { title: 'Recepción', parent: '' }, 'reception/bg': { title: 'Fondo de Recepción', parent: 'reception' },
-    sound: { title: 'Sonido', parent: '' }, 'sound/places': { title: 'Sonido de cada lugar', parent: 'sound' },
+    totem: { title: 'Tótem', parent: '' }, 'totem/steps': { title: 'Registro de clientes', parent: 'totem' }, 'totem/reasons': { title: 'Motivos de visita', parent: 'totem' }, 'totem/texts': { title: 'Mensajes', parent: 'totem' }, 'totem/bg': { title: 'Fondo de pantalla', parent: 'totem' },
+    board: { title: 'Pantalla de turnos', parent: '' }, 'board/bg': { title: 'Fondo de pantalla', parent: 'board' },
+    reception: { title: 'Recepción', parent: '' }, 'reception/bg': { title: 'Fondo de pantalla', parent: 'reception' },
+    sound: { title: 'Sonido', parent: '' }, 'sound/places': { title: 'Sonidos personalizados', parent: 'sound' },
     look: { title: 'Apariencia', parent: '' }, device: { title: 'Este equipo', parent: '' }, net: { title: 'Conexión Wi-Fi', parent: '' },
-    security: { title: 'Seguridad', parent: '' }, data: { title: 'Datos y copias', parent: '' },
+    security: { title: 'Seguridad', parent: '' }, data: { title: 'Copia de seguridad', parent: '' },
   }
   const go = (p: Page) => { setPage(p); document.querySelector('.cfg-body')?.scrollTo(0, 0) }
   const net0 = loadNet()
@@ -164,9 +164,9 @@ export function SettingsView() {
           </div>
           <h3 className="cfg-group">Pantallas</h3>
           <div className="cfg-list">
-            <Row icon={<Monitor />} title="Tótem" sub={`${regLabel} · motivos · textos · fondos`} onClick={() => go('totem')} />
-            <Row icon={<Tv />} title="Pantalla de turnos" sub="Nombres en pantalla · fondo" onClick={() => go('board')} />
-            <Row icon={<ClipboardList />} title="Recepción" sub="Lugares · sonido de cada lugar · fondo" onClick={() => go('reception')} />
+            <Row icon={<Monitor />} title="Tótem" sub={`${regLabel} · motivos · mensajes`} onClick={() => go('totem')} />
+            <Row icon={<Tv />} title="Pantalla de turnos" sub="Nombre del cliente · fondo" onClick={() => go('board')} />
+            <Row icon={<ClipboardList />} title="Recepción" sub="Lugares · sonidos · fondo" onClick={() => go('reception')} />
           </div>
           <h3 className="cfg-group">General</h3>
           <div className="cfg-list">
@@ -178,22 +178,22 @@ export function SettingsView() {
           <h3 className="cfg-group">Sistema</h3>
           <div className="cfg-list">
             <Row icon={<Lock />} title="Seguridad" sub={s.security.lock && s.security.hash ? 'Con contraseña' : 'Sin contraseña'} onClick={() => go('security')} />
-            <Row icon={<Database />} title="Datos y copias" sub="Descargar clientes y turnos · copia · restablecer" onClick={() => go('data')} />
+            <Row icon={<Database />} title="Copia de seguridad" sub="Guardar y cargar copia · exportar clientes · restablecer" onClick={() => go('data')} />
           </div>
         </>}
 
         {page === 'totem' && <>
           <p className="cfg-hint">La pantalla táctil de la entrada, donde las personas avisan que llegaron.</p>
           <div className="cfg-list">
-            <Row icon={<ListChecks />} title="Registro y pasos" sub={regLabel} onClick={() => go('totem/steps')} />
+            <Row icon={<ListChecks />} title="Registro de clientes" sub={regLabel} onClick={() => go('totem/steps')} />
             <Row icon={<LayoutGrid />} title="Motivos de visita" sub={`${L.buttons.length} botones · ${s.reasonsMode === 'groups' ? 'por grupos' : 'todos juntos'}`} onClick={() => go('totem/reasons')} />
-            <Row icon={<Type />} title="Textos" sub={s.welcomeTitle || 'Bienvenida y mensaje final'} onClick={() => go('totem/texts')} />
-            <Row icon={<ImageIcon />} title="Fondos" sub={`Bienvenida: ${bgName(s.images.background)} · resto: ${bgName(s.images.general)}`} onClick={() => go('totem/bg')} />
+            <Row icon={<Type />} title="Mensajes" sub={s.welcomeTitle || 'Bienvenida y mensaje final'} onClick={() => go('totem/texts')} />
+            <Row icon={<ImageIcon />} title="Fondo de pantalla" sub={`Bienvenida: ${bgName(s.images.background)} · resto: ${bgName(s.images.general)}`} onClick={() => go('totem/bg')} />
           </div>
           <Choice label="Volver al inicio si nadie toca la pantalla" value={s.idleSeconds} options={[[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]} set={(v) => up({ idleSeconds: v })} />
         </>}
         {page === 'totem/steps' && <>
-          <h2>Forma de registro</h2>
+          <h2>Tipo de registro</h2>
           <div className="cfg-grid reg-modes">
             {([['quick', 'Rápida', 'Los pasos que elijas abajo. Lo más ágil para el cliente.'], ['full', 'Completa', 'Pide todos los datos: DNI, celular, nombre y apellido, motivo y auto.']] as const).map(([k, label, hint]) => (
               <button key={k} className={`cfg-pick${(s.registration ?? 'quick') === k ? ' on' : ''}`} onClick={() => up({ registration: k })}>
@@ -201,7 +201,7 @@ export function SettingsView() {
               </button>
             ))}
           </div>
-          <h2>Pasos del tótem</h2>
+          <h2>Pasos del registro</h2>
           {s.registration === 'full' ? <>
             <p className="cfg-hint">Registro completo: la persona pasa por todos estos pasos. Para elegir cuáles, cambiá a "Rápida".</p>
             <div className="cfg-flow">
@@ -316,8 +316,7 @@ export function SettingsView() {
         </>}
         {page === 'totem/bg' && <>
           <h2>Bienvenida</h2>
-          <h3>Fondos listos</h3>
-          <h3>Fondos listos</h3>
+          <h3>Fondos incluidos</h3>
           <p className="cfg-hint">Las fotos ya muestran el cartel de Elvis, así que al elegir una se apaga el logo de la bienvenida (lo podés volver a prender arriba). El fondo va solo en la pantalla de inicio.</p>
           <div className="cfg-bgs">
             <button className={!s.images.background ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: '' }, contrast: { ...s.contrast, welcomeLogo: true } })}>
@@ -348,26 +347,26 @@ export function SettingsView() {
 
         {page === 'board' && <>
           <p className="cfg-hint">El televisor de la sala de espera, que muestra a quién se llama.</p>
-          <h2>Nombres en pantalla</h2>
+          <h2>Nombre del cliente</h2>
           <Toggle label="Mostrar el nombre de la persona" hint="Debajo del código, cuando la llaman y en la lista" on={!!s.boardName?.show} set={(v) => up({ boardName: { surname: 'initial', ...s.boardName, show: v } })} />
           {s.boardName?.show && <div className="cfg-indent">
             <Choice label="Apellido" hint="Si la persona lo puso en el tótem" value={['hide', 'initial', 'full'].indexOf(s.boardName.surname)} options={[[0, 'Ocultar (Juan)'], [1, 'Inicial (Juan P.)'], [2, 'Completo (Juan Pérez)']]} set={(v) => up({ boardName: { ...s.boardName!, surname: (['hide', 'initial', 'full'] as const)[v] } })} />
           </div>}
           <div className="cfg-list">
-            <Row icon={<Volume2 />} title="Sonido al llamar" sub={s.sound ? 'Activado' : 'Desactivado'} onClick={() => go('sound')} />
-            <Row icon={<ImageIcon />} title="Fondo" sub={s.images.board ? bgName(s.images.board) : `Igual que el tótem (${bgName(s.images.general)})`} onClick={() => go('board/bg')} />
+            <Row icon={<Volume2 />} title="Sonido de llamada" sub={s.sound ? 'Activado' : 'Desactivado'} onClick={() => go('sound')} />
+            <Row icon={<ImageIcon />} title="Fondo de pantalla" sub={s.images.board ? bgName(s.images.board) : `Igual que el tótem (${bgName(s.images.general)})`} onClick={() => go('board/bg')} />
           </div>
         </>}
         {page === 'board/bg' && <div className="cfg-two">{bgCard('board', 'Fondo de la Pantalla de turnos', 'Vacío, usa el fondo de los pasos del tótem.')}</div>}
 
         {page === 'reception' && <>
           <p className="cfg-hint">La pantalla del personal, desde donde se llama a cada persona.</p>
-          <h2>Lugares</h2>
+          <h2>Lugares de atención</h2>
           <p className="cfg-hint">Ahora: {placesOf(s).join(', ')}. Se agregan, quitan o renombran en Recepción, con el lápiz al lado de "Llamar a".</p>
           <a className="cfg-ghost cfg-link" href="#recepcion"><ClipboardList /> Abrir Recepción</a>
           <div className="cfg-list">
-            <Row icon={<Volume2 />} title="Sonido de cada lugar" sub="Para que la gente reconozca a dónde la llaman" onClick={() => go('sound/places')} />
-            <Row icon={<ImageIcon />} title="Fondo" sub={bgName(s.images.reception)} onClick={() => go('reception/bg')} />
+            <Row icon={<Volume2 />} title="Sonidos personalizados" sub={Object.keys(s.placeSounds ?? {}).length ? `${Object.keys(s.placeSounds ?? {}).length} lugares con sonido propio` : 'Un sonido distinto para cada lugar'} onClick={() => go('sound/places')} />
+            <Row icon={<ImageIcon />} title="Fondo de pantalla" sub={bgName(s.images.reception)} onClick={() => go('reception/bg')} />
           </div>
         </>}
         {page === 'reception/bg' && <div className="cfg-two">{bgCard('reception', 'Fondo de Recepción', 'Solo para la pantalla de Recepción.')}</div>}
@@ -395,13 +394,13 @@ export function SettingsView() {
             <label className="cfg-pick cfg-add cfg-add-wide"><Upload /><span>{busy === 'sound' ? 'Cargando…' : 'Subir un sonido propio'}<small>MP3 o WAV, hasta 2 MB</small></span>
               <input type="file" accept="audio/*" onChange={(e) => { void addSound(e.target.files?.[0]); e.target.value = '' }} />
             </label>
-            <h2>Cómo suena</h2>
+            <h2>Volumen</h2>
             <Stepper label="Volumen" value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
             <Choice label="Amplificar" hint={(s.boost || 1) > 1 ? 'Más fuerte que el máximo del equipo, sin distorsionar. La voz que dice el turno no se amplifica.' : 'Para salones grandes o con ruido: sube el sonido por encima del 100%.'} value={s.boost || 1} options={[[1, 'Normal'], [1.5, '×1,5'], [2, '×2'], [3, '×3']]} set={(v) => { up({ boost: v }); if (s.sound) preview(s.callSound, v) }} />
             <Choice label="Repetir el llamado" value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
           </div>
           <div className="cfg-list">
-            <Row icon={<MapPin />} title="Sonido de cada lugar" sub={Object.keys(s.placeSounds ?? {}).length ? `${Object.keys(s.placeSounds ?? {}).length} con sonido propio` : 'Todos usan el sonido general'} onClick={() => go('sound/places')} />
+            <Row icon={<MapPin />} title="Sonidos personalizados" sub={Object.keys(s.placeSounds ?? {}).length ? `${Object.keys(s.placeSounds ?? {}).length} lugares con sonido propio` : 'Un sonido distinto para cada lugar'} onClick={() => go('sound/places')} />
           </div>
         </>}
         {page === 'sound/places' && <>
@@ -428,7 +427,7 @@ export function SettingsView() {
         </>}
 
         {page === 'look' && <>
-          <h2>Tema de apariencia</h2>
+          <h2>Tema</h2>
           <button className="cfg-brand" onClick={() => up({ theme: 'chapa', images: { ...s.images, background: 'preset:pared-logo', fit: 'cover', backgroundDim: 10, general: 'preset:pared-lisa', generalDim: 55 }, contrast: { ...s.contrast, welcomeLogo: false, textShadow: true } })}>
             <span className="cfg-brand-sw"><i style={{ background: '#ffe94a' }} /><i style={{ background: '#c9a04a' }} /><i style={{ background: '#f7f5f0' }} /><i style={{ background: '#5a6e95' }} /><i style={{ background: '#141c2c' }} /></span>
             <span><b>Aplicar la marca Elvis completa</b><small>Tema Chapa Elvis, la pared con el logo en la bienvenida, la pared lisa en el resto y los botones con los colores de la marca. Después podés cambiar cualquier cosa.</small></span>
@@ -479,7 +478,7 @@ export function SettingsView() {
               </div>
             </div>
           )}
-          <h2>Logo y textos</h2>
+          <h2>Logo y legibilidad</h2>
           <p className="cfg-hint">El contorno oscuro y la sombra ayudan a que se lean sobre fondos claros o fotos. Con fondo oscuro se pueden sacar.</p>
           <Toggle label="Mostrar el logo en la bienvenida" hint="Si lo apagás, se sigue viendo en la barra de arriba y en la Pantalla de turnos" on={s.contrast.welcomeLogo} set={(v) => up({ contrast: { ...s.contrast, welcomeLogo: v } })} />
           <div className="cfg-two cfg-two-tight">
@@ -489,7 +488,7 @@ export function SettingsView() {
               <Toggle small label="Sombra" on={s.contrast.logoShadow} set={(v) => up({ contrast: { ...s.contrast, logoShadow: v } })} />
             </div>
             <div>
-              <h3>Textos (bienvenida y títulos)</h3>
+              <h3>Letras (bienvenida y títulos)</h3>
               <Toggle small label="Contorno" on={s.contrast.textOutline} set={(v) => up({ contrast: { ...s.contrast, textOutline: v } })} />
               <Toggle small label="Sombra" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
             </div>
@@ -498,7 +497,7 @@ export function SettingsView() {
           <ImageCard title="Logo" hint="Reemplaza el logo de Elvis en el tótem y en la Pantalla de turnos. Mejor PNG con fondo transparente."
             src={s.images.logo} busy={busy === 'logo'} pick={(f) => void setImage('logo', f)} clear={() => up({ images: { ...s.images, logo: '' } })} clearLabel="Volver al logo original" />
           </div>
-          <h2>Fondos</h2>
+          <h2>Fondos de pantalla</h2>
           <p className="cfg-hint">Cada pantalla tiene el suyo.</p>
           <div className="cfg-list">
             <Row icon={<Monitor />} title="Tótem" sub={`Bienvenida: ${bgName(s.images.background)} · resto: ${bgName(s.images.general)}`} onClick={() => go('totem/bg')} />
@@ -529,7 +528,7 @@ export function SettingsView() {
         {page === 'security' && <SecurityTab s={s} up={up} Toggle={Toggle} />}
         {page === 'data' && <>
           <SecurityTab s={s} up={up} Toggle={Toggle} part="data" />
-          <h2>Valores de fábrica</h2>
+          <h2>Restablecer valores de fábrica</h2>
         <p className="cfg-hint">Vuelve todo a como venía. Se pierden sonidos, temas, imágenes y botones propios.</p>
         <button className="cfg-reset" onClick={() => confirmThen('¿Volver toda la configuración a como venía de fábrica? Se pierden los sonidos, temas e imágenes propios.' + (loadNet().mode !== 'solo' ? ' Como este equipo está conectado por Wi-Fi, también cambia en todos los demás equipos.' : ''), 'Restablecer', () => { const d = defaultSettings(); setS(d); saveSettings(d) })}><RotateCcw /> Restablecer todo</button></>}
       </main>

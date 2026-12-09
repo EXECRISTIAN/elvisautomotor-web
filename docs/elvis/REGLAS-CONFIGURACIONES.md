@@ -18,15 +18,15 @@ El criterio es **qué querés cambiar**, no cómo está hecho el programa.
 |---|---|---|
 | **Pantallas** | Tótem, Pantalla de turnos, Recepción | Hay una pantalla física para cada cosa. Lo primero que piensa la persona es "quiero cambiar algo del tótem". |
 | **General** | Sonido, Apariencia, Este equipo, Conexión Wi-Fi | Lo que afecta a todas las pantallas o al aparato. |
-| **Sistema** | Seguridad, Datos y copias | Lo delicado o lo que casi nunca se toca va al final. |
+| **Sistema** | Seguridad, Copia de seguridad | Lo delicado o lo que casi nunca se toca va al final. |
 
 Arriba de todo está la tarjeta "Este equipo muestra: …" con el botón **Cambiar**.
 
 ## 3. Orden dentro de cada lista
-- **De lo más usado a lo menos usado:** en Tótem va primero "Registro y pasos" y al final "Fondos".
+- **De lo más usado a lo menos usado:** en Tótem va primero "Registro de clientes" y al final "Fondo de pantalla".
 - **Siguiendo el recorrido del cliente:** los pasos del tótem aparecen en el orden en que la
   persona los ve, de arriba hacia abajo.
-- **Lo peligroso al final y separado,** como "Volver a fábrica" dentro de Datos y copias.
+- **Lo peligroso al final y separado,** como "Restablecer valores de fábrica" dentro de Copia de seguridad.
 
 ## 4. Cada ajuste en un solo lugar, con atajos
 - Cada cosa tiene **un lugar principal.** El fondo de turnos, por ejemplo, vive en Pantalla de turnos.
@@ -42,6 +42,13 @@ Debajo de cada fila aparece lo que está elegido ahora, por ejemplo "Activado ·
   "board", "Este equipo" en vez de "dispositivo local".
 - **Una frase arriba de cada sección** que explica para qué sirve, por ejemplo
   "El televisor de la sala de espera, que muestra a quién se llama".
+- **Nombres conocidos, no inventados:** se usan los mismos nombres que la gente ya ve en el
+  celular o en Windows: "Fondo de pantalla", "Sonidos personalizados", "Copia de seguridad",
+  "Restablecer valores de fábrica", "Volumen", "Tema". Nada de frases armadas como
+  "Sonido de cada lugar" o "Cómo suena". El título es corto (1 a 3 palabras); la explicación
+  va en la línea de abajo.
+- **El mismo nombre en todos lados:** si en una pantalla se llama "Fondo de pantalla", en las
+  demás también.
 - **Se habla de "vos":** "Después podés cambiar cualquier cosa".
 
 ## 7. Separar lo de este equipo de lo compartido
