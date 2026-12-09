@@ -486,12 +486,12 @@ export function SettingsView() {
             <div className="cfg-card cfg-theme-editor">
               <h2>{isBuiltInTheme(draft.key) ? `Personalizar "${builtInTheme(draft.key)!.label}"` : s.customThemes.some((c) => c.key === draft.key) ? 'Editar tema' : 'Nuevo tema'}</h2>
               <label className="cfg-field"><span>Nombre<small>Cómo se va a llamar este tema en la lista</small></span><input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
-              <p className="cfg-hint">Debajo de cada color ves un ejemplo de dónde aparece. Al final, cómo queda todo junto en el Tótem y la Pantalla de turnos.</p>
+              <p className="cfg-hint">A la izquierda de cada color ves un ejemplo de dónde aparece; tocá el cuadrado de la derecha para cambiarlo. Al final, cómo queda todo junto en el Tótem y la Pantalla de turnos.</p>
               {COLOR_GROUPS.map((g) => <div key={g}>
                 <h3>{g}</h3>
                 <div className="cfg-colors">
                   {COLOR_FIELDS.filter((f) => f[4] === g).map(([k, name, d, hint]) => (
-                    <label key={k} className="cfg-color"><input type="color" value={hex6(draft.vars[k] ?? d)} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /><span>{name}<small>{hint}</small></span><ColorExample k={k} v={draft.vars} /></label>
+                    <label key={k} className="cfg-color"><ColorExample k={k} v={draft.vars} /><span>{name}<small>{hint}</small></span><input type="color" aria-label={`Elegir ${name}`} value={hex6(draft.vars[k] ?? d)} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /></label>
                   ))}
                 </div>
               </div>)}
