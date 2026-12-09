@@ -350,7 +350,7 @@ Todo se activa o desactiva desde Panel → Tótem → Opciones del tótem.
 
 ## Tótem y recepción — revisión de pedidos (08/12/2026)
 - Hecho: tótem con/sin datos (DNI, celular), motivos (todos juntos o por grupos), códigos tipo banco y formatos, CRM + webhooks Google/Microsoft + API + IA, Pantalla de turnos, lugares y frases de llamado, recorridos aprendidos, voz con IA, app Elvis TV (red automática/manual, orientación, temas, control remoto, actualizaciones), app del celular/tablet con actualizaciones configurables.
-- Versión offline (`docs/elvis/totem-offline/totem-offline.html`): Configuraciones táctil en 5 pestañas, sonidos reales de autos, Amplificar, temas/imágenes/sonidos propios, contraseña + Google Authenticator, pantalla completa, ocultar el botón del menú (se muestra manteniendo apretada la esquina 20 s) y bloquear el menú con contraseña.
+- Versión offline (`docs/elvis/totem-offline/totem-offline.html`): Configuraciones táctil organizada como en el celular (reglas en `docs/elvis/REGLAS-CONFIGURACIONES.md`), sonidos reales de autos, Amplificar, temas/imágenes/sonidos propios, contraseña + Google Authenticator, pantalla completa, ocultar el botón del menú (se muestra manteniendo apretada la esquina 5–30 s, configurable) y bloquear el menú con contraseña.
 - **Falta**: pasar esas opciones de la versión offline al Panel del sistema real (hoy solo existen en el HTML offline).
 - **Falta**: los sonidos de `C:\Users\cristiantt\Downloads` (la PC no estaba conectada).
 - **No se hace**: revisión "automática y recurrente" como proceso en segundo plano (las reglas del proyecto no permiten procesos programados); se revisa en cada sesión.

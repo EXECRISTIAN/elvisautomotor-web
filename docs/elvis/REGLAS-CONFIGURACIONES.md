@@ -1,0 +1,70 @@
+# Reglas de Configuraciones (Tótem, Pantalla de turnos y Recepción)
+
+Guía para ordenar, diseñar y organizar Configuraciones. Vale para la versión HTML sin conexión
+(`docs/elvis/totem-offline/`) y para la web y las apps cuando se copien. Todo ajuste nuevo
+tiene que seguir estas reglas.
+
+## 1. Modelo: los ajustes del celular o de Windows
+- **Tres niveles como máximo:** lista principal, sección y detalle
+  (por ejemplo Configuraciones › Tótem › Fondos).
+- **Cada pantalla tiene un solo tema.** Si algo necesita más de una pantalla, pasa a una subpágina.
+- **Siempre se puede volver:** la flecha **‹** arriba a la izquierda, en la misma línea que el
+  título, lleva a la pantalla anterior.
+
+## 2. Cómo se agrupa la lista principal
+El criterio es **qué querés cambiar**, no cómo está hecho el programa.
+
+| Grupo | Contiene | Por qué |
+|---|---|---|
+| **Pantallas** | Tótem, Pantalla de turnos, Recepción | Hay una pantalla física para cada cosa. Lo primero que piensa la persona es "quiero cambiar algo del tótem". |
+| **General** | Sonido, Apariencia, Este equipo, Conexión Wi-Fi | Lo que afecta a todas las pantallas o al aparato. |
+| **Sistema** | Seguridad, Datos y copias | Lo delicado o lo que casi nunca se toca va al final. |
+
+Arriba de todo está la tarjeta "Este equipo muestra: …" con el botón **Cambiar**.
+
+## 3. Orden dentro de cada lista
+- **De lo más usado a lo menos usado:** en Tótem va primero "Registro y pasos" y al final "Fondos".
+- **Siguiendo el recorrido del cliente:** los pasos del tótem aparecen en el orden en que la
+  persona los ve, de arriba hacia abajo.
+- **Lo peligroso al final y separado,** como "Volver a fábrica" dentro de Datos y copias.
+
+## 4. Cada ajuste en un solo lugar, con atajos
+- Cada cosa tiene **un lugar principal.** El fondo de turnos, por ejemplo, vive en Pantalla de turnos.
+- Donde alguien también lo buscaría, hay **un atajo** que lleva a ese mismo lugar.
+  Apariencia tiene accesos a los fondos de cada pantalla, pero no los duplica.
+
+## 5. Mostrar el estado sin entrar
+Debajo de cada fila aparece lo que está elegido ahora, por ejemplo "Activado · volumen 80%" o
+"Registro rápido". Así se revisa todo de un vistazo.
+
+## 6. Lenguaje de un usuario común
+- **Nombres de lo que la persona ve,** no términos técnicos: "Pantalla de turnos" en vez de
+  "board", "Este equipo" en vez de "dispositivo local".
+- **Una frase arriba de cada sección** que explica para qué sirve, por ejemplo
+  "El televisor de la sala de espera, que muestra a quién se llama".
+- **Se habla de "vos":** "Después podés cambiar cualquier cosa".
+
+## 7. Separar lo de este equipo de lo compartido
+- **"Este equipo"** junta lo que es distinto en cada aparato: qué pantalla abre, pantalla completa,
+  teclado, tiempo para abrir el menú y Wi-Fi.
+- **Esto no se copia** al cargar una copia de otro equipo, así el televisor no termina abriendo el tótem.
+
+## 8. Diseño visual
+- **Controles grandes para tocar:** botones de 44 a 48 px como mínimo, interruptores para activar
+  o desactivar y círculos con tilde para elegir una opción.
+- **Un color de acento** (el amarillo de la marca) para lo elegido, los títulos de sección y los
+  íconos. El resto va en gris.
+- **Cada fila de la lista** lleva ícono, título, estado debajo y la flecha › a la derecha, que
+  indica que entrás a otra pantalla.
+- **Se guarda sola:** no hay botón "Guardar" y aparece un aviso "Guardado" chico.
+- **Encabezado:** flecha ‹ y título en una sola línea. Si el título es largo pasa a una segunda
+  línea, nunca se corta con "…".
+- **Se adapta a la pantalla:** el contenido va centrado con un ancho máximo y funciona igual en el
+  celular, la tablet del tótem, la PC o el televisor.
+
+## Antes de agregar un ajuste nuevo
+1. ¿A qué pantalla o grupo pertenece? Ponelo en **un solo lugar** y agregá atajos si hace falta.
+2. ¿Es de este equipo o compartido? Si es de este equipo, va en "Este equipo" y no se copia.
+3. ¿Se usa seguido? Ponelo más arriba. ¿Es peligroso? Ponelo al final.
+4. Nombre en lenguaje común y una línea de estado debajo de la fila.
+5. ¿Pasa de tres niveles? Reorganizá antes de agregar otro.
