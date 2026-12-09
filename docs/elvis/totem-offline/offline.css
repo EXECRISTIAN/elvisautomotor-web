@@ -499,3 +499,6 @@ html.osk-open .off-nav{display:none}
 .totem:is([data-theme=blanco],[data-theme=claro]) .totem-error{color:var(--t-bad);background:color-mix(in srgb,var(--t-bad) 8%,var(--t-panel))}
 .totem:is([data-theme=blanco],[data-theme=claro]) :is(.totem-logo,.totem-bar-logo,.tvb-logo) text[fill="#F7F5F0"]{fill:var(--t-ink)}
 .totem:is([data-theme=blanco],[data-theme=claro]) .tvb-call-where{color:var(--t-ink)}
+/* Opción elegida: relleno con el color principal y tilde, para que se vea con cualquier combinación de colores */
+.cfg-choice button.on,.sec-secs button.on,.cfg-chip.on{background:var(--t-neon)!important;border-color:var(--t-neon)!important;color:var(--t-on-neon,#120e06)!important}
+.cfg-choice button.on::before,.sec-secs button.on::before,.cfg-chip.on::before{content:"✓";margin-right:6px;font-weight:800}
