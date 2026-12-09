@@ -549,7 +549,8 @@ export function SettingsView() {
               <Toggle small label="Sombra" hint="Una sombra suave detrás de las letras" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
             </div>
           </div>
-          <Choice label="Óvalo oscuro detrás del logo" hint={(s.contrast.logoSpot ?? 0) ? 'Un óvalo oscuro, más grande que el logo y con el borde difuminado, para que el logo resalte sobre fondos claros o fotos. Se ve en la barra de arriba del tótem y en la Pantalla de turnos.' : 'Oscurece suavemente alrededor del logo para que resalte sobre fondos claros o fotos, sin que se note el borde. Ideal con el tema Elvis blanco.'} value={s.contrast.logoSpot ?? 0} options={[[0, 'No'], [1, 'Suave'], [2, 'Medio'], [3, 'Fuerte']]} set={(v) => up({ contrast: { ...s.contrast, logoSpot: v } })} />
+          <Toggle label="Óvalo oscuro detrás del logo" hint="Oscurece suavemente alrededor del logo, con el borde difuminado, para que resalte sobre fondos claros o fotos. Se ve en la barra de arriba del tótem, en la Pantalla de turnos y en el logo de la bienvenida. Ideal con el tema Elvis blanco." on={(s.contrast.logoSpot ?? 0) > 0} set={(v) => up({ contrast: { ...s.contrast, logoSpot: v ? 2 : 0 } })} />
+          {(s.contrast.logoSpot ?? 0) > 0 && <Choice label="Qué tan oscuro" hint="Suave apenas se nota; Fuerte es casi negro en el centro." value={s.contrast.logoSpot ?? 2} options={[[1, 'Suave'], [2, 'Medio'], [3, 'Fuerte']]} set={(v) => up({ contrast: { ...s.contrast, logoSpot: v } })} />}
           <div className="cfg-two">
           <ImageCard title="Logo" hint="Reemplaza el logo de Elvis en el tótem y en la Pantalla de turnos. Mejor PNG con fondo transparente."
             src={s.images.logo} busy={busy === 'logo'} pick={(f) => void setImage('logo', f)} clear={() => up({ images: { ...s.images, logo: '' } })} clearLabel="Volver al logo original" />
