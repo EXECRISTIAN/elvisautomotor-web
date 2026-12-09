@@ -394,3 +394,30 @@ html.osk-open .off-nav{display:none}
   .osk-toggle{min-height:40px;padding:0 12px!important;font-size:14px}
 }
 .cfg-bgs-sm{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px;margin:8px 0 12px}.cfg-bgs-sm b{font-size:13px}
+
+/* Tema "Chapa Elvis": hecho con la marca. Cada color tiene un solo papel, para que no se confundan:
+   amarillo neón (el AE) = lo que se toca; dorado (AUTOMOTORES) = marca y títulos chicos;
+   crema (ELVIS) = textos; azul de la chapa = fondos, paneles y líneas; azul de la línea divisoria = detalles. */
+.totem[data-theme=chapa]{--chapa-blue:#4a7fc0;--chapa-wall:#5a6e95;--chapa-gold-2:#e8c46f}
+.totem[data-theme=chapa] .totem-screen{background:radial-gradient(110% 70% at 50% -15%,rgba(90,110,149,.35),transparent 60%),radial-gradient(80% 50% at 50% 115%,rgba(201,160,74,.10),transparent 60%)}
+.totem[data-theme=chapa] .totem-bar{border-bottom:1px solid var(--t-line);background:linear-gradient(rgba(20,28,44,.75),rgba(20,28,44,.35))}
+.totem[data-theme=chapa] .totem-nav,.totem[data-theme=chapa] .totem-btn-ghost{background:rgba(29,40,61,.85);border:1px solid var(--chapa-wall);color:var(--t-ink)}
+.totem[data-theme=chapa] .totem-tap,.totem[data-theme=chapa] .totem-btn:not(.totem-btn-ghost),.totem[data-theme=chapa] .totem-key-ok{background:var(--t-neon);color:#141c2c;border-color:var(--t-neon);box-shadow:0 0 0 2px rgba(20,28,44,.6),0 0 22px rgba(255,233,74,.35)}
+.totem[data-theme=chapa] .totem-card{background:linear-gradient(180deg,#22304a,#1a2438);border:1px solid var(--t-line);border-top:3px solid var(--t-fire);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.totem[data-theme=chapa] .totem-card:active{border-color:var(--t-neon)}
+.totem[data-theme=chapa] .totem-card-icon{color:var(--t-neon);filter:drop-shadow(0 0 8px rgba(255,233,74,.45))}
+.totem[data-theme=chapa] .totem-card strong{color:var(--t-ink);letter-spacing:.01em}
+.totem[data-theme=chapa] .totem-card span{color:var(--t-mute)}
+.totem[data-theme=chapa] .totem-key{background:#1d283d;border-color:var(--t-line);color:var(--t-ink)}
+.totem[data-theme=chapa] .totem-key-muted{color:var(--chapa-gold-2)}
+.totem[data-theme=chapa] .totem-help,.totem[data-theme=chapa] .totem-sub{color:#d9deea}
+.totem[data-theme=chapa] .tvb-label{color:var(--t-fire)!important;letter-spacing:.22em!important}
+.totem[data-theme=chapa] .tvb-call{border-color:var(--t-neon);background:linear-gradient(180deg,rgba(37,50,75,.92),rgba(20,28,44,.92));box-shadow:0 0 0 1px rgba(255,233,74,.25),0 0 40px rgba(255,233,74,.18)}
+.totem[data-theme=chapa] .tvb-call-idle{border-color:var(--chapa-wall);background:rgba(20,28,44,.55);box-shadow:none}
+.totem[data-theme=chapa] .tvb-call-reason{border-color:var(--t-fire);color:var(--chapa-gold-2)}
+.totem[data-theme=chapa] .tvb-count{border-color:var(--t-fire)!important;color:var(--t-neon)!important}
+.totem[data-theme=chapa] .tvb-foot{border-top-color:var(--chapa-blue)}
+.cfg-brand{display:flex!important;align-items:center;gap:16px;width:100%;margin:0 0 18px;padding:16px 18px!important;border-radius:14px!important;border:2px solid #c9a04a!important;background:linear-gradient(135deg,#1d283d,#141c2c)!important;color:#f7f5f0!important;text-align:left;cursor:pointer}
+.cfg-brand b{display:block;font-size:17px;color:#ffe94a}.cfg-brand small{display:block;margin-top:4px;font-size:13px;color:#aab6cf;line-height:1.4}
+.cfg-brand-sw{display:flex;flex:none;border-radius:8px;overflow:hidden;border:1px solid #3a4c70}.cfg-brand-sw i{width:18px;height:42px}
+.totem[data-theme=chapa] .totem-display,.totem[data-theme=chapa] .totem-input{background:#101726;border:1px solid var(--chapa-wall);color:var(--t-ink)}

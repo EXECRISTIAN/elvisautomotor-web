@@ -6,6 +6,7 @@ import type { TotemLayout } from '@/features/totem/TotemScreen'
 export type Theme = { key: string; label: string; vars: Record<string, string> }
 export const THEMES: Theme[] = [
   { key: 'elvis', label: 'Elvis noche (original)', vars: {} },
+  { key: 'chapa', label: 'Chapa Elvis (marca)', vars: { '--t-bg': '#141c2c', '--t-panel': '#1d283d', '--t-panel-2': '#25324b', '--t-line': '#3a4c70', '--t-ink': '#f7f5f0', '--t-mute': '#aab6cf', '--t-neon': '#ffe94a', '--t-fire': '#c9a04a' } },
   { key: 'fuego', label: 'Fuego', vars: { '--t-bg': '#0d0302', '--t-panel': '#1b0806', '--t-panel-2': '#260c08', '--t-line': '#3a1610', '--t-neon': '#ff7a3d', '--t-fire': '#ff3b1f' } },
   { key: 'grafito', label: 'Grafito', vars: { '--t-bg': '#16181c', '--t-panel': '#20232a', '--t-panel-2': '#2a2e37', '--t-line': '#353a45', '--t-neon': '#e9eef7', '--t-fire': '#8aa4ff', '--t-mute': '#a3abb9' } },
   { key: 'azul', label: 'Azul agencia', vars: { '--t-bg': '#050b18', '--t-panel': '#0c1730', '--t-panel-2': '#13213f', '--t-line': '#1f3260', '--t-neon': '#5cc8ff', '--t-fire': '#2f6bff', '--t-mute': '#93a5c6' } },

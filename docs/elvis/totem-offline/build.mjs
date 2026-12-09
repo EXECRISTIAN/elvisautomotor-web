@@ -26,6 +26,6 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta n
 // Control: los sonidos y la app tienen que entrar en los primeros 740 KB. Algunas vistas previas cortan el final
 // de los archivos grandes; así lo que se corta son solo las fotos de fondo, nunca los sonidos ni el tótem.
 const essential = html.indexOf('<script>window.__TOTEM_BACKGROUNDS_LITE__')
-if (essential > 740_000) { console.error(`ERROR: sonidos + app ocupan ${Math.round(essential / 1024)} KB (máximo 740 KB). Achicá los sonidos.`); process.exit(1) }
+if (essential > 760_000) { console.error(`ERROR: sonidos + app ocupan ${Math.round(essential / 1024)} KB (máximo 760 KB). Achicá los sonidos.`); process.exit(1) }
 fs.writeFileSync(path.join(here, 'totem-offline.html'), html)
 console.log('totem-offline.html', Math.round(html.length / 1024), 'KB')

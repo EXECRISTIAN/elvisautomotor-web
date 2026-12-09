@@ -191,6 +191,10 @@ export function SettingsView() {
 
         {tab === 'look' && <>
           <h2>Tema de apariencia</h2>
+          <button className="cfg-brand" onClick={() => up({ theme: 'chapa', images: { ...s.images, background: 'preset:pared-logo', fit: 'cover', backgroundDim: 10, general: 'preset:pared-lisa', generalDim: 55 }, contrast: { ...s.contrast, welcomeLogo: false, textShadow: true } })}>
+            <span className="cfg-brand-sw"><i style={{ background: '#ffe94a' }} /><i style={{ background: '#c9a04a' }} /><i style={{ background: '#f7f5f0' }} /><i style={{ background: '#5a6e95' }} /><i style={{ background: '#141c2c' }} /></span>
+            <span><b>Aplicar la marca Elvis completa</b><small>Tema Chapa Elvis, la pared con el logo en la bienvenida, la pared lisa en el resto y los botones con los colores de la marca. Después podés cambiar cualquier cosa.</small></span>
+          </button>
           <div className="cfg-grid">
             {allThemes(s).map((t) => (
               <div key={t.key} className={`cfg-theme${s.theme === t.key ? ' on' : ''}`}>
