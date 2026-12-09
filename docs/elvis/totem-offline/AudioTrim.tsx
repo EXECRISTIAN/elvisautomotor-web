@@ -76,6 +76,16 @@ export function AudioTrim({ sounds, volume, onSave }: { sounds: Item[]; volume: 
     s.onended = () => { if (src.current === s) { src.current = null; setPos(null) } }
     requestAnimationFrame(tick)
   }
+  // ▶ de la lista: escucha el sonido entero sin elegirlo.
+  async function listen(key: string) {
+    const url = recordedSoundUrl(key); if (!url) return
+    ctx.current ??= new AudioContext(); stop(); void ctx.current.resume()
+    try {
+      const d = await ctx.current.decodeAudioData(await (await fetch(url)).arrayBuffer())
+      const s = ctx.current.createBufferSource(), gn = ctx.current.createGain(); gn.gain.value = Math.min(1, volume)
+      s.buffer = d; s.connect(gn).connect(ctx.current.destination); s.start(); src.current = s
+    } catch { /* si no se puede leer, no suena */ }
+  }
   const timeAt = (clientX: number) => { const r = canvas.current!.getBoundingClientRect(); return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * (buf?.duration ?? 0) }
   const MIN = 0.2
   const setStart = (t: number) => setA(Math.max(0, Math.min(t, b - MIN)))
@@ -106,9 +116,12 @@ export function AudioTrim({ sounds, volume, onSave }: { sounds: Item[]; volume: 
       <p className="cfg-hint">Solo los sonidos grabados (autos, divertidos y los que subiste). Los tonos se generan en el momento y no se pueden recortar.</p>
       <div className="cfg-grid">
         {sounds.map((x) => (
-          <button key={x.key} className={`cfg-pick${pick === x.key ? ' on' : ''}`} onClick={() => setPick(x.key)}>
-            <span className="cfg-pick-main"><span className="cfg-radio">{pick === x.key && <Check />}</span><span>{x.label}{x.own && <small>Sonido propio</small>}</span></span>
-          </button>
+          <div key={x.key} className={`cfg-pick${pick === x.key ? ' on' : ''}`}>
+            <button className="cfg-pick-main" onClick={() => setPick(x.key)}>
+              <span className="cfg-radio">{pick === x.key && <Check />}</span><span>{x.label}{x.own && <small>Sonido propio</small>}</span>
+            </button>
+            <button className="cfg-icon-btn" aria-label={`Escuchar ${x.label}`} onClick={() => listen(x.key)}><Play /></button>
+          </div>
         ))}
       </div>
       {err && <p className="cfg-warn">{err}</p>}
