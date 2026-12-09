@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ColorPop } from './ColorPop'
 import { KeyboardButton } from './OnScreenKeyboard'
 import { FullscreenButton } from '@/features/totem/FullscreenButton'
 import { loadNet } from './sync'
@@ -486,12 +487,12 @@ export function SettingsView() {
             <div className="cfg-card cfg-theme-editor">
               <h2>{isBuiltInTheme(draft.key) ? `Personalizar "${builtInTheme(draft.key)!.label}"` : s.customThemes.some((c) => c.key === draft.key) ? 'Editar tema' : 'Nuevo tema'}</h2>
               <label className="cfg-field"><span>Nombre<small>Cómo se va a llamar este tema en la lista</small></span><input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
-              <p className="cfg-hint">A la izquierda de cada color ves un ejemplo de dónde aparece; tocá el cuadrado de la derecha para cambiarlo. Al final, cómo queda todo junto en el Tótem y la Pantalla de turnos.</p>
+              <p className="cfg-hint">Cada color tiene un ejemplo de dónde aparece. Tocá el cuadrado de color para cambiarlo: el selector se abre donde haya lugar, sin tapar la fila. Al final, cómo queda todo junto en el Tótem y la Pantalla de turnos.</p>
               {COLOR_GROUPS.map((g) => <div key={g}>
                 <h3>{g}</h3>
                 <div className="cfg-colors">
                   {COLOR_FIELDS.filter((f) => f[4] === g).map(([k, name, d, hint]) => (
-                    <label key={k} className="cfg-color"><ColorExample k={k} v={draft.vars} /><span>{name}<small>{hint}</small></span><input type="color" aria-label={`Elegir ${name}`} value={hex6(draft.vars[k] ?? d)} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /></label>
+                    <ColorRow key={k} name={name} hint={hint} value={hex6(draft.vars[k] ?? d)} example={<ColorExample k={k} v={draft.vars} />} set={(c) => setDraft((dr) => dr && { ...dr, vars: { ...dr.vars, [k]: c } })} />
                   ))}
                 </div>
               </div>)}
@@ -615,6 +616,18 @@ function Row({ icon, title, sub, onClick }: { icon: ReactNode; title: string; su
   return <button className="cfg-row" onClick={onClick}><span className="cfg-row-icon">{icon}</span><span className="cfg-row-text"><b>{title}</b>{sub && <small>{sub}</small>}</span><ChevronRight className="cfg-chev" /></button>
 }
 
+/** Una fila del editor de colores: ejemplo, nombre y explicación, y el cuadrado que abre el selector. */
+function ColorRow({ name, hint, value, example, set }: { name: string; hint: string; value: string; example: ReactNode; set: (c: string) => void }) {
+  const row = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  return (
+    <div ref={row} className={`cfg-color${open ? ' open' : ''}`}>
+      {example}<span>{name}<small>{hint}</small></span>
+      <button type="button" className="cfg-swatch-btn" aria-label={`Cambiar ${name}`} aria-expanded={open} style={{ background: value }} onClick={() => setOpen((o) => !o)} />
+      {open && <ColorPop value={value} onChange={set} onClose={() => setOpen(false)} anchor={row} />}
+    </div>
+  )
+}
 function Toggle({ label, hint, on, set, small }: { label: string; hint?: string; on: boolean; set: (v: boolean) => void; small?: boolean }) {
   return (
     <button role="switch" aria-checked={on} className={`cfg-toggle${on ? ' on' : ''}${small ? ' small' : ''}`} onClick={() => set(!on)}>

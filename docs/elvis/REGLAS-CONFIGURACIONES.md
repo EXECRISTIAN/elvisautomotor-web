@@ -71,6 +71,10 @@ Debajo de cada fila aparece lo que está elegido ahora, por ejemplo "Activado ·
 - **Se guarda sola:** no hay botón "Guardar" y aparece un aviso "Guardado" chico.
 - **Encabezado:** flecha ‹ y título en una sola línea. Si el título es largo pasa a una segunda
   línea, nunca se corta con "…".
+- **Lo que se abre encima (selectores, menús) no tapa lo que estás editando:** se ubica solo donde
+  hay lugar libre (abajo, arriba o a un costado) sin cubrir el título, la descripción, el ejemplo ni
+  el control. Si no entra, sube la fila y se achica. No se usan los selectores del navegador que
+  siempre se abren en el mismo lugar.
 - **Se adapta a la pantalla:** el contenido va centrado con un ancho máximo y funciona igual en el
   celular, la tablet del tótem, la PC o el televisor.
 
