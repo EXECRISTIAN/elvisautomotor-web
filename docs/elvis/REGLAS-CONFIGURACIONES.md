@@ -50,7 +50,7 @@ Debajo de cada fila aparece lo que está elegido ahora, por ejemplo "Activado ·
 - **Cada control tiene su explicación debajo** (interruptores, opciones, campos de texto,
   más/menos). Tiene que decir **qué pasa** en palabras simples, con un ejemplo real
   ("K001, Box 1", "Comprar un auto") y, si hay tiempos, **cuánto dura y cuándo pasa**
-  (por ejemplo: "espera 1 segundo y lo repite", "nunca vuelve a llamar sola"). Si la opción
+  (por ejemplo: "espera a que termine el audio, hace 2 segundos de pausa y lo repite", "nunca vuelve a llamar sola"). Si la opción
   elegida cambia lo que pasa, la explicación cambia con ella.
 - **El mismo nombre en todos lados:** si en una pantalla se llama "Fondo de pantalla", en las
   demás también.
