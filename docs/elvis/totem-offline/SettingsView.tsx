@@ -64,7 +64,7 @@ async function shrinkImage(f: File, kind: 'logo' | 'background') { return shrink
 /** Las imágenes que se subieron antes (más grandes): se pasan una vez al tamaño nuevo, solo si quedan más livianas. */
 async function slimStored(s: Settings, up: (p: Partial<Settings>) => void) {
   const out = { ...s.images }; let changed = false
-  for (const kind of ['logo', 'background'] as const) {
+  for (const kind of ['logo'] as const) {
     const v = out[kind]
     if (!v.startsWith('data:image/') || v.startsWith('data:image/webp') || v.length < 150_000) continue
     try { const n = await shrinkUrl(v, IMG_MAX[kind], kind === 'logo' ? 'image/png' : 'image/jpeg'); if (n.length < v.length) { out[kind] = n; changed = true } } catch {}
@@ -109,6 +109,19 @@ export function SettingsView() {
   const [busy, setBusy] = useState('')
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void slimStored(s, up) }, [])
+  // Imágenes subidas antes de que existiera la lista de fondos propios: pasan a la lista (una sola vez).
+  useEffect(() => {
+    const images = { ...s.images }, list = [...(s.customBackgrounds ?? [])]; let changed = false
+    for (const k of ['background', 'general', 'board', 'reception'] as const) {
+      const v = images[k]
+      if (!v || !v.startsWith('data:image/')) continue
+      let b = list.find((x) => x.data === v)
+      if (!b) { b = { key: uid('fondo'), label: `Fondo propio ${list.length + 1}`, data: v }; list.push(b) }
+      images[k] = 'own:' + b.key; changed = true
+    }
+    if (changed) up({ images, customBackgrounds: list })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   async function addSound(f: File | undefined, place?: string) {
     if (!f) return
     if (f.size > 2_000_000) { alert('El sonido pesa más de 2 MB. Usá uno más corto (lo ideal: menos de 5 segundos).'); return }
@@ -125,10 +138,38 @@ export function SettingsView() {
   async function setImage(kind: 'logo' | 'background' | 'general' | 'board' | 'reception', f: File | undefined) {
     if (!f) return
     setBusy(kind)
-    try { up({ images: { ...s.images, [kind]: await shrinkImage(f, kind === 'logo' ? 'logo' : 'background') } }) }
-    catch { alert('No se pudo leer esa imagen.') }
+    try {
+      const data = await shrinkImage(f, kind === 'logo' ? 'logo' : 'background')
+      if (kind === 'logo') up({ images: { ...s.images, logo: data } })
+      else {
+        // Los fondos subidos quedan guardados en la lista (junto a los incluidos) y se pueden elegir en cualquier pantalla.
+        const key = uid('fondo')
+        up({ customBackgrounds: [...(s.customBackgrounds ?? []), { key, label: f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Fondo propio', data }], images: { ...s.images, [kind]: 'own:' + key } })
+      }
+    } catch { alert('No se pudo leer esa imagen. Probá con una foto JPG, PNG o WEBP.') }
     setBusy('')
   }
+  const ownBgs = s.customBackgrounds ?? []
+  const removeBg = (key: string, label: string) => confirmThen(`¿Quitar el fondo "${label}"? Las pantallas que lo usan quedan sin imagen.`, 'Quitar', () => {
+    const images = { ...s.images }
+    for (const k of ['background', 'general', 'board', 'reception'] as const) if (images[k] === 'own:' + key) images[k] = ''
+    up({ customBackgrounds: ownBgs.filter((b) => b.key !== key), images })
+  })
+  /** Fondos propios y el botón para subir uno, dentro de la misma grilla que los incluidos. */
+  const ownTiles = (val: string, kind: 'background' | 'general' | 'board' | 'reception', pick: (v: string) => void) => <>
+    {ownBgs.map((b) => {
+      const on = val === 'own:' + b.key
+      return <div key={b.key} className={`cfg-bg-own${on ? ' on' : ''}`}>
+        <button className={on ? 'on' : ''} onClick={() => pick('own:' + b.key)}>
+          <img src={b.data} alt="" /><b><span className="cfg-radio">{on && <Check />}</span>{b.label}</b>
+        </button>
+        <button className="cfg-bg-del" aria-label={`Quitar el fondo ${b.label}`} title="Quitar este fondo" onClick={() => removeBg(b.key, b.label)}><Trash2 /></button>
+      </div>
+    })}
+    <label className="cfg-bg-add"><span><Upload />{busy === kind ? 'Cargando…' : 'Subir una imagen'}</span><b>Queda guardada en esta lista</b>
+      <input type="file" accept="image/*" onChange={(e) => { void setImage(kind, e.target.files?.[0]); e.target.value = '' }} />
+    </label>
+  </>
   const sc = (k: keyof Settings['screens'], v: boolean) => up({ screens: { ...s.screens, [k]: v } })
   const L = s.layout
   const setButtons = (buttons: typeof L.buttons) => up({ layout: { ...L, buttons, groups: L.groups.map((g) => ({ ...g, buttons: g.buttons.filter((k) => buttons.some((b) => b.key === k)) })) } })
@@ -170,6 +211,7 @@ export function SettingsView() {
             <img src={resolveImage('preset:' + b.key)} alt="" /><b><span className="cfg-radio">{on && <Check />}</span>{b.label}</b>
           </button>
         })}
+        {ownTiles(val, k, (v) => up({ images: { ...s.images, [k]: v } }))}
       </div>
       {val && <Stepper label="Oscurecer" hint="Oscurece la foto para que los botones y las letras se lean mejor. 0% es la foto tal cual." value={dim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, [dimKey]: v } })} />}
     </ImageCard>
@@ -203,7 +245,7 @@ export function SettingsView() {
     ['Motivos de visita: botones y grupos', 'motivos botones grupos comprar vender financiacion iconos orden', 'totem/reasons'],
     ['Mensajes: bienvenida y mensaje final', 'mensaje bienvenida titulo subtitulo gracias final texto', 'totem/texts'],
     ['Volver al inicio si nadie toca la pantalla', 'tiempo inactividad volver inicio segundos', 'totem'],
-    ['Fondo de pantalla del tótem', 'fondo foto imagen fachada bienvenida oscurecer', 'totem/bg'],
+    ['Fondo de pantalla del tótem', 'fondo foto imagen fachada bienvenida oscurecer subir propia personalizada cargar', 'totem/bg'],
     ['Pantalla de turnos: nombre del cliente', 'pantalla turnos televisor nombre apellido inicial', 'board'],
     ['Fondo de la Pantalla de turnos', 'fondo foto imagen televisor', 'board/bg'],
     ['Recepción: lugares de atención', 'recepcion lugares box oficina asesor llamar', 'reception'],
@@ -232,7 +274,7 @@ export function SettingsView() {
   const go = (p: Page) => { setPage(p); document.querySelector('.cfg-body')?.scrollTo(0, 0) }
   const net0 = loadNet()
   const regLabel = s.registration === 'full' ? 'Registro completo' : 'Registro rápido'
-  const bgName = (v?: string) => (v ? (PRESET_BACKGROUNDS.find((b) => 'preset:' + b.key === v)?.label ?? 'Imagen propia') : 'Sin imagen')
+  const bgName = (v?: string) => (v ? (PRESET_BACKGROUNDS.find((b) => 'preset:' + b.key === v)?.label ?? (s.customBackgrounds ?? []).find((b) => 'own:' + b.key === v)?.label ?? 'Imagen propia') : 'Sin imagen')
   const themeName = allThemes(s).find((t) => t.key === s.theme)?.label ?? ''
   const START: [string, string, string][] = [['totem', 'Tótem', 'La pantalla táctil de la entrada, donde el cliente saca su turno'], ['pantalla', 'Pantalla de turnos', 'El televisor de la sala de espera que muestra a quién llaman'], ['recepcion', 'Recepción', 'La pantalla del personal, para ver la lista y llamar a cada cliente']]
   const start = loadStart()
@@ -431,8 +473,8 @@ export function SettingsView() {
           <h2>Bienvenida</h2>
           <Toggle label="Mostrar el logo en la bienvenida" hint={s.contrast.welcomeLogo ? 'El logo aparece en la pantalla de inicio, arriba del título' : 'Apagado: en la pantalla de inicio se ve solo el fondo y el título. El logo sigue en la barra de arriba y en la Pantalla de turnos.'} on={s.contrast.welcomeLogo} set={(v) => up({ contrast: { ...s.contrast, welcomeLogo: v } })} />
           <p className="cfg-hint">Es el mismo ajuste que está en Apariencia › Logo y legibilidad.</p>
-          <h3>Fondos incluidos</h3>
-          <p className="cfg-hint">Las fotos ya muestran el cartel de Elvis, así que al elegir una se apaga el logo de la bienvenida (lo podés volver a prender arriba, en "Mostrar el logo en la bienvenida"). El fondo va solo en la pantalla de inicio.</p>
+          <h3>Fondos</h3>
+          <p className="cfg-hint">Elegí uno de la lista o tocá "Subir una imagen" (al final) para agregar una foto tuya: queda guardada en la lista para volver a elegirla, también en los demás pasos, la Pantalla de turnos y Recepción. Las fotos incluidas ya muestran el cartel de Elvis, así que al elegir una se apaga el logo de la bienvenida (lo podés volver a prender arriba, en "Mostrar el logo en la bienvenida"). El fondo va solo en la pantalla de inicio.</p>
           <div className="cfg-bgs">
             <button className={!s.images.background ? 'on' : ''} onClick={() => up({ images: { ...s.images, background: '' }, contrast: { ...s.contrast, welcomeLogo: true } })}>
               <span className="cfg-bg-none">Sin imagen</span><b><span className="cfg-radio">{!s.images.background && <Check />}</span>Solo el color del tema</b>
@@ -443,6 +485,7 @@ export function SettingsView() {
                 <img src={resolveImage('preset:' + b.key)} alt="" /><b><span className="cfg-radio">{on && <Check />}</span>{b.label}</b>
               </button>
             })}
+            {ownTiles(s.images.background, 'background', (v) => up({ images: { ...s.images, background: v } }))}
           </div>
           <div className="cfg-two">
           <ImageCard title="Fondo de la bienvenida" hint="Una foto de la agencia o de un auto detrás de la pantalla de inicio."

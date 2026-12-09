@@ -609,3 +609,17 @@ html.osk-open .off-nav{display:none}
 .cfg :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea,select):focus{border-color:var(--t-accent,var(--t-neon))!important}
 .totem .cfg :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea,select):focus-visible{outline:none!important}
 .cfg label:focus-within:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea,select):focus){outline:none!important}
+/* Fondos propios: en la misma grilla que los incluidos, con un botón para quitarlos y otro para subir más. */
+.cfg-bgs .cfg-bg-own{position:relative;display:flex}
+.cfg-bgs .cfg-bg-own>button:first-child{flex:1;min-width:0}
+.cfg-bgs .cfg-bg-del{position:absolute;top:8px;right:8px;display:grid!important;place-items:center;width:44px;height:44px;padding:0!important;border-radius:12px!important;border:1px solid var(--t-line)!important;background:var(--t-panel)!important;color:var(--t-ink)}
+.cfg-bgs .cfg-bg-del:hover{color:var(--t-bad)}
+.cfg-bgs .cfg-bg-del svg{width:20px;height:20px}
+.cfg-bg-add{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:2px dashed var(--t-line);background:var(--t-panel);cursor:pointer}
+.cfg-bg-add:hover{border-color:var(--t-accent,var(--t-neon))}
+.cfg-bg-add>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:16/10;font-size:17px;font-weight:700;color:var(--t-ink)}
+.cfg-bg-add>span svg{width:30px;height:30px;color:var(--t-accent,var(--t-neon))}
+.cfg-bg-add>b{display:flex;align-items:center;padding:10px 12px;min-height:56px;font-size:14px;font-weight:500;color:var(--t-mute)}
+.cfg-bg-add input{display:none}
+.cfg-bgs-sm .cfg-bg-add>span{font-size:14px}.cfg-bgs-sm .cfg-bg-add>b{font-size:12px;min-height:44px}
+.cfg-bgs-sm .cfg-bg-del{width:36px;height:36px;top:4px;right:4px}

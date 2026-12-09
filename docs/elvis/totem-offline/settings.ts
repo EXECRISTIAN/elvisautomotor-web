@@ -44,6 +44,8 @@ export type Settings = {
   idTexts?: Record<string, { label?: string; hint?: string }>
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
+  /** Fondos propios subidos desde Configuraciones: quedan en la lista junto a los incluidos. Se eligen con "own:<key>". */
+  customBackgrounds?: { key: string; label: string; data: string }[]
   customThemes: Theme[]
   images: { logo: string; background: string; backgroundDim: number; fit?: 'cover' | 'contain'; general?: string; generalDim?: number; board?: string; boardDim?: number; reception?: string; receptionDim?: number }
   contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean
@@ -108,6 +110,8 @@ export function registerSounds(s: Settings) {
   w.__TOTEM_SOUNDS__ = w.__TOTEM_SOUNDS__ || {}
   w.__TOTEM_SOUND_SECONDS__ = w.__TOTEM_SOUND_SECONDS__ || {}
   for (const c of s.customSounds) { w.__TOTEM_SOUNDS__[c.key] = c.data; w.__TOTEM_SOUND_SECONDS__[c.key] = c.seconds }
+  // Fondos propios: donde los busca resolveImage ("own:<key>").
+  w.__TOTEM_OWN_BG__ = Object.fromEntries((s.customBackgrounds ?? []).map((b) => [b.key, b.data]))
 }
 /** Temas de fábrica (con los cambios que se les hayan hecho) y después los propios. */
 export function allThemes(s: Settings): (Theme & { edited?: boolean })[] {
@@ -206,8 +210,10 @@ export const PRESET_BACKGROUNDS: { key: string; label: string }[] = [
 ]
 export function resolveImage(src: string) {
   // Primero la completa; si el archivo llegó cortado (vistas previas), la liviana que va al principio.
+  const w = window as any
+  if (src.startsWith('own:')) return w.__TOTEM_OWN_BG__?.[src.slice(4)] ?? ''
   if (!src.startsWith('preset:')) return src
-  const w = window as any, k = src.slice(7)
+  const k = src.slice(7)
   return w.__TOTEM_BACKGROUNDS__?.[k] ?? w.__TOTEM_BACKGROUNDS_LITE__?.[k] ?? ''
 }
 /** Segundos que hay que mantener apretada la esquina (o OK del control) para que aparezca el menú oculto. */
