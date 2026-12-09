@@ -397,7 +397,7 @@ export function SettingsView() {
             <h2>Volumen</h2>
             <Stepper label="Volumen" value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
             <Choice label="Amplificar" hint={(s.boost || 1) > 1 ? 'Más fuerte que el máximo del equipo, sin distorsionar. La voz que dice el turno no se amplifica.' : 'Para salones grandes o con ruido: sube el sonido por encima del 100%.'} value={s.boost || 1} options={[[1, 'Normal'], [1.5, '×1,5'], [2, '×2'], [3, '×3']]} set={(v) => { up({ boost: v }); if (s.sound) preview(s.callSound, v) }} />
-            <Choice label="Repetir el llamado" value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
+            <Choice label="Repetir el llamado" hint={s.repeat > 1 ? `Cada vez que llaman a alguien, el sonido y la voz que dice el turno ("K001, Box 1") se escuchan ${s.repeat} veces seguidas, por si alguien no escuchó.` : 'Cada vez que llaman a alguien, la Pantalla de turnos toca el sonido y dice el turno una sola vez. Con 2 o 3 se repite, por si alguien no escuchó.'} value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
           </div>
           <div className="cfg-list">
             <Row icon={<MapPin />} title="Sonidos personalizados" sub={Object.keys(s.placeSounds ?? {}).length ? `${Object.keys(s.placeSounds ?? {}).length} lugares con sonido propio` : 'Un sonido distinto para cada lugar'} onClick={() => go('sound/places')} />
