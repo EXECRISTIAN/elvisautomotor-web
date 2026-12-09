@@ -150,7 +150,7 @@ export function SettingsView() {
   return (
     <div className="cfg">
       <header className="cfg-head">
-        {page ? <button className="cfg-back" onClick={() => go(PAGES[page].parent)}><ChevronLeft /> {PAGES[PAGES[page].parent].title}</button> : null}
+        {page ? <button className="cfg-back" aria-label={`Volver a ${PAGES[PAGES[page].parent].title}`} title={`Volver a ${PAGES[PAGES[page].parent].title}`} onClick={() => go(PAGES[page].parent)}><ChevronLeft /></button> : null}
         <h1>{PAGES[page].title}</h1>
         <span className={`cfg-saved${saved ? ' on' : ''}`}><Check /> Guardado</span>
       </header>
