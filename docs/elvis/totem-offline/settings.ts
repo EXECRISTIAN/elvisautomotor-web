@@ -37,7 +37,11 @@ export type Settings = {
   security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean; revealSeconds?: number }
   screens: { identify: boolean; dni: boolean; phone: boolean; anonymous: boolean; name: boolean; surname?: boolean; vehicle: boolean; groups: boolean
     /** Después del DNI pide el celular (y al revés). *Skip: muestra el botón "Prefiero no decirlo" en ese segundo paso. */
-    dniThenPhone?: boolean; dniThenPhoneSkip?: boolean; phoneThenDni?: boolean; phoneThenDniSkip?: boolean }
+    dniThenPhone?: boolean; dniThenPhoneSkip?: boolean; phoneThenDni?: boolean; phoneThenDniSkip?: boolean
+    /** Botón "Prefiero no decirlo" en el paso del nombre y en el del apellido (por defecto, sí). */
+    nameSkip?: boolean; surnameSkip?: boolean }
+  /** Texto y descripción propios de cada forma de registrarse (dni, phone, anonymous). Vacío: el de fábrica. */
+  idTexts?: Record<string, { label?: string; hint?: string }>
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]
@@ -45,6 +49,13 @@ export type Settings = {
   contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean
     /** Sombra del logo: oscuridad 0 (transparente) a 100 (negro absoluto) y área (desenfoque en px). */
     logoShadowDark?: number; logoShadowSize?: number }
+}
+
+/** Textos de fábrica de cada forma de registrarse en el tótem offline. "anonymous" es la forma por nombre. */
+export const ID_TEXT_DEFAULTS: Record<string, { label: string; hint: string }> = {
+  dni: { label: 'Con mi DNI', hint: 'Te reconocemos si ya viniste' },
+  phone: { label: 'Con mi celular', hint: 'Te podemos escribir por WhatsApp' },
+  anonymous: { label: 'Con mi nombre', hint: 'Te llamamos por tu nombre' },
 }
 
 const ICON_OF: Record<string, string> = { 'buy-new': 'nuevo', 'buy-used': 'auto', 'sell-used': 'dinero', 'plan-canje': 'canje', 'trade-new': 'cambio', financing: 'banco', pickup: 'llave', appointment: 'agenda', paperwork: 'papeles', other: 'consulta' }
@@ -149,7 +160,8 @@ export function readable(vars: Record<string, string>): { vars: Record<string, s
   const P2 = solid(v['--t-panel-2'], P)
   // Texto suave: legible pero más tenue que el texto.
   if (contrast(solid(v['--t-mute'], P), P) < 2.8) set('--t-mute', mix(I, P, 0.35), 'Texto suave')
-  v['--t-mute'] = lift(solid(v['--t-mute'], P), I, [P, P2, solid(B, '#000')], 4.5)
+  // También sobre el fondo con foto (la foto aclarada u oscurecida queda un poco más gris que el color de fondo).
+  v['--t-mute'] = lift(solid(v['--t-mute'], P), I, [P, P2, solid(B, '#000'), mix(solid(B, '#000'), '#808080', 0.35)], 4.5)
   // Bordes: que se distingan de las tarjetas y del fondo.
   if (contrast(solid(v['--t-line'], P), P) < 1.2 && contrast(solid(v['--t-line'], B), B) < 1.2) set('--t-line', mix(P, I, 0.3), 'Bordes')
   v['--t-line'] = lift(solid(v['--t-line'], B), I, [B], 1.6)

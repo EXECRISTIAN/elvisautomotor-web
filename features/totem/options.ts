@@ -68,6 +68,13 @@ export type PublicTotemConfig = {
   thenPhone?: 'off' | 'optional' | 'required'
   /** Después del celular pide también el DNI (igual que thenPhone). */
   thenDni?: 'off' | 'optional' | 'required'
+  /** Textos propios de cada forma de registrarse (botón y descripción). Si falta, se usa el de fábrica. */
+  idTexts?: Partial<Record<TotemIdKey, { label?: string; hint?: string }>>
+  /** La forma "sin DNI ni celular" pide siempre el nombre (se identifica con el nombre). */
+  anonymousAsksName?: boolean
+  /** Botón "Prefiero no decirlo" en el nombre y en el apellido (por defecto, sí). */
+  nameSkip?: boolean
+  surnameSkip?: boolean
   showTurnNumber: boolean
   idleSeconds: number
   ticketType: TotemTicketType

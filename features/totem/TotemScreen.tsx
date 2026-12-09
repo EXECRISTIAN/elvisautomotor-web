@@ -164,7 +164,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   const reasons: ShownReason[] = layout
     ? layout.buttons.map((b) => ({ ...b, Icon: TOTEM_ICONS[b.icon] ?? MessageCircle }))
     : TOTEM_REASONS.filter((r) => config.reasons.includes(r.key)).map((r) => ({ ...r, Icon: REASON_ICONS[r.key] }))
-  const idOptions = TOTEM_ID_OPTIONS.filter((o) => config.idOptions.includes(o.key))
+  const idOptions = TOTEM_ID_OPTIONS.filter((o) => config.idOptions.includes(o.key)).map((o) => ({ ...o, label: config.idTexts?.[o.key]?.label?.trim() || o.label, hint: config.idTexts?.[o.key]?.hint?.trim() ?? o.hint }))
   const ready = config.active && reasons.length > 0 && idOptions.length > 0
   const topics = (layout
     ? layout.groups.map((g) => ({ key: g.key, label: g.label, hint: g.hint, icon: TOTEM_ICONS[g.icon] ?? MessageCircle, reasons: g.buttons }))
@@ -205,6 +205,8 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   }
 
   const full = !!config.fullRegistration
+  const nameSkip = !full && config.nameSkip !== false
+  const surnameSkip = !full && config.surnameSkip !== false
   const askSurname = full || !!config.askSurname
   /** Si después de este número se pide el otro, y si se puede saltear. El registro completo pide siempre DNI y celular. */
   const follow = (m: TotemIdKey) => (full ? (m === 'dni' ? 'required' : 'off') : m === 'dni' ? config.thenPhone ?? 'off' : m === 'phone' ? config.thenDni ?? 'off' : 'off')
@@ -215,7 +217,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
     primaryRef.current = mode
     dniRef.current = ''; phoneRef.current = ''; setSecond(false)
     setDigits('')
-    if (mode === 'anonymous') go(config.askName ? 'name' : reasonStep)
+    if (mode === 'anonymous') go(config.askName || config.anonymousAsksName ? 'name' : reasonStep)
     else go('keypad')
   }
 
@@ -228,7 +230,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       setIdMode(only)
       primaryRef.current = only
       setHistory(['welcome'])
-      setStep(only === 'anonymous' ? (config.askName ? 'name' : reasonStep) : 'keypad')
+      setStep(only === 'anonymous' ? (config.askName || config.anonymousAsksName ? 'name' : reasonStep) : 'keypad')
       return
     }
     go('identify')
@@ -361,11 +363,11 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       {step === 'name' && (
         <section className="totem-step">
           <h2>¿Cómo te llamás?</h2>
-          <p className="totem-help">{full ? 'Tu nombre. Así te llamamos.' : 'Opcional. Así te llamamos por tu nombre.'}</p>
+          <p className="totem-help">{nameSkip ? 'Opcional. Así te llamamos por tu nombre.' : 'Tu nombre. Así te llamamos.'}</p>
           <output className={`totem-display totem-display-text${name ? '' : ' is-empty'}`}>{name || 'Tu nombre'}</output>
           <TextKeyboard value={name} onChange={(v) => setName(v.slice(0, 40))} onEnter={() => { if (name.trim()) go(askSurname ? 'surname' : reasonStep) }} />
           <div className="totem-actions">
-            {!full && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go(reasonStep) }}>Prefiero no decirlo</button>}
+            {nameSkip && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go(reasonStep) }}>Prefiero no decirlo</button>}
             <button type="button" className="totem-btn" onClick={() => go(askSurname ? 'surname' : reasonStep)} disabled={!name.trim()}>Continuar <Check aria-hidden /></button>
           </div>
         </section>
@@ -374,11 +376,11 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       {step === 'surname' && (
         <section className="totem-step">
           <h2>{name.trim() ? `${name.trim().split(' ')[0]}, ¿cuál es tu apellido?` : '¿Cuál es tu apellido?'}</h2>
-          <p className="totem-help">{full ? 'Así te registramos.' : 'Opcional.'}</p>
+          <p className="totem-help">{surnameSkip ? 'Opcional.' : 'Así te registramos.'}</p>
           <output className={`totem-display totem-display-text${surname ? '' : ' is-empty'}`}>{surname || 'Tu apellido'}</output>
           <TextKeyboard value={surname} onChange={(v) => setSurname(v.slice(0, 40))} onEnter={() => { if (surname.trim()) go(reasonStep) }} />
           <div className="totem-actions">
-            {!full && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setSurname(''); go(reasonStep) }}>Saltar</button>}
+            {surnameSkip && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setSurname(''); go(reasonStep) }}>Prefiero no decirlo</button>}
             <button type="button" className="totem-btn" onClick={() => go(reasonStep)} disabled={!surname.trim()}>Continuar <Check aria-hidden /></button>
           </div>
         </section>

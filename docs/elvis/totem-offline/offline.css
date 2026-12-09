@@ -62,7 +62,7 @@ html,body{margin:0;background:#070707}
 .cfg *{box-sizing:border-box}
 .cfg button,.cfg label{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .cfg button{cursor:pointer;border:0;background:none}
-.cfg button:disabled{opacity:.3;cursor:default}
+.cfg button:disabled{opacity:.5;cursor:default}
 .cfg svg{width:26px;height:26px;flex:none}
 .cfg input[type=file]{display:none}
 .cfg-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px clamp(16px,4vw,48px) 10px}
@@ -284,7 +284,7 @@ html,body{margin:0;background:#070707}
 /* Conexión */
 .net-mode{padding:0!important;text-align:left;width:100%}
 .net-mode .cfg-pick-main svg:not(.cfg-radio svg){color:var(--t-accent,var(--t-neon))}
-.net-mode:disabled{opacity:.45}
+.net-mode:disabled{opacity:.7;border-style:dashed!important}
 .net-status{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px 18px;border-radius:14px;background:var(--t-panel);font-size:18px}
 .net-status small{display:block;font-size:15px;color:var(--t-mute)}
 .net-status.ok svg{color:var(--t-ok)}.net-status.bad svg{color:var(--t-bad)}
@@ -577,3 +577,9 @@ html.osk-open .off-nav{display:none}
 .tcard-boxes{display:flex;gap:12px;flex-wrap:wrap}
 .tcard-boxes i{font-style:normal;padding:12px 22px;border-radius:12px;background:var(--t-panel-2);border:2px solid var(--t-line)}
 .tcard-boxes i.on{background:var(--t-neon);color:var(--t-on-neon);border-color:var(--t-accent)}
+.cfg-search{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:56px;margin-bottom:18px;border-radius:14px;border:1px solid var(--t-line);background:var(--t-panel)}
+.cfg-search:focus-within{border-color:var(--t-accent,var(--t-neon))}
+.cfg-search>svg{width:22px;height:22px;flex:none;color:var(--t-mute)}
+.cfg-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--t-ink);font:inherit;font-size:18px;padding:14px 0}
+.cfg-search input::placeholder{color:var(--t-mute)}
+.cfg-search button{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:0;background:var(--t-panel-2);color:var(--t-ink)}

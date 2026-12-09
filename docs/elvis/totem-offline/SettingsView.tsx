@@ -5,10 +5,10 @@ import { FullscreenButton } from '@/features/totem/FullscreenButton'
 import { loadNet } from './sync'
 import { SecurityTab, enterFullscreen } from './SecurityTab'
 import { NetTab } from './NetTab'
-import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, ClipboardList, Database, Image as ImageIcon, LayoutGrid, Layers, ListChecks, MapPin, Monitor, MonitorSmartphone, Palette, Tv, Type, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
+import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, ClipboardList, Database, Image as ImageIcon, LayoutGrid, Layers, ListChecks, MapPin, Monitor, MonitorSmartphone, Palette, Tv, Type, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Search, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
-import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, SHAPES, readable, themeWarnings, loadDevice, saveDevice, isNight, type Device, loadSettings, saveSettings, type Settings, type Theme } from './settings'
+import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, ID_TEXT_DEFAULTS, SHAPES, readable, themeWarnings, loadDevice, saveDevice, isNight, type Device, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
 /** Colores que se pueden cambiar en un tema: [variable, nombre, color de fábrica, dónde se ve, grupo]. */
 const COLOR_FIELDS: [string, string, string, string, string][] = [
@@ -139,6 +139,7 @@ export function SettingsView() {
   const allSounds = [...CALL_SOUNDS.filter((x) => x.value !== 'custom').map((x) => ({ key: x.value as string, label: x.label.replace(' (grabación real)', ''), real: x.label.includes('grabación real'), own: false })), ...s.customSounds.map((x) => ({ key: x.key, label: x.label, real: false, own: true }))]
   const soundGroups: [string, typeof allSounds][] = [['Autos (grabaciones reales)', allSounds.filter((x) => x.real)], ['Tonos', allSounds.filter((x) => !x.real && !x.own && !x.key.startsWith('broma-'))], ['Divertidos', allSounds.filter((x) => x.key.startsWith('broma-'))], ['Sonidos propios', allSounds.filter((x) => x.own)]]
   const loose = L.buttons.filter((b) => !L.groups.some((g) => g.buttons.includes(b.key)))
+  const [q, setQ] = useState('')
   const [page, setPage] = useState<Page>(() => { try { const t = sessionStorage.getItem('off-page') as Page; return t && t in PAGE_KEYS ? t : '' } catch { return '' } })
   const [, tick] = useState(0)
   // Este equipo: luz del lugar, tipo de pantalla y tema de noche.
@@ -182,6 +183,49 @@ export function SettingsView() {
     look: { title: 'Apariencia', parent: '' }, device: { title: 'Este equipo', parent: '' }, 'device/light': { title: 'Luz y pantalla', parent: 'device' }, net: { title: 'Conexión Wi-Fi', parent: '' },
     security: { title: 'Seguridad', parent: '' }, data: { title: 'Copia de seguridad', parent: '' },
   }
+  const idLabel = (k: string) => s.idTexts?.[k]?.label?.trim() || ID_TEXT_DEFAULTS[k].label
+  const setIdText = (k: string, v: { label?: string; hint?: string }) => up({ idTexts: { ...s.idTexts, [k]: { ...s.idTexts?.[k], ...v } } })
+  // Texto del botón y descripción de cada forma de registrarse. Vacío: vuelve al de fábrica.
+  const idText = (k: string) => <>
+    <label className="cfg-field"><span>Texto del botón<small>Vacío: "{ID_TEXT_DEFAULTS[k].label}"</small></span><input value={s.idTexts?.[k]?.label ?? ''} placeholder={ID_TEXT_DEFAULTS[k].label} onChange={(e) => setIdText(k, { label: e.target.value })} /></label>
+    <label className="cfg-field"><span>Descripción<small>La línea chica debajo del botón. Borrala toda para que no aparezca.</small></span><input value={s.idTexts?.[k]?.hint ?? ID_TEXT_DEFAULTS[k].hint} onChange={(e) => setIdText(k, { hint: e.target.value })} /></label>
+  </>
+  // Buscador: cada ajuste con palabras con las que alguien lo buscaría y la página donde está.
+  const FIND: [string, string, Page][] = [
+    ['Tipo de registro: rápido o completo', 'registro rapido completo pasos', 'totem/steps'],
+    ['¿Cómo te identificás? (DNI, celular, nombre)', 'identificar dni celular telefono nombre documento sin datos anonimo', 'totem/steps'],
+    ['Texto y descripción de "Con mi DNI", "Con mi celular" y "Con mi nombre"', 'texto boton descripcion dni celular nombre cambiar', 'totem/steps'],
+    ['Después del DNI pedir el celular (y al revés)', 'dni celular despues segundo numero whatsapp', 'totem/steps'],
+    ['Botón "Prefiero no decirlo"', 'prefiero no decirlo saltar omitir obligatorio opcional', 'totem/steps'],
+    ['¿Cómo te llamás? y apellido', 'nombre apellido llamar', 'totem/steps'],
+    ['¿Qué auto traés?', 'auto vehiculo patente modelo', 'totem/steps'],
+    ['Motivos de visita: botones y grupos', 'motivos botones grupos comprar vender financiacion iconos orden', 'totem/reasons'],
+    ['Mensajes: bienvenida y mensaje final', 'mensaje bienvenida titulo subtitulo gracias final texto', 'totem/texts'],
+    ['Volver al inicio si nadie toca la pantalla', 'tiempo inactividad volver inicio segundos', 'totem'],
+    ['Fondo de pantalla del tótem', 'fondo foto imagen fachada bienvenida oscurecer', 'totem/bg'],
+    ['Pantalla de turnos: nombre del cliente', 'pantalla turnos televisor nombre apellido inicial', 'board'],
+    ['Fondo de la Pantalla de turnos', 'fondo foto imagen televisor', 'board/bg'],
+    ['Recepción: lugares de atención', 'recepcion lugares box oficina asesor llamar', 'reception'],
+    ['Fondo de Recepción', 'fondo foto imagen recepcion', 'reception/bg'],
+    ['Sonido y volumen', 'sonido volumen llamada repetir timbre', 'sound'],
+    ['Sonidos personalizados por lugar', 'sonido lugar grabar subir propio', 'sound/places'],
+    ['Tema de colores', 'tema colores apariencia oscuro claro editar crear', 'look'],
+    ['Forma de los botones', 'forma botones redondeados cuadrados bordes', 'look'],
+    ['Logo y contraste del texto', 'logo sombra contorno contraste letras', 'look'],
+    ['Qué muestra este equipo', 'equipo tótem pantalla turnos recepcion inicio muestra', 'device'],
+    ['Pantalla completa', 'pantalla completa fullscreen', 'device'],
+    ['Teclado en pantalla', 'teclado fisico tactil', 'device'],
+    ['Ocultar el botón del menú', 'ocultar menu boton tres rayas', 'device'],
+    ['Luz del lugar y tipo de pantalla', 'luz sol iluminacion brillo televisor tablet celular', 'device/light'],
+    ['Tema de noche', 'noche horario tema oscuro hora', 'device/light'],
+    ['Pantalla de prueba', 'prueba grises calibrar', 'device/light'],
+    ['Conexión Wi-Fi entre equipos', 'wifi red conexion principal conectar equipos', 'net'],
+    ['Contraseña y código del celular', 'contraseña clave seguridad bloquear codigo autenticador', 'security'],
+    ['Bloquear el menú', 'bloquear menu contraseña ocultar', 'security'],
+    ['Copia de seguridad', 'copia guardar cargar backup exportar clientes excel restablecer borrar', 'data'],
+  ]
+  const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const found = q.trim() ? (() => { const words = fold(q).split(/\s+/).filter(Boolean); return FIND.filter(([t, k, p]) => { const hay = fold(`${t} ${k} ${PAGES[p].title}`); return words.every((w) => hay.includes(w)) }) })() : []
   const go = (p: Page) => { setPage(p); document.querySelector('.cfg-body')?.scrollTo(0, 0) }
   const net0 = loadNet()
   const regLabel = s.registration === 'full' ? 'Registro completo' : 'Registro rápido'
@@ -200,6 +244,12 @@ export function SettingsView() {
 
       <main className="cfg-body">
         {page === '' && <>
+          <label className="cfg-search"><Search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar un ajuste (ej.: sonido, nombre, fondo)" aria-label="Buscar un ajuste" />{q && <button aria-label="Borrar búsqueda" onClick={() => setQ('')}><X /></button>}</label>
+          {q.trim() ? <>
+            {found.length ? <div className="cfg-list">
+              {found.map(([t, , p]) => <Row key={t} icon={<Search />} title={t} sub={p.includes('/') ? `${PAGES[PAGES[p].parent].title} › ${PAGES[p].title}` : PAGES[p].title} onClick={() => { setQ(''); go(p) }} />)}
+            </div> : <p className="cfg-hint">No encontramos "{q}". Probá con otra palabra, por ejemplo "fondo", "nombre" o "volumen".</p>}
+          </> : <>
           <div className="cfg-device">
             <MonitorSmartphone />
             <span><small>Este equipo muestra</small><b>{START.find(([k]) => k === start)?.[1] ?? 'Tótem'}</b></span>
@@ -223,6 +273,7 @@ export function SettingsView() {
             <Row icon={<Lock />} title="Seguridad" sub={s.security.lock && s.security.hash ? 'Con contraseña' : 'Sin contraseña'} onClick={() => go('security')} />
             <Row icon={<Database />} title="Copia de seguridad" sub="Guardar y cargar copia · exportar clientes · restablecer" onClick={() => go('data')} />
           </div>
+        </>}
         </>}
 
         {page === 'totem' && <>
@@ -261,23 +312,31 @@ export function SettingsView() {
           <p className="cfg-hint">La persona los recorre de arriba hacia abajo. Los apagados se saltean.</p>
           <div className="cfg-flow">
             <Fixed n="✓" label="Bienvenida" hint="La primera pantalla: el cliente toca para empezar" />
-            <Toggle label="¿Cómo te identificás?" hint="DNI, celular o sin datos" on={s.screens.identify} set={(v) => sc('identify', v)} />
+            <Toggle label="¿Cómo te identificás?" hint="DNI, celular o nombre" on={s.screens.identify} set={(v) => sc('identify', v)} />
             {s.screens.identify && <div className="cfg-indent">
               <Toggle small label="Con DNI" hint="Escribe su número de documento" on={s.screens.dni} set={(v) => sc('dni', v)} />
               {s.screens.dni && <div className="cfg-indent">
+                {idText('dni')}
                 <Toggle small label="Después, pedir el celular" hint={s.screens.dniThenPhone ? 'Al terminar el DNI aparece la pantalla para escribir el celular' : 'Solo pide el DNI'} on={!!s.screens.dniThenPhone} set={(v) => sc('dniThenPhone', v)} />
                 {s.screens.dniThenPhone && <Toggle small label='Botón "Prefiero no decirlo"' hint={s.screens.dniThenPhoneSkip !== false ? 'El cliente puede saltear el celular y seguir' : 'El celular es obligatorio: sin escribirlo no puede seguir'} on={s.screens.dniThenPhoneSkip !== false} set={(v) => sc('dniThenPhoneSkip', v)} />}
               </div>}
               <Toggle small label="Con celular" hint="Escribe su número de celular" on={s.screens.phone} set={(v) => sc('phone', v)} />
               {s.screens.phone && <div className="cfg-indent">
+                {idText('phone')}
                 <Toggle small label="Después, pedir el DNI" hint={s.screens.phoneThenDni ? 'Al terminar el celular aparece la pantalla para escribir el DNI' : 'Solo pide el celular'} on={!!s.screens.phoneThenDni} set={(v) => sc('phoneThenDni', v)} />
                 {s.screens.phoneThenDni && <Toggle small label='Botón "Prefiero no decirlo"' hint={s.screens.phoneThenDniSkip !== false ? 'El cliente puede saltear el DNI y seguir' : 'El DNI es obligatorio: sin escribirlo no puede seguir'} on={s.screens.phoneThenDniSkip !== false} set={(v) => sc('phoneThenDniSkip', v)} />}
               </div>}
-              <Toggle small label="Sin datos" hint="Solo avisa que llegó" on={s.screens.anonymous !== false} set={(v) => sc('anonymous', v)} />
+              <Toggle small label="Con nombre" hint="Sin DNI ni celular: escribe solo su nombre y lo llamamos así" on={s.screens.anonymous !== false} set={(v) => sc('anonymous', v)} />
+              {s.screens.anonymous !== false && <div className="cfg-indent">{idText('anonymous')}</div>}
             </div>}
             <Toggle label="¿Cómo te llamás?" hint="Escribe su nombre; sirve para llamarlo por su nombre en la Pantalla de turnos" on={s.screens.name} set={(v) => sc('name', v)} />
-            {s.screens.name && <div className="cfg-indent">
-              <Toggle small label="¿Cuál es tu apellido?" hint="Paso aparte, después del nombre (opcional para el cliente)" on={!!s.screens.surname} set={(v) => sc('surname', v)} />
+            {!s.screens.name && s.screens.identify && s.screens.anonymous !== false && <p className="cfg-hint">Quien elige "{idLabel('anonymous')}" igual pasa por este paso.</p>}
+            {(s.screens.name || (s.screens.identify && s.screens.anonymous !== false)) && <div className="cfg-indent">
+              <Toggle small label='Botón "Prefiero no decirlo"' hint={s.screens.nameSkip !== false ? 'El cliente puede seguir sin escribir su nombre' : 'El nombre es obligatorio: sin escribirlo no puede seguir'} on={s.screens.nameSkip !== false} set={(v) => sc('nameSkip', v)} />
+              {s.screens.name && <Toggle small label="¿Cuál es tu apellido?" hint="Paso aparte, después del nombre" on={!!s.screens.surname} set={(v) => sc('surname', v)} />}
+              {s.screens.name && s.screens.surname && <div className="cfg-indent">
+                <Toggle small label='Botón "Prefiero no decirlo"' hint={s.screens.surnameSkip !== false ? 'El cliente puede seguir sin escribir su apellido' : 'El apellido es obligatorio: sin escribirlo no puede seguir'} on={s.screens.surnameSkip !== false} set={(v) => sc('surnameSkip', v)} />
+              </div>}
             </div>}
             <Fixed n="✓" label="Motivo de la visita" hint={s.reasonsMode === 'groups' ? 'Por grupos · se arma en Motivos' : 'Todos los botones juntos · se arma en Motivos'} />
             <Toggle label="¿Qué auto traés?" hint="Solo en los botones que lo piden" on={s.screens.vehicle} set={(v) => sc('vehicle', v)} />
