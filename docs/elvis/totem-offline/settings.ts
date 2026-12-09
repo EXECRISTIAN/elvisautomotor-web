@@ -13,7 +13,7 @@ export const THEMES: Theme[] = [
   { key: 'verde', label: 'Verde', vars: { '--t-bg': '#04100a', '--t-panel': '#0b1d13', '--t-panel-2': '#11281b', '--t-line': '#1d3d2a', '--t-neon': '#6dffa8', '--t-fire': '#17b26a', '--t-mute': '#94b3a1' } },
   { key: 'dorado', label: 'Dorado elegante', vars: { '--t-bg': '#0b0906', '--t-panel': '#17130c', '--t-panel-2': '#211b11', '--t-line': '#3a2f1c', '--t-neon': '#e8c46a', '--t-fire': '#b8862b', '--t-mute': '#b3a68c' } },
   { key: 'blanco', label: 'Elvis blanco (marca)', vars: { '--t-bg': '#f6f7fa', '--t-panel': '#ffffff', '--t-panel-2': '#eef1f6', '--t-line': '#c3ccdb', '--t-ink': '#141c2c', '--t-mute': '#5b6a85', '--t-neon': '#141c2c', '--t-on-neon': '#ffe94a', '--t-fire': '#c9a04a', '--t-ok': '#13864f', '--t-bad': '#cc3426', '--t-veil': '#f6f7fa', '--t-halo': '#ffffff' } },
-  { key: 'claro', label: 'Claro (de día)', vars: { '--t-bg': '#f4f2ee', '--t-panel': '#ffffff', '--t-panel-2': '#ebe7e0', '--t-line': '#d6d0c6', '--t-ink': '#16130f', '--t-mute': '#6b655b', '--t-neon': '#c22800', '--t-fire': '#e83000', '--t-veil': '#f4f2ee', '--t-halo': '#ffffff' } },
+  { key: 'claro', label: 'Claro (de día)', vars: { '--t-bg': '#f4f2ee', '--t-panel': '#ffffff', '--t-panel-2': '#e4ddd1', '--t-line': '#b8ae9e', '--t-ink': '#16130f', '--t-mute': '#6b655b', '--t-neon': '#c22800', '--t-on-neon': '#ffffff', '--t-fire': '#e83000', '--t-veil': '#f4f2ee', '--t-halo': '#ffffff' } },
   { key: 'contraste', label: 'Alto contraste', vars: { '--t-bg': '#000000', '--t-panel': '#000000', '--t-panel-2': '#111111', '--t-line': '#ffffff', '--t-ink': '#ffffff', '--t-mute': '#e6e6e6', '--t-neon': '#ffff00', '--t-fire': '#ff9900' } },
 ]
 
