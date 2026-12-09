@@ -9,10 +9,41 @@ import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
 import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
-const COLOR_FIELDS: [string, string, string, string][] = [
-  ['--t-bg', 'Fondo', '#070707', 'Detrás de todo'], ['--t-panel', 'Tarjetas', '#121212', 'Botones, turnos y recuadros'], ['--t-line', 'Bordes', '#2a2a2a', 'Líneas y separadores'],
-  ['--t-ink', 'Texto', '#f5f3ee', 'Letras comunes'], ['--t-neon', 'Color principal', '#fff459', 'Códigos, títulos, botón principal'], ['--t-fire', 'Color secundario', '#e83000', 'Próximo turno, resplandor, sombras'],
+/** Colores que se pueden cambiar en un tema: [variable, nombre, color de fábrica, dónde se ve, grupo]. */
+const COLOR_FIELDS: [string, string, string, string, string][] = [
+  ['--t-bg', 'Fondo', '#070707', 'Detrás de todo, en todas las pantallas', 'Fondos y recuadros'],
+  ['--t-panel', 'Tarjetas', '#121212', 'Botones de motivos, turnos de la lista, barra de arriba', 'Fondos y recuadros'],
+  ['--t-panel-2', 'Recuadros internos', '#1a1a1a', 'Lo que va dentro de una tarjeta: filas de Recepción, opciones de Configuraciones', 'Fondos y recuadros'],
+  ['--t-line', 'Bordes', '#2a2a2a', 'El contorno de botones y tarjetas, y las líneas que separan', 'Fondos y recuadros'],
+  ['--t-ink', 'Texto', '#f5f3ee', 'Títulos y letras principales', 'Letras'],
+  ['--t-mute', 'Texto suave', '#a29d93', 'Letras chicas: descripciones, horas, ayudas', 'Letras'],
+  ['--t-neon', 'Color principal', '#fff459', 'Botón "Tocá para empezar", código del turno, lo elegido', 'Colores de la marca'],
+  ['--t-on-neon', 'Letras sobre el color principal', '#120e06', 'El texto que va encima del color principal', 'Colores de la marca'],
+  ['--t-fire', 'Color secundario', '#e83000', 'Turno siguiente en la Pantalla de turnos, resplandor del logo', 'Colores de la marca'],
+  ['--t-ok', 'Verde (todo bien)', '#3ddc84', 'Conectado, Atendido, Guardado', 'Avisos'],
+  ['--t-bad', 'Rojo (problema)', '#ff6b5a', 'Errores, Se fue, Sin conexión', 'Avisos'],
 ]
+const COLOR_GROUPS = [...new Set(COLOR_FIELDS.map((f) => f[4]))]
+/** El selector de color solo acepta #rrggbb: se descarta la transparencia (#rrggbbaa). */
+const hex6 = (c: string) => (/^#[0-9a-f]{8}$/i.test(c) ? c.slice(0, 7) : c)
+/** Ejemplo chiquito de dónde se ve cada color, pintado con los colores que se están eligiendo. */
+function ColorExample({ k, v }: { k: string; v: Record<string, string> }) {
+  const card = { background: v['--t-panel'], border: `2px solid ${v['--t-line']}`, color: v['--t-ink'] }
+  const ex: Record<string, ReactNode> = {
+    '--t-bg': <span className="cx" style={{ background: v['--t-bg'], padding: 8 }}><span className="cx-card" style={card}>Motivo</span></span>,
+    '--t-panel': <span className="cx cx-card" style={card}><b>Comprar un auto</b></span>,
+    '--t-panel-2': <span className="cx cx-card" style={card}><span className="cx-in" style={{ background: v['--t-panel-2'], color: v['--t-ink'] }}>Box 1</span></span>,
+    '--t-line': <span className="cx cx-card" style={{ ...card, borderWidth: 3 }}>Borde</span>,
+    '--t-ink': <span className="cx cx-card" style={card}><b>Bienvenido!</b></span>,
+    '--t-mute': <span className="cx cx-card" style={{ ...card, color: v['--t-mute'] }}>0 km o usado</span>,
+    '--t-neon': <span className="cx cx-card" style={card}><b style={{ color: v['--t-neon'], fontSize: 20 }}>K001</b></span>,
+    '--t-on-neon': <span className="cx cx-btn" style={{ background: v['--t-neon'], color: v['--t-on-neon'] }}>Tocá para empezar</span>,
+    '--t-fire': <span className="cx cx-card" style={{ ...card, outline: `2px solid ${v['--t-fire']}`, outlineOffset: -2 }}><i className="cx-pos" style={{ background: v['--t-fire'] }}>1</i>Próximo</span>,
+    '--t-ok': <span className="cx cx-card" style={{ ...card, color: v['--t-ok'] }}>✓ Atendido</span>,
+    '--t-bad': <span className="cx cx-card" style={{ ...card, color: v['--t-bad'] }}>✕ Se fue</span>,
+  }
+  return <>{ex[k]}</>
+}
 function readFile(f: File) { return new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsDataURL(f) }) }
 /** Achica la imagen para que entre en el navegador: WebP (más liviano con la misma calidad, y mantiene la transparencia del logo). */
 async function shrinkUrl(url: string, max: number, fallback: 'image/png' | 'image/jpeg') {
@@ -455,23 +486,38 @@ export function SettingsView() {
             <div className="cfg-card cfg-theme-editor">
               <h2>{isBuiltInTheme(draft.key) ? `Personalizar "${builtInTheme(draft.key)!.label}"` : s.customThemes.some((c) => c.key === draft.key) ? 'Editar tema' : 'Nuevo tema'}</h2>
               <label className="cfg-field"><span>Nombre<small>Cómo se va a llamar este tema en la lista</small></span><input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></label>
-              <div className="cfg-colors">
-                {COLOR_FIELDS.map(([k, name, d, hint]) => (
-                  <label key={k} className="cfg-color"><input type="color" value={draft.vars[k] ?? d} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /><span>{name}<small>{hint}</small></span></label>
-                ))}
-              </div>
-              <div className="cfg-preview" style={{ background: draft.vars['--t-bg'], color: draft.vars['--t-ink'] }}>
-                <div style={{ background: draft.vars['--t-panel'], border: `2px solid ${draft.vars['--t-line']}` }}><b>Comprar un auto</b><span>0 km o usado</span></div>
-                <i style={{ background: draft.vars['--t-neon'] }}>Tocá para empezar</i>
-                <i style={{ background: draft.vars['--t-fire'], color: '#fff' }}>1</i>
-              </div>
+              <p className="cfg-hint">Debajo de cada color ves un ejemplo de dónde aparece. Al final, cómo queda todo junto en el Tótem y la Pantalla de turnos.</p>
+              {COLOR_GROUPS.map((g) => <div key={g}>
+                <h3>{g}</h3>
+                <div className="cfg-colors">
+                  {COLOR_FIELDS.filter((f) => f[4] === g).map(([k, name, d, hint]) => (
+                    <label key={k} className="cfg-color"><input type="color" value={hex6(draft.vars[k] ?? d)} onChange={(e) => setDraft({ ...draft, vars: { ...draft.vars, [k]: e.target.value } })} /><span>{name}<small>{hint}</small></span><ColorExample k={k} v={draft.vars} /></label>
+                  ))}
+                </div>
+              </div>)}
+              <h3>Cómo queda</h3>
+              {(() => { const v = draft.vars; const card = { background: v['--t-panel'], border: `2px solid ${v['--t-line']}` }; return (
+                <div className="cfg-preview" style={{ background: v['--t-bg'], color: v['--t-ink'] }}>
+                  <div className="pv-col">
+                    <small className="pv-tag" style={{ color: v['--t-mute'] }}>Tótem</small>
+                    <b className="pv-title">Bienvenido!</b>
+                    <div className="pv-card" style={card}><b>Comprar un auto</b><span style={{ color: v['--t-mute'] }}>0 km o usado</span></div>
+                    <i className="pv-btn" style={{ background: v['--t-neon'], color: v['--t-on-neon'] }}>Tocá para empezar</i>
+                  </div>
+                  <div className="pv-col">
+                    <small className="pv-tag" style={{ color: v['--t-mute'] }}>Pantalla de turnos</small>
+                    <div className="pv-card" style={card}><span style={{ color: v['--t-mute'] }}>Llamando</span><b style={{ color: v['--t-neon'], fontSize: 30 }}>K001</b><span>Box 1</span></div>
+                    <div className="pv-row" style={{ ...card, outline: `2px solid ${v['--t-fire']}`, outlineOffset: -2 }}><i className="cx-pos" style={{ background: v['--t-fire'] }}>1</i><b>K002</b><span style={{ color: v['--t-mute'] }}>Próximo</span></div>
+                    <div className="pv-row" style={card}><span className="cx-in" style={{ background: v['--t-panel-2'] }}>K003</span><span style={{ color: v['--t-ok'] }}>✓ Atendido</span><span style={{ color: v['--t-bad'] }}>✕ Se fue</span></div>
+                  </div>
+                </div>) })()}
               <div className="cfg-actions">
                 <button className="cfg-ghost" onClick={() => setDraft(null)}>Cancelar</button>
                 <button className="cfg-primary" onClick={() => {
                   // Los tonos intermedios se recalculan solo si cambió el color del que salen (así un tema de fábrica conserva los suyos).
                   const v = { ...draft.vars }
-                  if (!v['--t-panel-2'] || v['--t-panel'] !== draftBase['--t-panel']) v['--t-panel-2'] = v['--t-panel']
-                  if (!v['--t-mute'] || v['--t-ink'] !== draftBase['--t-ink']) v['--t-mute'] = v['--t-ink'] + 'aa'
+                  if (v['--t-panel'] !== draftBase['--t-panel'] && v['--t-panel-2'] === draftBase['--t-panel-2']) v['--t-panel-2'] = v['--t-panel']
+                  if (v['--t-ink'] !== draftBase['--t-ink'] && v['--t-mute'] === draftBase['--t-mute']) v['--t-mute'] = hex6(v['--t-ink']) + 'aa'
                   const t = { ...draft, vars: v }
                   up({ customThemes: [...s.customThemes.filter((c) => c.key !== t.key), t], theme: t.key }); setDraft(null)
                 }}><Check /> Guardar y usar</button>

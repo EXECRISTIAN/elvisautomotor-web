@@ -23,7 +23,7 @@
 .totem h1{margin:0;font-size:clamp(34px,5.2vw,68px);font-weight:700;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
 .totem h2{margin:0;font-size:clamp(28px,3.6vw,46px);font-weight:700;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .totem-sub{margin:0;max-width:40ch;color:#d8d3c9;font-size:clamp(19px,2.2vw,28px);line-height:1.4;text-wrap:balance}
-.totem-tap{margin-top:28px;display:inline-flex;align-items:center;min-height:76px;padding:0 44px;border-radius:6px;background:var(--t-neon);color:#120e06;font-size:clamp(20px,2.2vw,28px);font-weight:700;letter-spacing:.02em;
+.totem-tap{margin-top:28px;display:inline-flex;align-items:center;min-height:76px;padding:0 44px;border-radius:6px;background:var(--t-neon);color:var(--t-on-neon,#120e06);font-size:clamp(20px,2.2vw,28px);font-weight:700;letter-spacing:.02em;
   box-shadow:0 0 0 0 color-mix(in srgb,var(--t-neon) 50%,transparent);animation:totem-pulse 2.2s ease-out infinite}
 @keyframes totem-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--t-neon) 45%,transparent)}70%{box-shadow:0 0 0 26px color-mix(in srgb,var(--t-neon) 0%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 
@@ -59,7 +59,7 @@
 .totem-key:active{background:#2a2a2a}
 .totem-key svg{width:34px;height:34px}
 .totem-key-muted{color:var(--t-mute)}
-.totem-key-ok{background:var(--t-neon);color:#120e06;border-color:var(--t-neon)}
+.totem-key-ok{background:var(--t-neon);color:var(--t-on-neon,#120e06);border-color:var(--t-neon)}
 .totem-key-ok:disabled{background:var(--t-panel);color:#4d4a44;border-color:var(--t-line)}
 
 /* Teclado de letras */
@@ -73,7 +73,7 @@
 
 /* Botones de acción */
 .totem-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:6px}
-.totem-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:72px;min-width:240px;padding:0 34px;border:0;border-radius:6px;background:var(--t-neon);color:#120e06;font-size:22px;font-weight:700}
+.totem-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:72px;min-width:240px;padding:0 34px;border:0;border-radius:6px;background:var(--t-neon);color:var(--t-on-neon,#120e06);font-size:22px;font-weight:700}
 .totem-btn svg{width:26px;height:26px}
 .totem-btn:disabled{background:var(--t-panel-2);color:#57534c}
 .totem-btn-ghost{background:transparent;border:1px solid var(--t-line);color:var(--t-ink)}
@@ -231,7 +231,7 @@
 }
 /* Pantalla de turnos: el lugar al que hay que ir, bien marcado; sin motivo de la visita (es privado). */
 .tvb-call-where{font-size:4.2vh;line-height:1.5}
-.tvb-call-where b.tvb-place,.tvb-place{display:inline-flex;align-items:center;gap:.5em;padding:.15em .6em;margin:0 .15em;border-radius:.5em;background:var(--t-neon);color:#120e06;font-weight:800;font-size:1.35em;line-height:1.2;vertical-align:middle;white-space:nowrap}
+.tvb-call-where b.tvb-place,.tvb-place{display:inline-flex;align-items:center;gap:.5em;padding:.15em .6em;margin:0 .15em;border-radius:.5em;background:var(--t-neon);color:var(--t-on-neon,#120e06);font-weight:800;font-size:1.35em;line-height:1.2;vertical-align:middle;white-space:nowrap}
 .tvb-place svg{width:.9em;height:.9em;stroke-width:2.6}
 .tvb-recent-place{display:inline-flex;align-items:center;gap:.4em;color:var(--t-neon);font-weight:700;font-size:1.25em}
 .tvb-recent-place svg{width:1em;height:1em;flex:none}

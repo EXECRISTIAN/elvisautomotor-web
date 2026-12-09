@@ -1,6 +1,6 @@
 // Arma totem-offline.html: el tótem, la pantalla de turnos y una recepción simple en un solo archivo.
 // Uso (desde la raíz del repo): node docs/elvis/totem-offline/build.mjs
-import { build } from 'esbuild'
+import { build, transform } from 'esbuild'
 import fs from 'node:fs'
 import path from 'node:path'
 const here = path.dirname(new URL(import.meta.url).pathname)
@@ -14,7 +14,7 @@ const alias = {
 }
 const r = await build({ entryPoints: [path.join(here, 'main.tsx')], bundle: true, minify: true, write: false, format: 'iife', jsx: 'automatic', plugins: [alias], define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning' })
 const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script')
-const css = fs.readFileSync(path.join(root, 'features/totem/totem.css'), 'utf8') + fs.readFileSync(path.join(here, 'offline.css'), 'utf8')
+const css = (await transform(fs.readFileSync(path.join(root, 'features/totem/totem.css'), 'utf8') + fs.readFileSync(path.join(here, 'offline.css'), 'utf8'), { loader: 'css', minify: true, logLevel: 'error' })).code
 const sounds = Object.fromEntries(fs.readdirSync(path.join(root, 'public/sounds/totem')).filter((f) => f.endsWith('.mp3')).map((f) => [f.slice(0, -4), 'data:audio/mpeg;base64,' + fs.readFileSync(path.join(root, 'public/sounds/totem', f)).toString('base64')]))
 const bgDir = path.join(root, 'docs/elvis/totem-offline/fondos')
 const backgrounds = Object.fromEntries(fs.readdirSync(bgDir).filter((f) => f.endsWith('.webp')).map((f) => [f.slice(0, -5), 'data:image/webp;base64,' + fs.readFileSync(path.join(bgDir, f)).toString('base64')]))
@@ -23,9 +23,11 @@ const sharp = (await import('sharp')).default
 const lite = {}
 for (const f of fs.readdirSync(bgDir).filter((f) => f.endsWith('.webp'))) lite[f.slice(0, -5)] = 'data:image/webp;base64,' + (await sharp(path.join(bgDir, f)).resize({ width: 360 }).webp({ quality: 35 }).toBuffer()).toString('base64')
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#070707"><title>Tótem · Elvis Automotores (offline)</title><style>${css}</style></head><body><div id="root"></div><script>window.__TOTEM_SOUNDS__=${JSON.stringify(sounds)}</script><script>${js}</script><script>window.__TOTEM_BACKGROUNDS_LITE__=${JSON.stringify(lite)};window.dispatchEvent(new Event('elvis-settings'))</script><script>window.__TOTEM_BACKGROUNDS__=${JSON.stringify(backgrounds)};window.dispatchEvent(new Event('elvis-settings'))</script></body></html>`
-// Control: los sonidos y la app tienen que entrar en los primeros 740 KB. Algunas vistas previas cortan el final
-// de los archivos grandes; así lo que se corta son solo las fotos de fondo, nunca los sonidos ni el tótem.
+// Control: los sonidos y la app tienen que entrar al principio del archivo. Algunas vistas previas (Claude Code) cortan
+// el final de los archivos grandes; así lo que se corta son solo las fotos de fondo, nunca los sonidos ni el tótem.
+// En la vista previa de Claude Code se vieron los fondos livianos, que terminan cerca de los 830 KB: el corte está más
+// allá, así que 790 KB deja margen.
 const essential = html.indexOf('<script>window.__TOTEM_BACKGROUNDS_LITE__')
-if (essential > 760_000) { console.error(`ERROR: sonidos + app ocupan ${Math.round(essential / 1024)} KB (máximo 760 KB). Achicá los sonidos.`); process.exit(1) }
+if (essential > 790_000) { console.error(`ERROR: sonidos + app ocupan ${Math.round(essential / 1000)} KB (máximo 790 KB). Achicá los sonidos.`); process.exit(1) }
 fs.writeFileSync(path.join(here, 'totem-offline.html'), html)
 console.log('totem-offline.html', Math.round(html.length / 1024), 'KB')

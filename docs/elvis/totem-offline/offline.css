@@ -86,7 +86,7 @@ html,body{margin:0;background:#070707}
 .cfg-pick-main{flex:1;display:flex;align-items:center;gap:14px;padding:12px 16px!important;text-align:left;font-size:18px;font-weight:600}
 .cfg-pick-main small,.cfg-add small{display:block;font-size:14px;font-weight:500;color:var(--t-mute)}
 .cfg-radio{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid var(--t-line)}
-.on>.cfg-pick-main .cfg-radio,.on .cfg-theme-name .cfg-radio{background:var(--t-neon);border-color:var(--t-neon);color:#111}
+.on>.cfg-pick-main .cfg-radio,.on .cfg-theme-name .cfg-radio{background:var(--t-neon);border-color:var(--t-neon);color:var(--t-on-neon,#111)}
 .cfg-radio svg{width:20px;height:20px}
 .cfg-icon-btn{width:76px;flex:none;display:grid;place-items:center;border-left:1px solid var(--t-line)!important;color:var(--t-neon)}
 .cfg-icon-btn:active,.cfg-pick-main:active,.cfg-item-main:active{background:var(--t-panel-2)}
@@ -128,14 +128,10 @@ html,body{margin:0;background:#070707}
 .cfg-color{display:flex;align-items:center;gap:14px;min-height:72px;padding:8px 14px;border-radius:12px;background:var(--t-panel-2);font-size:18px;font-weight:600;cursor:pointer}
 .cfg-color input{width:56px;height:56px;padding:0;border:2px solid var(--t-line);border-radius:12px;background:none;cursor:pointer}
 .cfg-color span{display:flex;flex-direction:column;gap:2px;min-width:0}.cfg-color small{font-size:13px;font-weight:400;color:var(--t-mute);line-height:1.25}
-.cfg-preview{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:18px;border-radius:12px}
-.cfg-preview div{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:10px;font-size:18px}
-.cfg-preview div span{opacity:.7;font-size:15px}
-.cfg-preview i{font-style:normal;font-weight:700;padding:10px 16px;border-radius:8px;color:#111}
 .cfg-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .cfg-actions>*{flex:1 1 200px}
 .cfg-primary,.cfg-ghost,.cfg-danger,.cfg-danger-solid,.cfg-big-add,.cfg-reset{min-height:68px;display:inline-flex!important;align-items:center;justify-content:center;gap:10px;padding:0 22px!important;border-radius:14px!important;font-size:19px!important;font-weight:700!important;cursor:pointer}
-.cfg-primary{background:var(--t-neon)!important;color:#111!important}
+.cfg-primary{background:var(--t-neon)!important;color:var(--t-on-neon,#111)!important}
 .cfg-ghost{background:var(--t-panel-2)!important;border:2px solid var(--t-line)!important}
 .cfg-danger{width:100%;margin-top:18px;border:2px solid var(--t-bad)!important;color:var(--t-bad)!important}
 .cfg-danger-solid{background:var(--t-bad)!important;color:#fff!important}
@@ -245,8 +241,8 @@ html,body{margin:0;background:#070707}
 .off-rec .off-row{padding:12px 14px;gap:12px;border-radius:14px}
 .off-row b{font-size:clamp(22px,2.4vw,28px);font-family:var(--totem-mono,inherit)}
 .off-who{font-size:17px}
-.off-rec .off-primary{background:var(--t-neon)!important;color:#120e06!important;border-color:var(--t-neon)!important;font-weight:700}
-.off-rec .off-primary *{color:#120e06!important}
+.off-rec .off-primary{background:var(--t-neon)!important;color:var(--t-on-neon,#120e06)!important;border-color:var(--t-neon)!important;font-weight:700}
+.off-rec .off-primary *{color:var(--t-on-neon,#120e06)!important}
 /* Reorganización de Configuraciones */
 .cfg-fixed span{width:auto;height:auto;display:block;border-radius:0;background:none;font-weight:inherit}
 .cfg-fixed .cfg-fixed-n{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--t-panel-2);font-weight:700}
@@ -273,10 +269,10 @@ html,body{margin:0;background:#070707}
 .cfg-bgs img,.cfg-bg-none{width:100%;aspect-ratio:16/10;object-fit:cover;display:grid;place-items:center;background:var(--t-bg);color:var(--t-mute);font-size:15px}
 .cfg-bgs b{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:16px;min-height:56px}
 .cfg-bgs .cfg-radio{width:26px;height:26px}
-.cfg-bgs .on .cfg-radio{background:var(--t-neon);border-color:var(--t-neon);color:#111}
+.cfg-bgs .on .cfg-radio{background:var(--t-neon);border-color:var(--t-neon);color:var(--t-on-neon,#111)}
 /* Llamar al siguiente: un solo toque (o OK en el control remoto) */
 .off-next{display:flex;align-items:center;gap:18px;width:100%;margin:8px 0 6px;padding:18px 24px!important;min-height:96px;border-radius:18px!important;background:var(--t-neon)!important;border:0!important;text-align:left;cursor:pointer}
-.off-next,.off-next *{color:#120e06!important}
+.off-next,.off-next *{color:var(--t-on-neon,#120e06)!important}
 .off-next svg{width:40px;height:40px;flex:none}
 .off-next b{display:block;font-size:clamp(22px,2.6vw,30px)}
 .off-next small{display:block;font-size:16px;opacity:.8}
@@ -451,3 +447,25 @@ html.osk-open .off-nav{display:none}
 .cfg-stepper>span{flex:1 1 260px;min-width:0}.cfg-stepper>span small,.cfg-choice>span small{display:block;margin-top:2px;font-size:15px;font-weight:400;color:var(--t-mute);line-height:1.4}
 .cfg-field span small{display:block;margin-top:2px;font-size:14px;font-weight:400;line-height:1.4}
 .cfg-pick-main small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--t-mute)}
+/* Editor de colores: ejemplo al lado de cada color y vista de cómo queda */
+.cfg-theme-editor h3{margin:18px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--t-mute)}
+.cfg-colors{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))!important}
+.cfg-color>span{flex:1 1 auto}
+.cx{flex:none;display:inline-flex;align-items:center;gap:8px;max-width:46%;border-radius:10px;font-size:15px;font-weight:600;white-space:nowrap}
+.cx-card{padding:8px 12px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.cx-in{padding:4px 10px;border-radius:8px;font-weight:600}
+.cx-btn{padding:9px 14px;font-weight:800}
+.cx-pos{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;color:#fff;font-style:normal;font-weight:800;font-size:14px}
+.cfg-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;padding:20px;border-radius:14px;border:1px solid var(--t-line)}
+.pv-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pv-tag{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.pv-title{font-size:28px}
+.pv-card{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:12px;font-size:18px}
+.pv-card span{font-size:15px}
+.pv-btn{align-self:flex-start;padding:12px 20px;border-radius:8px;font-style:normal;font-weight:800;font-size:17px}
+.pv-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 14px;border-radius:12px;font-size:16px}
+.cfg-colors .cfg-color{display:grid!important;grid-template-columns:56px minmax(0,1fr);align-items:center;column-gap:14px;row-gap:8px;padding:12px 14px}
+.cfg-colors .cfg-color input{width:56px!important;height:56px!important;grid-row:span 2;align-self:start}
+.cfg-colors .cx{grid-column:2;justify-self:start;max-width:100%;overflow:hidden}
+.cfg-colors{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))!important}
+.cfg-colors .cfg-color .cx{flex-direction:row!important;gap:8px}
