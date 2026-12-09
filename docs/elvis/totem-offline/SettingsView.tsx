@@ -7,7 +7,7 @@ import { NetTab } from './NetTab'
 import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, ClipboardList, Database, Image as ImageIcon, LayoutGrid, Layers, ListChecks, MapPin, Monitor, MonitorSmartphone, Palette, Tv, Type, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
-import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
+import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, SHAPES, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
 /** Colores que se pueden cambiar en un tema: [variable, nombre, color de fábrica, dónde se ve, grupo]. */
 const COLOR_FIELDS: [string, string, string, string, string][] = [
@@ -202,7 +202,7 @@ export function SettingsView() {
           <h3 className="cfg-group">General</h3>
           <div className="cfg-list">
             <Row icon={<Volume2 />} title="Sonido" sub={s.sound ? `Activado · volumen ${s.volume}%` : 'Desactivado'} onClick={() => go('sound')} />
-            <Row icon={<Palette />} title="Apariencia" sub={`Tema: ${themeName} · logo · colores`} onClick={() => go('look')} />
+            <Row icon={<Palette />} title="Apariencia" sub={`Tema: ${themeName} · botones ${(SHAPES.find((x) => x.key === (s.shape ?? 'actual')) ?? SHAPES[0]).label.toLowerCase()} · logo`} onClick={() => go('look')} />
             <Row icon={<MonitorSmartphone />} title="Este equipo" sub="Qué muestra · pantalla completa · teclado · botón del menú" onClick={() => go('device')} />
             <Row icon={<Wifi />} title="Conexión Wi-Fi" sub={net0.mode === 'solo' ? 'Solo este equipo' : net0.mode === 'host' ? 'Equipo Principal' : 'Conectado a otro equipo'} onClick={() => go('net')} />
           </div>
@@ -524,6 +524,16 @@ export function SettingsView() {
               </div>
             </div>
           )}
+          <h2>Botones y marcos</h2>
+          <p className="cfg-hint">La forma de los botones, tarjetas y recuadros en todas las pantallas: Tótem, Pantalla de turnos, Recepción y Configuraciones. Cada muestra usa los colores del tema elegido.</p>
+          <div className="shp-grid">
+            {SHAPES.map((sh) => (
+              <button key={sh.key} className={`shp shp-${sh.key}${(s.shape ?? 'actual') === sh.key ? ' on' : ''}`} style={{ ['--rk' as string]: sh.rk }} onClick={() => up({ shape: sh.key })}>
+                <span className="shp-demo"><span className="shp-card"><b>Comprar un auto</b><small>0 km o usado</small></span><span className="shp-btn">Tocá para empezar</span></span>
+                <span className="shp-name"><span className="cfg-radio">{(s.shape ?? 'actual') === sh.key && <Check />}</span><span><b>{sh.label}</b><small>{sh.hint}</small></span></span>
+              </button>
+            ))}
+          </div>
           <h2>Logo y legibilidad</h2>
           <p className="cfg-hint">El contorno oscuro y la sombra ayudan a que se lean sobre fondos claros o fotos. Con fondo oscuro se pueden sacar.</p>
           <Toggle label="Mostrar el logo en la bienvenida" hint="Si lo apagás, se sigue viendo en la barra de arriba y en la Pantalla de turnos" on={s.contrast.welcomeLogo} set={(v) => up({ contrast: { ...s.contrast, welcomeLogo: v } })} />

@@ -170,7 +170,7 @@ function App() {
   const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
   useEffect(() => { const r = () => setView(location.hash.slice(1) || loadStart()); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
-    <div className={'totem' + (showButton ? ' with-menu' : '')} style={themeVars(st.theme, st) as any} data-theme={st.theme}>
+    <div className={'totem' + (showButton ? ' with-menu' : '')} style={themeVars(st.theme, st) as any} data-theme={st.theme} data-shape={st.shape ?? 'actual'}>
       <style>{imagesCss(st)}</style>
       {showButton ? <nav className={'off-nav v-' + view + (menu ? ' open' : '')}>
         {menu && VIEWS.map(([k, t]) => <a key={k} href={'#' + k} className={view === k ? 'on' : ''} onClick={() => { if (menuLocked) pass.current = true; closeMenu() }}>{t}</a>)}

@@ -14,7 +14,10 @@ const alias = {
 }
 const r = await build({ entryPoints: [path.join(here, 'main.tsx')], bundle: true, minify: true, write: false, format: 'iife', jsx: 'automatic', plugins: [alias], define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning' })
 const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script')
-const css = (await transform(fs.readFileSync(path.join(root, 'features/totem/totem.css'), 'utf8') + fs.readFileSync(path.join(here, 'offline.css'), 'utf8'), { loader: 'css', minify: true, logLevel: 'error' })).code
+// Todas las esquinas redondeadas se multiplican por --rk (estilo de botones y marcos elegido en Apariencia).
+// 999px (punta redonda) y 50% (círculos) quedan como están.
+const roundable = (c) => c.replace(/border-radius:([^;}]+)/g, (_, v) => 'border-radius:' + v.replace(/(^|[\s(])(\d*\.?\d+)(px|vh|em|rem)\b/g, (m, pre, n, u) => (Number(n) >= 100 || Number(n) === 0 ? m : `${pre}calc(${n}${u}*var(--rk,1))`)))
+const css = roundable((await transform(fs.readFileSync(path.join(root, 'features/totem/totem.css'), 'utf8') + fs.readFileSync(path.join(here, 'offline.css'), 'utf8'), { loader: 'css', minify: true, logLevel: 'error' })).code)
 const sounds = Object.fromEntries(fs.readdirSync(path.join(root, 'public/sounds/totem')).filter((f) => f.endsWith('.mp3')).map((f) => [f.slice(0, -4), 'data:audio/mpeg;base64,' + fs.readFileSync(path.join(root, 'public/sounds/totem', f)).toString('base64')]))
 const bgDir = path.join(root, 'docs/elvis/totem-offline/fondos')
 const backgrounds = Object.fromEntries(fs.readdirSync(bgDir).filter((f) => f.endsWith('.webp')).map((f) => [f.slice(0, -5), 'data:image/webp;base64,' + fs.readFileSync(path.join(bgDir, f)).toString('base64')]))

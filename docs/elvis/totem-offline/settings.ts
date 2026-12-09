@@ -12,12 +12,15 @@ export const THEMES: Theme[] = [
   { key: 'azul', label: 'Azul agencia', vars: { '--t-bg': '#050b18', '--t-panel': '#0c1730', '--t-panel-2': '#13213f', '--t-line': '#1f3260', '--t-neon': '#5cc8ff', '--t-fire': '#2f6bff', '--t-mute': '#93a5c6' } },
   { key: 'verde', label: 'Verde', vars: { '--t-bg': '#04100a', '--t-panel': '#0b1d13', '--t-panel-2': '#11281b', '--t-line': '#1d3d2a', '--t-neon': '#6dffa8', '--t-fire': '#17b26a', '--t-mute': '#94b3a1' } },
   { key: 'dorado', label: 'Dorado elegante', vars: { '--t-bg': '#0b0906', '--t-panel': '#17130c', '--t-panel-2': '#211b11', '--t-line': '#3a2f1c', '--t-neon': '#e8c46a', '--t-fire': '#b8862b', '--t-mute': '#b3a68c' } },
-  { key: 'claro', label: 'Claro (de día)', vars: { '--t-bg': '#f4f2ee', '--t-panel': '#ffffff', '--t-panel-2': '#ebe7e0', '--t-line': '#d6d0c6', '--t-ink': '#16130f', '--t-mute': '#6b655b', '--t-neon': '#c22800', '--t-fire': '#e83000' } },
+  { key: 'blanco', label: 'Elvis blanco (marca)', vars: { '--t-bg': '#f6f7fa', '--t-panel': '#ffffff', '--t-panel-2': '#eef1f6', '--t-line': '#c3ccdb', '--t-ink': '#141c2c', '--t-mute': '#5b6a85', '--t-neon': '#141c2c', '--t-on-neon': '#ffe94a', '--t-fire': '#c9a04a', '--t-ok': '#13864f', '--t-bad': '#cc3426', '--t-veil': '#f6f7fa', '--t-halo': '#ffffff' } },
+  { key: 'claro', label: 'Claro (de día)', vars: { '--t-bg': '#f4f2ee', '--t-panel': '#ffffff', '--t-panel-2': '#ebe7e0', '--t-line': '#d6d0c6', '--t-ink': '#16130f', '--t-mute': '#6b655b', '--t-neon': '#c22800', '--t-fire': '#e83000', '--t-veil': '#f4f2ee', '--t-halo': '#ffffff' } },
   { key: 'contraste', label: 'Alto contraste', vars: { '--t-bg': '#000000', '--t-panel': '#000000', '--t-panel-2': '#111111', '--t-line': '#ffffff', '--t-ink': '#ffffff', '--t-mute': '#e6e6e6', '--t-neon': '#ffff00', '--t-fire': '#ff9900' } },
 ]
 
 export type Settings = {
   idleSeconds: number; sound: boolean; callSound: string; volume: number; boost: number; repeat: number; theme: string
+  /** Estilo de botones y marcos en todas las pantallas (ver SHAPES). */
+  shape?: string
   welcomeTitle: string; welcomeSubtitle: string; thankYouMessage: string
   /** Lugares a los que Recepción llama (Box 1, Gestoría…). Se editan desde Recepción. */
   places?: string[]
@@ -50,7 +53,7 @@ export function defaultSettings(): Settings {
     contrast: { textShadow: true, textOutline: false, logoShadow: true, logoOutline: false, welcomeLogo: false },
     reasonsMode: 'all',
     security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false, hideMenu: false, lockMenu: false, revealSeconds: 20 },
-    idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, boost: 1, repeat: 1, theme: 'elvis',
+    idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, boost: 1, repeat: 1, theme: 'elvis', shape: 'actual',
     welcomeTitle: 'Bienvenido!', welcomeSubtitle: '', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
     screens: { identify: true, dni: true, phone: true, anonymous: true, name: true, vehicle: true, groups: true },
     layout: {
@@ -131,34 +134,46 @@ export function imagesCss(s: Settings) {
     const W = '.totem-screen:not(.tvb):has(.totem-welcome)'
     css += `${W}{background:var(--t-bg)!important;isolation:isolate;overflow:hidden}`
       + `${W}::before{content:"";position:absolute;inset:0;z-index:-2;background:url("${background}") center/cover no-repeat;filter:blur(28px) brightness(.45);transform:scale(1.12)}`
-      + `${W}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center/${fit} no-repeat}`
+      + `${W}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--t-veil,#000) ${backgroundDim}%,transparent),color-mix(in srgb,var(--t-veil,#000) ${backgroundDim}%,transparent)),url("${background}") center/${fit} no-repeat}`
   }
   // Fondo general: todas las demás pantallas del tótem (pasos, gracias) y la Pantalla de turnos. Siempre llena la pantalla.
   const general = resolveImage(s.images.general || '')
   if (general) {
     const G = '.totem-screen:not(:has(.totem-welcome))'
     const d = (s.images.generalDim ?? 60) / 100
-    css += `${G}{isolation:isolate}${G}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${general}") center/cover no-repeat}`
+    css += `${G}{isolation:isolate}${G}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--t-veil,#000) ${Math.round(d * 100)}%,transparent),color-mix(in srgb,var(--t-veil,#000) ${Math.round(d * 100)}%,transparent)),url("${general}") center/cover no-repeat}`
   }
   // Fondos propios de la Pantalla de turnos y de Recepción (reemplazan al general ahí).
   const board = resolveImage(s.images.board || '')
   if (board) {
     const d = (s.images.boardDim ?? 60) / 100
-    css += `.totem-screen.tvb{isolation:isolate}.totem-screen.tvb::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${board}") center/cover no-repeat}`
+    css += `.totem-screen.tvb{isolation:isolate}.totem-screen.tvb::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--t-veil,#000) ${Math.round(d * 100)}%,transparent),color-mix(in srgb,var(--t-veil,#000) ${Math.round(d * 100)}%,transparent)),url("${board}") center/cover no-repeat}`
   }
   const reception = resolveImage(s.images.reception || '')
   if (reception) {
     const d = (s.images.receptionDim ?? 60) / 100
-    css += `.totem:has(.off-rec){background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${reception}") center/cover no-repeat!important}`
+    css += `.totem:has(.off-rec){background:linear-gradient(color-mix(in srgb,var(--t-veil,#000) ${Math.round(d * 100)}%,transparent),color-mix(in srgb,var(--t-veil,#000) ${Math.round(d * 100)}%,transparent)),url("${reception}") center/cover no-repeat!important}`
   }
   if (background && !s.contrast.welcomeLogo) css += `.totem-welcome{justify-content:flex-end!important;padding-bottom:max(10vh,calc(50vh - 28vw))!important}@media (orientation:portrait){.totem-welcome{padding-bottom:12vh!important}}`
   // Sombra y contorno de textos y logo (activables por separado) y logo de la bienvenida.
   const c = s.contrast
   const O = (n: number) => [[-n, -n], [n, -n], [-n, n], [n, n], [0, -n], [0, n], [-n, 0], [n, 0]]
-  const text = [...(c.textOutline ? O(1.5).map(([x, y]) => `${x}px ${y}px 0 #000`) : []), ...(c.textShadow ? ['0 4px 14px rgba(0,0,0,.6)'] : [])]
+  const text = [...(c.textOutline ? O(1.5).map(([x, y]) => `${x}px ${y}px 0 var(--t-halo,#000)`) : []), ...(c.textShadow ? ['0 4px 14px color-mix(in srgb,var(--t-halo,#000) 60%,transparent)'] : [])]
   css += `.totem-welcome h1,.totem-welcome .totem-sub,.totem-step h2,.totem-help,.totem-center h1,.totem-center .totem-sub{text-shadow:${text.join(',') || 'none'}!important}`
-  const logoF = [...(c.logoOutline ? O(1).slice(0, 4).map(([x, y]) => `drop-shadow(${x}px ${y}px 0 #000)`) : []), ...(c.logoShadow ? ['drop-shadow(0 4px 10px rgba(0,0,0,.55))'] : [])]
+  const logoF = [...(c.logoOutline ? O(1).slice(0, 4).map(([x, y]) => `drop-shadow(${x}px ${y}px 0 var(--t-halo,#000))`) : []), ...(c.logoShadow ? ['drop-shadow(0 4px 10px color-mix(in srgb,var(--t-halo,#000) 55%,transparent))'] : [])]
   css += `.totem-logo,.totem-bar-logo,.tvb-logo{filter:${logoF.join(' ') || 'none'}!important}`
   if (!c.welcomeLogo) css += `.totem-welcome .totem-logo{display:none!important}`
+  // Temas claros: sobre la foto de la bienvenida las letras van blancas con sombra oscura (si no, no se leen).
+  if (background) css += `.totem:is([data-theme=blanco],[data-theme=claro]) .totem-welcome{--t-halo:#000}.totem:is([data-theme=blanco],[data-theme=claro]) .totem-welcome :is(h1,.totem-sub){color:#fff!important}`
   return css
 }
+
+/** Estilos de botones y marcos. rk multiplica lo redondeado de todas las esquinas (1 = como venía). */
+export const SHAPES: { key: string; label: string; hint: string; rk: number }[] = [
+  { key: 'actual', label: 'Actual', hint: 'Esquinas apenas redondeadas, como venía', rk: 1 },
+  { key: 'recto', label: 'Recto', hint: 'Esquinas rectas: serio y prolijo', rk: 0.25 },
+  { key: 'suave', label: 'Suave', hint: 'Más redondeado, moderno y limpio', rk: 2 },
+  { key: 'burbuja', label: 'Burbuja', hint: 'Muy redondeado y amigable. Los botones tienen las puntas redondas', rk: 3 },
+  { key: 'flotante', label: 'Flotante', hint: 'Redondeado, sin bordes y con sombra: las tarjetas parecen flotar', rk: 2.4 },
+  { key: 'marco', label: 'Marco grueso', hint: 'Redondeado con bordes más gruesos. Se distingue bien desde lejos', rk: 1.8 },
+]
