@@ -103,7 +103,52 @@ export function allThemes(s: Settings): (Theme & { edited?: boolean })[] {
 }
 export const isBuiltInTheme = (key: string) => THEMES.some((t) => t.key === key)
 export const builtInTheme = (key: string) => THEMES.find((t) => t.key === key)
-export function themeVars(key: string, s?: Settings) { return (s ? allThemes(s) : THEMES).find((t) => t.key === key)?.vars ?? {} }
+export function themeVars(key: string, s?: Settings) { return readable((s ? allThemes(s) : THEMES).find((t) => t.key === key)?.vars ?? {}).vars }
+
+// ===== Legibilidad: si una combinación de colores no se puede leer, se corrige el color de apoyo =====
+/** Colores de fábrica (los mismos que totem.css): completan lo que un tema no define. */
+export const BASE_VARS: Record<string, string> = { '--t-bg': '#070707', '--t-panel': '#121212', '--t-panel-2': '#1a1a1a', '--t-line': '#2a2a2a', '--t-ink': '#f5f3ee', '--t-mute': '#a29d93', '--t-neon': '#fff459', '--t-on-neon': '#120e06', '--t-fire': '#e83000', '--t-ok': '#3ddc84', '--t-bad': '#ff6b5a' }
+function rgb(c: string): [number, number, number, number] {
+  let h = (c || '').trim().replace('#', '')
+  if (h.length === 3 || h.length === 4) h = h.split('').map((x) => x + x).join('')
+  const n = parseInt(h.slice(0, 6), 16), a = h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1
+  return Number.isNaN(n) ? [0, 0, 0, 1] : [n >> 16 & 255, n >> 8 & 255, n & 255, a]
+}
+const hex = ([r, g, b]: number[]) => '#' + [r, g, b].map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')
+/** Mezcla a con b: t=0 es a, t=1 es b. */
+export function mix(a: string, b: string, t: number) { const x = rgb(a), y = rgb(b); return hex([0, 1, 2].map((i) => x[i] + (y[i] - x[i]) * t)) }
+/** Color sólido tal como se ve sobre el fondo (los #rrggbbaa se mezclan con el fondo). */
+const solid = (c: string, over: string) => { const x = rgb(c); return x[3] >= 1 ? hex(x) : mix(over, hex(x), x[3]) }
+const lum = (c: string) => { const v = rgb(c).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }
+export function contrast(a: string, b: string) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+const bestText = (bg: string) => (contrast('#111111', bg) >= contrast('#f7f7f7', bg) ? '#111111' : '#f7f7f7')
+
+/** Revisa el tema y corrige lo que no se lee. Devuelve los colores finales y qué se cambió (para avisar en el editor). */
+export function readable(vars: Record<string, string>): { vars: Record<string, string>; fixed: string[] } {
+  const v = { ...BASE_VARS, ...vars }
+  const fixed: string[] = []
+  const P = v['--t-panel'], B = v['--t-bg']
+  const set = (k: string, val: string, why: string) => { if (v[k] !== val) { v[k] = val; fixed.push(why) } }
+  // Texto: tiene que leerse sobre las tarjetas.
+  if (contrast(solid(v['--t-ink'], P), P) < 4) set('--t-ink', bestText(P), 'Texto')
+  const I = v['--t-ink']
+  // Recuadros internos: si el texto no se lee encima, pasan a ser un tono apenas distinto de las tarjetas.
+  if (contrast(I, solid(v['--t-panel-2'], P)) < 4) set('--t-panel-2', mix(P, I, 0.07), 'Recuadros internos')
+  // Texto suave: legible pero más tenue que el texto.
+  if (contrast(solid(v['--t-mute'], P), P) < 2.8) set('--t-mute', mix(I, P, 0.35), 'Texto suave')
+  // Bordes: que se distingan de las tarjetas y del fondo.
+  if (contrast(solid(v['--t-line'], P), P) < 1.2 && contrast(solid(v['--t-line'], B), B) < 1.2) set('--t-line', mix(P, I, 0.3), 'Bordes')
+  // Letras sobre el color principal.
+  if (contrast(v['--t-on-neon'], solid(v['--t-neon'], P)) < 3.5) set('--t-on-neon', bestText(solid(v['--t-neon'], P)), 'Letras sobre el color principal')
+  return { vars: v, fixed }
+}
+/** Avisos que no se corrigen solos (son decisiones de diseño): el color principal casi no se ve. */
+export function themeWarnings(vars: Record<string, string>) {
+  const v = { ...BASE_VARS, ...vars }, P = v['--t-panel'], out: string[] = []
+  if (contrast(solid(v['--t-neon'], P), P) < 1.6) out.push('El color principal es casi igual a las tarjetas: los códigos de turno y los botones principales casi no se van a ver.')
+  if (contrast(solid(v['--t-fire'], P), P) < 1.4) out.push('El color secundario casi no se distingue de las tarjetas: el turno siguiente no se va a destacar.')
+  return out
+}
 
 /** CSS de las imágenes propias: logo (tótem y pantalla de turnos) y fondo de la bienvenida. */
 /** Fondos listos para usar (fotos de la fachada con el logo). Van guardados como "preset:clave". */

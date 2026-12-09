@@ -8,7 +8,7 @@ import { NetTab } from './NetTab'
 import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, ClipboardList, Database, Image as ImageIcon, LayoutGrid, Layers, ListChecks, MapPin, Monitor, MonitorSmartphone, Palette, Tv, Type, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
 import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
-import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, SHAPES, loadSettings, saveSettings, type Settings, type Theme } from './settings'
+import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, SHAPES, readable, themeWarnings, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
 /** Colores que se pueden cambiar en un tema: [variable, nombre, color de fábrica, dónde se ve, grupo]. */
 const COLOR_FIELDS: [string, string, string, string, string][] = [
@@ -492,12 +492,17 @@ export function SettingsView() {
                 <h3>{g}</h3>
                 <div className="cfg-colors">
                   {COLOR_FIELDS.filter((f) => f[4] === g).map(([k, name, d, hint]) => (
-                    <ColorRow key={k} name={name} hint={hint} value={hex6(draft.vars[k] ?? d)} example={<ColorExample k={k} v={draft.vars} />} set={(c) => setDraft((dr) => dr && { ...dr, vars: { ...dr.vars, [k]: c } })} />
+                    <ColorRow key={k} name={name} hint={hint} value={hex6(draft.vars[k] ?? d)} example={<ColorExample k={k} v={readable(draft.vars).vars} />} set={(c) => setDraft((dr) => dr && { ...dr, vars: { ...dr.vars, [k]: c } })} />
                   ))}
                 </div>
               </div>)}
+              {(() => { const r = readable(draft.vars), w = themeWarnings(draft.vars); return (r.fixed.length > 0 || w.length > 0) && (
+                <div className="cfg-legible">
+                  {r.fixed.length > 0 && <p><b>Ajustado para que se pueda leer:</b> {r.fixed.join(', ')}. Con los colores elegidos el texto no se leía encima, así que se usa un tono parecido que sí se lee (lo ves en los ejemplos y abajo).</p>}
+                  {w.map((x) => <p key={x}><b>Atención:</b> {x}</p>)}
+                </div>) })()}
               <h3>Cómo queda</h3>
-              {(() => { const v = draft.vars; const card = { background: v['--t-panel'], border: `2px solid ${v['--t-line']}` }; return (
+              {(() => { const v = readable(draft.vars).vars; const card = { background: v['--t-panel'], border: `2px solid ${v['--t-line']}` }; return (
                 <div className="cfg-preview" style={{ background: v['--t-bg'], color: v['--t-ink'] }}>
                   <div className="pv-col">
                     <small className="pv-tag" style={{ color: v['--t-mute'] }}>Tótem</small>
