@@ -34,3 +34,11 @@ const essential = html.indexOf('<script>window.__TOTEM_BACKGROUNDS_LITE__')
 if (essential > 790_000) { console.error(`ERROR: sonidos + app ocupan ${Math.round(essential / 1000)} KB (máximo 790 KB). Achicá los sonidos.`); process.exit(1) }
 fs.writeFileSync(path.join(here, 'totem-offline.html'), html)
 console.log('totem-offline.html', Math.round(html.length / 1024), 'KB')
+
+// Revisión automática de cómo se ve (bordes dobles, tarjetas sin borde, contraste, cosas que se salen o se cortan).
+// Se puede saltear con --sin-revisar. Todos los temas: node docs/elvis/totem-offline/revisar.mjs --todo
+if (!process.argv.includes('--sin-revisar')) {
+  const { spawnSync } = await import('node:child_process')
+  const r = spawnSync(process.execPath, [path.join(here, 'revisar.mjs')], { stdio: 'inherit' })
+  if (r.status) { console.error('\nEl HTML se generó, pero la revisión automática encontró problemas (arriba). Corregilos antes de entregarlo.'); process.exit(1) }
+}
