@@ -271,6 +271,13 @@ export function SettingsView() {
             src={s.images.logo} busy={busy === 'logo'} pick={(f) => void setImage('logo', f)} clear={() => up({ images: { ...s.images, logo: '' } })} clearLabel="Volver al logo original" />
           <ImageCard title="Fondo de la bienvenida" hint="Una foto de la agencia o de un auto detrás de la pantalla de inicio."
             src={resolveImage(s.images.background)} dim={s.images.backgroundDim} busy={busy === 'background'} pick={(f) => void setImage('background', f)} clear={() => up({ images: { ...s.images, background: '' } })} clearLabel="Quitar imagen">
+            {s.images.background && <div className="cfg-grid reg-modes">
+              {([['cover', 'Llenar la pantalla', 'Ocupa todo, sin bordes. Puede recortar los costados o arriba y abajo.'], ['contain', 'Imagen entera', 'Se ve completa; lo que sobra se rellena con la misma imagen desenfocada.']] as const).map(([k, label, hint]) => (
+                <button key={k} className={`cfg-pick${(s.images.fit ?? 'cover') === k ? ' on' : ''}`} onClick={() => up({ images: { ...s.images, fit: k } })}>
+                  <span className="cfg-pick-main"><span className="cfg-radio">{(s.images.fit ?? 'cover') === k && <Check />}</span><span>{label}<small>{hint}</small></span></span>
+                </button>
+              ))}
+            </div>}
             {s.images.background && <Stepper label="Oscurecer" value={s.images.backgroundDim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, backgroundDim: v } })} />}
           </ImageCard>
           </div>

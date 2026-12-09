@@ -79,7 +79,22 @@ function formatPhone(digits: string) {
   return `${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6)}`
 }
 
+// Escala todo el tótem según el tamaño de la pantalla (diseñado para 1280×760, o 760×1280 en vertical): en un TV grande
+// crece y ocupa el espacio; en una pantalla chica se achica para que nada quede enorme ni se corte.
+function useFitScale() {
+  const [z, setZ] = useState(1)
+  useEffect(() => {
+    const calc = () => setZ(Math.min(2.4, Math.max(0.55, (window.innerHeight > window.innerWidth ? Math.min(window.innerWidth / 760, window.innerHeight / 1280) : Math.min(window.innerWidth / 1280, window.innerHeight / 760)))))
+    calc()
+    window.addEventListener('resize', calc)
+    return () => window.removeEventListener('resize', calc)
+  }, [])
+  return z
+}
+
 export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialConfig: PublicTotemConfig; rooftopSlug: string; layout?: TotemLayout }) {
+  const zoom = useFitScale()
+  const fitStyle = zoom === 1 ? undefined : ({ zoom } as React.CSSProperties)
   const [config, setConfig] = useState(initialConfig)
   const [step, setStep] = useState<Step>('welcome')
   const [history, setHistory] = useState<Step[]>([])
@@ -244,7 +259,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   }
 
   return (
-    <div className="totem-screen" onPointerDown={armIdle}>
+    <div className="totem-screen" onPointerDown={armIdle} style={fitStyle}>
       {step !== 'welcome' && step !== 'done' && step !== 'sending' && (
         <header className="totem-bar">
           <button type="button" className="totem-nav" onClick={back}><ChevronLeft aria-hidden /> Volver</button>

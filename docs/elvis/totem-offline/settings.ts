@@ -35,14 +35,14 @@ export type Settings = {
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]
-  images: { logo: string; background: string; backgroundDim: number }
+  images: { logo: string; background: string; backgroundDim: number; fit?: 'cover' | 'contain' }
   contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean }
 }
 
 const ICON_OF: Record<string, string> = { 'buy-new': 'nuevo', 'buy-used': 'auto', 'sell-used': 'dinero', 'plan-canje': 'canje', 'trade-new': 'cambio', financing: 'banco', pickup: 'llave', appointment: 'agenda', paperwork: 'papeles', other: 'consulta' }
 export function defaultSettings(): Settings {
   return {
-    customSounds: [], customThemes: [], images: { logo: '', background: '', backgroundDim: 55 },
+    customSounds: [], customThemes: [], images: { logo: '', background: '', backgroundDim: 55, fit: 'cover' },
     contrast: { textShadow: true, textOutline: true, logoShadow: true, logoOutline: true, welcomeLogo: true },
     reasonsMode: 'all',
     security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false, hideMenu: false, lockMenu: false },
@@ -114,12 +114,14 @@ export function imagesCss(s: Settings) {
   if (logo) css += `.totem-logo,.totem-bar-logo,.tvb-logo{background:url("${logo}") center/contain no-repeat}.totem-logo>*,.totem-bar-logo>*,.tvb-logo>*{visibility:hidden}`
   // Solo en la bienvenida (los demás pasos quedan con el color del tema, así se leen bien los botones).
   // Con el logo de la bienvenida apagado, el texto baja para que se vea el cartel de la foto.
-  // La foto entra entera en cualquier pantalla (horizontal o vertical); lo que sobra se rellena con la misma foto desenfocada.
+  // "Llenar" (por defecto): la foto cubre toda la pantalla, sin bordes (se recorta lo que sobra).
+  // "Entera": se ve completa y lo que sobra se rellena con la misma foto desenfocada.
   if (background) {
+    const fit = s.images.fit === 'contain' ? 'contain' : 'cover'
     const W = '.totem-screen:not(.tvb):has(.totem-welcome)'
     css += `${W}{background:var(--t-bg)!important;isolation:isolate;overflow:hidden}`
       + `${W}::before{content:"";position:absolute;inset:0;z-index:-2;background:url("${background}") center/cover no-repeat;filter:blur(28px) brightness(.45);transform:scale(1.12)}`
-      + `${W}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center/contain no-repeat}`
+      + `${W}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${backgroundDim / 100}),rgba(0,0,0,${backgroundDim / 100})),url("${background}") center/${fit} no-repeat}`
   }
   if (background && !s.contrast.welcomeLogo) css += `.totem-welcome{justify-content:flex-end!important;padding-bottom:max(10vh,calc(50vh - 28vw))!important}@media (orientation:portrait){.totem-welcome{padding-bottom:12vh!important}}`
   // Sombra y contorno de textos y logo (activables por separado) y logo de la bienvenida.
