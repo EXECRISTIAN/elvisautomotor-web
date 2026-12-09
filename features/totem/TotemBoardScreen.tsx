@@ -37,7 +37,8 @@ function WhereText({ text, place }: { text: string; place: string }) {
   const badge = <b className="tvb-place"><MapPin aria-hidden />{place}</b>
   const i = text.indexOf(place)
   if (i < 0) return <>{text} {badge}</>
-  return <>{text.slice(0, i)}{badge}{text.slice(i + place.length)}</>
+  // Sin el punto final pegado a la etiqueta del lugar (quedaba suelto: "Acercate a [Box 1] .").
+  return <>{text.slice(0, i)}{badge}{text.slice(i + place.length).replace(/^\.\s*$/, '')}</>
 }
 
 /**
@@ -63,6 +64,9 @@ if (typeof window !== 'undefined') getAudio()
 function callKey(entry: TotemBoardEntry) {
   return `${entry.id}:${entry.calledAt}`
 }
+
+/** Pausa entre una repetición del llamado y la siguiente, contada desde que terminó el audio. */
+const REPEAT_PAUSE_MS = 2000
 
 function wait(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms))
@@ -122,8 +126,9 @@ export function TotemBoardScreen({ initialBoard, status }: { initialBoard: Totem
     const volume = b.callVolume / 100
     queue.current = queue.current.then(async () => {
       // El mismo llamado (sonido + frase) se repite las veces elegidas; el audio de IA es siempre el mismo.
+      // Cada vuelta espera a que termine todo el audio y recién ahí cuenta la pausa, dure lo que dure.
       for (let round = 0; round < b.callRepeat; round++) {
-        if (round > 0) await wait(1200)
+        if (round > 0) await wait(REPEAT_PAUSE_MS)
         await playSound(b, entry)
         if (b.voiceMode === 'ai' && entry.audioUrl) await playAudioUrl(entry.audioUrl, volume)
         else if (b.voiceMode !== 'off') await speak(entry.announcement, volume)

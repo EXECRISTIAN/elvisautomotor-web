@@ -1,0 +1,24 @@
+PROGRAMA CENTRAL DE ELVIS (PC del local)
+
+Para qué sirve: guarda los turnos y la configuración en la PC y los comparte con todos los equipos del local
+por el Wi-Fi o el cable, AUNQUE NO HAYA INTERNET. Si hay internet, también se junta con los equipos que usan
+el link de Tweakmark. Podés tener varias PC con este programa: todas guardan todo y trabajan juntas; si una se
+apaga, las demás siguen, y cuando vuelve se pone al día sola aunque el router le haya dado otra dirección.
+
+Hace falta: Node.js 22 o más nuevo (https://nodejs.org).
+
+LINUX
+  bash instalar-linux.sh              -> queda instalado y arranca solo con la PC
+  bash instalar-linux.sh --kiosco     -> además abre el tótem en Chrome a pantalla completa
+
+WINDOWS
+  Doble clic en iniciar-windows.bat (dejá la ventana abierta). Para que arranque solo: copiá un acceso directo
+  a ese archivo en la carpeta Inicio (Win+R, escribí shell:startup).
+  La primera vez Windows pregunta por el firewall: tocá "Permitir" (redes privadas).
+
+DESPUÉS
+  En esta PC abrí http://localhost:8787. Los demás equipos se suman desde
+  Configuraciones > Conexión > Conectarse por QR (con la cámara del celular).
+
+Datos: se guardan en la carpeta .elvis-central de tu usuario (datos.json y config.json).
+Puertos: 8787 (página y datos) y 47878 UDP (para que las PC se encuentren entre sí).

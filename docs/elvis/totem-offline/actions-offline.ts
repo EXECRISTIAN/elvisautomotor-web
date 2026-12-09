@@ -1,6 +1,6 @@
 // Reemplazo de features/totem/actions.ts para la versión offline: todo vive en el navegador (localStorage).
 import { toPublicTotemConfig, ticketSettingsFrom, buildTicketCode, TOTEM_REASONS, type PublicTotemConfig, type TotemBoard, type TotemReasonKey } from '@/features/totem/options'
-import { loadSettings } from './settings'
+import { loadSettings, ID_TEXT_DEFAULTS } from './settings'
 import { pushVisits } from './sync'
 import { renderAnnouncement, DEFAULT_SCREEN_TEMPLATE, DEFAULT_VOICE_TEMPLATE } from '@/features/totem/announce'
 
@@ -42,7 +42,9 @@ export function offlineConfig(): PublicTotemConfig {
   const picked = sc.identify ? [...(sc.dni ? ['dni'] : []), ...(sc.phone ? ['phone'] : []), ...(sc.anonymous !== false ? ['anonymous'] : [])] : ['anonymous']
   // Si se apagan las tres formas, la persona entra igual sin datos (el tótem nunca queda trabado).
   const ids = picked.length ? picked : ['anonymous']
-  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, askSurname: sc.name && !!sc.surname, idOptions: ids as any, fullRegistration: st.registration === 'full' }
+  return { ...toPublicTotemConfig(null), welcomeTitle: st.welcomeTitle, welcomeSubtitle: st.welcomeSubtitle, thankYouMessage: st.thankYouMessage, idleSeconds: Math.min(300, Math.max(15, st.idleSeconds || 45)), askName: sc.name, askVehicle: sc.vehicle, askSurname: sc.name && !!sc.surname, thenPhone: !sc.dniThenPhone ? 'off' : sc.dniThenPhoneSkip === false ? 'required' : 'optional', thenDni: !sc.phoneThenDni ? 'off' : sc.phoneThenDniSkip === false ? 'required' : 'optional', idOptions: ids as any, fullRegistration: st.registration === 'full',
+    idTexts: Object.fromEntries(Object.entries(ID_TEXT_DEFAULTS).map(([k, d]) => [k, { label: st.idTexts?.[k]?.label?.trim() || d.label, hint: st.idTexts?.[k]?.hint ?? d.hint }])),
+    anonymousAsksName: true, nameSkip: sc.nameSkip !== false, surnameSkip: sc.surnameSkip !== false }
 }
 
 export async function getTotemBoard(): Promise<TotemBoard | null> { return buildBoard() }

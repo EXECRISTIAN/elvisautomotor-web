@@ -36,13 +36,14 @@ export type TotemLocationRow = {
   name: string
   directions: string
   showDirections: boolean
+  callSound: string
   active: boolean
   sortOrder: number | null
   staff: { id: string; name: string }[]
 }
 
 const BOOL_FIELDS = [
-  'active', 'askName', 'askVehicle', 'showTurnNumber', 'createLead', 'boardActive', 'boardShowNames', 'boardShowAdvisor', 'boardSound',
+  'active', 'askName', 'askVehicle', 'showTurnNumber', 'createLead', 'askSurname', 'boardActive', 'boardShowNames', 'boardShowAdvisor', 'boardSound',
   'locationsEnabled', 'learnRoutes', 'showDirections',
   ...TOTEM_ID_OPTIONS.map((o) => o.field),
   ...TOTEM_REASONS.map((r) => r.field),
@@ -54,13 +55,15 @@ const TEXT_FIELDS: Record<string, number> = {
 }
 const SELECT_FIELDS: Record<string, readonly string[]> = {
   callSound: CALL_SOUNDS.map((s) => s.value),
+  registration: ['quick', 'full'],
+  boardSurname: ['hide', 'initial', 'full'],
   voiceMode: TOTEM_VOICE_MODES.map((m) => m.value),
   voiceTextMode: TOTEM_VOICE_TEXT_MODES.map((m) => m.value),
   ttsProvider: TTS_PRESETS.map((p) => p.value),
 }
 const SETTINGS_QUERY = `${BOOL_FIELDS.join(' ')} ${Object.keys(TEXT_FIELDS).join(' ')} ${Object.keys(SELECT_FIELDS).join(' ')} idleSeconds boardRecentMinutes callVolume callRepeat ttsKeyPreview ticketType ticketFormat ticketDigits ticketSeparator ticketLetters ticketPrefixes`
 const VISIT_FIELDS = 'id createdAt ticketCode turnNumber identification dni phone name reason vehicleDetail previousVisits status calledAt attendedAt attendedBy { id name } customer { id firstName lastName } lead { id status } location { id name }'
-const LOCATION_FIELDS = 'id name directions showDirections active sortOrder staff(orderBy: [{ name: asc }]) { id name }'
+const LOCATION_FIELDS = 'id name directions showDirections callSound active sortOrder staff(orderBy: [{ name: asc }]) { id name }'
 
 function defaultTotemSettings(): TotemSettings {
   return {
@@ -73,6 +76,9 @@ function defaultTotemSettings(): TotemSettings {
     boardRecentMinutes: TOTEM_DEFAULTS.boardRecentMinutes,
     ...Object.fromEntries(Object.keys(TEXT_FIELDS).filter((f) => f in TOTEM_DEFAULTS).map((f) => [f, (TOTEM_DEFAULTS as any)[f]])),
     callSound: TOTEM_DEFAULTS.callSound,
+    registration: 'quick',
+    askSurname: false,
+    boardSurname: 'initial',
     voiceMode: TOTEM_DEFAULTS.voiceMode,
     voiceTextMode: TOTEM_DEFAULTS.voiceTextMode,
     ttsProvider: TOTEM_DEFAULTS.ttsProvider,
@@ -211,7 +217,7 @@ export async function setMyTotemLocation(locationId: string | null) {
   return { success: true as const, data: response.data.setMyTotemLocation }
 }
 
-export type TotemLocationInput = { id?: string; name: string; directions: string; showDirections: boolean; active: boolean; sortOrder: number; staffIds: string[] }
+export type TotemLocationInput = { id?: string; name: string; directions: string; showDirections: boolean; callSound: string; active: boolean; sortOrder: number; staffIds: string[] }
 
 export async function saveTotemLocation(input: TotemLocationInput, previousStaffIds: string[] = []) {
   const name = String(input.name || '').trim().slice(0, 60)
@@ -220,6 +226,7 @@ export async function saveTotemLocation(input: TotemLocationInput, previousStaff
     name,
     directions: String(input.directions || '').trim().slice(0, 240),
     showDirections: Boolean(input.showDirections),
+    callSound: input.callSound && CALL_SOUNDS.some((s) => s.value === input.callSound) ? input.callSound : 'default',
     active: Boolean(input.active),
     sortOrder: Number.isFinite(Number(input.sortOrder)) ? Math.round(Number(input.sortOrder)) : 0,
   }
@@ -250,6 +257,7 @@ export async function previewTotemAnnouncement(settings: TotemSettings, ttsKey?:
     if (value !== undefined) data[field] = String(value)
   }
   for (const field of ['showDirections', 'boardShowNames', 'boardShowAdvisor']) data[field] = Boolean(pick(field))
+  if (pick('boardSurname') !== undefined) data.boardSurname = String(pick('boardSurname'))
   if (ttsKey?.trim()) data.ttsKey = ttsKey.trim()
   const response = await keystoneClient<{ previewTotemAnnouncement: AnnouncementPreview }>(`
     mutation ($data: TotemAnnouncementPreviewInput!) { previewTotemAnnouncement(data: $data) { screenText voiceText audioUrl warnings } }

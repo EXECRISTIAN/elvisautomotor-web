@@ -4,11 +4,12 @@ import { TotemScreen } from '@/features/totem/TotemScreen'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
 import { buildBoard, closeOldVisits, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
-import { imagesCss, loadSettings, placesOf, saveSettings, registerSounds, themeVars } from './settings'
-import { SettingsView } from './SettingsView'
+import { imagesCss, revealMs, loadSettings, placesOf, saveSettings, registerSounds, themeVars, isLightTheme, loadDevice, activeTheme } from './settings'
+import { SettingsView, loadStart } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
 import { loadNet, netStatus, startSync } from './sync'
+import { PairScreen } from './NetTab'
 import { installRemote } from './remote'
 import { KeyboardButton, OnScreenKeyboard } from './OnScreenKeyboard'
 import { Check, Pencil, PhoneForwarded, Plus, Settings2, Trash2, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react'
@@ -127,15 +128,20 @@ function NetIcon() {
   const net = loadNet(); const st = netStatus()
   if (net.mode === 'solo') return <span className="tvb-ico is-off" title="Sin conectar con otros equipos (Configuraciones → Conexión)"><WifiOff aria-hidden /></span>
   return st.ok
-    ? <span className="tvb-ico is-on" title={net.mode === 'host' ? 'Equipo Principal: conectado' : 'Conectado al Principal'}><Wifi aria-hidden /></span>
-    : <span className="tvb-ico is-bad" title="Sin conexión con el Principal"><WifiOff aria-hidden /></span>
+    ? <span className="tvb-ico is-on" title={st.nube.ok ? 'Conectado con los demás equipos (por internet)' : 'Conectado con los demás equipos (por la red del local)'}><Wifi aria-hidden /></span>
+    : <span className="tvb-ico is-bad" title="Buscando a los demás equipos (este sigue funcionando)"><WifiOff aria-hidden /></span>
 }
 
 function App() {
-  const [view, setView] = useState(location.hash.slice(1) || 'totem')
+  const [view, setView] = useState(location.hash.slice(1) || loadStart())
   const [rev, setRev] = useState(0)
-  useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); if ((window as any).__TOTEM_BACKGROUNDS__) r(); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
+  useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); if ((window as any).__TOTEM_BACKGROUNDS__ || (window as any).__TOTEM_BACKGROUNDS_LITE__) r(); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
   const st = loadSettings()
+  // Este equipo: luz del lugar, tipo de pantalla y tema de noche (se revisa la hora cada minuto).
+  const dev = loadDevice()
+  const themeNow = activeTheme(st, dev)
+  const [, setMinute] = useState(0)
+  useEffect(() => { const t = setInterval(() => setMinute((n) => n + 1), 60_000); return () => clearInterval(t) }, [])
   registerSounds(st)
   // Se desbloquea al poner la contraseña y se vuelve a bloquear al salir de Configuraciones.
   const [unlocked, setUnlocked] = useState(false)
@@ -146,7 +152,7 @@ function App() {
   const [holding, setHolding] = useState(false)
   const hold = useRef<number>(0)
   const pass = useRef(false)
-  const startHold = () => { setHolding(true); hold.current = window.setTimeout(() => { setHolding(false); setRevealed(true); openMenu() }, 20000) }
+  const startHold = () => { setHolding(true); hold.current = window.setTimeout(() => { setHolding(false); setRevealed(true); openMenu() }, revealMs(loadSettings())) }
   const stopHold = () => { clearTimeout(hold.current); setHolding(false) }
   // Al entrar sin contraseña activa queda abierto (si la activan adentro, se bloquea recién al salir).
   useEffect(() => { setUnlocked(view === 'configuraciones' && (pass.current || !(loadSettings().security.lock && loadSettings().security.hash))); pass.current = false }, [view])
@@ -168,21 +174,23 @@ function App() {
   const showButton = !st.security.hideMenu || !customerView || revealed || menu
   const locked = st.security.lock && !!st.security.hash && !unlocked
   const layout = { buttons: st.layout.buttons, groups: st.reasonsMode === 'groups' ? st.layout.groups : [] }
-  useEffect(() => { const r = () => setView(location.hash.slice(1) || 'totem'); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
+  useEffect(() => { const r = () => setView(location.hash.slice(1) || loadStart()); window.addEventListener('hashchange', r); return () => window.removeEventListener('hashchange', r) }, [])
   return (
-    <div className={'totem' + (showButton ? ' with-menu' : '')} style={themeVars(st.theme, st) as any} data-theme={st.theme}>
+    <div className={'totem' + (showButton ? ' with-menu' : '')} style={themeVars(themeNow, st) as any} data-theme={themeNow} data-tone={isLightTheme(themeVars(themeNow, st)) ? 'light' : 'dark'} data-light={dev.light} data-screen={dev.screen} data-shape={st.shape ?? 'actual'}>
       <style>{imagesCss(st)}</style>
       {showButton ? <nav className={'off-nav v-' + view + (menu ? ' open' : '')}>
         {menu && VIEWS.map(([k, t]) => <a key={k} href={'#' + k} className={view === k ? 'on' : ''} onClick={() => { if (menuLocked) pass.current = true; closeMenu() }}>{t}</a>)}
         <button type="button" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} onClick={() => (menu ? closeMenu() : openMenu())}>{menu ? '✕' : '☰'}</button>
-      </nav> : <div className={'off-hotspot' + (holding ? ' holding' : '')} aria-hidden onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()} />}
+      </nav> : <div className={'off-hotspot' + (holding ? ' holding' : '')} style={{ '--hold': revealMs(st) + 'ms' } as any} aria-hidden onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()} />}
       <OnScreenKeyboard />
       {askMenu && <div className="off-lock-over"><LockScreen s={st} title="Menú" onUnlock={() => { setAskMenu(false); setMenu(true) }} onCancel={() => { setAskMenu(false); setRevealed(false) }} /></div>}
-      {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? (locked ? <LockScreen s={st} onUnlock={() => setUnlocked(true)} onCancel={() => { location.hash = 'totem' }} /> : <SettingsView />) : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
+      {view.startsWith('unir=') ? <PairScreen dev={view.slice(5)} /> : view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? (locked ? <LockScreen s={st} onUnlock={() => setUnlocked(true)} onCancel={() => { location.hash = 'totem' }} /> : <SettingsView />) : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
     </div>
   )
 }
 installRemote()
 closeOldVisits(); window.setInterval(closeOldVisits, 10 * 60_000)
 startSync()
+// En el link de internet (Tweakmark) la página queda guardada para abrirse sin internet.
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
 createRoot(document.getElementById('root')!).render(<App />)

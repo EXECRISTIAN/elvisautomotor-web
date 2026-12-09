@@ -129,6 +129,7 @@ export function TotemCallSettings({ settings, set, canEdit }: {
                   <Pill key={n} size="sm" variant={Number(settings.callRepeat ?? 1) === n ? 'primary' : 'raised'} disabled={!canEdit} onClick={() => set('callRepeat', n)}>{n === 1 ? 'Una vez' : `${n} veces`}</Pill>
                 ))}
               </div>
+              <p className="text-xs text-muted-foreground">Al repetir, espera a que termine el audio y hace una pausa de 2 segundos antes de volver a decirlo. Nunca vuelve a llamar sola más tarde.</p>
             </div>
           </div>
         </div>

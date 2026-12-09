@@ -20,7 +20,7 @@ function Qr({ text }: { text: string }) {
   return <div className="sec-qr" dangerouslySetInnerHTML={{ __html: svg }} />
 }
 
-export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Settings>) => void; Toggle: any }) {
+export function SecurityTab({ s, up, Toggle, part = 'security' }: { s: Settings; up: (p: Partial<Settings>) => void; Toggle: any; part?: 'security' | 'menu' | 'data' }) {
   const sec = s.security
   const set = (p: Partial<Settings['security']>) => up({ security: { ...sec, ...p } })
   const [mode, setMode] = useState<null | 'new1' | 'new2' | 'totp'>(null)
@@ -49,9 +49,24 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
     </div>
   )
 
+  if (part === 'data') return <BackupSection />
+  // El mismo ajuste aparece en Este equipo y en Seguridad (es uno solo: cambiarlo en un lugar lo cambia en el otro).
+  const hideMenu = <>
+    <Toggle label="Ocultar el botón del menú" hint={sec.hideMenu ? 'Oculto en el Tótem y la Pantalla de turnos (acá y en Recepción se sigue viendo). Para que aparezca ahí: mantené apretada esa esquina ' + (sec.revealSeconds ?? 20) + ' segundos.' : 'En el Tótem y la Pantalla de turnos, así los clientes no lo ven ni lo tocan'} on={sec.hideMenu} set={(v: boolean) => set({ hideMenu: v })} />
+    {sec.hideMenu && <div className="sec-secs" role="group" aria-label="Segundos para que aparezca">
+      <span>Mantener apretado</span>
+      {[5, 10, 15, 20, 25, 30].map((n) => <button key={n} type="button" className={(sec.revealSeconds ?? 20) === n ? 'on' : ''} onClick={() => set({ revealSeconds: n })}>{n} s</button>)}
+    </div>}
+  </>
+  if (part === 'menu') return <>
+    <h2>Botón del menú</h2>
+    <p className="cfg-hint">El botón ☰ de la esquina de abajo a la derecha, que lleva al Tótem, la Pantalla de turnos, Recepción y Configuraciones.</p>
+    {hideMenu}
+  </>
+
   return <>
     <h2>Contraseña de Configuraciones</h2>
-    <p className="cfg-hint">Si está activada, para entrar a Configuraciones hay que poner la contraseña. Al salir de Configuraciones se vuelve a bloquear.</p>
+    <p className="cfg-hint">Si está activada, para entrar a Configuraciones hay que poner la contraseña. Al salir se vuelve a bloquear.</p>
     <Toggle label="Pedir contraseña" hint={sec.hash ? 'Contraseña de 4 a 8 números' : 'Al activarla vas a elegir la contraseña'} on={sec.lock && !!sec.hash} set={(v: boolean) => (v ? (sec.hash ? set({ lock: true }) : setMode('new1')) : set({ lock: false, lockMenu: false }))} />
     {sec.hash && <button className="cfg-ghost sec-btn" onClick={() => setMode('new1')}><KeyRound /> Cambiar contraseña</button>}
 
@@ -60,12 +75,11 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
     <Toggle label="Permitir entrar con el código de la aplicación" hint={sec.totp ? 'Activado y vinculado a un celular' : 'Al activarlo vas a escanear un código QR'} on={sec.totp} set={(v: boolean) => (v ? (setSecret(newTotpSecret()), setMode('totp')) : set({ totp: false, totpSecret: '' }))} />
     {sec.totp && <p className="sec-ok"><ShieldCheck /> Vinculado. Para usar otro celular, apagalo y volvé a activarlo.</p>}
 
-    <h2>Menú de navegación</h2>
-    <p className="cfg-hint">El botón redondo de la esquina de abajo a la derecha, que lleva al Tótem, la Pantalla de turnos, Recepción y Configuraciones.</p>
-    <Toggle label="Ocultar el botón del menú" hint={sec.hideMenu ? 'Oculto en el Tótem y la Pantalla de turnos (acá y en Recepción se sigue viendo). Para que aparezca ahí: mantené apretada esa esquina 20 segundos.' : 'En el Tótem y la Pantalla de turnos, así los clientes no lo ven ni lo tocan'} on={sec.hideMenu} set={(v: boolean) => set({ hideMenu: v })} />
+    <h2>Botón del menú</h2>
+    <p className="cfg-hint">El botón ☰ de la esquina, que lleva al Tótem, la Pantalla de turnos, Recepción y Configuraciones. Ocultarlo es el mismo ajuste que está en Este equipo.</p>
+    {hideMenu}
     <Toggle label="Bloquear el menú con la contraseña" hint={sec.lock && sec.hash ? 'Para abrir el menú hay que poner la contraseña o el código de la aplicación' : 'Primero activá "Pedir contraseña" (arriba)'} on={sec.lockMenu && sec.lock && !!sec.hash} set={(v: boolean) => { if (!v) set({ lockMenu: false }); else if (sec.hash) set({ lockMenu: true, lock: true }); else setMode('new1') }} />
     {!sec.lock && sec.totp && <p className="cfg-warn"><Check /> El código de respaldo solo sirve cuando "Pedir contraseña" está activado.</p>}
-    <BackupSection />
   </>
 }
 
@@ -115,8 +129,8 @@ function BackupSection() {
     try {
       const j = JSON.parse(await f.text()); if (j.app !== 'elvis-totem' || !j.data) throw 0
       if (!confirm('Esto reemplaza la configuración y los turnos de este equipo por los del archivo. ¿Seguir?')) return
-      // La conexión Wi-Fi y el lugar elegido son de cada equipo: no se copian.
-      for (const [k, v] of Object.entries(j.data)) if (k !== 'elvis-net' && k !== 'elvis-place') localStorage.setItem(k, String(v))
+      // La conexión Wi-Fi, el lugar elegido y qué muestra son de cada equipo: no se copian.
+      for (const [k, v] of Object.entries(j.data)) if (k !== 'elvis-net' && k !== 'elvis-place' && k !== 'elvis-start') localStorage.setItem(k, String(v))
       // Conectado por Wi-Fi: la copia se manda también al Principal (si no, él le volvería a pasar su configuración).
       const st = localStorage.getItem('elvis-totem-offline-settings'); const vs = localStorage.getItem('elvis-totem-offline-visits')
       if (st) await pushSettings(st)

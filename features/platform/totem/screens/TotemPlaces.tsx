@@ -8,13 +8,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DeskSection, Notice, Pill, Status } from '@/features/platform/components/desk'
 import { TOTEM_REASON_LABELS } from '@/features/totem/options'
+import { CALL_SOUNDS } from '@/features/totem/sounds'
 import { ROUTE_DONE, type RouteInsights } from '@/features/totem/routes'
 import { deleteTotemLocation, saveTotemLocation, type TotemLocationInput, type TotemLocationRow } from '../actions'
 import { NativeSelect, ToggleRow } from './deskFields'
 
 type User = { id: string; name: string }
 
-const EMPTY: TotemLocationInput = { name: '', directions: '', showDirections: false, active: true, sortOrder: 0, staffIds: [] }
+const EMPTY: TotemLocationInput = { name: '', directions: '', showDirections: false, callSound: 'default', active: true, sortOrder: 0, staffIds: [] }
 
 /** Selector "Mi lugar": dónde atiende quien tiene la sesión abierta. */
 export function MyPlaceSelect({ locations, value, onChange, disabled }: {
@@ -59,7 +60,7 @@ export function TotemPlaces({
   function startEdit(location?: TotemLocationRow) {
     setEditing(location?.id ?? 'new')
     setForm(location
-      ? { id: location.id, name: location.name, directions: location.directions, showDirections: location.showDirections, active: location.active, sortOrder: location.sortOrder ?? 0, staffIds: location.staff.map((u) => u.id) }
+      ? { id: location.id, name: location.name, directions: location.directions, showDirections: location.showDirections, callSound: location.callSound || 'default', active: location.active, sortOrder: location.sortOrder ?? 0, staffIds: location.staff.map((u) => u.id) }
       : { ...EMPTY, sortOrder: (locations.at(-1)?.sortOrder ?? 0) + 1 })
   }
 
@@ -111,6 +112,10 @@ export function TotemPlaces({
         <Label htmlFor="place-directions">Cómo llegar (opcional)</Label>
         <textarea id="place-directions" className="min-h-16 rounded-md border bg-background px-3 py-2 text-[14px]" maxLength={240} placeholder="Al fondo de la agencia, a la derecha del 0 km en exhibición." value={form.directions} onChange={(e) => setForm({ ...form, directions: e.target.value })} />
       </div>
+      <NativeSelect label="Sonido al llamar a este lugar" value={form.callSound} onChange={(v) => setForm({ ...form, callSound: v })}>
+        <option value="default">El general (Opciones → Llamados)</option>
+        {CALL_SOUNDS.filter((s) => s.value !== 'custom').map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+      </NativeSelect>
       <div className="divide-y rounded-md border">
         <ToggleRow label="Mostrar y decir cómo llegar" hint={showDirections ? 'Aparece en la TV y se dice en el llamado.' : 'Está apagado en Opciones → Lugares: no se va a mostrar hasta que lo actives ahí.'} checked={form.showDirections} onChange={(v) => setForm({ ...form, showDirections: v })} />
         <ToggleRow label="Lugar activo" hint="Inactivo, no aparece para llamar." checked={form.active} onChange={(v) => setForm({ ...form, active: v })} />

@@ -359,7 +359,12 @@ export function TotemDeskPageClient({
             <DeskSection title="General">
               <div className="divide-y rounded-md border bg-card">
                 <ToggleRow label="Tótem encendido" hint="Apagado, la pantalla muestra el saludo y pide acercarse a recepción." checked={Boolean(settings.active)} onChange={(v) => set('active', v)} disabled={!canEdit} />
-                <ToggleRow label="Pedir el nombre" hint="El cliente puede saltarlo." checked={Boolean(settings.askName)} onChange={(v) => set('askName', v)} disabled={!canEdit} />
+                <div className="px-4 py-3">
+                  <ChoiceGroup label="Forma de registrarse" value={settings.registration === 'full' ? 'full' : 'quick'} onChange={(v) => set('registration', v)} disabled={!canEdit}
+                    options={[{ value: 'quick', label: 'Rápida', hint: 'Como está: el cliente elige cómo identificarse y puede saltar el nombre.' }, { value: 'full', label: 'Completa', hint: 'Pide DNI, celular, nombre y apellido, motivo y auto, uno después del otro.' }]} />
+                </div>
+                {settings.registration !== 'full' && <ToggleRow label="Pedir el nombre" hint="El cliente puede saltarlo." checked={Boolean(settings.askName)} onChange={(v) => set('askName', v)} disabled={!canEdit} />}
+                {settings.registration !== 'full' && settings.askName && <ToggleRow label="Pedir el apellido" hint="Un paso aparte, después del nombre." checked={Boolean(settings.askSurname)} onChange={(v) => set('askSurname', v)} disabled={!canEdit} />}
                 <ToggleRow label="Preguntar qué auto trae" hint="Solo en Vender mi auto, Plan canje y Entregar mi 0 km. El cliente puede saltarlo." checked={Boolean(settings.askVehicle)} onChange={(v) => set('askVehicle', v)} disabled={!canEdit} />
                 <ToggleRow label="Crear consulta en el CRM" hint="Si deja su celular, la visita queda como consulta (origen: agencia) en Consultas, vinculada a la ficha del cliente." checked={Boolean(settings.createLead)} onChange={(v) => set('createLead', v)} disabled={!canEdit} />
               </div>
@@ -488,7 +493,13 @@ export function TotemDeskPageClient({
               {!settings.showTurnNumber && !settings.boardShowNames && <Notice tone="warn" className="mb-3">El cliente no ve su código (está apagado en Código de turno) y la pantalla no muestra nombres: nadie va a reconocer su turno.</Notice>}
               <div className="divide-y rounded-md border bg-card">
                 <ToggleRow label="Pantalla de turnos encendida" hint="Apagada, el TV muestra solo el logo y un saludo." checked={Boolean(settings.boardActive)} onChange={(v) => set('boardActive', v)} disabled={!canEdit} />
-                <ToggleRow label="Mostrar nombre" hint="Nombre y la inicial del apellido (Marta G.), solo si el cliente lo escribió. Apagado, solo se ven los códigos." checked={Boolean(settings.boardShowNames)} onChange={(v) => set('boardShowNames', v)} disabled={!canEdit} />
+                <ToggleRow label="Mostrar nombre" hint="Solo si el cliente lo escribió. Apagado, solo se ven los códigos." checked={Boolean(settings.boardShowNames)} onChange={(v) => set('boardShowNames', v)} disabled={!canEdit} />
+                {Boolean(settings.boardShowNames) && (
+                  <div className="px-4 py-3">
+                    <ChoiceGroup label="Apellido en la pantalla" value={(['hide', 'full'].includes(String(settings.boardSurname)) ? settings.boardSurname : 'initial') as 'hide' | 'initial' | 'full'} onChange={(v) => set('boardSurname', v)} disabled={!canEdit}
+                      options={[{ value: 'hide', label: 'Ocultar', hint: 'Marta' }, { value: 'initial', label: 'Inicial', hint: 'Marta G.' }, { value: 'full', label: 'Completo', hint: 'Marta Gómez' }]} />
+                  </div>
+                )}
                 <ToggleRow label="Mostrar qué asesor llama" hint="Ej.: “Te atiende Juan”. Usa el primer nombre del usuario que tocó Llamar." checked={Boolean(settings.boardShowAdvisor)} onChange={(v) => set('boardShowAdvisor', v)} disabled={!canEdit} />
                 <ToggleRow label="Sonido y voz al llamar" hint="Un aviso sonoro y el código en voz alta. En el TV hay que tocar una vez “Activar el sonido”." checked={Boolean(settings.boardSound)} onChange={(v) => set('boardSound', v)} disabled={!canEdit} />
               </div>

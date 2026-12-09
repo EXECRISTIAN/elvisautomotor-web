@@ -3400,11 +3400,14 @@ type TotemConfig {
   allowPhone: Boolean
   allowAnonymous: Boolean
   askName: Boolean
+  registration: String
+  askSurname: Boolean
   askVehicle: Boolean
   createLead: Boolean
   boardActive: Boolean
   boardTitle: String
   boardShowNames: Boolean
+  boardSurname: String
   boardShowAdvisor: Boolean
   boardSound: Boolean
   boardRecentMinutes: Int
@@ -3469,11 +3472,14 @@ input TotemConfigWhereInput {
   allowPhone: BooleanFilter
   allowAnonymous: BooleanFilter
   askName: BooleanFilter
+  registration: StringNullableFilter
+  askSurname: BooleanFilter
   askVehicle: BooleanFilter
   createLead: BooleanFilter
   boardActive: BooleanFilter
   boardTitle: StringFilter
   boardShowNames: BooleanFilter
+  boardSurname: StringNullableFilter
   boardShowAdvisor: BooleanFilter
   boardSound: BooleanFilter
   boardRecentMinutes: IntNullableFilter
@@ -3529,11 +3535,14 @@ input TotemConfigOrderByInput {
   allowPhone: OrderDirection
   allowAnonymous: OrderDirection
   askName: OrderDirection
+  registration: OrderDirection
+  askSurname: OrderDirection
   askVehicle: OrderDirection
   createLead: OrderDirection
   boardActive: OrderDirection
   boardTitle: OrderDirection
   boardShowNames: OrderDirection
+  boardSurname: OrderDirection
   boardShowAdvisor: OrderDirection
   boardSound: OrderDirection
   boardRecentMinutes: OrderDirection
@@ -3588,11 +3597,14 @@ input TotemConfigUpdateInput {
   allowPhone: Boolean
   allowAnonymous: Boolean
   askName: Boolean
+  registration: String
+  askSurname: Boolean
   askVehicle: Boolean
   createLead: Boolean
   boardActive: Boolean
   boardTitle: String
   boardShowNames: Boolean
+  boardSurname: String
   boardShowAdvisor: Boolean
   boardSound: Boolean
   boardRecentMinutes: Int
@@ -3654,11 +3666,14 @@ input TotemConfigCreateInput {
   allowPhone: Boolean
   allowAnonymous: Boolean
   askName: Boolean
+  registration: String
+  askSurname: Boolean
   askVehicle: Boolean
   createLead: Boolean
   boardActive: Boolean
   boardTitle: String
   boardShowNames: Boolean
+  boardSurname: String
   boardShowAdvisor: Boolean
   boardSound: Boolean
   boardRecentMinutes: Int
@@ -3858,6 +3873,7 @@ type TotemLocation {
   name: String
   directions: String
   showDirections: Boolean
+  callSound: String
   active: Boolean
   sortOrder: Int
   staff(where: UserWhereInput! = {}, orderBy: [UserOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: UserWhereUniqueInput): [User!]
@@ -3878,6 +3894,7 @@ input TotemLocationWhereInput {
   name: StringFilter
   directions: StringFilter
   showDirections: BooleanFilter
+  callSound: StringNullableFilter
   active: BooleanFilter
   sortOrder: IntNullableFilter
   staff: UserManyRelationFilter
@@ -3890,6 +3907,7 @@ input TotemLocationOrderByInput {
   name: OrderDirection
   directions: OrderDirection
   showDirections: OrderDirection
+  callSound: OrderDirection
   active: OrderDirection
   sortOrder: OrderDirection
 }
@@ -3900,6 +3918,7 @@ input TotemLocationUpdateInput {
   name: String
   directions: String
   showDirections: Boolean
+  callSound: String
   active: Boolean
   sortOrder: Int
   staff: UserRelateToManyForUpdateInput
@@ -3916,6 +3935,7 @@ input TotemLocationCreateInput {
   name: String
   directions: String
   showDirections: Boolean
+  callSound: String
   active: Boolean
   sortOrder: Int
   staff: UserRelateToManyForCreateInput
@@ -11163,6 +11183,7 @@ type PublicTotemBoardEntry {
   screenText: String!
   announcement: String!
   audioUrl: String!
+  callSound: String!
   calledAt: DateTime
   status: String!
 }
@@ -11202,6 +11223,7 @@ input TotemAnnouncementPreviewInput {
   ttsKey: String
   showDirections: Boolean
   boardShowNames: Boolean
+  boardSurname: String
   boardShowAdvisor: Boolean
   locationId: ID
 }
@@ -11225,6 +11247,8 @@ type PublicTotemConfig {
   ticketType: String!
   idOptions: [String!]!
   reasons: [String!]!
+  fullRegistration: Boolean!
+  askSurname: Boolean!
 }
 
 input SubmitTotemVisitInput {

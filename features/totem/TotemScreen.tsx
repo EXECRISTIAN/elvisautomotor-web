@@ -79,7 +79,22 @@ function formatPhone(digits: string) {
   return `${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6)}`
 }
 
+// Escala todo el tótem según el tamaño de la pantalla (diseñado para 1280×760, o 760×1280 en vertical): en un TV grande
+// crece y ocupa el espacio; en una pantalla chica se achica para que nada quede enorme ni se corte.
+function useFitScale() {
+  const [z, setZ] = useState(1)
+  useEffect(() => {
+    const calc = () => setZ(Math.min(2.4, Math.max(0.55, (window.innerHeight > window.innerWidth ? Math.min(window.innerWidth / 760, window.innerHeight / 1280) : Math.min(window.innerWidth / 1280, window.innerHeight / 760)))))
+    calc()
+    window.addEventListener('resize', calc)
+    return () => window.removeEventListener('resize', calc)
+  }, [])
+  return z
+}
+
 export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialConfig: PublicTotemConfig; rooftopSlug: string; layout?: TotemLayout }) {
+  const zoom = useFitScale()
+  const fitStyle = zoom === 1 ? undefined : ({ '--fit': zoom } as React.CSSProperties)
   const [config, setConfig] = useState(initialConfig)
   const [step, setStep] = useState<Step>('welcome')
   const [history, setHistory] = useState<Step[]>([])
@@ -93,6 +108,11 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   const [error, setError] = useState('')
   const [result, setResult] = useState<{ ticketCode: string; greetingName: string; reasonLabel: string } | null>(null)
   const [doneLeft, setDoneLeft] = useState(DONE_SECONDS)
+  // Segundo número que se pide después del primero (DNI → celular o celular → DNI).
+  const [second, setSecond] = useState(false)
+  const dniRef = useRef('')
+  const phoneRef = useRef('')
+  const primaryRef = useRef<TotemIdKey>('anonymous')
   const idempotencyKey = useRef(newKey())
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -101,6 +121,10 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
     setHistory([])
     setIdMode('anonymous')
     setDigits('')
+    setSecond(false)
+    dniRef.current = ''
+    phoneRef.current = ''
+    primaryRef.current = 'anonymous'
     setName('')
     setSurname('')
     setReason(null)
@@ -140,7 +164,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   const reasons: ShownReason[] = layout
     ? layout.buttons.map((b) => ({ ...b, Icon: TOTEM_ICONS[b.icon] ?? MessageCircle }))
     : TOTEM_REASONS.filter((r) => config.reasons.includes(r.key)).map((r) => ({ ...r, Icon: REASON_ICONS[r.key] }))
-  const idOptions = TOTEM_ID_OPTIONS.filter((o) => config.idOptions.includes(o.key))
+  const idOptions = TOTEM_ID_OPTIONS.filter((o) => config.idOptions.includes(o.key)).map((o) => ({ ...o, label: config.idTexts?.[o.key]?.label?.trim() || o.label, hint: config.idTexts?.[o.key]?.hint?.trim() ?? o.hint }))
   const ready = config.active && reasons.length > 0 && idOptions.length > 0
   const topics = (layout
     ? layout.groups.map((g) => ({ key: g.key, label: g.label, hint: g.hint, icon: TOTEM_ICONS[g.icon] ?? MessageCircle, reasons: g.buttons }))
@@ -170,30 +194,43 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
     setError('')
     const prev = history[history.length - 1]
     if (!prev || prev === 'welcome') { reset(); return }
-    if (full && step === 'keypad' && idMode === 'phone') { setIdMode('dni'); setDigits(savedDni.current) }
+    // Desde el segundo número se vuelve al primero, con lo que ya había escrito.
+    if (step === 'keypad' && second) {
+      const first = idMode === 'dni' ? 'phone' : 'dni'
+      if (idMode === 'dni') dniRef.current = ''; else phoneRef.current = ''
+      setIdMode(first); setDigits(first === 'dni' ? dniRef.current : phoneRef.current); setSecond(false)
+    }
     setHistory(history.slice(0, -1))
     setStep(prev)
   }
 
   const full = !!config.fullRegistration
+  const nameSkip = !full && config.nameSkip !== false
+  const surnameSkip = !full && config.surnameSkip !== false
   const askSurname = full || !!config.askSurname
-  const savedDni = useRef('')
+  /** Si después de este número se pide el otro, y si se puede saltear. El registro completo pide siempre DNI y celular. */
+  const follow = (m: TotemIdKey) => (full ? (m === 'dni' ? 'required' : 'off') : m === 'dni' ? config.thenPhone ?? 'off' : m === 'phone' ? config.thenDni ?? 'off' : 'off')
+  const afterNumbers: Step = full || config.askName ? 'name' : reasonStep
 
   function afterIdentify(mode: TotemIdKey) {
     setIdMode(mode)
+    primaryRef.current = mode
+    dniRef.current = ''; phoneRef.current = ''; setSecond(false)
     setDigits('')
-    if (mode === 'anonymous') go(config.askName ? 'name' : reasonStep)
+    if (mode === 'anonymous') go(config.askName || config.anonymousAsksName ? 'name' : reasonStep)
     else go('keypad')
   }
 
   function start() {
     if (!ready) return
-    if (full) { setIdMode('dni'); setDigits(''); savedDni.current = ''; setHistory(['welcome']); setStep('keypad'); return }
+    dniRef.current = ''; phoneRef.current = ''; setSecond(false)
+    if (full) { setIdMode('dni'); primaryRef.current = 'dni'; setDigits(''); setHistory(['welcome']); setStep('keypad'); return }
     if (idOptions.length === 1) {
       const only = idOptions[0].key
       setIdMode(only)
+      primaryRef.current = only
       setHistory(['welcome'])
-      setStep(only === 'anonymous' ? (config.askName ? 'name' : reasonStep) : 'keypad')
+      setStep(only === 'anonymous' ? (config.askName || config.anonymousAsksName ? 'name' : reasonStep) : 'keypad')
       return
     }
     go('identify')
@@ -205,9 +242,19 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       setError(idMode === 'dni' ? 'El DNI tiene 7 u 8 números.' : 'Ingresá código de área y número, sin 0 ni 15 (10 números).')
       return
     }
-    // Registro completo: después del DNI pide el celular, y después el nombre.
-    if (full && idMode === 'dni') { savedDni.current = digits; setIdMode('phone'); setDigits(''); go('keypad'); return }
-    go(full || config.askName ? 'name' : reasonStep)
+    if (idMode === 'dni') dniRef.current = digits; else phoneRef.current = digits
+    // Después del DNI puede pedir el celular (o al revés); el registro completo lo pide siempre.
+    if (!second && follow(idMode) !== 'off') {
+      const other: TotemIdKey = idMode === 'dni' ? 'phone' : 'dni'
+      setSecond(true); setIdMode(other); setDigits(other === 'dni' ? dniRef.current : phoneRef.current); go('keypad'); return
+    }
+    go(afterNumbers)
+  }
+  /** "Prefiero no decirlo" en el segundo número: sigue sin guardarlo. */
+  function skipSecond() {
+    if (idMode === 'dni') dniRef.current = ''; else phoneRef.current = ''
+    setDigits('')
+    go(afterNumbers)
   }
 
   function chooseReason(key: string) {
@@ -222,9 +269,9 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
     setStep('sending')
     setError('')
     const response = await submitTotemVisitAction({
-      identification: full ? 'dni' : idMode,
-      dni: full ? savedDni.current : idMode === 'dni' ? digits : undefined,
-      phone: idMode === 'phone' ? digits : undefined,
+      identification: full ? 'dni' : primaryRef.current,
+      dni: dniRef.current || undefined,
+      phone: phoneRef.current || undefined,
       name: [name.trim(), surname.trim()].filter(Boolean).join(' ') || undefined,
       lastName: surname.trim() || undefined,
       reason: reasonKey,
@@ -244,7 +291,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   }
 
   return (
-    <div className="totem-screen" onPointerDown={armIdle}>
+    <div className="totem-screen" onPointerDown={armIdle} style={fitStyle}>
       {step !== 'welcome' && step !== 'done' && step !== 'sending' && (
         <header className="totem-bar">
           <button type="button" className="totem-nav" onClick={back}><ChevronLeft aria-hidden /> Volver</button>
@@ -305,17 +352,22 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
             onOk={confirmDigits}
             okDisabled={idMode === 'dni' ? digits.length < 7 : digits.length < 10}
           />
+          {second && follow(idMode === 'dni' ? 'phone' : 'dni') === 'optional' && (
+            <div className="totem-actions">
+              <button type="button" className="totem-btn totem-btn-ghost" onClick={skipSecond}>Prefiero no decirlo</button>
+            </div>
+          )}
         </section>
       )}
 
       {step === 'name' && (
         <section className="totem-step">
           <h2>¿Cómo te llamás?</h2>
-          <p className="totem-help">{full ? 'Tu nombre. Así te llamamos.' : 'Opcional. Así te llamamos por tu nombre.'}</p>
+          <p className="totem-help">{nameSkip ? 'Opcional. Así te llamamos por tu nombre.' : 'Tu nombre. Así te llamamos.'}</p>
           <output className={`totem-display totem-display-text${name ? '' : ' is-empty'}`}>{name || 'Tu nombre'}</output>
-          <TextKeyboard value={name} onChange={(v) => setName(v.slice(0, 40))} />
+          <TextKeyboard value={name} onChange={(v) => setName(v.slice(0, 40))} onEnter={() => { if (name.trim()) go(askSurname ? 'surname' : reasonStep) }} />
           <div className="totem-actions">
-            {!full && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go(reasonStep) }}>Prefiero no decirlo</button>}
+            {nameSkip && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setName(''); go(reasonStep) }}>Prefiero no decirlo</button>}
             <button type="button" className="totem-btn" onClick={() => go(askSurname ? 'surname' : reasonStep)} disabled={!name.trim()}>Continuar <Check aria-hidden /></button>
           </div>
         </section>
@@ -324,11 +376,11 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       {step === 'surname' && (
         <section className="totem-step">
           <h2>{name.trim() ? `${name.trim().split(' ')[0]}, ¿cuál es tu apellido?` : '¿Cuál es tu apellido?'}</h2>
-          <p className="totem-help">{full ? 'Así te registramos.' : 'Opcional.'}</p>
+          <p className="totem-help">{surnameSkip ? 'Opcional.' : 'Así te registramos.'}</p>
           <output className={`totem-display totem-display-text${surname ? '' : ' is-empty'}`}>{surname || 'Tu apellido'}</output>
-          <TextKeyboard value={surname} onChange={(v) => setSurname(v.slice(0, 40))} />
+          <TextKeyboard value={surname} onChange={(v) => setSurname(v.slice(0, 40))} onEnter={() => { if (surname.trim()) go(reasonStep) }} />
           <div className="totem-actions">
-            {!full && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setSurname(''); go(reasonStep) }}>Saltar</button>}
+            {surnameSkip && <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setSurname(''); go(reasonStep) }}>Prefiero no decirlo</button>}
             <button type="button" className="totem-btn" onClick={() => go(reasonStep)} disabled={!surname.trim()}>Continuar <Check aria-hidden /></button>
           </div>
         </section>
@@ -376,7 +428,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
           <p className="totem-help">{full ? 'Marca, modelo y año. Ej.: Fiat Cronos 2021. Si no viniste en auto, tocá "No traigo auto".' : 'Opcional. Marca, modelo y año. Ej.: Fiat Cronos 2021'}</p>
           <output className={`totem-display totem-display-text${vehicle ? '' : ' is-empty'}`}><Car aria-hidden className="totem-inline-icon" />{vehicle || 'Marca, modelo y año'}</output>
           {error && <p className="totem-error" role="alert">{error}</p>}
-          <TextKeyboard value={vehicle} onChange={(v) => setVehicle(v.slice(0, 60))} withNumbers />
+          <TextKeyboard value={vehicle} onChange={(v) => setVehicle(v.slice(0, 60))} onEnter={() => { if (vehicle.trim() && reason) void send(reason, vehicle) }} withNumbers />
           <div className="totem-actions">
             <button type="button" className="totem-btn totem-btn-ghost" onClick={() => { setVehicle(''); void send(reason, '') }}>{full ? 'No traigo auto' : 'Saltar'}</button>
             <button type="button" className="totem-btn" onClick={() => void send(reason, vehicle)} disabled={!vehicle.trim()}>Listo <Check aria-hidden /></button>
@@ -411,7 +463,29 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
   )
 }
 
+/** Teclas de un teclado físico (o de un lector/control) también escriben, además de los botones de la pantalla. */
+function usePhysicalKeys(handle: (e: KeyboardEvent) => boolean) {
+  const ref = useRef(handle)
+  ref.current = handle
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return
+      const t = e.target as HTMLElement | null
+      if (t?.matches?.('input,textarea,select,[contenteditable=true]')) return
+      if (ref.current(e)) e.preventDefault()
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
+}
+
 function Keypad({ onDigit, onDelete, onOk, okDisabled }: { onDigit: (d: string) => void; onDelete: () => void; onOk: () => void; okDisabled: boolean }) {
+  usePhysicalKeys((e) => {
+    if (/^[0-9]$/.test(e.key)) { onDigit(e.key); return true }
+    if (e.key === 'Backspace' || e.key === 'Delete') { onDelete(); return true }
+    if (e.key === 'Enter') { if (!okDisabled) onOk(); return true }
+    return false
+  })
   return (
     <div className="totem-keypad">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
@@ -426,11 +500,20 @@ function Keypad({ onDigit, onDelete, onOk, okDisabled }: { onDigit: (d: string) 
 
 const LETTER_ROWS = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM']
 
-function TextKeyboard({ value, onChange, withNumbers = false }: { value: string; onChange: (v: string) => void; withNumbers?: boolean }) {
+function TextKeyboard({ value, onChange, onEnter, withNumbers = false }: { value: string; onChange: (v: string) => void; onEnter?: () => void; withNumbers?: boolean }) {
   const add = (ch: string) => {
     const atWordStart = value === '' || value.endsWith(' ')
-    onChange(value + (atWordStart || withNumbers ? ch : ch.toLowerCase()))
+    onChange(value + (atWordStart || withNumbers ? ch.toUpperCase() : ch.toLowerCase()))
   }
+  const space = () => onChange(value && !value.endsWith(' ') ? value + ' ' : value)
+  // Teclado físico: letras (con tildes y ñ), números, espacio, guion/punto/apóstrofo, borrar y Enter para continuar.
+  usePhysicalKeys((e) => {
+    if (e.key === 'Enter') { onEnter?.(); return true }
+    if (e.key === 'Backspace') { onChange(value.slice(0, -1)); return true }
+    if (e.key === ' ') { space(); return true }
+    if (e.key.length === 1 && (withNumbers ? /[\p{L}0-9.'\-]/u : /[\p{L}.'\-]/u).test(e.key)) { add(e.key); return true }
+    return false
+  })
   const rows = withNumbers ? ['1234567890', ...LETTER_ROWS] : LETTER_ROWS
   return (
     <div className="totem-keyboard">
@@ -442,7 +525,7 @@ function TextKeyboard({ value, onChange, withNumbers = false }: { value: string;
         </div>
       ))}
       <div className="totem-kb-row">
-        <button type="button" className="totem-kb-key totem-kb-space" onClick={() => onChange(value && !value.endsWith(' ') ? value + ' ' : value)}>Espacio</button>
+        <button type="button" className="totem-kb-key totem-kb-space" onClick={space}>Espacio</button>
         <button type="button" className="totem-kb-key totem-kb-del" onClick={() => onChange(value.slice(0, -1))} aria-label="Borrar"><Delete aria-hidden /></button>
       </div>
     </div>
