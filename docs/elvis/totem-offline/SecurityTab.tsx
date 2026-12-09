@@ -62,7 +62,11 @@ export function SecurityTab({ s, up, Toggle }: { s: Settings; up: (p: Partial<Se
 
     <h2>Menú de navegación</h2>
     <p className="cfg-hint">El botón redondo de la esquina de abajo a la derecha, que lleva al Tótem, la Pantalla de turnos, Recepción y Configuraciones.</p>
-    <Toggle label="Ocultar el botón del menú" hint={sec.hideMenu ? 'Oculto en el Tótem y la Pantalla de turnos (acá y en Recepción se sigue viendo). Para que aparezca ahí: mantené apretada esa esquina 20 segundos.' : 'En el Tótem y la Pantalla de turnos, así los clientes no lo ven ni lo tocan'} on={sec.hideMenu} set={(v: boolean) => set({ hideMenu: v })} />
+    <Toggle label="Ocultar el botón del menú" hint={sec.hideMenu ? 'Oculto en el Tótem y la Pantalla de turnos (acá y en Recepción se sigue viendo). Para que aparezca ahí: mantené apretada esa esquina ' + (sec.revealSeconds ?? 20) + ' segundos.' : 'En el Tótem y la Pantalla de turnos, así los clientes no lo ven ni lo tocan'} on={sec.hideMenu} set={(v: boolean) => set({ hideMenu: v })} />
+    {sec.hideMenu && <div className="sec-secs" role="group" aria-label="Segundos para que aparezca">
+      <span>Mantener apretado</span>
+      {[5, 10, 15, 20, 25, 30].map((n) => <button key={n} type="button" className={(sec.revealSeconds ?? 20) === n ? 'on' : ''} onClick={() => set({ revealSeconds: n })}>{n} s</button>)}
+    </div>}
     <Toggle label="Bloquear el menú con la contraseña" hint={sec.lock && sec.hash ? 'Para abrir el menú hay que poner la contraseña o el código de la aplicación' : 'Primero activá "Pedir contraseña" (arriba)'} on={sec.lockMenu && sec.lock && !!sec.hash} set={(v: boolean) => { if (!v) set({ lockMenu: false }); else if (sec.hash) set({ lockMenu: true, lock: true }); else setMode('new1') }} />
     {!sec.lock && sec.totp && <p className="cfg-warn"><Check /> El código de respaldo solo sirve cuando "Pedir contraseña" está activado.</p>}
     <BackupSection />

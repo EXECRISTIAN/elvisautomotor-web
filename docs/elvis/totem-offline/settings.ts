@@ -31,7 +31,7 @@ export type Settings = {
   placeSounds?: Record<string, string>
   /** 'all': todos los botones juntos después del nombre (versión clásica). 'groups': primero el grupo. */
   reasonsMode: 'all' | 'groups'
-  security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean }
+  security: { lock: boolean; salt: string; hash: string; totp: boolean; totpSecret: string; fullscreen: boolean; hideMenu: boolean; lockMenu: boolean; revealSeconds?: number }
   screens: { identify: boolean; dni: boolean; phone: boolean; anonymous: boolean; name: boolean; surname?: boolean; vehicle: boolean; groups: boolean }
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
@@ -49,7 +49,7 @@ export function defaultSettings(): Settings {
     images: { logo: '', background: 'preset:fachada-dia', backgroundDim: 0, fit: 'cover', general: 'preset:pared-lisa', generalDim: 80 },
     contrast: { textShadow: true, textOutline: false, logoShadow: true, logoOutline: false, welcomeLogo: false },
     reasonsMode: 'all',
-    security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false, hideMenu: false, lockMenu: false },
+    security: { lock: false, salt: '', hash: '', totp: false, totpSecret: '', fullscreen: false, hideMenu: false, lockMenu: false, revealSeconds: 20 },
     idleSeconds: 45, sound: true, callSound: 'chime', volume: 80, boost: 1, repeat: 1, theme: 'elvis',
     welcomeTitle: 'Bienvenido!', welcomeSubtitle: '', thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',
     screens: { identify: true, dni: true, phone: true, anonymous: true, name: true, vehicle: true, groups: true },
@@ -114,6 +114,9 @@ export function resolveImage(src: string) {
   const w = window as any, k = src.slice(7)
   return w.__TOTEM_BACKGROUNDS__?.[k] ?? w.__TOTEM_BACKGROUNDS_LITE__?.[k] ?? ''
 }
+/** Segundos que hay que mantener apretada la esquina (o OK del control) para que aparezca el menú oculto. */
+export const revealMs = (s: Settings) => ([5, 10, 15, 20, 25, 30].includes(Number(s.security.revealSeconds)) ? Number(s.security.revealSeconds) : 20) * 1000
+
 export function imagesCss(s: Settings) {
   const { logo, backgroundDim } = s.images
   const background = resolveImage(s.images.background)

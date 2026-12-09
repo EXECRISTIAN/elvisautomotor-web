@@ -262,7 +262,7 @@ html,body{margin:0;background:#070707}
 /* Zona invisible donde va el botón del menú cuando está oculto (mantener apretado 20 s) */
 .off-hotspot{position:fixed;z-index:50;right:0;bottom:0;width:72px;height:72px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* A partir de los 12 s aparece un anillo muy suave que se completa a los 20 s, para saber que se está por abrir. */
-.off-hotspot.holding::after{content:"";position:absolute;inset:14px;border-radius:50%;border:3px solid rgba(255,255,255,.5);clip-path:inset(0 100% 0 0);animation:off-hold 20s linear forwards}
+.off-hotspot.holding::after{content:"";position:absolute;inset:14px;border-radius:50%;border:3px solid rgba(255,255,255,.5);clip-path:inset(0 100% 0 0);animation:off-hold var(--hold,20s) linear forwards}
 @keyframes off-hold{0%,60%{opacity:0;clip-path:inset(0 100% 0 0)}61%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0)}}
 .off-lock-over{position:fixed;inset:0;z-index:60}
 .cfg-two-tight h3{margin-top:4px}
@@ -421,3 +421,4 @@ html.osk-open .off-nav{display:none}
 .cfg-brand b{display:block;font-size:17px;color:#ffe94a}.cfg-brand small{display:block;margin-top:4px;font-size:13px;color:#aab6cf;line-height:1.4}
 .cfg-brand-sw{display:flex;flex:none;border-radius:8px;overflow:hidden;border:1px solid #3a4c70}.cfg-brand-sw i{width:18px;height:42px}
 .totem[data-theme=chapa] .totem-display,.totem[data-theme=chapa] .totem-input{background:#101726;border:1px solid var(--chapa-wall);color:var(--t-ink)}
+.sec-secs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 14px;padding:12px 16px;border-radius:12px;background:var(--t-panel)}.sec-secs span{margin-right:6px;color:var(--t-mute);font-size:15px}.sec-secs button{min-width:64px;min-height:44px;border-radius:10px!important;border:1px solid var(--t-line)!important;background:var(--t-panel-2)!important;color:var(--t-ink)!important;font-size:16px;font-weight:600;cursor:pointer}.sec-secs button.on{border-color:var(--t-neon)!important;color:var(--t-neon)!important}

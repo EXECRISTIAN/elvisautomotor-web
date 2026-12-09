@@ -1,5 +1,6 @@
 // Control remoto de la tele (y teclado): las flechas mueven el foco al botón más cercano en esa dirección,
 // OK/Enter lo toca y "Atrás" vuelve un paso. Con mouse o pantalla táctil no cambia nada.
+import { loadSettings, revealMs } from './settings'
 
 const FOCUSABLE = 'button:not(:disabled),a[href],input:not([type=hidden]):not([type=file]),select,textarea,label.cfg-pick,label.cfg-img,label.cfg-file,[tabindex]:not([tabindex="-1"])'
 const DIRS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
@@ -65,8 +66,8 @@ export function installRemote() {
       e.preventDefault(); move(d[0], d[1]); return
     }
     if (e.key === 'Enter' && !typing) {
-      // OK mantenido 20 s: muestra el botón del menú oculto (igual que mantener apretada la esquina).
-      if (e.repeat) { if (!held) held = Date.now(); else if (Date.now() - held > 20_000) { held = 0; window.dispatchEvent(new Event('elvis-reveal-menu')) } return }
+      // OK mantenido (5 a 30 s, según Configuraciones): muestra el botón del menú oculto (igual que mantener apretada la esquina).
+      if (e.repeat) { if (!held) held = Date.now(); else if (Date.now() - held > revealMs(loadSettings())) { held = 0; window.dispatchEvent(new Event('elvis-reveal-menu')) } return }
       held = 0
       if (t.matches?.('label')) { e.preventDefault(); t.click() }
     }
