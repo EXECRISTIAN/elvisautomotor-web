@@ -9,6 +9,7 @@ import { SettingsView, loadStart } from './SettingsView'
 import { LockScreen } from './LockScreen'
 import { enterFullscreen } from './SecurityTab'
 import { loadNet, netStatus, startSync } from './sync'
+import { PairScreen } from './NetTab'
 import { installRemote } from './remote'
 import { KeyboardButton, OnScreenKeyboard } from './OnScreenKeyboard'
 import { Check, Pencil, PhoneForwarded, Plus, Settings2, Trash2, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react'
@@ -127,8 +128,8 @@ function NetIcon() {
   const net = loadNet(); const st = netStatus()
   if (net.mode === 'solo') return <span className="tvb-ico is-off" title="Sin conectar con otros equipos (Configuraciones → Conexión)"><WifiOff aria-hidden /></span>
   return st.ok
-    ? <span className="tvb-ico is-on" title={net.mode === 'host' ? 'Equipo Principal: conectado' : 'Conectado al Principal'}><Wifi aria-hidden /></span>
-    : <span className="tvb-ico is-bad" title="Sin conexión con el Principal"><WifiOff aria-hidden /></span>
+    ? <span className="tvb-ico is-on" title={st.nube.ok ? 'Conectado con los demás equipos (por internet)' : 'Conectado con los demás equipos (por la red del local)'}><Wifi aria-hidden /></span>
+    : <span className="tvb-ico is-bad" title="Buscando a los demás equipos (este sigue funcionando)"><WifiOff aria-hidden /></span>
 }
 
 function App() {
@@ -183,11 +184,13 @@ function App() {
       </nav> : <div className={'off-hotspot' + (holding ? ' holding' : '')} style={{ '--hold': revealMs(st) + 'ms' } as any} aria-hidden onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()} />}
       <OnScreenKeyboard />
       {askMenu && <div className="off-lock-over"><LockScreen s={st} title="Menú" onUnlock={() => { setAskMenu(false); setMenu(true) }} onCancel={() => { setAskMenu(false); setRevealed(false) }} /></div>}
-      {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? (locked ? <LockScreen s={st} onUnlock={() => setUnlocked(true)} onCancel={() => { location.hash = 'totem' }} /> : <SettingsView />) : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
+      {view.startsWith('unir=') ? <PairScreen dev={view.slice(5)} /> : view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? (locked ? <LockScreen s={st} onUnlock={() => setUnlocked(true)} onCancel={() => { location.hash = 'totem' }} /> : <SettingsView />) : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
     </div>
   )
 }
 installRemote()
 closeOldVisits(); window.setInterval(closeOldVisits, 10 * 60_000)
 startSync()
+// En el link de internet (Tweakmark) la página queda guardada para abrirse sin internet.
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
 createRoot(document.getElementById('root')!).render(<App />)

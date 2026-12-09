@@ -623,3 +623,21 @@ html.osk-open .off-nav{display:none}
 .cfg-bg-add input{display:none}
 .cfg-bgs-sm .cfg-bg-add>span{font-size:14px}.cfg-bgs-sm .cfg-bg-add>b{font-size:12px;min-height:44px}
 .cfg-bgs-sm .cfg-bg-del{width:36px;height:36px;top:4px;right:4px}
+/* Conexión entre equipos y Conectarse por QR */
+.net-qr{width:min(320px,80vw);aspect-ratio:1;margin:12px 0;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--t-line)}
+.net-qr svg{display:block;width:100%;height:100%}
+.net-qr svg path,.net-qr svg rect[fill="black"]{fill:#000}
+.net-paths,.net-devs{display:grid;gap:10px;margin-bottom:8px}
+.net-path{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--t-panel);border:1px solid var(--t-line)}
+.net-path>svg{flex:none;width:26px;height:26px;color:var(--t-mute)}
+.net-path.ok>svg{color:var(--t-ok)}
+.net-path b{display:block;font-size:17px}.net-path small{display:block;color:var(--t-mute);font-size:14px;overflow-wrap:anywhere}
+.net-dev{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:var(--t-panel);border:1px solid var(--t-line)}
+.net-dev-name{flex:1 1 180px;min-width:0}.net-dev-name b{display:block;font-size:17px;overflow-wrap:anywhere}.net-dev-name small{color:var(--t-mute);font-size:14px}
+.net-dev select,.net-field input{min-height:48px;padding:0 12px;font-size:16px;border-radius:12px;border:1px solid var(--t-line);background:var(--t-bg);color:var(--t-ink)}
+.net-field{display:grid;gap:6px;margin:0 0 14px}.net-field span{font-size:15px;color:var(--t-mute)}
+.net-warn{color:var(--t-bad)!important}
+.net-leave{margin-top:24px}
+.cfg .net-qr-row{margin-bottom:16px;border:2px solid var(--t-accent,var(--t-neon))}
+.net-pair{position:fixed;inset:0;overflow:auto}
+.net-pair .cfg-primary{display:inline-flex;margin-top:12px}

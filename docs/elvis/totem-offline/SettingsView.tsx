@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ColorPop } from './ColorPop'
 import { KeyboardButton } from './OnScreenKeyboard'
 import { FullscreenButton } from '@/features/totem/FullscreenButton'
-import { loadNet } from './sync'
+import { loadNet, noteStart } from './sync'
 import { SecurityTab, enterFullscreen } from './SecurityTab'
-import { NetTab } from './NetTab'
+import { NetTab, QrTab } from './NetTab'
 import { AudioTrim } from './AudioTrim'
 import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, ClipboardList, Database, Image as ImageIcon, LayoutGrid, Layers, ListChecks, MapPin, Monitor, MonitorSmartphone, Palette, Tv, Type, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Scissors, Search, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
@@ -223,7 +223,7 @@ export function SettingsView() {
     board: { title: 'Pantalla de turnos', parent: '' }, 'board/bg': { title: 'Fondo de pantalla', parent: 'board' },
     reception: { title: 'Recepción', parent: '' }, 'reception/bg': { title: 'Fondo de pantalla', parent: 'reception' },
     sound: { title: 'Sonido', parent: '' }, 'sound/places': { title: 'Sonidos personalizados', parent: 'sound' }, 'sound/edit': { title: 'Editar y recortar audio', parent: 'sound' },
-    look: { title: 'Apariencia', parent: '' }, device: { title: 'Este equipo', parent: '' }, 'device/light': { title: 'Luz y pantalla', parent: 'device' }, net: { title: 'Conexión Wi-Fi', parent: '' },
+    look: { title: 'Apariencia', parent: '' }, device: { title: 'Este equipo', parent: '' }, 'device/light': { title: 'Luz y pantalla', parent: 'device' }, net: { title: 'Conexión', parent: '' }, 'net/qr': { title: 'Conectarse por QR', parent: 'net' },
     security: { title: 'Seguridad', parent: '' }, data: { title: 'Copia de seguridad', parent: '' },
   }
   const idLabel = (k: string) => s.idTexts?.[k]?.label?.trim() || ID_TEXT_DEFAULTS[k].label
@@ -264,7 +264,8 @@ export function SettingsView() {
     ['Luz del lugar y tipo de pantalla', 'luz sol iluminacion brillo televisor tablet celular', 'device/light'],
     ['Tema de noche', 'noche horario tema oscuro hora', 'device/light'],
     ['Pantalla de prueba', 'prueba grises calibrar', 'device/light'],
-    ['Conexión Wi-Fi entre equipos', 'wifi red conexion principal conectar equipos', 'net'],
+    ['Conexión entre equipos', 'wifi red conexion internet central pc conectar equipos grupo', 'net'],
+    ['Conectarse por QR', 'qr codigo camara celular escanear sumar equipo nuevo', 'net/qr'],
     ['Contraseña y código del celular', 'contraseña clave seguridad bloquear codigo autenticador', 'security'],
     ['Bloquear el menú', 'bloquear menu contraseña ocultar', 'security'],
     ['Copia de seguridad', 'copia guardar cargar backup exportar clientes excel restablecer borrar', 'data'],
@@ -311,7 +312,7 @@ export function SettingsView() {
             <Row icon={<Volume2 />} title="Sonido" sub={s.sound ? `Activado · volumen ${s.volume}%` : 'Desactivado'} onClick={() => go('sound')} />
             <Row icon={<Palette />} title="Apariencia" sub={`Tema: ${themeName} · botones ${(SHAPES.find((x) => x.key === (s.shape ?? 'actual')) ?? SHAPES[0]).label.toLowerCase()} · logo`} onClick={() => go('look')} />
             <Row icon={<MonitorSmartphone />} title="Este equipo" sub="Qué muestra · pantalla completa · teclado · botón del menú" onClick={() => go('device')} />
-            <Row icon={<Wifi />} title="Conexión Wi-Fi" sub={net0.mode === 'solo' ? 'Solo este equipo' : net0.mode === 'host' ? 'Equipo Principal' : 'Conectado a otro equipo'} onClick={() => go('net')} />
+            <Row icon={<Wifi />} title="Conexión" sub={net0.mode === 'solo' ? 'Solo este equipo · conectarse por QR' : `Conectado con los demás equipos como "${net0.name}"`} onClick={() => go('net')} />
           </div>
           <h3 className="cfg-group">Sistema</h3>
           <div className="cfg-list">
@@ -747,13 +748,14 @@ export function SettingsView() {
           </div>}
         </>}
 
-        {page === 'net' && <NetTab />}
+        {page === 'net' && <NetTab onQr={() => go('net/qr')} />}
+        {page === 'net/qr' && <QrTab />}
         {page === 'security' && <SecurityTab s={s} up={up} Toggle={Toggle} />}
         {page === 'data' && <>
           <SecurityTab s={s} up={up} Toggle={Toggle} part="data" />
           <h2>Restablecer valores de fábrica</h2>
         <p className="cfg-hint">Vuelve todo a como venía. Se pierden sonidos, temas, imágenes y botones propios.</p>
-        <button className="cfg-reset" onClick={() => confirmThen('¿Volver toda la configuración a como venía de fábrica? Se pierden los sonidos, temas e imágenes propios.' + (loadNet().mode !== 'solo' ? ' Como este equipo está conectado por Wi-Fi, también cambia en todos los demás equipos.' : ''), 'Restablecer', () => { const d = defaultSettings(); setS(d); saveSettings(d) })}><RotateCcw /> Restablecer todo</button></>}
+        <button className="cfg-reset" onClick={() => confirmThen('¿Volver toda la configuración a como venía de fábrica? Se pierden los sonidos, temas e imágenes propios.' + (loadNet().mode !== 'solo' ? ' Como este equipo está conectado con los demás, también cambia en todos los demás equipos.' : ''), 'Restablecer', () => { const d = defaultSettings(); setS(d); saveSettings(d) })}><RotateCcw /> Restablecer todo</button></>}
       </main>
 
       {testCard && <TestCard onClose={() => setTestCard(false)} />}
@@ -770,12 +772,12 @@ export function SettingsView() {
   )
 }
 
-type Page = '' | 'totem' | 'totem/steps' | 'totem/reasons' | 'totem/texts' | 'totem/bg' | 'board' | 'board/bg' | 'reception' | 'reception/bg' | 'sound' | 'sound/places' | 'sound/edit' | 'look' | 'device' | 'device/light' | 'net' | 'security' | 'data'
-const PAGE_KEYS: Record<string, true> = Object.fromEntries(['', 'totem', 'totem/steps', 'totem/reasons', 'totem/texts', 'totem/bg', 'board', 'board/bg', 'reception', 'reception/bg', 'sound', 'sound/places', 'sound/edit', 'look', 'device', 'device/light', 'net', 'security', 'data'].map((k) => [k, true]))
+type Page = '' | 'totem' | 'totem/steps' | 'totem/reasons' | 'totem/texts' | 'totem/bg' | 'board' | 'board/bg' | 'reception' | 'reception/bg' | 'sound' | 'sound/places' | 'sound/edit' | 'look' | 'device' | 'device/light' | 'net' | 'net/qr' | 'security' | 'data'
+const PAGE_KEYS: Record<string, true> = Object.fromEntries(['', 'totem', 'totem/steps', 'totem/reasons', 'totem/texts', 'totem/bg', 'board', 'board/bg', 'reception', 'reception/bg', 'sound', 'sound/places', 'sound/edit', 'look', 'device', 'device/light', 'net', 'net/qr', 'security', 'data'].map((k) => [k, true]))
 
 /** Qué muestra este equipo al abrir el programa (de cada equipo, no se comparte por Wi-Fi). */
 export function loadStart() { try { return localStorage.getItem('elvis-start') || 'totem' } catch { return 'totem' } }
-function saveStart(v: string) { try { localStorage.setItem('elvis-start', v) } catch {} }
+function saveStart(v: string) { try { localStorage.setItem('elvis-start', v) } catch {}; noteStart(v) }
 
 /** Una fila de la lista de Ajustes, como en el celular: ícono, título, resumen y flecha. */
 /** Pantalla de prueba: escalones de gris y textos con los colores del tema, para ajustar el televisor. Se cierra tocando. */

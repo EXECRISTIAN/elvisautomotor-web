@@ -30,6 +30,7 @@
 - Fotos reales de autos y del salón (la foto del hero es de demostración).
 - Foto del frente en alta resolución: la actual es de 680×510. El mockup ya se agranda ×4 con superresolución (IA) y la chapa perforada se reconstruye nítida, pero con una foto original de más resolución el resultado sería más fiel.
 - Publicar la URL temporal (Railway) — ver `docs/elvis/DEMO.md`.
+- **Tótem en red (online + sin internet + QR)** — ver `docs/elvis/TOTEM-EN-RED.md`. Hecho: todos los equipos son iguales, PC central opcional (Linux/Windows), servicio `elvis-sync` en Cloudflare, Configuraciones › Conexión › **Conectarse por QR**. Falta: subir `paquetes/elvis-totem-tweakmark.zip` a Tweakmark, instalar el central en la PC del local, pasar la app Android al protocolo nuevo.
 - Muestra para el dueño en Tweakmark: `python3 docs/elvis/armar-tweakmark.py` (ver DEMO.md) arma `elvis-automotores-tweakmark.zip`; `docs/elvis/probar-tweakmark.py` la sirve igual que Tweakmark para revisarla.
 
 ## Versión premium "El Rey" (`/rey`)
