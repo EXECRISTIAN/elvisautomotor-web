@@ -5,7 +5,7 @@ import { Maximize, Minimize } from 'lucide-react'
 
 // Botón para entrar y salir de pantalla completa en el tótem y en la pantalla de turnos.
 // Queda en una esquina, discreto; si el navegador no permite pantalla completa, no aparece.
-export function FullscreenButton() {
+export function FullscreenButton({ className = 'totem-fs', withLabel = false }: { className?: string; withLabel?: boolean } = {}) {
   const [supported, setSupported] = useState(false)
   const [on, setOn] = useState(false)
   useEffect(() => {
@@ -25,8 +25,8 @@ export function FullscreenButton() {
     p?.catch?.(() => {})
   }
   return (
-    <button type="button" className="totem-fs" onClick={toggle} aria-label={on ? 'Salir de pantalla completa' : 'Pantalla completa'} title={on ? 'Salir de pantalla completa' : 'Pantalla completa'}>
-      {on ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
+    <button type="button" className={className + (on ? ' on' : '')} onClick={toggle} aria-label={on ? 'Salir de pantalla completa' : 'Pantalla completa'} title={on ? 'Salir de pantalla completa' : 'Pantalla completa'}>
+      {on ? <Minimize aria-hidden /> : <Maximize aria-hidden />}{withLabel && <span>{on ? 'Salir de pantalla completa' : 'Pantalla completa'}</span>}
     </button>
   )
 }

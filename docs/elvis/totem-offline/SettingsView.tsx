@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { KeyboardButton } from './OnScreenKeyboard'
+import { FullscreenButton } from '@/features/totem/FullscreenButton'
 import { loadNet } from './sync'
 import { SecurityTab, enterFullscreen } from './SecurityTab'
 import { NetTab } from './NetTab'
@@ -125,6 +126,7 @@ export function SettingsView() {
       <header className="cfg-head">
         <h1>Configuraciones</h1>
         <span className={`cfg-saved${saved ? ' on' : ''}`}><Check /> Guardado</span>
+        <FullscreenButton className="osk-toggle" withLabel />
         <KeyboardButton />
       </header>
       <nav className="cfg-tabs">
