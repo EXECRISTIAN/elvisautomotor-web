@@ -547,8 +547,7 @@ export function SettingsView() {
             <div>
               <h3>Letras (bienvenida y títulos)</h3>
               <Toggle small label="Contorno" hint="Una línea oscura alrededor de cada letra" on={s.contrast.textOutline} set={(v) => up({ contrast: { ...s.contrast, textOutline: v } })} />
-              <Toggle small label="Sombra" hint="Una sombra detrás de las letras. Abajo elegís qué tan oscura y qué tan grande" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
-              {s.contrast.textShadow && <><Stepper label="Oscuridad" hint="0% es transparente, 100% es negro absoluto" value={s.contrast.textShadowDark ?? 60} min={0} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ contrast: { ...s.contrast, textShadowDark: v } })} /><Stepper label="Área" hint="Más grande: la sombra se abre más y se ve más difusa" value={s.contrast.textShadowSize ?? 14} min={2} max={60} step={2} show={(v) => `${v}`} set={(v) => up({ contrast: { ...s.contrast, textShadowSize: v } })} /></>}
+              <Toggle small label="Sombra" hint="Una sombra suave detrás de las letras" on={s.contrast.textShadow} set={(v) => up({ contrast: { ...s.contrast, textShadow: v } })} />
             </div>
           </div>
           <div className="cfg-two">
