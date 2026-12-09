@@ -255,3 +255,7 @@
 .tvb-ico.is-off{opacity:.5}
 .tvb-ico.is-bad{color:var(--t-fire)}
 @media (orientation:portrait){.tvb-right{gap:2vw}.tvb-ico{width:6.4vw;height:6.4vw}.tvb-ico svg{width:5vw;height:5vw}}
+/* Botón de pantalla completa (esquina inferior izquierda, discreto). */
+.totem-fs{position:fixed;z-index:60;left:max(10px,1vw);bottom:max(10px,1vw);display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(0,0,0,.35);color:rgba(255,255,255,.75);cursor:pointer;opacity:.55;transition:opacity .2s}
+.totem-fs:hover,.totem-fs:focus-visible{opacity:1}
+.totem-fs svg{width:22px;height:22px}
