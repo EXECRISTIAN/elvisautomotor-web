@@ -5,9 +5,10 @@ import { FullscreenButton } from '@/features/totem/FullscreenButton'
 import { loadNet } from './sync'
 import { SecurityTab, enterFullscreen } from './SecurityTab'
 import { NetTab } from './NetTab'
-import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, ClipboardList, Database, Image as ImageIcon, LayoutGrid, Layers, ListChecks, MapPin, Monitor, MonitorSmartphone, Palette, Tv, Type, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Search, Volume2, X } from 'lucide-react'
+import { AudioTrim } from './AudioTrim'
+import { ArrowDown, Lock, ArrowUp, Check, ChevronLeft, ChevronRight, ClipboardList, Database, Image as ImageIcon, LayoutGrid, Layers, ListChecks, MapPin, Monitor, MonitorSmartphone, Palette, Tv, Type, Wifi, Play, Plus, RotateCcw, Trash2, Upload, Scissors, Search, Volume2, X } from 'lucide-react'
 import { TOTEM_ICONS } from '@/features/totem/TotemScreen'
-import { CALL_SOUNDS, playCallSound } from '@/features/totem/sounds'
+import { CALL_SOUNDS, playCallSound, recordedSoundUrl } from '@/features/totem/sounds'
 import { placesOf, PRESET_BACKGROUNDS, resolveImage, allThemes, isBuiltInTheme, builtInTheme, defaultSettings, ID_TEXT_DEFAULTS, SHAPES, readable, themeWarnings, loadDevice, saveDevice, isNight, type Device, loadSettings, saveSettings, type Settings, type Theme } from './settings'
 
 /** Colores que se pueden cambiar en un tema: [variable, nombre, color de fábrica, dónde se ve, grupo]. */
@@ -179,7 +180,7 @@ export function SettingsView() {
     totem: { title: 'Tótem', parent: '' }, 'totem/steps': { title: 'Registro de clientes', parent: 'totem' }, 'totem/reasons': { title: 'Motivos de visita', parent: 'totem' }, 'totem/texts': { title: 'Mensajes', parent: 'totem' }, 'totem/bg': { title: 'Fondo de pantalla', parent: 'totem' },
     board: { title: 'Pantalla de turnos', parent: '' }, 'board/bg': { title: 'Fondo de pantalla', parent: 'board' },
     reception: { title: 'Recepción', parent: '' }, 'reception/bg': { title: 'Fondo de pantalla', parent: 'reception' },
-    sound: { title: 'Sonido', parent: '' }, 'sound/places': { title: 'Sonidos personalizados', parent: 'sound' },
+    sound: { title: 'Sonido', parent: '' }, 'sound/places': { title: 'Sonidos personalizados', parent: 'sound' }, 'sound/edit': { title: 'Editar y recortar audio', parent: 'sound' },
     look: { title: 'Apariencia', parent: '' }, device: { title: 'Este equipo', parent: '' }, 'device/light': { title: 'Luz y pantalla', parent: 'device' }, net: { title: 'Conexión Wi-Fi', parent: '' },
     security: { title: 'Seguridad', parent: '' }, data: { title: 'Copia de seguridad', parent: '' },
   }
@@ -207,7 +208,8 @@ export function SettingsView() {
     ['Fondo de la Pantalla de turnos', 'fondo foto imagen televisor', 'board/bg'],
     ['Recepción: lugares de atención', 'recepcion lugares box oficina asesor llamar', 'reception'],
     ['Fondo de Recepción', 'fondo foto imagen recepcion', 'reception/bg'],
-    ['Sonido y volumen', 'sonido volumen llamada repetir timbre', 'sound'],
+    ['Sonido y volumen', 'sonido volumen llamada repetir timbre amplificar fuerte', 'sound'],
+    ['Editar y recortar audio', 'recortar cortar editar audio inicio final sonido acortar', 'sound/edit'],
     ['Sonidos personalizados por lugar', 'sonido lugar grabar subir propio', 'sound/places'],
     ['Tema de colores', 'tema colores apariencia oscuro claro editar crear', 'look'],
     ['Forma de los botones', 'forma botones redondeados cuadrados bordes', 'look'],
@@ -506,13 +508,19 @@ export function SettingsView() {
             </label>
             <h2>Volumen</h2>
             <Stepper label="Volumen" hint="Qué tan fuerte suena la Pantalla de turnos cuando llaman a alguien. 100% es el máximo del equipo." value={s.volume} min={10} max={100} step={10} show={(v) => `${v}%`} set={(v) => up({ volume: v })} />
-            <Choice label="Amplificar" hint={(s.boost || 1) > 1 ? 'Más fuerte que el máximo del equipo, sin distorsionar. La voz que dice el turno no se amplifica.' : 'Para salones grandes o con ruido: sube el sonido por encima del 100%.'} value={s.boost || 1} options={[[1, 'Normal'], [1.5, '×1,5'], [2, '×2'], [3, '×3']]} set={(v) => { up({ boost: v }); if (s.sound) preview(s.callSound, v) }} />
+            <Choice label="Amplificar" hint={(s.boost || 1) > 1 ? `Suena más fuerte que el 100% del equipo: primero achica los picos y después sube todo, así no se rompe el sonido. ${s.volume < 100 ? `Ojo: con el volumen en ${s.volume}% suena a ${Math.round(s.volume * (s.boost || 1))}%; para el máximo, poné el volumen en 100%. ` : ''}La voz que dice el turno no se amplifica.` : 'Para salones grandes o con ruido: sube el sonido por encima del 100% del equipo.'} value={s.boost || 1} options={[[1, 'Normal'], [1.5, '×1,5'], [2, '×2'], [3, '×3']]} set={(v) => { up({ boost: v }); if (s.sound) preview(s.callSound, v) }} />
             <Choice label="Repetir el llamado" hint={s.repeat > 1 ? `Cada vez que tocan "Llamar" en Recepción, la Pantalla de turnos toca el sonido y dice el turno ("K001, Box 1") ${s.repeat} veces: espera a que termine todo el audio, hace una pausa de 2 segundos y lo repite. Con un audio de 4 segundos, todo dura unos ${s.repeat === 2 ? 10 : 16} segundos. Después no vuelve a llamar sola; para llamar de nuevo, se toca "Llamar" otra vez.` : 'Cada vez que tocan "Llamar" en Recepción, la Pantalla de turnos toca el sonido y dice el turno ("K001, Box 1") una sola vez. Con 2 o 3 veces lo repite: espera a que termine el audio, hace una pausa de 2 segundos y lo vuelve a decir. Nunca vuelve a llamar sola más tarde.'} value={s.repeat} options={[[1, '1 vez'], [2, '2 veces'], [3, '3 veces']]} set={(v) => up({ repeat: v })} />
           </div>
           <div className="cfg-list">
+            <Row icon={<Scissors />} title="Editar y recortar audio" sub="Cortar el inicio y el final de un sonido grabado" onClick={() => go('sound/edit')} />
             <Row icon={<MapPin />} title="Sonidos personalizados" sub={Object.keys(s.placeSounds ?? {}).length ? `${Object.keys(s.placeSounds ?? {}).length} lugares con sonido propio` : 'Un sonido distinto para cada lugar'} onClick={() => go('sound/places')} />
           </div>
         </>}
+        {page === 'sound/edit' && <AudioTrim sounds={allSounds.filter((x) => x.key !== 'none' && !!recordedSoundUrl(x.key)).map(({ key, label, own }) => ({ key, label, own }))} volume={s.volume / 100}
+          onSave={(label, data, seconds, replace) => {
+            if (replace) up({ customSounds: s.customSounds.map((c) => (c.key === replace ? { ...c, label, data, seconds } : c)) })
+            else { const key = uid('propio'); up({ customSounds: [...s.customSounds, { key, label, data, seconds }], callSound: key }) }
+          }} />}
         {page === 'sound/places' && <>
             <p className="cfg-hint">Cada lugar de Recepción puede tener su propio sonido: así la gente reconoce a dónde la llaman. Si no elegís, usa el sonido de arriba.</p>
             <div className="cfg-places-snd">
@@ -716,8 +724,8 @@ export function SettingsView() {
   )
 }
 
-type Page = '' | 'totem' | 'totem/steps' | 'totem/reasons' | 'totem/texts' | 'totem/bg' | 'board' | 'board/bg' | 'reception' | 'reception/bg' | 'sound' | 'sound/places' | 'look' | 'device' | 'device/light' | 'net' | 'security' | 'data'
-const PAGE_KEYS: Record<string, true> = Object.fromEntries(['', 'totem', 'totem/steps', 'totem/reasons', 'totem/texts', 'totem/bg', 'board', 'board/bg', 'reception', 'reception/bg', 'sound', 'sound/places', 'look', 'device', 'device/light', 'net', 'security', 'data'].map((k) => [k, true]))
+type Page = '' | 'totem' | 'totem/steps' | 'totem/reasons' | 'totem/texts' | 'totem/bg' | 'board' | 'board/bg' | 'reception' | 'reception/bg' | 'sound' | 'sound/places' | 'sound/edit' | 'look' | 'device' | 'device/light' | 'net' | 'security' | 'data'
+const PAGE_KEYS: Record<string, true> = Object.fromEntries(['', 'totem', 'totem/steps', 'totem/reasons', 'totem/texts', 'totem/bg', 'board', 'board/bg', 'reception', 'reception/bg', 'sound', 'sound/places', 'sound/edit', 'look', 'device', 'device/light', 'net', 'security', 'data'].map((k) => [k, true]))
 
 /** Qué muestra este equipo al abrir el programa (de cada equipo, no se comparte por Wi-Fi). */
 export function loadStart() { try { return localStorage.getItem('elvis-start') || 'totem' } catch { return 'totem' } }

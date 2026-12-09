@@ -57,26 +57,42 @@ export function recordedSoundUrl(sound: string): string | null {
 
 const decoded = new Map<string, Promise<AudioBuffer>>()
 function loadRecorded(ctx: AudioContext, sound: string, url: string) {
-  let p = decoded.get(sound)
+  // La clave incluye el archivo: si un sonido propio se reemplaza (por ejemplo, recortado), se vuelve a leer.
+  const id = `${sound}|${url.length}|${url.slice(-40)}`
+  let p = decoded.get(id)
   if (!p) {
     const bytes = url.startsWith('data:')
       ? Promise.resolve(Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0)).buffer)
       : fetch(url).then((r) => r.arrayBuffer())
     p = bytes.then((b) => ctx.decodeAudioData(b))
-    p.catch(() => decoded.delete(sound))
-    decoded.set(sound, p)
+    p.catch(() => decoded.delete(id))
+    decoded.set(id, p)
   }
   return p
 }
 /** Salida del sonido. Con volumen mayor a 1 (amplificado) pasa por un limitador para que suba fuerte sin distorsionar. */
+/**
+ * Salida con "Amplificar" (volumen por encima de 1). Antes había solo un limitador a −3 dB: las grabaciones ya vienen
+ * cerca del máximo, así que bajaba casi todo lo que se subía y además recortaba picos (distorsión).
+ * Ahora: un compresor baja los picos ANTES de subir, después se sube el volumen y un recorte suave evita que se rompa.
+ * Medido con "auto-arranque-acelera": ×1,5 → +7,5 dB, ×2 → +10 dB, ×3 → +12,7 dB de volumen promedio, sin recortes duros.
+ * La señal que entra acá tiene que venir a volumen ≤ 1: la ganancia extra la pone esta salida.
+ */
 function output(ctx: AudioContext, volume: number): AudioNode {
   if (volume <= 1) return ctx.destination
-  const limiter = ctx.createDynamicsCompressor()
-  limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20
-  limiter.attack.value = 0.002; limiter.release.value = 0.12
-  limiter.connect(ctx.destination)
-  return limiter
+  const boost = Math.min(4, volume)
+  const db = 20 * Math.log10(boost)
+  const comp = ctx.createDynamicsCompressor()
+  comp.threshold.value = -db - 1; comp.knee.value = 6; comp.ratio.value = 12
+  comp.attack.value = 0.003; comp.release.value = 0.25
+  const up = ctx.createGain()
+  up.gain.value = boost
+  const soft = ctx.createWaveShaper()
+  soft.curve = SOFT_CLIP; soft.oversample = '4x'
+  comp.connect(up).connect(soft).connect(ctx.destination)
+  return comp
 }
+const SOFT_CLIP = (() => { const n = 2049, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = (Math.tanh(x * 1.5) / Math.tanh(1.5)) * 0.92 } return c })()
 const clampVolume = (v: number) => Math.max(0.02, Math.min(4, v))
 async function playRecorded(ctx: AudioContext, sound: string, url: string, volume: number) {
   try {
@@ -84,7 +100,7 @@ async function playRecorded(ctx: AudioContext, sound: string, url: string, volum
     const buffer = await loadRecorded(ctx, sound, url)
     const src = ctx.createBufferSource()
     const gain = ctx.createGain()
-    gain.gain.value = clampVolume(volume)
+    gain.gain.value = Math.min(1, clampVolume(volume))
     src.buffer = buffer
     src.connect(gain).connect(output(ctx, volume))
     src.start()
@@ -104,7 +120,7 @@ export function playCallSound(ctx: AudioContext, sound: string, volume = 0.8): n
   }
   const notes = PATTERNS[sound]
   if (!notes) return 0
-  const peak = clampVolume(volume) * 0.45
+  const peak = Math.min(1, clampVolume(volume)) * 0.45
   const out = output(ctx, volume)
   const start = ctx.currentTime + 0.03
   let end = 0

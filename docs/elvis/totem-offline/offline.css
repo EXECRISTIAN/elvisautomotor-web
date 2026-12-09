@@ -583,3 +583,18 @@ html.osk-open .off-nav{display:none}
 .cfg-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--t-ink);font:inherit;font-size:18px;padding:14px 0}
 .cfg-search input::placeholder{color:var(--t-mute)}
 .cfg-search button{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:0;background:var(--t-panel-2);color:var(--t-ink)}
+.trim-wave{position:relative;height:150px;margin:8px 0 14px;border-radius:14px;border:1px solid var(--t-line);background:var(--t-panel);touch-action:none;cursor:ew-resize;user-select:none}
+.trim-wave canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
+.trim-cut{position:absolute;top:0;bottom:0;background:var(--t-bg);opacity:.45;pointer-events:none}
+.trim-handle{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:2px;background:var(--t-accent,var(--t-neon));pointer-events:none}
+.trim-handle::after{content:'';position:absolute;top:50%;left:50%;width:26px;height:44px;margin:-22px 0 0 -13px;border-radius:9px;background:var(--t-accent,var(--t-neon));box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.trim-handle i{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-style:normal;font-size:14px;font-weight:700;color:var(--t-ink);white-space:nowrap}
+.trim-pos{position:absolute;top:0;bottom:0;width:2px;background:var(--t-ink);pointer-events:none}
+.trim-wave{margin-top:34px}
+.trim-steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.trim-steps{grid-template-columns:1fr}}
+.trim-play{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 16px}
+.trim .trim-btn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 22px;border-radius:14px;border:0;background:var(--t-neon);color:var(--t-on-neon);font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.trim .trim-btn.ghost{background:var(--t-panel-2);color:var(--t-ink);border:1px solid var(--t-line)}
+.trim .trim-btn svg{width:22px;height:22px}
+.trim-ok{padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--t-ok) 15%,transparent);color:var(--t-ink);font-size:17px}
