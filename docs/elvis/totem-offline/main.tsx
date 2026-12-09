@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import { TotemScreen } from '@/features/totem/TotemScreen'
+import { FullscreenButton } from '@/features/totem/FullscreenButton'
 import { TotemBoardScreen } from '@/features/totem/TotemBoardScreen'
 import { TOTEM_REASONS } from '@/features/totem/options'
 import { buildBoard, closeOldVisits, loadVisits, saveVisits, offlineConfig, type Visit } from './actions-offline'
@@ -177,6 +178,7 @@ function App() {
         <button type="button" aria-label={menu ? 'Cerrar menú' : 'Abrir menú'} onClick={() => (menu ? closeMenu() : openMenu())}>{menu ? '✕' : '☰'}</button>
       </nav> : <div className={'off-hotspot' + (holding ? ' holding' : '')} aria-hidden onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()} />}
       <OnScreenKeyboard />
+      {customerView && showButton && <FullscreenButton />}
       {askMenu && <div className="off-lock-over"><LockScreen s={st} title="Menú" onUnlock={() => { setAskMenu(false); setMenu(true) }} onCancel={() => { setAskMenu(false); setRevealed(false) }} /></div>}
       {view === 'pantalla' ? <Board key={rev} /> : view === 'recepcion' ? <Reception /> : view === 'configuraciones' ? (locked ? <LockScreen s={st} onUnlock={() => setUnlocked(true)} onCancel={() => { location.hash = 'totem' }} /> : <SettingsView />) : <TotemScreen key={rev} initialConfig={offlineConfig()} rooftopSlug="" layout={layout} />}
     </div>
