@@ -18,7 +18,8 @@ const COLOR_FIELDS: [string, string, string, string, string][] = [
   ['--t-line', 'Bordes', '#2a2a2a', 'El contorno de botones y tarjetas, y las líneas que separan', 'Fondos y recuadros'],
   ['--t-ink', 'Texto', '#f5f3ee', 'Títulos y letras principales', 'Letras'],
   ['--t-mute', 'Texto suave', '#a29d93', 'Letras chicas: descripciones, horas, ayudas', 'Letras'],
-  ['--t-neon', 'Color principal', '#fff459', 'Botón "Tocá para empezar", código del turno, lo elegido', 'Colores de la marca'],
+  ['--t-neon', 'Color principal', '#fff459', 'Relleno del botón "Tocá para empezar" y de lo elegido', 'Colores de la marca'],
+  ['--t-accent', 'Íconos y detalles', '', 'Íconos, código del turno y borde de lo elegido. Si no lo cambiás, sigue al color principal (más oscuro si hace falta para que se vea)', 'Colores de la marca'],
   ['--t-on-neon', 'Letras sobre el color principal', '#120e06', 'El texto que va encima del color principal', 'Colores de la marca'],
   ['--t-fire', 'Color secundario', '#e83000', 'Turno siguiente en la Pantalla de turnos, resplandor del logo', 'Colores de la marca'],
   ['--t-ok', 'Verde (todo bien)', '#3ddc84', 'Conectado, Atendido, Guardado', 'Avisos'],
@@ -37,7 +38,8 @@ function ColorExample({ k, v }: { k: string; v: Record<string, string> }) {
     '--t-line': <span className="cx cx-card" style={{ ...card, borderWidth: 3 }}>Borde</span>,
     '--t-ink': <span className="cx cx-card" style={card}><b>Bienvenido!</b></span>,
     '--t-mute': <span className="cx cx-card" style={{ ...card, color: v['--t-mute'] }}>0 km o usado</span>,
-    '--t-neon': <span className="cx cx-card" style={card}><b style={{ color: v['--t-neon'], fontSize: 20 }}>K001</b></span>,
+    '--t-neon': <span className="cx cx-card" style={card}><span className="cx-in" style={{ background: v['--t-neon'], color: v['--t-on-neon'], fontWeight: 700 }}>✓ Elegido</span></span>,
+    '--t-accent': <span className="cx cx-card" style={card}><b style={{ color: v['--t-accent'], fontSize: 20 }}>K001</b></span>,
     '--t-on-neon': <span className="cx cx-btn" style={{ background: v['--t-neon'], color: v['--t-on-neon'] }}>Tocá para empezar</span>,
     '--t-fire': <span className="cx cx-card" style={{ ...card, outline: `2px solid ${v['--t-fire']}`, outlineOffset: -2 }}><i className="cx-pos" style={{ background: v['--t-fire'] }}>1</i>Próximo</span>,
     '--t-ok': <span className="cx cx-card" style={{ ...card, color: v['--t-ok'] }}>✓ Atendido</span>,
@@ -97,7 +99,7 @@ export function SettingsView() {
   const [draftBase, setDraftBase] = useState<Record<string, string>>({})
   /** Abre el editor con los colores actuales del tema (los de fábrica se completan con los de Elvis noche). */
   const editTheme = (t: Theme) => {
-    const vars = { ...Object.fromEntries(COLOR_FIELDS.map(([k, , d]) => [k, d])), ...t.vars }
+    const vars = { ...Object.fromEntries(COLOR_FIELDS.filter(([, , d]) => d).map(([k, , d]) => [k, d])), ...t.vars }
     setDraftBase(vars); setDraft({ key: t.key, label: t.label, vars })
     setTimeout(() => document.querySelector('.cfg-theme-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   }
@@ -492,7 +494,7 @@ export function SettingsView() {
                 <h3>{g}</h3>
                 <div className="cfg-colors">
                   {COLOR_FIELDS.filter((f) => f[4] === g).map(([k, name, d, hint]) => (
-                    <ColorRow key={k} name={name} hint={hint} value={hex6(draft.vars[k] ?? d)} example={<ColorExample k={k} v={readable(draft.vars).vars} />} set={(c) => setDraft((dr) => dr && { ...dr, vars: { ...dr.vars, [k]: c } })} />
+                    <ColorRow key={k} name={name} hint={hint} value={hex6(draft.vars[k] || d || readable(draft.vars).vars[k])} example={<ColorExample k={k} v={readable(draft.vars).vars} />} set={(c) => setDraft((dr) => dr && { ...dr, vars: { ...dr.vars, [k]: c } })} />
                   ))}
                 </div>
               </div>)}

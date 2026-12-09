@@ -140,12 +140,20 @@ export function readable(vars: Record<string, string>): { vars: Record<string, s
   if (contrast(solid(v['--t-line'], P), P) < 1.2 && contrast(solid(v['--t-line'], B), B) < 1.2) set('--t-line', mix(P, I, 0.3), 'Bordes')
   // Letras sobre el color principal.
   if (contrast(v['--t-on-neon'], solid(v['--t-neon'], P)) < 3.5) set('--t-on-neon', bestText(solid(v['--t-neon'], P)), 'Letras sobre el color principal')
+  // Color principal usado como letra, ícono o borde (códigos de turno, íconos, lo elegido): si casi no se ve
+  // sobre las tarjetas, se usa un tono del mismo color acercado al texto. Los botones rellenos no cambian.
+  // Si se eligió "Íconos y detalles" a mano, se parte de ese color.
+  const base = solid(vars['--t-accent'] || v['--t-neon'], P)
+  let acc = base
+  for (let t = 0.15; contrast(acc, P) < 3 && t <= 1; t += 0.15) acc = mix(base, I, t)
+  v['--t-accent'] = acc
+  if (acc !== base) fixed.push('Íconos y detalles')
   return { vars: v, fixed }
 }
 /** Avisos que no se corrigen solos (son decisiones de diseño): el color principal casi no se ve. */
 export function themeWarnings(vars: Record<string, string>) {
   const v = { ...BASE_VARS, ...vars }, P = v['--t-panel'], out: string[] = []
-  if (contrast(solid(v['--t-neon'], P), P) < 1.6) out.push('El color principal es casi igual a las tarjetas: los códigos de turno y los botones principales casi no se van a ver.')
+  if (contrast(solid(v['--t-neon'], P), P) < 1.6) out.push('El color principal es casi igual a las tarjetas: los botones rellenos (como "Tocá para empezar") casi no se van a ver. Los códigos de turno y los íconos usan "Íconos y detalles", que se ajusta solo.')
   if (contrast(solid(v['--t-fire'], P), P) < 1.4) out.push('El color secundario casi no se distingue de las tarjetas: el turno siguiente no se va a destacar.')
   return out
 }
