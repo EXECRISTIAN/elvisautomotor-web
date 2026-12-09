@@ -36,7 +36,7 @@ export type Settings = {
   layout: TotemLayout
   customSounds: { key: string; label: string; data: string; seconds: number }[]
   customThemes: Theme[]
-  images: { logo: string; background: string; backgroundDim: number; fit?: 'cover' | 'contain'; general?: string; generalDim?: number }
+  images: { logo: string; background: string; backgroundDim: number; fit?: 'cover' | 'contain'; general?: string; generalDim?: number; board?: string; boardDim?: number; reception?: string; receptionDim?: number }
   contrast: { textShadow: boolean; textOutline: boolean; logoShadow: boolean; logoOutline: boolean; welcomeLogo: boolean }
 }
 
@@ -133,6 +133,17 @@ export function imagesCss(s: Settings) {
     const G = '.totem-screen:not(:has(.totem-welcome))'
     const d = (s.images.generalDim ?? 60) / 100
     css += `${G}{isolation:isolate}${G}::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${general}") center/cover no-repeat}`
+  }
+  // Fondos propios de la Pantalla de turnos y de Recepción (reemplazan al general ahí).
+  const board = resolveImage(s.images.board || '')
+  if (board) {
+    const d = (s.images.boardDim ?? 60) / 100
+    css += `.totem-screen.tvb{isolation:isolate}.totem-screen.tvb::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${board}") center/cover no-repeat}`
+  }
+  const reception = resolveImage(s.images.reception || '')
+  if (reception) {
+    const d = (s.images.receptionDim ?? 60) / 100
+    css += `.totem:has(.off-rec){background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${reception}") center/cover no-repeat!important}`
   }
   if (background && !s.contrast.welcomeLogo) css += `.totem-welcome{justify-content:flex-end!important;padding-bottom:max(10vh,calc(50vh - 28vw))!important}@media (orientation:portrait){.totem-welcome{padding-bottom:12vh!important}}`
   // Sombra y contorno de textos y logo (activables por separado) y logo de la bienvenida.

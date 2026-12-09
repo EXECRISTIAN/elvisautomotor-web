@@ -85,7 +85,7 @@ export function SettingsView() {
     } catch { alert('No se pudo leer ese archivo de sonido. Probá con un MP3 o WAV.') }
     setBusy('')
   }
-  async function setImage(kind: 'logo' | 'background' | 'general', f: File | undefined) {
+  async function setImage(kind: 'logo' | 'background' | 'general' | 'board' | 'reception', f: File | undefined) {
     if (!f) return
     setBusy(kind)
     try { up({ images: { ...s.images, [kind]: await shrinkImage(f, kind === 'logo' ? 'logo' : 'background') } }) }
@@ -286,18 +286,26 @@ export function SettingsView() {
             </div>}
             {s.images.background && <Stepper label="Oscurecer" value={s.images.backgroundDim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, backgroundDim: v } })} />}
           </ImageCard>
-          <ImageCard title="Fondo general" hint="Va en todas las demás pantallas: los pasos del tótem, el final y la Pantalla de turnos. La bienvenida usa su propio fondo."
-            src={resolveImage(s.images.general || '')} dim={s.images.generalDim ?? 60} busy={busy === 'general'} pick={(f) => void setImage('general', f)} clear={() => up({ images: { ...s.images, general: '' } })} clearLabel="Quitar imagen">
-            <div className="cfg-bgs cfg-bgs-sm">
-              {PRESET_BACKGROUNDS.map((b) => {
-                const on = s.images.general === 'preset:' + b.key
-                return <button key={b.key} className={on ? 'on' : ''} onClick={() => up({ images: { ...s.images, general: 'preset:' + b.key } })}>
-                  <img src={resolveImage('preset:' + b.key)} alt="" /><b><span className="cfg-radio">{on && <Check />}</span>{b.label}</b>
-                </button>
-              })}
-            </div>
-            {s.images.general && <Stepper label="Oscurecer" value={s.images.generalDim ?? 60} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, generalDim: v } })} />}
-          </ImageCard>
+          {([
+            ['general', 'Fondo general', 'Los pasos del tótem y el final (y la Pantalla de turnos, si no le ponés uno propio). La bienvenida usa su propio fondo.'],
+            ['board', 'Fondo de la Pantalla de turnos', 'Solo para la Pantalla de turnos. Vacío, usa el fondo general.'],
+            ['reception', 'Fondo de Recepción', 'Solo para la pantalla de Recepción.'],
+          ] as const).map(([k, title, hint]) => {
+            const dimKey = (k + 'Dim') as 'generalDim' | 'boardDim' | 'receptionDim'
+            const val = s.images[k] || ''
+            const dim = s.images[dimKey] ?? 60
+            return <ImageCard key={k} title={title} hint={hint} src={resolveImage(val)} dim={dim} busy={busy === k} pick={(f) => void setImage(k, f)} clear={() => up({ images: { ...s.images, [k]: '' } })} clearLabel="Quitar imagen">
+              <div className="cfg-bgs cfg-bgs-sm">
+                {PRESET_BACKGROUNDS.map((b) => {
+                  const on = val === 'preset:' + b.key
+                  return <button key={b.key} className={on ? 'on' : ''} onClick={() => up({ images: { ...s.images, [k]: 'preset:' + b.key } })}>
+                    <img src={resolveImage('preset:' + b.key)} alt="" /><b><span className="cfg-radio">{on && <Check />}</span>{b.label}</b>
+                  </button>
+                })}
+              </div>
+              {val && <Stepper label="Oscurecer" value={dim} min={0} max={90} step={10} show={(v) => `${v}%`} set={(v) => up({ images: { ...s.images, [dimKey]: v } })} />}
+            </ImageCard>
+          })}
           </div>
         </>}
 
