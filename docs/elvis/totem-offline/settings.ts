@@ -105,7 +105,10 @@ export const PRESET_BACKGROUNDS: { key: string; label: string }[] = [
   { key: 'pared-lisa', label: 'Pared lisa' }, { key: 'pared-brillo', label: 'Pared con brillo' },
 ]
 export function resolveImage(src: string) {
-  return src.startsWith('preset:') ? ((window as any).__TOTEM_BACKGROUNDS__?.[src.slice(7)] ?? '') : src
+  // Primero la completa; si el archivo llegó cortado (vistas previas), la liviana que va al principio.
+  if (!src.startsWith('preset:')) return src
+  const w = window as any, k = src.slice(7)
+  return w.__TOTEM_BACKGROUNDS__?.[k] ?? w.__TOTEM_BACKGROUNDS_LITE__?.[k] ?? ''
 }
 export function imagesCss(s: Settings) {
   const { logo, backgroundDim } = s.images

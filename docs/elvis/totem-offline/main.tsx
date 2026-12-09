@@ -135,7 +135,7 @@ function NetIcon() {
 function App() {
   const [view, setView] = useState(location.hash.slice(1) || 'totem')
   const [rev, setRev] = useState(0)
-  useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); if ((window as any).__TOTEM_BACKGROUNDS__) r(); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
+  useEffect(() => { const r = () => setRev((n) => n + 1); const st = (e: StorageEvent) => { if (e.key === 'elvis-totem-offline-settings') r() }; window.addEventListener('elvis-settings', r); window.addEventListener('storage', st); if ((window as any).__TOTEM_BACKGROUNDS__ || (window as any).__TOTEM_BACKGROUNDS_LITE__) r(); return () => { window.removeEventListener('elvis-settings', r); window.removeEventListener('storage', st) } }, [])
   const st = loadSettings()
   registerSounds(st)
   // Se desbloquea al poner la contraseña y se vuelve a bloquear al salir de Configuraciones.
