@@ -79,13 +79,17 @@ async function totem(b) {
     if (await back.isVisible().catch(() => false)) { await back.click(); await page.waitForTimeout(400) }
     await page.evaluate(() => scrollTo(0, 0))
     const r = new Rec(page, '07-sonidos'); await r.init(); await r.cursor('dedo'); await r.place(900, 500, 0)
-    await r.hold(0.8); await r.place(900, 480, 1)
-    await r.tap(btn(/^Sonido\s*Activado/), 0.7, 1.2)
-    await r.tap(page.getByRole('button', { name: 'Auto arrancando', exact: true }), 0.6, 0.8)
-    await r.tap(page.getByRole('button', { name: 'Doble bocina', exact: true }), 0.6, 1.0)
-    await r.hide()
-    await innerScroll(r, 'Tonos', 120, 1.2); await r.hold(1.2)
-    await innerScroll(r, 'Subir un sonido propio', 300, 1.6)
+    const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'snd/marcas.json'), 'utf8')), L = 0.35
+    const probar = (t) => page.locator('.cfg-pick', { hasText: t }).getByLabel('Probar').first()
+    await r.hold(0.6); await r.place(900, 480, 1)
+    await r.tap(btn(/^Sonido\s*Activado/), 0.7, 0.6)
+    await r.holdUntil(M.bocina + L - 0.6); await r.tap(probar('Doble bocina'), 0.5, 0); console.log('clic', 'Doble bocina', r.secs.toFixed(2)); await r.hold(0.6)
+    await r.tap(page.getByRole('button', { name: 'Doble bocina', exact: true }), 0.5, 0.2); await r.hide()
+    await innerScroll(r, 'Tonos', 120, 0.9); await r.cursor('dedo'); await r.place(700, 300, 1)
+    await r.holdUntil(M.campanita + L - 0.6); await r.tap(probar('Campanita (dos tonos)'), 0.5, 0); console.log('clic', 'Campanita (dos tonos)', r.secs.toFixed(2)); await r.hold(0.8); await r.hide()
+    await innerScroll(r, 'Divertidos', 160, 0.9); await r.cursor('dedo'); await r.place(700, 300, 1)
+    await r.holdUntil(M.freezer + L - 0.6); await r.tap(probar('Freezer'), 0.5, 0); console.log('clic', 'Freezer', r.secs.toFixed(2)); await r.hold(2.6); await r.hide()
+    await innerScroll(r, 'Subir un sonido propio', 300, 1.2)
     await r.holdUntil(target('07-sonidos', 1.0)) }
   await page.context().close()
 }
