@@ -60,6 +60,12 @@
   "voz": "Y en la agencia: eventos exclusivos, y tres preguntas por mes que respondés vos, personalmente."
  },
  {
+  "id": "10b-resumen",
+  "label": "EL CLUB · En resumen",
+  "caption": "Adivina qué auto es, Adivina el precio, sorteo del mes, Rifa de la Corona, subasta, preventa, ofertas, eventos y Pregúntale a Elvis.",
+  "voz": "En resumen: dos juegos para sumar puntos, Adivina qué auto es y Adivina el precio. El sorteo del mes y el sorteo especial con números. Subasta privada, preventa y ofertas especiales. Eventos en la agencia, y Pregúntale a Elvis."
+ },
+ {
   "id": "11-cierre",
   "label": "",
   "caption": "",

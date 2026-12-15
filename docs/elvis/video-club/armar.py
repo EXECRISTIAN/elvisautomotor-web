@@ -11,7 +11,7 @@ FONT_X = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
 os.makedirs(f'{D}/out', exist_ok=True)
 LEAD = 0.35                    # la voz empieza un poco después del corte
 FADE_IN = {'01-portada', '02-afuera', '11-cierre'}
-FADE_OUT = {'01-portada', '10-agencia', '11-cierre'}
+FADE_OUT = {'01-portada', '10b-resumen', '11-cierre'}
 NO_CAPTION = {'11-cierre'}
 
 def run(cmd):
