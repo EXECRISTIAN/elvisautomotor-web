@@ -1,0 +1,68 @@
+[
+ {
+  "id": "01-portada",
+  "label": "",
+  "caption": "Elvis, te presento el Club de la Corona: la membresía que pone a tus mejores clientes en la primera fila.",
+  "voz": "Elvis, te presento el Club de la Corona: la membresía que pone a tus mejores clientes en la primera fila de la agencia."
+ },
+ {
+  "id": "02-afuera",
+  "label": "EL CLUB · Visto desde afuera",
+  "caption": "Desde la web cualquiera ve el Club, pero borroso: se nota que hay algo y dan ganas de entrar.",
+  "voz": "Desde la página güeb, cualquiera ve el Club, pero borroso: sorteos, subastas, preventa y beneficios. Se nota que hay algo adentro, y dan ganas de entrar."
+ },
+ {
+  "id": "03-cuenta",
+  "label": "EL CLUB · Hacerse miembro",
+  "caption": "Para entrar, el cliente crea su cuenta con nombre, email y contraseña.",
+  "voz": "Para entrar, el cliente toca Quiero entrar, y crea su cuenta con su nombre, su email y una contraseña."
+ },
+ {
+  "id": "04-membresia",
+  "label": "EL CLUB · Membresía",
+  "caption": "Activa la membresía: $ 15.000 por mes con Mercado Pago, y la cancela cuando quiera.",
+  "voz": "Después activa la membresía: quince mil pesos por mes, que se pagan con Mercado Pago, y se cancela cuando quiera."
+ },
+ {
+  "id": "05-adentro",
+  "label": "EL CLUB · Por dentro",
+  "caption": "Adentro lo recibe con su nombre. Todo está en tres grupos: Ganar, Antes que nadie y En la agencia.",
+  "voz": "Adentro, el Club lo recibe con su nombre. Todo está ordenado en tres grupos: ganar, antes que nadie, y en la agencia."
+ },
+ {
+  "id": "06-juego",
+  "label": "GANAR · Adivina qué auto es",
+  "caption": "Con los juegos suma puntos: si acierta marca, modelo, año y versión, gana 300 puntos.",
+  "voz": "Con los juegos suma puntos. En Adivina qué auto es, le mostramos solo un detalle. Si acierta marca, modelo, año y versión, gana trescientos puntos."
+ },
+ {
+  "id": "07-puntos",
+  "label": "GANAR · Tus puntos",
+  "caption": "Suma 1.000 puntos por mes y los canjea en la agencia: chance extra en el sorteo, lavado, polarizado o service.",
+  "voz": "Además suma mil puntos por mes, y los canjea en la agencia: una chance extra en el sorteo, un lavado premium, un polarizado, o un service completo."
+ },
+ {
+  "id": "08-rifa",
+  "label": "GANAR · Sorteo y rifa",
+  "caption": "Todos los meses hay sorteo, y la Rifa de la Corona con números exclusivos para miembros.",
+  "voz": "Todos los meses hay un sorteo, y otro sorteo especial, con números exclusivos para miembros. El premio mayor: un fin de semana con un cero kilómetro."
+ },
+ {
+  "id": "09-subasta",
+  "label": "ANTES QUE NADIE · Subasta y preventa",
+  "caption": "Antes que nadie: subastas privadas de usados y la preventa de los 0 km que están por llegar.",
+  "voz": "Antes que nadie: subastas privadas de usados seleccionados, y la preventa de los cero kilómetro que están por llegar."
+ },
+ {
+  "id": "10-agencia",
+  "label": "EN LA AGENCIA · Eventos y preguntas",
+  "caption": "En la agencia: eventos exclusivos y 3 preguntas por mes que respondés vos.",
+  "voz": "Y en la agencia: eventos exclusivos, y tres preguntas por mes que respondés vos, personalmente."
+ },
+ {
+  "id": "11-cierre",
+  "label": "",
+  "caption": "",
+  "voz": "Para lanzarlo falta poco: definir juntos los premios y su valor en puntos, conectar el cobro real con Mercado Pago, y la autorización de Lotería para los sorteos. ¡El Club está listo para arrancar!"
+ }
+]
