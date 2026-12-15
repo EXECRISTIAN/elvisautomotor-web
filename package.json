@@ -1,0 +1,23 @@
+{
+  "name": "elvis-totem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tótem de bienvenida de Elvis Automotores: funciona sin internet, en red entre equipos y por QR.",
+  "scripts": {
+    "armar": "node totem/build.mjs",
+    "armar:rapido": "node totem/build.mjs --sin-revisar",
+    "paquetes": "node totem/red/armar.mjs",
+    "revisar": "node totem/revisar.mjs",
+    "revisar:todo": "node totem/revisar.mjs --todo"
+  },
+  "dependencies": {
+    "lucide-react": "0.511.0",
+    "qrcode-generator": "1.4.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "sharp": "0.35.5"
+  }
+}

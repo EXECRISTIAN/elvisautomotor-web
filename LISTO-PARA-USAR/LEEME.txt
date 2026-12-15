@@ -1,0 +1,24 @@
+TÓTEM DE BIENVENIDA · ELVIS AUTOMOTORES — archivos listos para usar
+====================================================================
+
+elvis-totem.html
+  El tótem completo en un solo archivo. Abrirlo con Google Chrome en la tablet,
+  el monitor táctil o la PC. Funciona sin internet. Incluye:
+  tótem (registro de visitas), pantalla de turnos (TV) y recepción.
+
+elvis-totem-tweakmark.zip
+  Para subir TAL CUAL a Tweakmark. Da un link que se abre igual en todos los
+  equipos del local y queda guardado en el navegador (abre aunque no haya internet).
+
+elvis-central.zip
+  Programa opcional para una PC del local (Windows o Linux). Junta a todos los
+  equipos por el Wi-Fi o cable cuando NO hay internet.
+  Windows: descomprimir y abrir iniciar-windows.bat. Linux: instalar-linux.sh.
+
+Conectar los equipos entre sí:
+  1. En el primer equipo: Configuraciones › Conexión › "Empezar el grupo del local con este equipo".
+  2. En cada equipo nuevo: Configuraciones › Conexión › Conectarse por QR › "Mostrar el QR de este equipo".
+  3. Con un celular ya conectado se escanea el QR, se elige el nombre y qué muestra
+     (Tótem, Pantalla de turnos o Recepción) y se toca Conectar.
+
+Más detalle: docs/TOTEM-EN-RED.md
