@@ -9,3 +9,7 @@ preventa, eventos y "Pregúntale a Elvis", y un repaso en una sola pantalla de t
 cobro real con Mercado Pago y autorización de Lotería para los sorteos.
 
 Se rehace igual que el video general (`docs/elvis/video-presentacion/`): `grabar-club.js` (usa `base.js`) y `armar.py`.
+
+## Cambios recientes
+- Aviso inicial: "¡AVISO! Ponga pantalla completa y suba el volumen".
+- Escena del sorteo: premios a elección para 1.º, 2.º y 3.º lugar (`rifa.js` re-graba esta escena y el aviso).

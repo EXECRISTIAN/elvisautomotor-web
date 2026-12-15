@@ -1,5 +1,11 @@
 [
  {
+  "id": "00-aviso",
+  "label": "",
+  "caption": "",
+  "voz": ""
+ },
+ {
   "id": "01-portada",
   "label": "",
   "caption": "Elvis, te presento el Club de la Corona: la membresía que pone a tus mejores clientes en la primera fila.",
@@ -44,8 +50,8 @@
  {
   "id": "08-rifa",
   "label": "GANAR · Sorteo y rifa",
-  "caption": "Todos los meses hay sorteo, y la Rifa de la Corona con números exclusivos para miembros.",
-  "voz": "Todos los meses hay un sorteo, y otro sorteo especial, con números exclusivos para miembros. El premio mayor: un fin de semana con un cero kilómetro."
+  "caption": "Sorteo del mes y Rifa de la Corona: premios a elección para el 1.º, 2.º y 3.º lugar.",
+  "voz": "Todos los meses hay un sorteo, y otro sorteo especial, con números exclusivos para miembros. Hay premios a elección para el primero, el segundo y el tercer lugar."
  },
  {
   "id": "09-subasta",
