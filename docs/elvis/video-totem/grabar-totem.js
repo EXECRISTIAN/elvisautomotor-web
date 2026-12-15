@@ -90,7 +90,12 @@ async function totem(b) {
     await innerScroll(r, 'Divertidos', 160, 0.9); await r.cursor('dedo'); await r.place(700, 300, 1)
     await r.holdUntil(M.freezer + L - 0.78); await r.tap(probar('Freezer'), 0.5, 0); console.log('clic', 'Freezer', r.secs.toFixed(2)); await r.hold(2.6); await r.hide()
     await innerScroll(r, 'Subir un sonido propio', 300, 1.2)
-    await r.holdUntil(target('07-sonidos', 1.0)) }
+    await r.hold(1.0); await innerScroll(r, 'Sonidos personalizados', 260, 1.0)
+    await r.holdUntil(M.anuncio + L - 0.5)
+    await page.goto(TOTEM + '#pantalla'); await page.waitForTimeout(400)
+    // Ejemplo: un puesto de trabajo con nombre propio (los lugares se renombran desde Recepción).
+    await page.evaluate(() => { const w = (n) => { for (const t of [...n.childNodes]) { if (t.nodeType === 3) t.textContent = t.textContent.replace('Box 1', 'Oficina del fondo, puerta derecha'); else w(t) } }; w(document.body) })
+    await r.holdUntil(target('07-sonidos', 0.6)) }
   await page.context().close()
 }
 
