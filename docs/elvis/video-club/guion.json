@@ -21,7 +21,7 @@
   "id": "04-membresia",
   "label": "EL CLUB · Membresía",
   "caption": "Activa la membresía: $ 15.000 por mes con Mercado Pago, y la cancela cuando quiera.",
-  "voz": "Después activa la membresía: quince mil pesos por mes, que se pagan con Mercado Pago, y se cancela cuando quiera."
+  "voz": "Después activa la membresía, por ejemplo, quince mil pesos por mes, que se pagan con Mercado Pago, y se cancela cuando quiera."
  },
  {
   "id": "05-adentro",
@@ -33,7 +33,7 @@
   "id": "06-juego",
   "label": "GANAR · Adivina qué auto es",
   "caption": "Con los juegos suma puntos: si acierta marca, modelo, año y versión, gana 300 puntos.",
-  "voz": "Con los juegos suma puntos. En Adivina qué auto es, le mostramos solo un detalle. Si acierta marca, modelo, año y versión, gana trescientos puntos."
+  "voz": "Con los juegos suma puntos. Hay dos juegos distintos. En el primero, Adivina qué auto es, le mostramos solo un detalle de un auto, y tiene que descubrir cuál es: marca, modelo, año y versión. Si acierta, gana trescientos puntos."
  },
  {
   "id": "07-puntos",
@@ -57,13 +57,13 @@
   "id": "10-agencia",
   "label": "EN LA AGENCIA · Eventos y preguntas",
   "caption": "En la agencia: eventos exclusivos y 3 preguntas por mes que respondés vos.",
-  "voz": "Y en la agencia: eventos exclusivos, y tres preguntas por mes que respondés vos, personalmente."
+  "voz": "Y en la agencia: eventos en Elvis, salidas en grupo, y tres preguntas por mes que respondés vos, personalmente."
  },
  {
   "id": "10b-resumen",
   "label": "EL CLUB · En resumen",
   "caption": "Adivina qué auto es, Adivina el precio, sorteo del mes, Rifa de la Corona, subasta, preventa, ofertas, eventos y Pregúntale a Elvis.",
-  "voz": "En resumen: dos juegos para sumar puntos, Adivina qué auto es y Adivina el precio. El sorteo del mes y el sorteo especial con números. Subasta privada, preventa y ofertas especiales. Eventos en la agencia, y Pregúntale a Elvis."
+  "voz": "En resumen: dos juegos distintos para sumar puntos. En uno adivina qué auto es, viendo solo un detalle. En el otro, adivina cuánto cuesta una unidad. Además, el sorteo del mes y el sorteo especial con números. Subasta privada, preventa y ofertas especiales. Eventos en Elvis, salidas en grupo, y Pregúntale a Elvis."
  },
  {
   "id": "11-cierre",
