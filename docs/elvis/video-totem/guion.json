@@ -1,0 +1,50 @@
+[
+ {
+  "id": "00-aviso",
+  "voz": "¡Aviso! Ponga pantalla completa, y suba el volumen.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "01-portada",
+  "voz": "Hola Elvis. Te presento el tótem de bienvenida: una pantalla táctil, en la entrada del salón, que recibe a cada cliente.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "02-registro",
+  "voz": "El cliente toca la pantalla, y se registra con su documento, su celular, o solo con su nombre. Los teclados son grandes y fáciles de usar. Y si ya vino antes, el sistema lo reconoce.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "03-codigo",
+  "voz": "Elige a qué viene: comprar un cero kilómetro, vender su auto, financiación. Y en la pantalla le aparece su código de turno, como en el banco.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "04-recepcion",
+  "voz": "En recepción ven quién llegó, y a qué viene. Con un toque, lo llaman al box que corresponda.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "05-pantalla",
+  "voz": "Y en la tele de la sala de espera aparece el llamado, con sonido, para que el cliente sepa adónde ir.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "06-configuraciones",
+  "voz": "Todo se ajusta desde la misma pantalla: colores, fondos con tu fachada, sonidos, textos y contraseña. Y funciona aunque se corte internet: los equipos del local se conectan entre sí, escaneando un código con el celular.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "07-cierre",
+  "voz": "Así cada cliente sabe adónde ir, y tu equipo atiende en orden. Está listo para instalar en la entrada. ¡Gracias, Elvis!",
+  "caption": "",
+  "label": ""
+ }
+]
