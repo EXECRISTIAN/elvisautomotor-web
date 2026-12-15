@@ -20,7 +20,7 @@ def run(cmd):
 
 def caption_png(s, path):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    if s['id'] in NO_CAPTION: im.save(path); return
+    im.save(path); return  # sin subtítulos
     f = ImageFont.truetype(FONT_B, 40); fl = ImageFont.truetype(FONT_X, 22)
     lines = textwrap.wrap(s['caption'], 70)
     lh = 54; box_h = len(lines) * lh + 44 + (40 if s['label'] else 0)

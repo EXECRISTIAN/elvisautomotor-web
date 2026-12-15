@@ -1,6 +1,6 @@
 # Video del Club de la Corona (15/12/2026)
 
-`club-de-la-corona.mp4`: 1 min 40 s, 1920×1080, voz en español rioplatense y subtítulos.
+`club-de-la-corona.mp4`: 1 min 40 s, 1920×1080, voz en español rioplatense, sin subtítulos.
 
 Recorre el Club de punta a punta con una cuenta real creada en la grabación: el Club visto desde afuera (borroso),
 crear la cuenta, activar la membresía, el Club por dentro (Ganar · Antes que nadie · En la agencia), jugar
