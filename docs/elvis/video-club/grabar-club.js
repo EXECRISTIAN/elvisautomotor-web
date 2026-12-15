@@ -100,7 +100,7 @@ const SERIF = `font-family:'Cormorant Garamond','Playfair Display',Georgia,serif
   await page.context().close()
 
   if (want('11-cierre')) await card(b, '11-cierre', `<div class="fade">${CROWN}</div><h1 class="fade" style="margin-top:14px">Para lanzarlo</h1>
-    <ul><li class="fade"><b>1</b> Definir los premios y su valor en puntos</li><li class="fade"><b>2</b> Conectar el cobro real con Mercado Pago</li><li class="fade"><b>3</b> Autorización de Lotería para los sorteos</li></ul>
+    <ul><li class="fade"><b>1</b> Definir los premios y su valor en puntos</li><li class="fade"><b>2</b> Conectar el cobro real con Mercado Pago</li></ul>
     <div class="line fade"></div><h1 class="fade gold" style="${SERIF};font-style:italic;font-size:56px;margin-top:22px">¡El Club está listo para arrancar!</h1>`, 1.8)
   await b.close()
   console.log('listo')
