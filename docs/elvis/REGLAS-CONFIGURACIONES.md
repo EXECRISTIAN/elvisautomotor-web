@@ -1,7 +1,7 @@
 # Reglas de Configuraciones (Tótem, Pantalla de turnos y Recepción)
 
 Guía para ordenar, diseñar y organizar Configuraciones. Vale para la versión HTML sin conexión
-(`docs/elvis/totem-offline/`) y para la web y las apps cuando se copien. Todo ajuste nuevo
+(proyecto aparte del tótem, rama `totem-final`: carpeta `totem/`) y para la web y las apps cuando se copien. Todo ajuste nuevo
 tiene que seguir estas reglas.
 
 ## 1. Modelo: los ajustes del celular o de Windows
@@ -91,7 +91,7 @@ Debajo de cada fila aparece lo que está elegido ahora, por ejemplo "Activado ·
 5. ¿Pasa de tres niveles? Reorganizá antes de agregar otro.
 
 ## Revisión automática (offline)
-- `node docs/elvis/totem-offline/build.mjs` arma el HTML y después corre `revisar.mjs` solo: abre todas las pantallas y páginas de Configuraciones (computadora y celular, temas Elvis noche y Claro) y busca bordes dobles al seleccionar, tarjetas sin fondo ni borde, texto con poco contraste, cosas que se salen de la pantalla y texto cortado. Si encuentra algo, lo lista y el armado termina con error: no se entrega un HTML con problemas.
-- Con todos los temas: `node docs/elvis/totem-offline/revisar.mjs --todo` (unos 5 minutos).
+- En el proyecto del tótem, `npm run armar` arma el HTML y después corre `revisar.mjs` solo: abre todas las pantallas y páginas de Configuraciones (computadora y celular, temas Elvis noche y Claro) y busca bordes dobles al seleccionar, tarjetas sin fondo ni borde, texto con poco contraste, cosas que se salen de la pantalla y texto cortado. Si encuentra algo, lo lista y el armado termina con error: no se entrega un HTML con problemas.
+- Con todos los temas: `npm run revisar:todo` (en el proyecto del tótem) (unos 5 minutos).
 - Página o estado nuevo (ej. un editor que aparece al tocar algo): agregarlo a la lista `VIEWS` de `revisar.mjs`. Las páginas de Configuraciones se toman solas de `PAGE_KEYS`.
 - Reglas de estilo que evitan estos errores de raíz: el arreglo base de botones va con `:where(.cfg) button` (nunca le gana a una clase), los campos de texto marcan el foco solo con su borde, y los textos de las filas no se cortan con "…" (bajan de renglón).

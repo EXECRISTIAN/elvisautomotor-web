@@ -1,5 +1,11 @@
 # Elvis Automotores — pendientes y material para mostrar
 
+> **15/12/2026 — Orden del proyecto.** Esta rama (`web-final`) es la **web completa** (sitio, panel, CRM, tótem
+> conectado al panel en `/totem` y app Elvis TV). El **tótem de bienvenida final** (versión offline, en red y por QR,
+> con su app Android) se separó como proyecto propio en la rama **`totem-final`**. Donde abajo se nombra
+> `docs/elvis/totem-offline/`, `TOTEM-EN-RED.md`, `repaso-visual/` o `apps/totem-android/`, ahora están allá
+> (`totem/`, `docs/TOTEM-EN-RED.md`, `docs/repaso-visual/`, `apps/totem-android/`).
+
 ## Material listo para mostrar al dueño
 - **Capturas de todo el sistema** (sitio en computadora y celular, panel, tótem, TV, app del celular y tablet; 73 imágenes más 7 resúmenes de una sola hoja): `docs/elvis/capturas/` (índice en `README.md`).
 - **Isotipo AE original vectorizado tal cual** (mismos trazos, espacios y colores neón; 99% de coincidencia con el JPG original): `docs/elvis/logo/isotipo-original/` (SVG con fondo negro y transparente, PNG 2048 px).

@@ -9,7 +9,7 @@ usados ofrecidos, usuarios, autos, ofertas y bancos que cargues **quedan guardad
 
 1. Instala **Docker Desktop** (una sola vez): https://www.docker.com/products/docker-desktop/
    y ábrelo hasta que diga *Engine running*.
-2. Descarga el proyecto (rama `claude/gifted-thompson-hp4ggn`) y descomprímelo.
+2. Descarga el proyecto (rama `web-final`) y descomprímelo.
 3. Doble clic en **`INICIAR-ELVIS.bat`**. La primera vez tarda varios minutos.
    Se abren solos el sitio (http://localhost:3000) y el panel (http://localhost:3000/dashboard).
 4. Panel: usuario **`123`**, contraseña **`123`** (administrador).
