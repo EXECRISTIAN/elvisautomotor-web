@@ -1,55 +1,55 @@
 [
  {
   "id": "00-aviso",
-  "voz": "¡Aviso! Ponga pantalla completa, y suba el volumen.",
+  "voz": "¡Aviso! Ponga pantalla completa y suba el volumen.",
   "caption": "",
   "label": ""
  },
  {
   "id": "01-portada",
-  "voz": "Hola Elvis. Te presento el tótem de bienvenida: una pantalla táctil, en la entrada del salón, que recibe a cada cliente.",
+  "voz": "¡Hola, Elvis! Te presento el tótem de bienvenida: la pantalla táctil que recibe a cada cliente en la entrada.",
   "caption": "",
   "label": ""
  },
  {
   "id": "02-registro",
-  "voz": "El cliente toca la pantalla, y se registra con su documento, su celular, o solo con su nombre. Los teclados son grandes y fáciles de usar. Y si ya vino antes, el sistema lo reconoce.",
+  "voz": "El cliente toca la pantalla y se registra en segundos: con su documento, su celular, o solo con su nombre. ¡Y si ya vino antes, el sistema lo reconoce!",
   "caption": "",
   "label": ""
  },
  {
   "id": "03-codigo",
-  "voz": "Elige a qué viene: comprar un cero kilómetro, vender su auto, financiación. Y en la pantalla le aparece su código de turno, como en el banco.",
+  "voz": "Elige a qué viene, y listo: recibe su código de turno, como en el banco.",
   "caption": "",
   "label": ""
  },
  {
   "id": "04-recepcion",
-  "voz": "En recepción, el equipo ve en una lista quién está esperando, y a qué viene. Elige el lugar: el box uno, el box dos, o el escritorio de ventas. Y con un toque en Llamar, lo llama. Después puede volver a llamarlo, ponerlo en espera, o terminar la atención.",
+  "voz": "En recepción, tu equipo ve quién espera y a qué viene. Elige el lugar, toca Llamar, ¡y listo! Después puede volver a llamarlo, ponerlo en espera, o terminar.",
   "caption": "",
   "label": ""
  },
  {
   "id": "05-pantalla",
-  "voz": "Y en la tele de la sala de espera aparece el llamado, con sonido, para que el cliente sepa adónde ir.",
+  "voz": "En la tele de la sala aparece el llamado, con sonido. ¡El cliente sabe exactamente adónde ir!",
   "caption": "",
   "label": ""
  },
  {
   "id": "06-configuraciones",
-  "voz": "Todo se ajusta desde la misma pantalla: colores, fondos con tu fachada, sonidos, textos y contraseña. Y funciona aunque se corte internet: los equipos del local se conectan entre sí, escaneando un código con el celular.",
+  "voz": "Todo se personaliza desde la misma pantalla: colores, fondos con tu fachada, textos y contraseña. ¡Y funciona aunque se corte internet!",
   "caption": "",
   "label": ""
  },
  {
   "id": "07-sonidos",
-  "voz": "El sonido de llamada también se personaliza. Hay grabaciones de autos, como esta doble bocina: [doble bocina] Tonos, como la campanita: [campanita] Y sonidos divertidos: [¡Ya basta, Freezer!] Cada uno se escucha antes de elegirlo. Y hasta se puede subir un sonido propio, o poner uno distinto para cada lugar.",
+  "voz": "¿Y el sonido de llamada? ¡También lo elegís vos! Hay autos, como esta doble bocina… [doble bocina] tonos, como la campanita… [campanita] ¡y hasta sonidos divertidos! [¡Ya basta, Freezer!] Incluso podés subir el tuyo, o poner uno distinto para cada lugar.",
   "caption": "",
   "label": ""
  },
  {
   "id": "08-sistemas",
-  "voz": "El tótem está preparado para Windows, Linux, Android, y Android TV. Y, de forma opcional, también funciona en línea, en versión güeb.",
+  "voz": "Funciona en Windows, Linux, Android y Android TV. Y si querés, también en línea, en versión web.",
   "caption": "",
   "label": ""
  },

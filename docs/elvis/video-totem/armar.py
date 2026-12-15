@@ -12,6 +12,7 @@ os.makedirs(f'{D}/out', exist_ok=True)
 LEAD = 0.35                    # la voz empieza un poco después del corte
 FADE_IN = {'00-aviso','01-portada','08-sistemas','09-cierre'}
 FADE_OUT = {'01-portada','07-sonidos','09-cierre'}
+NO_SPEED = {'00-aviso', '01-portada', '07-sonidos', '08-sistemas', '09-cierre'}
 NO_CAPTION = {'11-cierre'}
 
 def run(cmd):
@@ -64,7 +65,11 @@ parts = []
 for s in G:
     sid = s['id']; frames = f'{D}/frames/{sid}'; n = len(os.listdir(frames))
     vdur = n / FPS; adur = wav_len(f'{D}/audio/{sid}.wav')
-    total = max(vdur, LEAD + adur + 0.5)
+    want = LEAD + adur + 0.4
+    speed = 1.0
+    if sid not in NO_SPEED and vdur > want + 0.2: speed = min(vdur / want, 1.8)
+    vdur = vdur / speed
+    total = max(vdur, want)
     cap = f'{D}/out/sub-{sid}.png'; caption_png(s, cap)
     out = f'{D}/out/{sid}.mp4'
     pad = total - vdur
@@ -75,7 +80,7 @@ for s in G:
         ci = 3
     else:
         vin = ['-framerate', str(FPS), '-i', f'{frames}/f%05d.jpg']
-        base = f'[0:v]scale={W}:{H},tpad=stop_mode=clone:stop_duration={pad:.3f}[v0]'
+        base = f'[0:v]setpts=PTS/{speed:.4f},fps={FPS},scale={W}:{H},tpad=stop_mode=clone:stop_duration={pad:.3f}[v0]'
         ci = 1
     vin += ['-loop', '1', '-t', f'{total:.3f}', '-i', cap, '-i', f'{D}/audio/{sid}.wav']
     ai = ci + 1
@@ -88,11 +93,17 @@ for s in G:
     run(['ffmpeg', '-y', '-v', 'error', *vin, '-filter_complex', ';'.join([base, cap_f, vchain, achain]),
          '-map', '[v]', '-map', '[a]', '-t', f'{total:.3f}', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'slow', '-crf', '18',
          '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', out])
-    parts.append(out); print(f'{sid}: video {vdur:.1f}s, voz {adur:.1f}s -> {total:.1f}s')
+    parts.append(out); print(f'{sid}: x{speed:.2f} video {vdur:.1f}s, voz {adur:.1f}s -> {total:.1f}s')
 
 with open(f'{D}/out/lista.txt', 'w') as fh:
     for p in parts: fh.write(f"file '{p}'\n")
 final = f'{D}/out/totem-de-bienvenida.mp4'
-run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{D}/out/lista.txt',
-     '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final])
+run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{D}/out/lista.txt', '-c', 'copy', f'{D}/out/sin-musica.mp4'])
+dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{D}/out/sin-musica.mp4'], capture_output=True, text=True).stdout)
+# Música de fondo: baja, se agacha cuando habla la voz, entra y sale con fundido.
+mix = (f'[1:a]aresample=48000,volume=0.16,afade=t=in:st=0:d=1.5,afade=t=out:st={dur - 2.5:.2f}:d=2.5,atrim=0:{dur:.2f}[m];'
+       f'[0:a]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[md];'
+       f'[v1][md]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=11[a]')
+run(['ffmpeg', '-y', '-v', 'error', '-i', f'{D}/out/sin-musica.mp4', '-stream_loop', '-1', '-i', f'{D}/snd/musica.wav',
+     '-filter_complex', mix, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final])
 print('LISTO', final)

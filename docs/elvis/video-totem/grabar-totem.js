@@ -83,12 +83,12 @@ async function totem(b) {
     const probar = (t) => page.locator('.cfg-pick', { hasText: t }).getByLabel('Probar').first()
     await r.hold(0.6); await r.place(900, 480, 1)
     await r.tap(btn(/^Sonido\s*Activado/), 0.7, 0.6)
-    await r.holdUntil(M.bocina + L - 0.6); await r.tap(probar('Doble bocina'), 0.5, 0); console.log('clic', 'Doble bocina', r.secs.toFixed(2)); await r.hold(0.6)
+    await r.holdUntil(M.bocina + L - 0.78); await r.tap(probar('Doble bocina'), 0.5, 0); console.log('clic', 'Doble bocina', r.secs.toFixed(2)); await r.hold(0.6)
     await r.tap(page.getByRole('button', { name: 'Doble bocina', exact: true }), 0.5, 0.2); await r.hide()
     await innerScroll(r, 'Tonos', 120, 0.9); await r.cursor('dedo'); await r.place(700, 300, 1)
-    await r.holdUntil(M.campanita + L - 0.6); await r.tap(probar('Campanita (dos tonos)'), 0.5, 0); console.log('clic', 'Campanita (dos tonos)', r.secs.toFixed(2)); await r.hold(0.8); await r.hide()
+    await r.holdUntil(M.campanita + L - 0.78); await r.tap(probar('Campanita (dos tonos)'), 0.5, 0); console.log('clic', 'Campanita (dos tonos)', r.secs.toFixed(2)); await r.hold(0.8); await r.hide()
     await innerScroll(r, 'Divertidos', 160, 0.9); await r.cursor('dedo'); await r.place(700, 300, 1)
-    await r.holdUntil(M.freezer + L - 0.6); await r.tap(probar('Freezer'), 0.5, 0); console.log('clic', 'Freezer', r.secs.toFixed(2)); await r.hold(2.6); await r.hide()
+    await r.holdUntil(M.freezer + L - 0.78); await r.tap(probar('Freezer'), 0.5, 0); console.log('clic', 'Freezer', r.secs.toFixed(2)); await r.hold(2.6); await r.hide()
     await innerScroll(r, 'Subir un sonido propio', 300, 1.2)
     await r.holdUntil(target('07-sonidos', 1.0)) }
   await page.context().close()
@@ -99,9 +99,9 @@ async function totem(b) {
   await totem(b)
   const chip = (t) => `<span class="fade" style="display:inline-block;padding:14px 26px;margin:8px;border-radius:14px;background:#17191e;border:1px solid #333;font-size:28px;font-weight:600">${t}</span>`
   await card(b, '08-sistemas', `<h1 class="fade" style="margin-top:0">Preparado para</h1><div style="margin-top:30px;text-align:center;max-width:1000px">${['Windows', 'Linux', 'Android', 'Android TV'].map(chip).join('')}</div>
-    <div class="line fade"></div><div class="sub fade" style="font-size:28px">Opcional: <span class="gold">en línea, versión web</span></div>`, 1.2)
+    <div class="line fade"></div><div class="sub fade" style="font-size:28px">Opcional: <span class="gold">en línea, versión web</span></div>`, 0.5)
   await card(b, '09-cierre', `<div class="logo fade" style="transform:scale(.4);margin:-60px 0 -30px">${LOGO}</div><h1 class="fade" style="font-size:40px">Una breve introducción a todo lo que trae el tótem</h1>
     <ul><li class="fade"><b>✓</b> Fácil de usar</li><li class="fade"><b>✓</b> Fácil de entender</li><li class="fade"><b>✓</b> En un formato familiar</li></ul>
-    <div class="line fade"></div><h1 class="fade gold" style="font-size:52px;margin-top:22px">¡Gracias, Elvis!</h1>`, 1.8)
+    <div class="line fade"></div><h1 class="fade gold" style="font-size:52px;margin-top:22px">¡Gracias, Elvis!</h1>`, 1.0)
   await b.close()
 })()
