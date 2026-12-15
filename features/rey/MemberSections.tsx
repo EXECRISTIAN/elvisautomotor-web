@@ -60,9 +60,9 @@ function Rifa() {
         </div>
         <p className="rey-small">Gris: ya elegido. Quedan {100 - vendidos.size} números.</p>
       </Box>
-      <Box title="Premio mayor">
-        <p>Un fin de semana con un 0 km a elección, con tanque lleno.</p>
-        <ul className="rey-facts"><li><b>2.º premio</b> lavado premium + tratamiento cerámico</li><li><b>Precio</b> $ 5.000 el número</li><li><b>Se sortea</b> por Lotería Nacional nocturna del 30</li></ul>
+      <Box title="Premios">
+        <p>A elección, para los tres primeros lugares.</p>
+        <ul className="rey-facts"><li><b>1.º lugar</b> premio a elección</li><li><b>2.º lugar</b> premio a elección</li><li><b>3.º lugar</b> premio a elección</li><li><b>Precio</b> $ 5.000 el número</li><li><b>Se sortea</b> por Lotería Nacional nocturna del 30</li></ul>
         {ok ? <Done>Número {String(mio).padStart(2, '0')} reservado. Lo pagas en la agencia o por Mercado Pago.</Done> : (
           <button type="button" className="rey-btn rey-btn-gold" disabled={mio === null} onClick={() => { setOk(true); sendFormCopy('club-rifa', 'Club: reserva de número de rifa', { numero: mio }) }}>
             {mio === null ? 'Elige un número' : `Reservar el ${String(mio).padStart(2, '0')}`}

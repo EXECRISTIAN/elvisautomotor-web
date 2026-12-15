@@ -33,7 +33,7 @@ export const CLUB = {
 // Contenido para miembros (Etapa 3). DATOS DE EJEMPLO: fechas, premios y unidades se cargan con Elvis.
 export const MEMBER_CONTENT = [
   { slug: 'sorteo', kind: 'Sorteo', title: 'Sorteo del mes', text: 'Un service completo y un juego de cubiertas para tu auto. Participan todos los miembros activos.', meta: 'Cierra el 28 · 1 chance por miembro', cta: 'Ver bases' },
-  { slug: 'rifa', kind: 'Rifa', title: 'Rifa de la Corona', text: 'Números exclusivos para miembros. Premio mayor: un fin de semana con un 0 km a elección.', meta: '100 números · quedan 37', cta: 'Elegir número' },
+  { slug: 'rifa', kind: 'Rifa', title: 'Rifa de la Corona', text: 'Números exclusivos para miembros. Premios a elección para el 1.º, 2.º y 3.º lugar.', meta: '100 números · quedan 37', cta: 'Elegir número' },
   { slug: 'juego', kind: 'Juego', title: 'Adivina el precio', text: 'Cada semana mostramos una unidad sin precio. Si te acercas a menos del 5 %, ganas 500 puntos.', meta: 'Nueva ronda cada lunes · 500 puntos', cta: 'Jugar' },
   { slug: 'auto', kind: 'Juego', title: 'Adivina qué auto es', text: 'Te mostramos solo un detalle. Acierta marca, modelo, año y versión exacta y suma puntos.', meta: '300 puntos por auto · nuevos cada lunes', cta: 'Jugar' },
   { slug: 'puntos', kind: 'Puntos', title: 'Tus puntos', text: 'Cada mes sumas puntos por ser miembro, y más si ganas los juegos. Los canjeas por servicios en la agencia.', meta: '+1.000 puntos por mes', cta: 'Ver y canjear' },
