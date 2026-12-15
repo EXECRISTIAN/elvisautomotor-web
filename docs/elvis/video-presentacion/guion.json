@@ -1,0 +1,86 @@
+[
+ {
+  "id": "01-portada",
+  "label": "",
+  "caption": "Hola Elvis. En dos minutos te muestro lo que armamos para la agencia: la página web y el tótem de bienvenida.",
+  "voz": "Hola Elvis. En dos minutos te muestro lo que armamos para la agencia: la página güeb, y el tótem de bienvenida del salón."
+ },
+ {
+  "id": "02-inicio",
+  "label": "LA WEB · Inicio",
+  "caption": "La web es tu vidriera: presenta la agencia, las marcas que comercializás y lleva directo a tu WhatsApp.",
+  "voz": "Primero, la página güeb. Es tu vidriera en internet: presenta a Elvis Automotores, muestra las marcas que comercializás, y con el botón verde te escriben directo por guasap."
+ },
+ {
+  "id": "03-nosotros",
+  "label": "LA WEB · Nosotros",
+  "caption": "Nosotros cuenta tu historia: desde 2009 en Quilmes, y por qué lo importante se resuelve en persona.",
+  "voz": "En Nosotros contamos tu historia: desde el dos mil nueve en Quilmes, recibiendo a la gente en persona. Precios, financiación y tasación del usado, se resuelven en la agencia."
+ },
+ {
+  "id": "04-como-llegar",
+  "label": "LA WEB · Cómo llegar",
+  "caption": "Cómo llegar: dirección, mapa, teléfono y horarios con y sin cita.",
+  "voz": "Cómo llegar muestra la dirección, el mapa, el teléfono, y los horarios, con cita o sin cita."
+ },
+ {
+  "id": "05-club",
+  "label": "LA WEB · El Club de la Corona",
+  "caption": "El Club de la Corona: sorteos, subastas privadas, preventa y beneficios solo para miembros.",
+  "voz": "Y el Club de la Corona: sorteos, subastas privadas, preventas y beneficios, solo para miembros. Los de afuera lo ven borroso, para que den ganas de entrar."
+ },
+ {
+  "id": "06-celular",
+  "label": "LA WEB · En el celular",
+  "caption": "Todo se adapta al celular, desde donde entra la mayoría de tus clientes.",
+  "voz": "Todo se adapta al celular, que es desde donde entra la mayoría de tus clientes."
+ },
+ {
+  "id": "07-panel",
+  "label": "LA WEB · Panel de administración",
+  "caption": "Desde el panel manejás autos, clientes, consultas, financiación y el tótem. Cada empleado entra con su usuario.",
+  "voz": "Desde el panel manejás todo: autos, clientes, consultas, financiación, y el tótem. Está en español, y cada empleado entra con su propio usuario."
+ },
+ {
+  "id": "08-titulo-totem",
+  "label": "",
+  "caption": "Ahora, el tótem de bienvenida: una pantalla táctil en la entrada del salón.",
+  "voz": "Ahora, el tótem de bienvenida. Es una pantalla táctil, en la entrada del salón."
+ },
+ {
+  "id": "09-registro",
+  "label": "EL TÓTEM · Registro",
+  "caption": "El cliente se registra con su DNI, su celular o solo con su nombre, con teclados grandes. Si ya vino antes, lo reconoce.",
+  "voz": "El cliente toca la pantalla, y se registra con su documento, su celular, o solo con su nombre. Los teclados son grandes y fáciles de usar. Y si ya vino antes, el sistema lo reconoce."
+ },
+ {
+  "id": "10-codigo",
+  "label": "EL TÓTEM · Motivo y código",
+  "caption": "Elige a qué viene y recibe su código de turno, como en el banco.",
+  "voz": "Elige a qué viene: comprar un cero kilómetro, vender su auto, financiación. Y en la pantalla le aparece su código de turno, como en el banco."
+ },
+ {
+  "id": "11-recepcion",
+  "label": "EL TÓTEM · Recepción",
+  "caption": "En recepción ven quién llegó y a qué viene, y lo llaman al box con un toque.",
+  "voz": "En recepción ven quién llegó, y a qué viene. Con un toque, lo llaman al box que corresponda."
+ },
+ {
+  "id": "12-pantalla",
+  "label": "EL TÓTEM · Pantalla de turnos",
+  "caption": "En la TV de la sala de espera aparece el llamado, con sonido, para que sepa adónde ir.",
+  "voz": "Y en la tele de la sala de espera aparece el llamado, con sonido, para que el cliente sepa adónde ir."
+ },
+ {
+  "id": "13-configuraciones",
+  "label": "EL TÓTEM · Configuraciones",
+  "caption": "Colores, fondos, sonidos, textos y contraseña. Funciona sin internet y los equipos se conectan por QR.",
+  "voz": "Todo se ajusta desde la misma pantalla: colores, fondos con tu fachada, sonidos, textos y contraseña. Y funciona aunque se corte internet: los equipos del local se conectan entre sí, escaneando un código con el celular."
+ },
+ {
+  "id": "14-cierre",
+  "label": "",
+  "caption": "De tu lado falta poco: la dirección en Google Maps, las reseñas reales y los premios del Club. ¡Gracias, Elvis!",
+  "voz": "Para dejarlo andando, de tu lado falta poco: actualizar la dirección en Google Maps, pasarnos las reseñas reales, y definir los premios del Club. ¡Gracias, Elvis!"
+ }
+]
