@@ -25,7 +25,7 @@
  },
  {
   "id": "04-recepcion",
-  "voz": "En recepción ven quién llegó, y a qué viene. Con un toque, lo llaman al box que corresponda.",
+  "voz": "En recepción, el equipo ve en una lista quién está esperando, y a qué viene. Elige el lugar: el box uno, el box dos, o el escritorio de ventas. Y con un toque en Llamar, lo llama. Después puede volver a llamarlo, ponerlo en espera, o terminar la atención.",
   "caption": "",
   "label": ""
  },
@@ -42,8 +42,20 @@
   "label": ""
  },
  {
-  "id": "07-cierre",
-  "voz": "Así cada cliente sabe adónde ir, y tu equipo atiende en orden. Está listo para instalar en la entrada. ¡Gracias, Elvis!",
+  "id": "07-sonidos",
+  "voz": "El sonido de llamada también se personaliza: hay grabaciones de autos, bocinas, campanas y tonos. Se escucha antes de elegirlo, y hasta se puede subir un sonido propio, o poner uno distinto para cada lugar.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "08-sistemas",
+  "voz": "El tótem está preparado para Windows, Linux, Android, y Android TV. Y, de forma opcional, también funciona en línea, en versión güeb.",
+  "caption": "",
+  "label": ""
+ },
+ {
+  "id": "09-cierre",
+  "voz": "Esta fue una breve introducción a todas las herramientas de personalización y funciones que trae el tótem. Fáciles de usar, de entender, y en un formato familiar. ¡Gracias, Elvis!",
   "caption": "",
   "label": ""
  }
