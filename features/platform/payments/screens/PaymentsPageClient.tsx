@@ -198,6 +198,7 @@ export function PaymentsPageClient({
           options: [
             { value: 'manual', label: 'Manual' },
             { value: 'stripe', label: 'Stripe' },
+            { value: 'mercadopago', label: 'Mercado Pago' },
             { value: 'custom', label: 'HTTP adapter' },
             ...(providerForm.values.adapter === 'mixed' ? [{ value: 'mixed', label: 'Per-function (unchanged)' }] : []),
           ],

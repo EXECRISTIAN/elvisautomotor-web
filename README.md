@@ -7,6 +7,10 @@ el personal, club de miembros, API pública e integraciones.
 Cada proyecto se arma cambiando un solo archivo: **`site.config.ts`** (marca, dominio, colores,
 imágenes, textos y qué módulos están encendidos). Guía completa en [`docs/SITIO.md`](docs/SITIO.md).
 
+Integraciones listas para usar (analítica, aviso de cookies, anti-spam, asistente de IA, chat,
+Mercado Pago, Stripe, correo, API REST, webhooks, MCP, estado del servidor), cada una como módulo
+independiente: [`docs/INTEGRACIONES.md`](docs/INTEGRACIONES.md).
+
 Tecnología: Next.js + Keystone 6 (GraphQL) + Prisma/PostgreSQL.
 
 ## Uso local

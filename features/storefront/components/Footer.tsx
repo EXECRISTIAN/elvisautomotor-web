@@ -6,6 +6,8 @@ import { Container } from './Container'
 import { SocialIcon } from './SocialIcon'
 import { WhatsAppButton } from './WhatsAppButton'
 import { isPathEnabled, site } from '@/features/site'
+import { needsCookieConsent } from '@/features/integrations/site/config'
+import { CookiePreferencesButton } from '@/features/integrations/site/Analytics'
 import { BrandMark } from './BrandMark'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
 
@@ -62,7 +64,10 @@ export function Footer(_props: { branding?: boolean } = {}) {
         </div>
         <div className="mt-8 flex flex-col gap-2 border-t pt-5 text-[length:var(--sf-text-xs)] sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: 'var(--sf-rule-dark)', color: 'var(--sf-on-dark-2)' }}>
           <p>© {year} {business.fullName.replace(/\.$/, '')}.{site.content.footerNote ? ` ${site.content.footerNote}` : ''}</p>
-          {isPathEnabled('/terminos') && <Link href="/terminos" className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70">Términos y condiciones</Link>}
+          <div className="flex flex-wrap items-center gap-x-5">
+            {needsCookieConsent() && <CookiePreferencesButton className="site-cookie-link inline-flex min-h-11 items-center !no-underline transition-opacity hover:opacity-70" />}
+            {isPathEnabled('/terminos') && <Link href="/terminos" className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70">Términos y condiciones</Link>}
+          </div>
         </div>
       </Container>
     </footer>

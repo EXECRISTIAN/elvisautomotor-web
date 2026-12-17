@@ -868,6 +868,17 @@
       "getPaymentStatusFunction": "stripe",
       "generatePaymentLinkFunction": "stripe",
       "handleWebhookFunction": "stripe"
+    },
+    {
+      "name": "Mercado Pago",
+      "code": "pp_mercadopago",
+      "isInstalled": true,
+      "createPaymentFunction": "mercadopago",
+      "capturePaymentFunction": "mercadopago",
+      "refundPaymentFunction": "mercadopago",
+      "getPaymentStatusFunction": "mercadopago",
+      "generatePaymentLinkFunction": "mercadopago",
+      "handleWebhookFunction": "mercadopago"
     }
   ],
   "staff": [

@@ -74,20 +74,20 @@ export interface DealershipTemplate {
 
 export const DEALERSHIP_TEMPLATES: Record<TemplateKey, DealershipTemplate> = {
   full: {
-    name: 'Complete Setup',
-    description: 'Set up your dealership profile, full inventory, service, parts, financing, accounting and staff roles.',
+    name: 'Configuración completa',
+    description: 'Datos del negocio, inventario completo, taller, repuestos, financiación, contabilidad y roles del personal.',
     icon: <Building2 className="h-5 w-5" />,
     displayNames: fullDisplayNames,
   },
   minimal: {
-    name: 'Basic Setup',
-    description: 'A few vehicles, services and staff roles to get started.',
+    name: 'Configuración básica',
+    description: 'Algunos vehículos, servicios y roles del personal para empezar.',
     icon: <Package className="h-5 w-5" />,
     displayNames: basicDisplayNames,
   },
   custom: {
-    name: 'Custom Setup',
-    description: 'Use your own JSON configuration.',
+    name: 'Configuración a medida',
+    description: 'Usa tu propia configuración en JSON.',
     icon: <CircleCheck className="h-5 w-5" />,
     displayNames: basicDisplayNames,
   },
@@ -101,17 +101,17 @@ export interface SectionDefinition {
 }
 
 const SECTION_LABELS: Record<SectionType, string> = {
-  dealership: 'Dealership Information',
-  vehicleMakes: 'Vehicle Makes',
-  vehicleModels: 'Vehicle Models',
-  vehicles: 'Vehicle Inventory',
-  services: 'Service Packages',
-  parts: 'Parts Inventory',
-  financeProducts: 'Finance Products',
-  leadRoutingRules: 'Lead Routing',
-  accountingMappings: 'Accounting Mappings',
-  paymentProviders: 'Payment Providers',
-  staff: 'Staff Roles',
+  dealership: 'Datos del negocio',
+  vehicleMakes: 'Marcas',
+  vehicleModels: 'Modelos',
+  vehicles: 'Inventario',
+  services: 'Servicios de taller',
+  parts: 'Repuestos',
+  financeProducts: 'Productos financieros',
+  leadRoutingRules: 'Asignación de consultas',
+  accountingMappings: 'Cuentas contables',
+  paymentProviders: 'Medios de pago',
+  staff: 'Roles del personal',
 }
 
 export const SECTION_DEFINITIONS: SectionDefinition[] = SECTION_TYPES.map((type, index) => ({

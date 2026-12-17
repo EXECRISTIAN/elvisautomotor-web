@@ -66,6 +66,11 @@ Las listas de marcas, modelos y versiones (con años) ya vienen cargadas y sirve
 concesionaria. Las planillas de origen están en `data/catalogo/` (ver `data/catalogo/LEEME.md`);
 los logos de marca, en `public/images/marcas/` y `public/images/marcas-bn/`.
 
+## Integraciones
+
+Analítica, anti-spam, asistente de IA, chat, pagos, correo, API y webhooks: cada una se prende
+en `site.config.ts` y se configura con sus datos. Guía: [`docs/INTEGRACIONES.md`](INTEGRACIONES.md).
+
 ## 4. Apps Android (tótem y TV)
 
 Se compilan desde GitHub Actions (`.github/workflows/android-*.yml`) o a mano:

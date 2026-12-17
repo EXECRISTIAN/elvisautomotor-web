@@ -21,7 +21,7 @@ export async function updateOnboardingStatus(status: OnboardingStatus) {
     });
 
     if (!response.success || !response.data?.updateActiveUser?.id || response.data.updateActiveUser.onboardingStatus !== status) {
-      return { success: false, error: response.error || "Setup status was not saved" };
+      return { success: false, error: response.error || "No se guardó el estado de la configuración" };
     }
 
     // Revalidate dashboard pages to reflect the change
@@ -33,7 +33,7 @@ export async function updateOnboardingStatus(status: OnboardingStatus) {
     console.error('Error updating onboarding status:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'An unexpected error occurred'
+      error: error instanceof Error ? error.message : 'Ocurrió un error inesperado'
     };
   }
 }

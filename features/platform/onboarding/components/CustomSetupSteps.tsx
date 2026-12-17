@@ -107,7 +107,7 @@ Start by telling me what this JSON configuration currently contains:
 All prices are whole numbers of cents (for example 8995 is $89.95).
 
 Then ask: "This is what your dealership configuration currently has. What would you like to change?
-As the user provides more changes to the JSON, keep asking what changes and once the user is finished and indicates they are done, return the JSON and tell them to paste it into the dashboard."
+As the user provides more changes to the JSON, keep asking what changes and once the user is finished and indicates they are done, return the JSON and tell them to paste it into the dashboard." Talk to the user in Spanish.
 
 After I tell you what to change, modify the JSON and provide the complete updated configuration for me to paste into the dashboard.`;
   };
@@ -135,18 +135,18 @@ After I tell you what to change, modify the JSON and provide the complete update
       setJsonApplied(true);
       setJsonError("");
     } catch (err) {
-      setJsonError("Invalid JSON format. Please check your syntax.");
+      setJsonError("El JSON no es válido. Revisa el formato.");
     }
   };
 
   const steps = [
     {
       number: 1,
-      title: "Copy Base Configuration",
-      description: "Start with our complete dealership template JSON configuration",
+      title: "Copia la configuración base",
+      description: "Parte de la plantilla completa en JSON",
       content: (
         <DataCard
-          title="Onboarding Data"
+          title="Datos iniciales"
           content={JSON.stringify(completeJson, null, 2)}
           onCopy={copyToClipboard}
           copied={copiedItems.json || false}
@@ -156,12 +156,12 @@ After I tell you what to change, modify the JSON and provide the complete update
     },
     {
       number: 2,
-      title: "Copy AI Customization Prompt",
+      title: "Copia las instrucciones para la IA",
       description:
-        "Use this prompt with any AI assistant to get your custom configuration",
+        "Pégalas en cualquier asistente de IA para obtener tu configuración a medida",
       content: (
         <DataCard
-          title="AI Prompt"
+          title="Instrucciones para la IA"
           content={generateAIPrompt()}
           onCopy={copyToClipboard}
           copied={copiedItems.prompt || false}
@@ -171,30 +171,30 @@ After I tell you what to change, modify the JSON and provide the complete update
     },
     {
       number: 3,
-      title: "Chat with AI",
+      title: "Conversa con la IA",
       description:
-        "The AI will ask you questions about your dealership, vehicles, and services",
+        "La IA te va a preguntar por tu negocio, tus vehículos y tus servicios",
       content: (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">
-            The AI will ask you questions about your business such as:
+            La IA te va a preguntar, por ejemplo:
           </p>
           <ul className="text-sm text-muted-foreground space-y-1 ml-4">
-            <li>• What vehicle makes and models do you sell?</li>
-            <li>• Which vehicles are on your lot?</li>
-            <li>• Which staff roles need access?</li>
-            <li>• What service offerings do you provide?</li>
+            <li>• ¿Qué marcas y modelos vendes?</li>
+            <li>• ¿Qué vehículos tienes disponibles?</li>
+            <li>• ¿Qué roles del personal necesitan acceso?</li>
+            <li>• ¿Qué servicios de taller ofreces?</li>
           </ul>
           <p className="text-sm text-muted-foreground">
-            Answer the AI's questions to get your custom JSON configuration.
+            Responde sus preguntas y te dará tu configuración en JSON.
           </p>
         </div>
       ),
     },
     {
       number: 4,
-      title: "Paste Your Custom JSON",
-      description: "Paste the AI-generated configuration here",
+      title: "Pega tu JSON",
+      description: "Pega acá la configuración que generó la IA",
       content: (
         <div className="rounded-lg border overflow-hidden">
           <div className="flex items-center justify-between px-4 py-2 bg-muted border-b">
@@ -220,7 +220,7 @@ After I tell you what to change, modify the JSON and provide the complete update
           </div>
           <div className="bg-background">
             <Textarea
-              placeholder="Paste your customized JSON configuration here..."
+              placeholder="Pega acá tu configuración en JSON..."
               value={customJson}
               onChange={(e) => {
                 setCustomJson(e.target.value);
@@ -242,7 +242,7 @@ After I tell you what to change, modify the JSON and provide the complete update
               onClick={validateAndApplyJson}
               disabled={!customJson.trim()}
             >
-              Apply Configuration
+              Aplicar configuración
             </Button>
           </div>
         </div>
@@ -264,17 +264,17 @@ After I tell you what to change, modify the JSON and provide the complete update
             className="h-8 px-2"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Custom Setup
+            Volver
           </Button>
         </div>
       )}
 
       <div className="space-y-2">
         <Label className="text-sm font-medium">
-          Custom Setup Configuration
+          Configuración a medida
         </Label>
         <p className="text-xs text-muted-foreground">
-          Follow these steps to create a personalized dealership setup using AI
+          Sigue estos pasos para armar una configuración a medida con ayuda de una IA
           assistance.
         </p>
       </div>

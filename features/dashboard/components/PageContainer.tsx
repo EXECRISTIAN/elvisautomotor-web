@@ -16,6 +16,7 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { MessagesSquare, Sparkles } from 'lucide-react'
 import { AssistantHeaderButton } from './AssistantHeaderButton'
+import { isEnabled } from '@/features/site'
 
 interface BreadcrumbItem {
   type: 'link' | 'page'
@@ -61,7 +62,7 @@ export function PageContainer({ children, title, header, breadcrumbs }: PageCont
             </Breadcrumb>
           )}
         </div>
-        <AssistantHeaderButton className="mr-4" />
+        {isEnabled('integrations.ai') && <AssistantHeaderButton className="mr-4" />}
       </header>
 
       {/* Page header section */}

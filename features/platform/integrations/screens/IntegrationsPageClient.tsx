@@ -17,8 +17,10 @@ import {
   deleteWebhook, saveAiSettings, saveWebhook, testAiSettings, testWebhook,
   type AiSettings, type ApiKeyRow, type WebhookRow,
 } from '../actions'
+import type { IntegrationStatus } from '@/features/integrations/registry'
+import { ModulesSection } from './ModulesSection'
 
-type Tab = 'connections' | 'api' | 'ai'
+type Tab = 'modules' | 'connections' | 'api' | 'ai'
 type Draft = { id?: string; name: string; preset: string; url: string; events: string[]; active: boolean }
 
 const EMPTY_DRAFT: Draft = { name: '', preset: 'google-chat', url: '', events: ['lead.created', 'totem.visit.created'], active: true }
@@ -39,14 +41,16 @@ export function IntegrationsPageClient({
   envFallbackModel,
   apiKeys,
   initialError,
+  modules,
 }: {
   initialWebhooks: WebhookRow[]
   initialAi: AiSettings
   envFallbackModel: string | null
   apiKeys: ApiKeyRow[]
   initialError: string | null
+  modules: IntegrationStatus[]
 }) {
-  const [tab, setTab] = useState<Tab>('connections')
+  const [tab, setTab] = useState<Tab>('modules')
   const [origin, setOrigin] = useState('https://tu-dominio')
   useEffect(() => { const id = requestAnimationFrame(() => setOrigin(window.location.origin)); return () => cancelAnimationFrame(id) }, [])
 
@@ -58,7 +62,7 @@ export function IntegrationsPageClient({
   const header = (
     <DeskHeader
       title="Integraciones"
-      meta="Google, Microsoft, servicios propios por API e inteligencia artificial."
+      meta="Módulos y servicios externos: analítica, anti-spam, pagos, avisos, API e inteligencia artificial."
     />
   )
 
@@ -70,12 +74,14 @@ export function IntegrationsPageClient({
           value={tab}
           onChange={setTab}
           options={[
+            { value: 'modules', label: 'Módulos' },
             { value: 'connections', label: 'Avisos a otros servicios' },
             { value: 'api', label: 'API para servicios propios' },
             { value: 'ai', label: 'Inteligencia artificial' },
           ]}
         />
-        {initialError && <Notice tone="bad">{initialError}</Notice>}
+        {tab === 'modules' && <ModulesSection items={modules} />}
+        {initialError && tab !== 'modules' && <Notice tone="bad">{initialError}</Notice>}
         {!initialError && tab === 'connections' && <Connections initial={initialWebhooks} />}
         {!initialError && tab === 'api' && <ApiSection origin={origin} apiKeys={apiKeys} />}
         {!initialError && tab === 'ai' && <AiSection initial={initialAi} envFallbackModel={envFallbackModel} />}

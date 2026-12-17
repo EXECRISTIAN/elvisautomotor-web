@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 
 import { resetPassword } from '@/features/dashboard/actions/auth'
 import { apiClient } from '../lib/config'
+import { captchaProblem } from '@/features/integrations/captcha/server'
 import { getAuthHeaders, removeAuthToken, setAuthToken } from '../lib/data/cookies'
 
 export type AccountState = { error: string | null; success?: string }
@@ -82,6 +83,8 @@ export async function signUpCustomer(_state: AccountState, data: FormData): Prom
   const password = String(data.get('password') || '')
   if (process.env.DEMO_MODE === 'true') return { error: 'Sitio de demostración: el registro de clientes está desactivado.' }
   if (!name || !email || !password) return { error: 'Ingresa tu nombre, email y contraseña.' }
+  const captcha = await captchaProblem()
+  if (captcha) return { error: captcha }
   try {
     await apiClient.request(
       `mutation RegisterCustomer($name: String!, $email: String!, $password: String!) {

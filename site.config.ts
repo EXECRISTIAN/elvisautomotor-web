@@ -98,6 +98,28 @@ const siteConfig: SiteConfig = {
     androidPackage: 'com.plataforma',
   },
 
+  // Servicios externos: solo datos públicos. Las claves secretas van en .env (ver .env.example).
+  // Cada servicio funciona solo si su módulo está encendido (features.integrations) y tiene datos.
+  integrations: {
+    analytics: {
+      ga4: '', // 'G-XXXXXXX'
+      gtm: '', // 'GTM-XXXXXXX'
+      metaPixel: '',
+      clarity: '',
+      plausibleDomain: '',
+      umamiId: '',
+      umamiSrc: '',
+    },
+    captcha: { provider: '', siteKey: '' }, // 'turnstile' | 'recaptcha' + CAPTCHA_SECRET_KEY en .env
+    aiAssistant: {
+      name: 'Asistente',
+      greeting: '¡Hola! ¿En qué te puedo ayudar? Puedo contarte sobre los autos disponibles, financiación y horarios.',
+      instructions: '',
+    },
+    chatWidget: { provider: '', id: '' }, // 'tawk' | 'crisp' | 'tidio'
+    customHead: '',
+  },
+
   features: {
     storefront: {
       inventory: true,
@@ -153,6 +175,15 @@ const siteConfig: SiteConfig = {
       ai: true,
       publicApi: true,
       onlinePayments: true,
+      // Los siguientes se activan solo si además tienen sus datos cargados (abajo o en .env).
+      analytics: true,
+      cookieConsent: true,
+      captcha: true,
+      // Apagado por defecto: cada consulta del público gasta créditos de la IA configurada.
+      aiAssistant: false,
+      chatWidget: true,
+      customScripts: true,
+      healthCheck: true,
     },
   },
 }

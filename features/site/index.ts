@@ -66,6 +66,9 @@ export const ROUTE_FEATURES: [prefix: string, key: FeatureKey][] = [
   ['/api/movil', 'apps.mobile'],
   ['/api/v1', 'integrations.publicApi'],
   ['/api/completion', 'integrations.ai'],
+  ['/api/asistente', 'integrations.aiAssistant'],
+  ['/api/captcha', 'integrations.captcha'],
+  ['/api/health', 'integrations.healthCheck'],
   ['/api/mcp-transport', 'integrations.ai'],
   ['/api/payment-webhooks', 'integrations.onlinePayments'],
   // Panel

@@ -25,7 +25,7 @@ const ENTITIES = [
 ] as const
 type Entity = (typeof ENTITIES)[number]
 
-const PAYMENT_ADAPTERS = new Set(['manual', 'stripe'])
+const PAYMENT_ADAPTERS = new Set(['manual', 'stripe', 'mercadopago'])
 const PAYMENT_FUNCTION_FIELDS = [
   'createPaymentFunction',
   'capturePaymentFunction',

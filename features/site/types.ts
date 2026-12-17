@@ -73,7 +73,61 @@ export type SiteFeatures = {
     publicApi: boolean
     /** Cobros online (reservas y facturas con pasarela de pago). */
     onlinePayments: boolean
+    /** Analítica y píxeles del sitio público (Google Analytics, Tag Manager, Meta, Clarity, Plausible, Umami). */
+    analytics: boolean
+    /** Aviso de cookies: la analítica se carga recién cuando el visitante acepta. */
+    cookieConsent: boolean
+    /** Anti-spam invisible en los formularios públicos (Cloudflare Turnstile o reCAPTCHA v3). */
+    captcha: boolean
+    /** Asistente de IA en el sitio público (usa la IA configurada en Panel → Integraciones). */
+    aiAssistant: boolean
+    /** Chat de terceros en el sitio público (Tawk.to, Crisp, Tidio). */
+    chatWidget: boolean
+    /** Código propio en el <head> del sitio público (site.config.ts → integrations.customHead). */
+    customScripts: boolean
+    /** Estado del servidor en /api/health (para monitoreo y balanceadores). */
+    healthCheck: boolean
   }
+}
+
+export type AnalyticsIds = {
+  /** Google Analytics 4: "G-XXXXXXX". */
+  ga4: string
+  /** Google Tag Manager: "GTM-XXXXXXX". */
+  gtm: string
+  /** Meta (Facebook/Instagram) Pixel: número. */
+  metaPixel: string
+  /** Microsoft Clarity: id del proyecto. */
+  clarity: string
+  /** Plausible: dominio registrado (ej. "midominio.com"). */
+  plausibleDomain: string
+  /** Umami: id del sitio y dirección del script (ej. "https://cloud.umami.is/script.js"). */
+  umamiId: string
+  umamiSrc: string
+}
+
+export type SiteIntegrations = {
+  analytics: AnalyticsIds
+  captcha: {
+    /** '' = apagado. La clave secreta va en la variable CAPTCHA_SECRET_KEY. */
+    provider: '' | 'turnstile' | 'recaptcha'
+    siteKey: string
+  }
+  aiAssistant: {
+    /** Nombre que ve el visitante. */
+    name: string
+    greeting: string
+    /** Indicaciones extra para el asistente (tono, qué ofrecer, qué evitar). */
+    instructions: string
+  }
+  chatWidget: {
+    /** '' = apagado. */
+    provider: '' | 'tawk' | 'crisp' | 'tidio'
+    /** Tawk: "propertyId/widgetId" · Crisp: website id · Tidio: clave pública. */
+    id: string
+  }
+  /** HTML que se agrega tal cual al <head> del sitio público (solo código de confianza). */
+  customHead: string
 }
 
 export type FeatureGroup = keyof SiteFeatures
@@ -155,5 +209,7 @@ export type SiteConfig = {
     clubName: string
     androidPackage: string
   }
+  /** Datos públicos de servicios externos. Las claves secretas van en variables de entorno (.env). */
+  integrations: SiteIntegrations
   features: SiteFeatures
 }

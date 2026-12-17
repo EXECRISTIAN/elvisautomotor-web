@@ -48,6 +48,9 @@ async function handlePaymentProviderWebhook(
     event,
     headers: requestHeaders,
   });
+  // Avisos que el proveedor manda pero no cambian un cobro (ej. Mercado Pago "pendiente"): se
+  // confirman para que no se reintenten.
+  if (verified?.ignore) return { success: true, message: "Event ignored" };
   const verifiedEvent = verified.event || event || {};
   const type = String(verified.type || verifiedEvent.type || "");
   const resource = verified.resource || {};
