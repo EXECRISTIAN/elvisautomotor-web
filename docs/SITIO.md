@@ -60,6 +60,12 @@ SITE_FEATURES="-apps.club,-apps.tv"          # apaga dos módulos
 SITE_FEATURES="-platform.*,+platform.vehicles" # apaga el grupo y deja uno
 ```
 
+## Catálogo de autos
+
+Las listas de marcas, modelos y versiones (con años) ya vienen cargadas y sirven para cualquier
+concesionaria. Las planillas de origen están en `data/catalogo/` (ver `data/catalogo/LEEME.md`);
+los logos de marca, en `public/images/marcas/` y `public/images/marcas-bn/`.
+
 ## 4. Apps Android (tótem y TV)
 
 Se compilan desde GitHub Actions (`.github/workflows/android-*.yml`) o a mano:
