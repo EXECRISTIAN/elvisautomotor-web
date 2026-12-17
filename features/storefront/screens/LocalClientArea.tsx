@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { Container } from '../components/Container'
 import { CLUB_PRICE, addPayMethod, cardBrand, cardExpiryOk, cardNumberOk, clientName, closeOtherSessions, creditMonthlyPoints, currentSessionId, defaultPayMethod, finishPasswordReset, isClubMember, leaveClub, listClients, newId, payClubMonth, payMethodLabel, removePayMethod, saveClient, setClubAutoRenew, setDefaultPayMethod, startPasswordReset, type Client } from '../lib/localStore'
+import { site } from '@/features/site'
 
 const field = 'sf-input mt-2 w-full'
 const digits = (v: string) => v.replace(/\D/g, '')
@@ -41,8 +42,8 @@ export function ClientSignup({ onBack, onDone }: { onBack: () => void; onDone: (
   return (
     <section className="py-14">
       <Container className="max-w-md">
-        <form onSubmit={submit} className="elv-pq-panel grid gap-4" noValidate>
-          <div><h1 className="sf-display text-[1.6rem]">Crear usuario</h1><p className="sf-muted mt-1 text-[0.9rem]">Con tu usuario entras al Club de la Corona y ves tus compras. Si ya compraste en Elvis, usa el mismo DNI y email.</p></div>
+        <form onSubmit={submit} className="sb-pq-panel grid gap-4" noValidate>
+          <div><h1 className="sf-display text-[1.6rem]">Crear usuario</h1><p className="sf-muted mt-1 text-[0.9rem]">Con tu usuario entras al club y ves tus compras. Si ya compraste con nosotros, usa el mismo DNI y email.</p></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label htmlFor="cs-nombre" className="sf-label">Nombre</label><input id="cs-nombre" autoComplete="given-name" value={f.nombre} onChange={(e) => set({ nombre: e.target.value })} className={field} /></div>
             <div><label htmlFor="cs-apellido" className="sf-label">Apellido</label><input id="cs-apellido" autoComplete="family-name" value={f.apellido} onChange={(e) => set({ apellido: e.target.value })} className={field} /></div>
@@ -88,7 +89,7 @@ export function ForgotAccess({ onBack }: { onBack: () => void }) {
   return (
     <section className="py-14">
       <Container className="max-w-sm">
-        <div className="elv-pq-panel grid gap-4">
+        <div className="sb-pq-panel grid gap-4">
           <div><h1 className="sf-display text-[1.6rem]">Recuperar contraseña</h1>
             <p className="sf-muted mt-1 text-[0.9rem]">{done ? 'Listo. Ya puedes ingresar con tu nueva contraseña.' : sent ? 'Escribe el código y elige una contraseña nueva.' : 'Escribe tu usuario, email o DNI y te enviamos un código.'}</p></div>
           {done ? null : !sent ? (
@@ -99,7 +100,7 @@ export function ForgotAccess({ onBack }: { onBack: () => void }) {
           ) : (
             <form onSubmit={reset} className="grid gap-4">
               <p className="text-[0.9rem]">{sent.email ? <>Te enviamos un código a <strong>{sent.email}</strong>.</> : 'Te enviamos un código.'}</p>
-              <p className="elv-demo-note">Versión de muestra: no se envían emails. Tu código es <strong>{sent.code}</strong>.</p>
+              <p className="sb-demo-note">Versión de muestra: no se envían emails. Tu código es <strong>{sent.code}</strong>.</p>
               <div><label htmlFor="fa-code" className="sf-label">Código</label><input id="fa-code" inputMode="numeric" autoComplete="one-time-code" value={f.code} onChange={(e) => { setF({ ...f, code: digits(e.target.value).slice(0, 6) }); setMsg('') }} className={field} /></div>
               <div><label htmlFor="fa-pass" className="sf-label">Contraseña nueva</label><input id="fa-pass" type="password" autoComplete="new-password" value={f.clave} onChange={(e) => { setF({ ...f, clave: e.target.value }); setMsg('') }} className={field} /></div>
               <div><label htmlFor="fa-pass2" className="sf-label">Repetir contraseña</label><input id="fa-pass2" type="password" autoComplete="new-password" value={f.clave2} onChange={(e) => { setF({ ...f, clave2: e.target.value }); setMsg('') }} className={field} /></div>
@@ -120,20 +121,20 @@ function ClubBox({ client }: { client: Client }) {
   if (member) creditMonthlyPoints(client)
   const hasta = client.clubHasta ? new Date(client.clubHasta).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
   return (
-    <div className="elv-pq-panel mt-6" style={{ borderColor: '#6b5a2e' }}>
-      <p className="font-bold">El Club de la Corona</p>
+    <div className="sb-pq-panel mt-6" style={{ borderColor: '#6b5a2e' }}>
+      <p className="font-bold">{site.apps.clubName}</p>
       {member ? (
         <>
           <p className="sf-muted mt-2 text-[0.9rem]">Miembro activo hasta el {hasta} · <strong style={{ color: '#f6e3a1' }}>{(client.puntos ?? 0).toLocaleString('es-AR')} puntos</strong></p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a href="/rey/club/miembros" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]">Entrar al Club</a>
-            <a href="/rey/club/puntos" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]">Mis puntos</a>
+            <a href="/club/miembros" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]">Entrar al Club</a>
+            <a href="/club/puntos" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]">Mis puntos</a>
           </div>
         </>
       ) : (
         <>
           <p className="sf-muted mt-2 text-[0.9rem]">Juegos, sorteos, rifas, preventa, eventos y puntos para canjear. $ {CLUB_PRICE.toLocaleString('es-AR')} por mes.</p>
-          <a href="/rey/club/entrar" className="sf-btn sf-btn-primary mt-4 min-h-12 rounded-[10px]">Hacerme miembro</a>
+          <a href="/club/entrar" className="sf-btn sf-btn-primary mt-4 min-h-12 rounded-[10px]">Hacerme miembro</a>
         </>
       )}
     </div>
@@ -164,16 +165,16 @@ export function ClientArea({ client: initial, onLogout }: { client: Client; onLo
     <section className="py-10">
       <Container className="max-w-3xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h1 className="sf-display text-[1.6rem]">Hola, {client.nombre}</h1><p className="sf-muted text-[0.9rem]">Tu cuenta en Elvis</p></div>
+          <div><h1 className="sf-display text-[1.6rem]">Hola, {client.nombre}</h1><p className="sf-muted text-[0.9rem]">Tu cuenta</p></div>
           <button type="button" onClick={onLogout} className="sf-btn sf-btn-ghost min-h-11 rounded-[10px]"><LogOut className="size-4" aria-hidden="true" />Salir</button>
         </div>
         <ClubBox client={client} />
-        <nav className="elv-acc-tabs mt-6" aria-label="Tu cuenta">
+        <nav className="sb-acc-tabs mt-6" aria-label="Tu cuenta">
           {TABS.map(([k, label]) => (
-            <button key={k} type="button" className="elv-acc-tab" aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{label}</button>
+            <button key={k} type="button" className="sb-acc-tab" aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{label}</button>
           ))}
         </nav>
-        <div className="elv-pq-panel mt-4">
+        <div className="sb-pq-panel mt-4">
           {tab === 'datos' && <PersonalData client={client} onSave={(patch) => update((c) => { Object.assign(c, patch); saveClient(c) })} />}
           {tab === 'seguridad' && <Security client={client} update={update} />}
           {tab === 'pagos-medios' && <PayMethods client={client} update={update} />}
@@ -250,7 +251,7 @@ function Security({ client, update }: { client: Client; update: (fn: (c: Client)
         {sesiones.length === 0 ? <p className="sf-muted mt-2 text-[0.9rem]">Todavía no hay ingresos registrados.</p> : (
           <ul className="mt-3 grid">
             {sesiones.map((s) => (
-              <li key={s.id} className="elv-acc-row">
+              <li key={s.id} className="sb-acc-row">
                 <span><span className="block font-semibold">{s.dispositivo} · {s.navegador}</span><span className="sf-muted block text-[0.85rem]">{fechaHora(s.fecha)}</span></span>
                 <span className="sf-chip">{s.id === mine ? 'Este equipo' : s.cerrada ? 'Cerrada' : 'Abierta'}</span>
               </li>
@@ -291,7 +292,7 @@ function PayMethods({ client, update }: { client: Client; update: (fn: (c: Clien
       {methods.length === 0 ? <p className="sf-muted text-[0.9rem]">Todavía no guardaste ningún método de pago.</p> : (
         <ul className="grid">
           {methods.map((m) => (
-            <li key={m.id} className="elv-acc-row">
+            <li key={m.id} className="sb-acc-row">
               <span><span className="block font-semibold">{payMethodLabel(m)}</span><span className="sf-muted block text-[0.85rem]">{m.tipo === 'tarjeta' ? `${m.titular} · vence ${m.vence}` : 'Cuenta de Mercado Pago'}</span></span>
               <span className="flex flex-wrap items-center gap-2">
                 {m.predeterminado ? <span className="sf-chip">Predeterminado</span> : <button type="button" className="sf-link min-h-11 text-[0.85rem]" onClick={() => update((c) => setDefaultPayMethod(c, m.id))}>Usar por defecto</button>}
@@ -338,7 +339,7 @@ function Subscriptions({ client, update, goMethods }: { client: Client; update: 
     <div className="grid gap-3">
       <p className="font-bold">Suscripciones</p>
       <p className="sf-muted text-[0.9rem]">No tienes suscripciones activas.</p>
-      <div className="elv-acc-row"><span><span className="block font-semibold">El Club de la Corona</span><span className="sf-muted block text-[0.85rem]">{pesos(CLUB_PRICE)} por mes · juegos, sorteos, rifas, preventa, eventos y puntos</span></span><a href="/rey/club/entrar" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]">Hacerme miembro</a></div>
+      <div className="sb-acc-row"><span><span className="block font-semibold">{site.apps.clubName}</span><span className="sf-muted block text-[0.85rem]">{pesos(CLUB_PRICE)} por mes · juegos, sorteos, rifas, preventa, eventos y puntos</span></span><a href="/club/entrar" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]">Hacerme miembro</a></div>
     </div>
   )
   return (
@@ -346,7 +347,7 @@ function Subscriptions({ client, update, goMethods }: { client: Client; update: 
       <p className="font-bold">Suscripciones</p>
       <div className="grid gap-3 rounded-[14px] border p-4" style={{ borderColor: 'var(--sf-rule)' }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-semibold">El Club de la Corona</span>
+          <span className="font-semibold">{site.apps.clubName}</span>
           <span className="sf-chip">{member ? (renew ? 'Activa' : 'Activa hasta el vencimiento') : client.clubCancelado ? 'Dada de baja' : 'Vencida'}</span>
         </div>
         <dl className="grid gap-1 text-[0.9rem] sm:grid-cols-2">
@@ -386,7 +387,7 @@ function Subscriptions({ client, update, goMethods }: { client: Client; update: 
           )}
         </div>
       )}
-      {!member && <div className="flex flex-wrap items-center gap-3"><span className="sf-muted text-[0.9rem]">Ya no eres miembro.</span><a href="/rey/club/entrar" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]">Volver a ser miembro</a></div>}
+      {!member && <div className="flex flex-wrap items-center gap-3"><span className="sf-muted text-[0.9rem]">Ya no eres miembro.</span><a href="/club/entrar" className="sf-btn sf-btn-primary min-h-11 rounded-[10px]">Volver a ser miembro</a></div>}
     </div>
   )
 }
@@ -400,7 +401,7 @@ function PaymentHistory({ client }: { client: Client }) {
       {pagos.length === 0 ? <p className="sf-muted text-[0.9rem]">Todavía no hiciste pagos.</p> : (
         <ul className="grid">
           {pagos.map((p) => (
-            <li key={p.id} className="elv-acc-row">
+            <li key={p.id} className="sb-acc-row">
               <span><span className="block font-semibold">{p.concepto}</span><span className="sf-muted block text-[0.85rem]">{fechaHora(p.fecha)} · {p.medio} · Comprobante {p.comprobante}</span></span>
               <span className="text-right"><span className="block font-semibold">{pesos(p.importe)}</span><span className="sf-chip">{p.estado === 'aprobado' ? 'Aprobado' : p.estado === 'reembolsado' ? 'Reembolsado' : 'Rechazado'}</span></span>
             </li>

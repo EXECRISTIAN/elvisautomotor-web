@@ -182,7 +182,7 @@ export async function devicePayload(screen: any, origin: string) {
     screen: { id: screen.id, configVersion: screen.configVersion, ...settings, hasUpload: Boolean(screen.backgroundData), backgroundImage: backgroundUrlFor(screen, origin) },
     // enabled: interruptor general del panel. policy: cuándo se actualiza esta pantalla. webBuild: versión
     // publicada de la pantalla web (si cambia, el TV se recarga según la política).
-    updates: { enabled: config?.tvAppUpdates !== false, manifestUrl: `${origin}/api/tv/manifest`, policy: settings.updates, webBuild: process.env.ELVIS_APP_BUILD || 'dev' },
+    updates: { enabled: config?.tvAppUpdates !== false, manifestUrl: `${origin}/api/tv/manifest`, policy: settings.updates, webBuild: process.env.APP_BUILD || 'dev' },
     serverTime: new Date().toISOString(),
   }
 }

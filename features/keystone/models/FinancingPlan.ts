@@ -5,7 +5,7 @@ import { permissions } from '../access'
 import { parseTerms } from '../../lib/financing/simulate'
 import { trackingFields } from './trackingFields'
 
-// Productos de financiación cargados por Elvis. Solo los activos y vigentes se muestran en la web.
+// Productos de financiación cargados desde el panel. Solo los activos y vigentes se muestran en la web.
 // Las tasas se guardan en puntos básicos (85,5 % = 8550) y los montos en centavos.
 const bps = (label: string, description: string, isRequired = false) =>
   integer({ label, validation: { isRequired, min: 0, max: 100_000 }, ui: { description } })

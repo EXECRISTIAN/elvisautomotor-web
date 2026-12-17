@@ -15,6 +15,7 @@ import {
 import { CHECK_EVERY_OPTIONS, describePolicy } from '@/features/updates/policy'
 
 import { ToggleRow } from './deskFields'
+import { site } from '@/features/site'
 
 const ONLINE_MS = 90_000
 
@@ -139,7 +140,7 @@ export function TotemScreens({ canEdit }: { canEdit: boolean }) {
           <div className="rounded-md border bg-card p-4">
             <div className="mb-1 flex items-center gap-2 font-medium"><Tv className="size-4" /> Android TV / Google TV</div>
             <ol className="list-decimal space-y-1 pl-4 text-muted-foreground">
-              <li>Instalá la app <b>Elvis TV</b> (archivo APK; ver <span className="font-mono">docs/elvis/tv/</span>).</li>
+              <li>Instalá la app <b>{site.apps.tvName}</b> (archivo APK; ver <span className="font-mono">apps/tv-android/</span>).</li>
               <li>Se abre sola al prender el TV. Elegí <b>Automática</b> para que busque el sistema en la red, o <b>Manual</b> y escribí la dirección.</li>
               <li>Ingresá acá el código que aparece en el TV.</li>
               <li>Elegí orientación, qué muestra y la apariencia (todo con el control remoto).</li>
@@ -237,7 +238,7 @@ function ManifestField({ value, onChange, disabled }: { value: string; onChange:
     <div className="mt-4 grid gap-1.5">
       <Label htmlFor="tv-manifest">Punto de configuración automática</Label>
       <div className="flex flex-wrap gap-2">
-        <Input id="tv-manifest" className="min-w-0 flex-1" placeholder="https://…/elvis-tv.json (se define más adelante)" value={value} maxLength={500} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
+        <Input id="tv-manifest" className="min-w-0 flex-1" placeholder="https://…/tv.json (se define más adelante)" value={value} maxLength={500} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
         <Pill variant="plain" disabled={disabled || !value.trim() || testing} onClick={() => void test()}>{testing ? 'Probando…' : 'Probar'}</Pill>
       </div>
       <p className="text-[12px] text-muted-foreground">
@@ -247,10 +248,10 @@ function ManifestField({ value, onChange, disabled }: { value: string; onChange:
       <details className="text-[12px] text-muted-foreground">
         <summary className="cursor-pointer">Formato del archivo</summary>
         <pre className="mt-2 overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-[12px] text-foreground">{`{
-  "server": { "url": "https://elvisautomotores.com" },
+  "server": { "url": "https://www.example.com" },
   "app": {
     "versionCode": 2, "versionName": "1.1.0",
-    "apkUrl": "https://…/elvis-tv-1.1.0.apk",
+    "apkUrl": "https://…/site-tv-1.1.0.apk",
     "sha256": "<huella SHA-256 del APK>"
   },
   "config": {

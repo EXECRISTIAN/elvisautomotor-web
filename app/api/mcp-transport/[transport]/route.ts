@@ -15,6 +15,7 @@ import {
 import { getBaseUrl } from '@/features/dashboard/lib/getBaseUrl';
 import { requireMcpSession } from '@/features/keystone/mcpGate';
 import { clientSourceFromHeaders, internalGraphqlEndpoint, internalIdentityHeaders } from '@/features/keystone/lib/internal-origin';
+import { disabledApiResponse } from '@/features/site'
 
 // Self-call to this process: loopback with the end user's signed identity when the port is known, else the public origin.
 async function graphqlTarget(request: Request) {
@@ -81,6 +82,8 @@ async function getGraphQLSchema(graphqlEndpoint: string, cookie: string, extra: 
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ transport: string }> }) {
+  const disabled = disabledApiResponse(new URL(request.url).pathname)
+  if (disabled) return disabled
   // Track if any CRUD operations occurred during this request
   let dataHasChanged = false;
   
@@ -931,6 +934,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ transport: string }> }) {
+  const disabled = disabledApiResponse(new URL(request.url).pathname)
+  if (disabled) return disabled
   const { transport } = await params;
   
   const { endpoint: graphqlEndpoint, extra } = await graphqlTarget(request);

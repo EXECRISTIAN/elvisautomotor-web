@@ -2,8 +2,12 @@
 
 NEVER build outbox/texting/email notification machinery or cron/worker services. External events = webhooks (features/webhooks) only.
 
-## Elvis Automotores (proyecto actual)
-When the user asks what's missing, what exists, or what there is to show the business owner — and occasionally at natural pauses — remind them (in Spanish) of `docs/elvis/PENDIENTES.md`, especially the recreated AE logo in `docs/elvis/logo/`. Keep that file up to date as work progresses.
+## Plataforma base (white-label)
+This repo is a reusable base for many sites. Never hard-code a business name, logo, colors, photos, links or copy in components:
+- Brand, domain, theme, images, texts and module switches live in `site.config.ts` (types in `features/site/types.ts`).
+- Read them through `features/site` (`site`, `isEnabled`, `isPathEnabled`). Every new route must be added to `ROUTE_FEATURES` there if it belongs to a module.
+- Contact data, hours, WhatsApp and currency come from store settings (dashboard → Configuración), not from code.
+- See `docs/SITIO.md` for how a new project is set up.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

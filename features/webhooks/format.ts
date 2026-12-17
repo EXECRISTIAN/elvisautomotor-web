@@ -1,4 +1,5 @@
 import { WEBHOOK_EVENTS, WEBHOOK_PRESETS, type WebhookEvent } from './catalog'
+import { site } from '../site'
 
 export type WebhookEnvelope = {
   id: string
@@ -10,7 +11,7 @@ export type WebhookEnvelope = {
 
 /** Una línea legible para Chat, Teams o Slack. */
 export function webhookSummary(event: WebhookEvent, data: Record<string, any>) {
-  if (event === 'test') return 'Prueba de conexión desde Elvis Automotores. Si ves este mensaje, quedó conectado.'
+  if (event === 'test') return `Prueba de conexión desde ${site.brand.name}. Si ves este mensaje, quedó conectado.`
   if (event === 'lead.created') {
     const who = [data.firstName, data.lastName].filter(Boolean).join(' ') || 'Sin nombre'
     return `Nueva consulta: ${who}${data.phone ? ` · ${data.phone}` : ''}${data.sourceLabel ? ` · ${data.sourceLabel}` : ''}`

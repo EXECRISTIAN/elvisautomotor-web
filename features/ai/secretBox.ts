@@ -6,7 +6,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:
 function key() {
   const secret = String(process.env.SESSION_SECRET || '')
   if (secret.length < 32) throw new Error('SESSION_SECRET is required to store provider keys')
-  return createHash('sha256').update(`elvis-provider-keys:${secret}`).digest()
+  return createHash('sha256').update(`site-provider-keys:${secret}`).digest()
 }
 
 export function sealSecret(plain: string) {

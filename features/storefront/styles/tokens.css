@@ -21,7 +21,7 @@
   --sf-on-dark-2: oklch(0.76 0.01 80);
   --sf-rule-dark: oklch(1 0 0 / 0.14);
 
-  /* Elvis Automotores: dorado metálico sobre negro profundo. */
+  /* Paleta base "noche": dorado sobre negro. Otras paletas: features/site/themes.ts. */
   --sf-accent: oklch(0.8 0.115 85);
   --sf-accent-hover: oklch(0.86 0.1 88);
   --sf-accent-soft: oklch(0.8 0.115 85 / 0.14);

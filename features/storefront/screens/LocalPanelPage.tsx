@@ -9,6 +9,7 @@ import { ClientArea, ClientSignup, ForgotAccess } from './LocalClientArea'
 import { LocalCarsTab } from './LocalCarsTab'
 import { ActivitySection, CashSection, ClientsSection, PermissionsSection, SalesSection, SiteSection, SummarySection } from './LocalPanelSections'
 import { ComboField } from '../components/ComboField'
+import { site } from '@/features/site'
 import {
   ROLES, can, checkLogin, checkClientLogin, sessionClient, setSessionClient, startClientSession, type Client, deleteSubmission, logActivity, isLocalDemo, listSubmissions, listUsers, newId, saveUsers, updateSubmission,
   type LocalSubmission, type LocalUser,
@@ -16,7 +17,7 @@ import {
 
 const STATUSES = ['nueva', 'contactado', 'cerrada']
 const KINDS: Record<string, string> = { consulta: 'Consultas', precalificacion: 'Precalificador', usado: 'Usados ofrecidos', credito: 'Créditos', prueba: 'Pruebas de manejo', servicio: 'Servicio', reserva: 'Reservas', rifa: 'Rifa' }
-const SESSION = 'elvis:sesion'
+const SESSION = 'site:sesion'
 
 const LABELS: Record<string, string> = {
   firstName: 'Nombre', lastName: 'Apellido', fullName: 'Nombre y apellido', email: 'Email', phone: 'Teléfono', message: 'Mensaje',
@@ -120,7 +121,7 @@ export function LocalPanelPage() {
     const rows = [['Fecha', 'Tipo', 'Estado', ...keys.map((k) => LABELS[k] ?? k)], ...filtered.map((i) => [fmtDate(i.createdAt), i.label, i.status, ...keys.map((k) => valueText(k, i.data[k]))])]
     const csv = '﻿' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n')
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-    const a = Object.assign(document.createElement('a'), { href: url, download: `elvis-consultas-${new Date().toISOString().slice(0, 10)}.csv` })
+    const a = Object.assign(document.createElement('a'), { href: url, download: `consultas-${new Date().toISOString().slice(0, 10)}.csv` })
     a.click(); URL.revokeObjectURL(url)
   }
 
@@ -149,9 +150,9 @@ export function LocalPanelPage() {
     return (
       <section className="py-14">
         <Container className="max-w-sm">
-          <form onSubmit={doLogin} className="elv-pq-panel">
+          <form onSubmit={doLogin} className="sb-pq-panel">
             <h1 className="sf-display text-[1.6rem]">Ingresar</h1>
-            <p className="sf-muted mt-1 text-[0.9rem]">Un solo acceso para miembros del Club, clientes y personal de Elvis.</p>
+            <p className="sf-muted mt-1 text-[0.9rem]">Un solo acceso para miembros del Club, clientes y personal.</p>
             <label htmlFor="lp-user" className="sf-label mt-6 block">Usuario, email o DNI</label>
             <input id="lp-user" autoComplete="username" autoCapitalize="none" value={login.username} onChange={(e) => setLogin((l) => ({ ...l, username: e.target.value, error: '' }))} className="sf-input mt-2 w-full" />
             <label htmlFor="lp-pass" className="sf-label mt-4 block">Contraseña</label>
@@ -176,13 +177,13 @@ export function LocalPanelPage() {
       <Container>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="sf-display text-[1.6rem]">Panel de Elvis</h1>
+            <h1 className="sf-display text-[1.6rem]">Panel de {site.brand.name}</h1>
             <p className="sf-muted text-[0.9rem]">{user.name} · {user.role}</p>
           </div>
           <button type="button" onClick={logout} className="sf-btn sf-btn-ghost min-h-11 rounded-[10px]"><LogOut className="size-4" aria-hidden="true" />Salir</button>
         </div>
 
-        <nav className="elv-panel-nav mt-6" role="tablist" aria-label="Secciones del panel">
+        <nav className="sb-panel-nav mt-6" role="tablist" aria-label="Secciones del panel">
           {sections.map(([key, label]) => (
             <button key={key} type="button" role="tab" className="sf-pill min-h-11 shrink-0" aria-selected={current === key} onClick={() => { refresh(); setTab(key) }}>{label}</button>
           ))}
@@ -219,7 +220,7 @@ export function LocalPanelPage() {
             <p className="sf-faint mt-3 text-[0.8rem]">{Object.entries(counts).map(([k, n]) => `${KINDS[k] ?? k}: ${n}`).join(' · ') || 'Todavía no llegaron consultas.'}</p>
             <ul className="mt-4 grid gap-3">
               {filtered.map((item) => (
-                <li key={item.id} className="elv-pq-panel !p-4">
+                <li key={item.id} className="sb-pq-panel !p-4">
                   <button type="button" className="flex w-full flex-wrap items-center justify-between gap-2 text-left" aria-expanded={open === item.id} onClick={() => setOpen(open === item.id ? null : item.id)}>
                     <span className="min-w-0">
                       <span className="block font-bold">{who(item)}</span>
@@ -265,7 +266,7 @@ export function LocalPanelPage() {
           <div className="mt-6">
             <button type="button" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]" onClick={() => { setFormError(''); setEditing({ id: newId('U'), name: '', username: '', password: '', role: 'Vendedor', active: true, createdAt: new Date().toISOString() }) }}><Plus className="size-4" aria-hidden="true" />Nuevo usuario</button>
             {editing && (
-              <form onSubmit={saveUser} className="elv-pq-panel mt-4 grid gap-4 sm:grid-cols-2">
+              <form onSubmit={saveUser} className="sb-pq-panel mt-4 grid gap-4 sm:grid-cols-2">
                 <div><label htmlFor="lu-name" className="sf-label">Nombre y apellido</label><input id="lu-name" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="sf-input mt-2 w-full" /></div>
                 <div><label htmlFor="lu-user" className="sf-label">Usuario</label><input id="lu-user" autoCapitalize="none" value={editing.username} onChange={(e) => setEditing({ ...editing, username: e.target.value })} className="sf-input mt-2 w-full" /></div>
                 <div><label htmlFor="lu-pass" className="sf-label">Contraseña</label><input id="lu-pass" type="text" value={editing.password} onChange={(e) => setEditing({ ...editing, password: e.target.value })} className="sf-input mt-2 w-full" /></div>
@@ -277,7 +278,7 @@ export function LocalPanelPage() {
             )}
             <ul className="mt-4 grid gap-3">
               {users.map((u) => (
-                <li key={u.id} className="elv-pq-panel !p-4 flex flex-wrap items-center justify-between gap-3">
+                <li key={u.id} className="sb-pq-panel !p-4 flex flex-wrap items-center justify-between gap-3">
                   <span><span className="block font-bold">{u.name}</span><span className="sf-muted text-[0.85rem]">Usuario: {u.username} · {u.role}{u.active ? '' : ' · Inactivo'}</span></span>
                   <span className="flex gap-2">
                     <button type="button" className="sf-btn sf-btn-ghost min-h-11 rounded-[8px]" onClick={() => { setFormError(''); setEditing(u) }}><Pencil className="size-4" aria-hidden="true" />Editar</button>

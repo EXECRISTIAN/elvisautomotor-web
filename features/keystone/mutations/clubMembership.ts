@@ -1,6 +1,6 @@
 import { requestingAccountId } from './customerAccount'
 
-// El Club de la Corona: estado de la membresía del usuario que está navegando.
+// Club de miembros: estado de la membresía del usuario que está navegando.
 // La membresía se guarda en User.clubMemberUntil. En producción la activa/renueva/suspende el
 // webhook de Mercado Pago (Etapa 2, features/webhooks); mientras tanto existe un alta de PRUEBA.
 

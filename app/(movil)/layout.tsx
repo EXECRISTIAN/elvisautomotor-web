@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from 'next'
 
 import '@/features/movil/movil.css'
+import { site } from '@/features/site'
 
 export const metadata: Metadata = {
-  title: 'Elvis Clientes',
-  description: 'Clientes y consultas de Elvis Automotores en el celular o la tablet.',
+  title: site.apps.mobileName,
+  description: `Clientes y consultas de ${site.brand.name} en el celular o la tablet.`,
   robots: { index: false, follow: false },
   manifest: '/movil/manifest.webmanifest',
-  applicationName: 'Elvis Clientes',
-  appleWebApp: { capable: true, title: 'Elvis Clientes', statusBarStyle: 'black-translucent' },
+  applicationName: site.apps.mobileName,
+  appleWebApp: { capable: true, title: site.apps.mobileName, statusBarStyle: 'black-translucent' },
   icons: { apple: '/movil-icons/apple-touch-icon.png', icon: '/movil-icons/icon-192.png' },
   formatDetection: { telephone: false },
   // La app guardada en el teléfono sabe qué versión es (el service worker la lee de acá).
-  other: { 'elvis-build': process.env.ELVIS_APP_BUILD || 'dev' },
+  other: { 'site-build': process.env.APP_BUILD || 'dev' },
 }
 
 export const viewport: Viewport = {

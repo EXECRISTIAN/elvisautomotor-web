@@ -14,23 +14,31 @@ import { Container } from './Container'
 import { WhatsAppButton } from './WhatsAppButton'
 import { useStorefrontBusiness } from './StorefrontBusinessProvider'
 import { clubFont } from '../lib/clubFont'
+import { isEnabled, isPathEnabled, site } from '@/features/site'
 
-// Barra superior (la misma en todo el sitio, también en El Club):
-// Inicio · El Club · Nosotros · Contacto, juntos y con la misma separación de siempre; Mi cuenta a la derecha.
-const NAV_LEFT = [{ href: '/', label: 'Inicio' }]
-const NAV_CENTER = [{ href: '/rey/club', label: '¿El Club de la Corona?', match: '/rey', club: true }]
+// Barra superior (la misma en todo el sitio, también en el club). Cada enlace aparece solo si
+// su módulo está encendido en site.config.ts.
+const NAV_LEFT = [
+  { href: '/', label: 'Inicio' },
+  { href: '/inventory', label: 'Autos' },
+  { href: '/ofertas', label: 'Ofertas' },
+  { href: '/financing', label: 'Financiación' },
+].filter((item) => isPathEnabled(item.href))
+const NAV_CENTER = [{ href: '/club', label: site.apps.clubName, match: '/club', club: true }].filter((item) => isPathEnabled(item.href))
 const NAV_RIGHT = [
   { href: '/nosotros', label: 'Nosotros' },
-  { href: '/contact', label: 'Cómo llegar' },
-]
+  { href: '/contact', label: 'Contacto' },
+].filter((item) => isPathEnabled(item.href))
 
 const MENU = [
-  { href: '/', label: 'Inicio' },
-  { href: '/rey/club', label: '¿El Club de la Corona?', match: '/rey', club: true },
-  { href: '/nosotros', label: 'Nosotros' },
-  { href: '/contact', label: 'Cómo llegar' },
+  ...NAV_LEFT,
+  { href: '/trade-in', label: site.content.tradeInTitle },
+  { href: '/test-drive', label: 'Prueba de manejo' },
+  { href: '/service', label: 'Taller' },
+  ...NAV_CENTER,
+  ...NAV_RIGHT,
   { href: '/account', label: 'Mi cuenta' },
-]
+].filter((item) => isPathEnabled(item.href))
 
 type NavItem = { href: string; label: string; match?: string; club?: boolean }
 
@@ -102,15 +110,15 @@ export function Header() {
               )}
             </Link>
 
-            <Link
+            {isEnabled('storefront.account') && <Link
               href="/account"
               aria-current={isActive(pathname, '/account') || isActive(pathname, '/panel') ? 'page' : undefined}
-              className="elv-account-btn"
+              className="sb-account-btn"
               aria-label="Mi cuenta"
             >
               <UserRound className="size-[1.125rem] shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Mi cuenta</span>
-            </Link>
+            </Link>}
 
             <button
               ref={menuButtonRef}
@@ -127,7 +135,7 @@ export function Header() {
         </Container>
       </div>
 
-      <WhatsAppButton iconOnly label="Consulta por WhatsApp" className="elv-wa-float" />
+      {isEnabled('storefront.whatsappButton') && <WhatsAppButton iconOnly label="Consulta por WhatsApp" className="sb-wa-float" />}
       {menuOpen && (
         <div
           id="storefront-mobile-menu"
@@ -147,7 +155,7 @@ export function Header() {
                     className="sf-heading sf-caps flex min-h-12 items-center justify-between border-b text-[length:var(--sf-text-lg)] last:border-0"
                     style={{ borderColor: 'var(--sf-rule)', color: active ? 'var(--sf-accent)' : 'var(--sf-ink)' }}
                   >
-                    {(item as NavItem).club ? <span className={`${clubFont.className} elv-club-nav normal-case text-[1.6rem]`}>{item.label}</span> : item.label}
+                    {(item as NavItem).club ? <span className={`${clubFont.className} sb-club-nav normal-case text-[1.6rem]`}>{item.label}</span> : item.label}
                   </Link>
                 )
               })}
@@ -180,7 +188,7 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   if (item.club) {
     return (
       <Link href={item.href} aria-current={active ? 'page' : undefined} data-active={active || undefined}
-        className={`${clubFont.className} elv-club-nav sf-nav-link relative whitespace-nowrap px-2 py-1 xl:px-2.5 2xl:px-3`}>
+        className={`${clubFont.className} sb-club-nav sf-nav-link relative whitespace-nowrap px-2 py-1 xl:px-2.5 2xl:px-3`}>
         {item.label}
       </Link>
     )

@@ -6,6 +6,8 @@ import { keystoneContext } from '@/features/keystone/context'
 import { TOTEM_STATUS_LABELS } from '@/features/totem/options'
 import { emitWebhookEvent } from '@/features/webhooks/deliver'
 import { leadWebhookData } from '@/features/webhooks/events'
+import { site } from '@/features/site'
+import { disabledApiResponse } from '@/features/site'
 
 // API REST para servicios propios (/api/v1). Autenticación con las claves "of_" de
 // Panel → Integraciones → API; cada clave solo puede lo que permiten sus permisos, porque las
@@ -91,7 +93,7 @@ async function handle(req: Request, segments: string[]) {
 
   if (method === 'GET' && (path === 'openapi.json' || path === '')) {
     if (path === 'openapi.json') return Response.json(openApiSpec(url.origin), { headers: { 'Access-Control-Allow-Origin': '*' } })
-    return Response.json({ name: 'Elvis Automotores API', version: 1, docs: `${url.origin}/api/v1/openapi.json` })
+    return Response.json({ name: `${site.brand.name} API`, version: 1, docs: `${url.origin}/api/v1/openapi.json` })
   }
 
   const context = await apiContext(req)
@@ -195,6 +197,8 @@ async function handle(req: Request, segments: string[]) {
 }
 
 async function entry(req: Request, { params }: { params: Promise<{ path?: string[] }> }) {
+  const disabled = disabledApiResponse(new URL(req.url).pathname)
+  if (disabled) return disabled
   const { path = [] } = await params
   try {
     return await handle(req, path)

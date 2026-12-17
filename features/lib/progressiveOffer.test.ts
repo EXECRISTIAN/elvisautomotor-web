@@ -6,7 +6,7 @@ import { offerSchedule, offerState, offerTime } from './progressiveOffer'
 // $10.000.000 y baja $1.000.000 por hora hasta llegar a $0 (gratis) a las 19:01.
 const n7 = { startsAt: '2026-11-10T09:01:00-03:00', startPriceCents: 10_000_000_00, stepCents: 1_000_000_00, stepMinutes: 60, floorPriceCents: 0 }
 
-test('el cronograma coincide con la publicación de Elvis', () => {
+test('el cronograma coincide con la publicación de referencia', () => {
   const steps = offerSchedule(n7)
   assert.equal(steps.length, 11)
   assert.deepEqual(steps.map((s) => offerTime(s.at)), ['09:01', '10:01', '11:01', '12:01', '13:01', '14:01', '15:01', '16:01', '17:01', '18:01', '19:01'])

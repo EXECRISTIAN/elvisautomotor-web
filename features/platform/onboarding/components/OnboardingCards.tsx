@@ -5,9 +5,10 @@ import { cn } from "@/lib/utils";
 import { Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getStoreSetupState } from "../actions/onboarding";
+import { site } from '@/features/site'
 
 const DEALERSHIP_WELCOME_STEP = {
-  title: "Bienvenido al panel de Elvis Automotores",
+  title: `Bienvenido al panel de ${site.brand.name}`,
   description: "Set up your dealership profile, inventory, service, parts, financing and staff roles.",
 };
 

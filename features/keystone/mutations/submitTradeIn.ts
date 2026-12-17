@@ -15,7 +15,7 @@ import {
 const CONDITIONS = new Set(['excellent', 'good', 'fair', 'poor'])
 const OWNERSHIP = new Set(['own', 'financing', 'lease'])
 
-// Elvis Automotores: no se calcula un "rango preliminar" automático (sería un valor ficticio).
+// No se calcula un "rango preliminar" automático (sería un valor ficticio).
 // La tasación la hace el personal y se informa al cliente por separado.
 
 export async function submitTradeIn(_root: unknown, { data }: { data: any }, context: any) {

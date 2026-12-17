@@ -1,7 +1,8 @@
-import { Montserrat } from 'next/font/google'
 import type { CSSProperties, ReactNode } from 'react'
 import '@/features/storefront/styles/signage.css'
-import '@/features/storefront/styles/elvis.css'
+import '@/features/storefront/styles/brand.css'
+import { storefrontFont } from '@/features/site/fonts'
+import { storefrontThemeVars } from '@/features/site/themes'
 import { ComparisonBar } from './ComparisonBar'
 import { Footer } from './Footer'
 import { LocalSiteOverrides } from './LocalSiteOverrides'
@@ -9,13 +10,12 @@ import { Header } from './Header'
 import { StorefrontBusinessProvider } from './StorefrontBusinessProvider'
 import type { StorefrontSettingsState } from '../lib/business'
 
-// Montserrat: geométrica y espaciada para títulos, legible en textos. Identidad Elvis Automotores.
-const display = Montserrat({
-  variable: '--font-storefront-display',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  style: ['normal', 'italic'],
-})
+// Fuente y paleta del sitio: site.config.ts (theme.font / theme.preset / theme.overrides).
+const display = storefrontFont
+const themeVars = storefrontThemeVars()
+const themeCss = Object.keys(themeVars).length
+  ? `.storefront{${Object.entries(themeVars).map(([k, v]) => `${k}:${v}`).join(';')}}`
+  : ''
 
 type StorefrontBrandStyle = CSSProperties & {
   '--sf-logo-hue': string
@@ -56,6 +56,7 @@ export function StorefrontShell({
         className={`storefront ${display.variable} min-h-screen flex flex-col`}
         style={brandStyle}
       >
+        {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
         <LocalSiteOverrides />
         <Header />
         <main className="sf-main flex-1">{children}</main>

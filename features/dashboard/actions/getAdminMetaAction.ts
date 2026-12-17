@@ -4,7 +4,7 @@
 
 'use server'
 
-import { elvisListLabels } from '../lib/elvisLists'
+import { siteListLabels } from '../lib/siteLists'
 import { cache } from 'react'
 import { keystoneClient, type KeystoneResponse } from '../lib/keystoneClient'
 import { getGraphQLNames } from '../lib/getGqlNames'
@@ -98,7 +98,7 @@ const getCachedAdminMeta = cache(async (): Promise<KeystoneResponse<any>> => {
     const gqlNames = getGraphQLNames(list.key, { plural: list.plural, listQueryName: list.listQueryName })
 
     return {
-      ...elvisListLabels(list),
+      ...siteListLabels(list),
       gqlNames,
       graphql: {
         names: gqlNames

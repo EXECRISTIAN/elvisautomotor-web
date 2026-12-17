@@ -75,7 +75,7 @@ async function reload() {
 }
 
 const api = (path: string, init?: RequestInit) =>
-  fetch(`/api/movil/${path}`, { ...init, credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-elvis-movil': '1', ...(init?.headers || {}) } })
+  fetch(`/api/movil/${path}`, { ...init, credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-site-movil': '1', ...(init?.headers || {}) } })
 
 /* ------------------------------------------------------------------ inicio */
 

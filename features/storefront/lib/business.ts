@@ -1,7 +1,8 @@
 import { sanitizeStoreLogoSvg } from '../../lib/sanitize-store-logo'
 import { DEFAULT_STORE_LOGO_ICON, normalizeStoreLogoColor } from '../../lib/store-logo'
+import { mapsHref, site } from '@/features/site'
 
-export const DEFAULT_STOREFRONT_NAME = 'Elvis Automotores'
+export const DEFAULT_STOREFRONT_NAME = site.brand.name
 
 export type StorefrontBusiness = {
   rooftopSlug: string
@@ -35,8 +36,6 @@ export type StorefrontSettingsState =
   | { status: 'ready'; business: StorefrontBusiness }
   | { status: 'error' }
 
-const ELVIS_MAPS_HREF = 'https://maps.app.goo.gl/fgi9aT77TjKmHucM9'
-
 function clean(value: unknown) {
   return typeof value === 'string' ? value.trim() : ''
 }
@@ -61,10 +60,8 @@ export function createStorefrontBusiness(profile: StorefrontProfileDto = {}): St
     phoneDisplay: clean(profile.phoneDisplay),
     phoneHref: clean(profile.phoneHref),
     whatsappNumber: clean(profile.whatsappNumber).replace(/\D/g, ''),
-    // Elvis: el enlace de su ficha en Google Maps; otros negocios, la búsqueda por dirección.
-    directionsHref: ELVIS_MAPS_HREF || (address
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
-      : ''),
+    // El enlace de Google Maps de site.config.ts o, si no hay, la búsqueda por dirección.
+    directionsHref: mapsHref(address),
     addressLine1,
     addressLine2,
     hoursMonFri: clean(profile.hoursMonFri),

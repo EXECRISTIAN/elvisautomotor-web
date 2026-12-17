@@ -7,12 +7,12 @@ import { checkDue, installAllowed, normalizePolicy } from '@/features/updates/po
 import { tvThemeCss, type TvSettings } from './options'
 
 type Screen = TvSettings & { id: string; configVersion: number; backgroundImage: string }
-type KitWindow = Window & { ElvisTvKit?: { install: (win: Window, opts: Record<string, unknown>) => unknown }; ElvisAndroid?: Record<string, (...args: string[]) => unknown> }
+type KitWindow = Window & { SiteTvKit?: { install: (win: Window, opts: Record<string, unknown>) => unknown }; SiteAndroid?: Record<string, (...args: string[]) => unknown> }
 
-const TOKEN_KEY = 'elvis-tv-display'
+const TOKEN_KEY = 'site-tv-display'
 const POLL_MS = 20_000
-const BUILD = process.env.ELVIS_APP_BUILD || 'dev'
-const UPD_KEY = 'elvis-tv-web-update'
+const BUILD = process.env.APP_BUILD || 'dev'
+const UPD_KEY = 'site-tv-web-update'
 
 /**
  * Versión nueva de la pantalla publicada en el sistema: se aplica (recargando) según la política de la
@@ -38,7 +38,7 @@ function handleWebUpdate(updates: { enabled?: boolean; policy?: unknown; webBuil
 
 function loadKit(): Promise<void> {
   const w = window as KitWindow
-  if (w.ElvisTvKit) return Promise.resolve()
+  if (w.SiteTvKit) return Promise.resolve()
   return new Promise((resolve) => {
     const script = document.createElement('script')
     script.src = '/tv-app/tv-kit.js'
@@ -75,7 +75,7 @@ export function TvDisplay() {
 
   const openMenu = useCallback(() => {
     const w = window as KitWindow
-    if (w.ElvisAndroid?.openSetup) w.ElvisAndroid.openSetup('menu')
+    if (w.SiteAndroid?.openSetup) w.SiteAndroid.openSetup('menu')
     else window.location.href = '/tv-app/index.html#menu'
   }, [])
 
@@ -97,14 +97,14 @@ export function TvDisplay() {
   const poll = useCallback(async (k: string) => {
     try {
       const w = window as KitWindow
-      const appInfo = w.ElvisAndroid?.appInfo ? JSON.parse(String(w.ElvisAndroid.appInfo())) : null
+      const appInfo = w.SiteAndroid?.appInfo ? JSON.parse(String(w.SiteAndroid.appInfo())) : null
       const query = new URLSearchParams({ app: appInfo?.versionName || 'web', model: appInfo?.model || navigator.userAgent.slice(0, 80) })
       const response = await fetch(`/api/tv/device?${query}`, { headers: { Authorization: `Bearer ${k}` }, cache: 'no-store' })
       if (response.status === 401) {
         setError('Esta pantalla no está vinculada o la desactivaron en el panel.')
         try { localStorage.removeItem(TOKEN_KEY) } catch { /* nada */ }
         window.setTimeout(() => {
-          if (w.ElvisAndroid?.openSetup) w.ElvisAndroid.openSetup('setup')
+          if (w.SiteAndroid?.openSetup) w.SiteAndroid.openSetup('setup')
           else window.location.href = '/tv-app/index.html#setup'
         }, 6000)
         return
@@ -119,7 +119,7 @@ export function TvDisplay() {
       }
       // La app de Android usa la misma política para instalar sus propias versiones nuevas.
       const policyJson = JSON.stringify({ ...normalizePolicy(body.updates?.policy), enabled: body.updates?.enabled !== false })
-      if (w.ElvisAndroid?.setUpdatePolicy && policyJson !== sentPolicy.current) { w.ElvisAndroid.setUpdatePolicy(policyJson); sentPolicy.current = policyJson }
+      if (w.SiteAndroid?.setUpdatePolicy && policyJson !== sentPolicy.current) { w.SiteAndroid.setUpdatePolicy(policyJson); sentPolicy.current = policyJson }
       handleWebUpdate(body.updates)
     } catch {
       failures.current += 1
@@ -152,7 +152,7 @@ export function TvDisplay() {
   useEffect(() => {
     const move = showPointer
     window.addEventListener('mousemove', move)
-    void loadKit().then(() => (window as KitWindow).ElvisTvKit?.install(window, { onMenu: openMenu, keyboardOnClick: false }))
+    void loadKit().then(() => (window as KitWindow).SiteTvKit?.install(window, { onMenu: openMenu, keyboardOnClick: false }))
     return () => { window.removeEventListener('mousemove', move); window.clearTimeout(hideTimer.current) }
   }, [openMenu, showPointer])
 
@@ -172,7 +172,7 @@ export function TvDisplay() {
       doc.addEventListener('mousemove', showPointer)
     }
     void loadKit().then(() => {
-      const kit = (window as KitWindow).ElvisTvKit
+      const kit = (window as KitWindow).SiteTvKit
       if (kit && !doc.documentElement.hasAttribute('data-etv')) {
         kit.install(win, { onMenu: openMenu, autoSound: true, onBack: () => undefined })
       }

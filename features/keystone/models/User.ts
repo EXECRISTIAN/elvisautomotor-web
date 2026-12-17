@@ -138,10 +138,10 @@ export const User = list({
       },
     }),
 
-    // El Club de la Corona: miembro mientras esta fecha sea futura (la renueva el pago mensual).
+    // Club de miembros: miembro mientras esta fecha sea futura (la renueva el pago mensual).
     clubMemberUntil: timestamp({
       access: { create: permissions.canManagePeople, update: permissions.canManagePeople, read: ({ session, item }) => permissions.canManagePeople({ session }) || session?.itemId === item.id },
-      label: 'Club de la Corona: miembro hasta',
+      label: 'Club: miembro hasta',
       ui: { createView: { fieldMode: 'hidden' } },
     }),
 
@@ -187,7 +187,7 @@ export const User = list({
       label: 'Es asesor de servicio',
       ui: {
         createView: { fieldMode: 'hidden' },
-        description: 'Atiende el taller (no se usa en Elvis por ahora).',
+        description: 'Atiende el taller.',
         itemView: { fieldMode: args => permissions.canManagePeople(args) ? 'edit' : 'read' },
       },
     }),

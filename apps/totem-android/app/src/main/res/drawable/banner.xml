@@ -8,6 +8,6 @@
     <path android:fillColor="#FFF459" android:pathData="M80,64h22v9h-12v12h11v9h-11v15h12v9h-22z" />
     <!-- Barra de acento -->
     <path android:fillColor="#E83000" android:pathData="M130,112h160v6h-160z" />
-    <!-- "ELVIS TV" en bloques simples -->
+    <!-- Banner simple en bloques -->
     <path android:fillColor="#F5F3EE" android:pathData="M130,62h20v6h-14v8h12v6h-12v8h14v6h-20zM156,62h6v28h14v6h-20zM180,62h6l7,24l7,-24h6l-10,34h-6zM212,62h6v34h-6zM224,62h20v6h-14v8h14v20h-20v-6h14v-8h-14zM258,62h22v6h-8v28h-6v-28h-8zM282,62h6l5,22l5,-22h6l-8,34h-6z" />
 </vector>

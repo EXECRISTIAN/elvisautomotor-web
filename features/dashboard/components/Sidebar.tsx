@@ -38,7 +38,8 @@ import {
 import { AdminMeta } from '../hooks/useAdminMeta'
 import { Home, Database, ChevronRight, Package } from 'lucide-react'
 import { Logo } from '@/features/dashboard/components/Logo'
-import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
+import { SiteMark } from '@/features/site/SiteLogo'
+import { site } from '@/features/site'
 import { UserProfileClient } from './UserProfileClient'
 import { OnboardingCards } from '@/features/platform/onboarding/components/OnboardingCards'
 import { dismissOnboarding } from '@/features/platform/onboarding/actions/onboarding'
@@ -132,7 +133,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
         </SidebarMenuButton>
         <SidebarMenuButton asChild>
           <div className="hidden group-has-[[data-collapsible=icon]]/sidebar-wrapper:block">
-            <ElvisLogo variant="mark" className="h-5 w-auto" />
+            <SiteMark className="h-5 w-auto" />
           </div>
         </SidebarMenuButton>
       </SidebarHeader>
@@ -367,7 +368,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
           <OnboardingCards
             steps={[{
               href: '#onboarding',
-              title: 'Bienvenido a Elvis Automotores',
+              title: `Bienvenido a ${site.brand.name}`,
               description: 'Configura el negocio: datos de contacto, inventario y roles del equipo.',
             }]}
             onboardingStatus={user?.onboardingStatus}

@@ -19,7 +19,7 @@ export const WEBHOOK_PRESETS = [
   { value: 'zapier', label: 'Zapier', group: 'Otros', format: 'json', hint: 'Zap con "Webhooks by Zapier → Catch Hook".', host: 'hooks.zapier.com' },
   { value: 'make', label: 'Make', group: 'Otros', format: 'json', hint: 'Escenario con el módulo "Custom webhook".', host: '' },
   { value: 'n8n', label: 'n8n', group: 'Otros', format: 'json', hint: 'Nodo Webhook (método POST).', host: '' },
-  { value: 'generic', label: 'Servicio propio (JSON)', group: 'Otros', format: 'json', hint: 'Recibe un POST JSON firmado con X-Elvis-Signature (HMAC-SHA256 del cuerpo con el secreto).', host: '' },
+  { value: 'generic', label: 'Servicio propio (JSON)', group: 'Otros', format: 'json', hint: 'Recibe un POST JSON firmado con X-Webhook-Signature (HMAC-SHA256 del cuerpo con el secreto).', host: '' },
 ] as const
 
 export type WebhookPreset = (typeof WEBHOOK_PRESETS)[number]['value']

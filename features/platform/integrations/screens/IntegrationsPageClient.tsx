@@ -238,7 +238,7 @@ function Connections({ initial }: { initial: WebhookRow[] }) {
 
       <DeskSection title="Para sistemas propios">
         <div className="space-y-2 text-[14px] text-muted-foreground">
-          <p>Cada aviso es un <Code>POST</Code> JSON con <Code>{'{ id, event, createdAt, summary, data }'}</Code> y los encabezados <Code>X-Elvis-Event</Code> y <Code>X-Elvis-Signature: t=…,v1=…</Code>.</p>
+          <p>Cada aviso es un <Code>POST</Code> JSON con <Code>{'{ id, event, createdAt, summary, data }'}</Code> y los encabezados <Code>X-Webhook-Event</Code> y <Code>X-Webhook-Signature: t=…,v1=…</Code>.</p>
           <p>Para verificar que viene de acá: calculá HMAC-SHA256 de <Code>{'"<t>.<cuerpo>"'}</Code> con el secreto de la conexión y comparalo con <Code>v1</Code>.</p>
           <p>Cada aviso se manda una sola vez, en el momento. Si el servicio no responde queda anotado el error acá; podés pedir lo que falte por la API.</p>
         </div>

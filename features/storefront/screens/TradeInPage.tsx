@@ -9,7 +9,7 @@ import { GET_VEHICLE_BY_ID } from '@/features/storefront/lib/data/queries'
 import type { Vehicle } from '@/features/storefront/lib/types'
 import { submitStorefrontTradeIn, uploadStorefrontTradeInPhoto } from '../lib/submit'
 import { WhatsAppButton } from '../components/WhatsAppButton'
-import { ELVIS_INFO } from '../lib/elvisContent'
+import { site } from '@/features/site'
 import { PageHeader } from '../components/PageHeader'
 import { ComboField } from '../components/ComboField'
 import { PhotoPicker } from '../components/PhotoPicker'
@@ -224,7 +224,7 @@ export function TradeInPage() {
   const contactName = [formData.firstName, formData.lastName].filter(Boolean).join(' ')
 
   const sticker = (rows: StickerRowData[], meta?: string) => (
-    <Sticker title="Véndelo en Elvis" meta={meta} rows={rows}>
+    <Sticker title={site.content.tradeInTitle} meta={meta} rows={rows}>
       {interestedVehicle && <StickerVehicle vehicle={interestedVehicle} label="Para cambiar por" />}
     </Sticker>
   )
@@ -232,7 +232,7 @@ export function TradeInPage() {
   if (submitted) {
     return (
       <RequestReceived
-        context="Véndelo en Elvis"
+        context={site.content.tradeInTitle}
         reference={submissionReference}
         note={`Un asesor revisa los datos${photos.length ? ' y las fotos' : ''} y te contacta para coordinar la tasación presencial. No es una oferta automática: el valor final surge de la revisión del vehículo en la agencia.${photos.length && uploadedPhotos < photos.length ? ` Se subieron ${uploadedPhotos} de ${photos.length} fotos; puedes mandar las que faltan por WhatsApp.` : ''}`}
         summary={sticker([
@@ -259,7 +259,7 @@ export function TradeInPage() {
 
   return (
     <>
-      <PageHeader title="Véndelo en Elvis" />
+      <PageHeader title={site.content.tradeInTitle} />
 
       <RequestLayout summary={summary}>
         <ol className="sf-track sf-steps mb-[var(--sf-space-lg)]" aria-label="Pasos">
@@ -279,7 +279,7 @@ export function TradeInPage() {
           })}
         </ol>
 
-        <p className="sf-muted mb-[var(--sf-space-md)] text-[length:var(--sf-text-sm)]">{ELVIS_INFO.planCanje} Las fotos sirven para una primera revisión.</p>
+        <p className="sf-muted mb-[var(--sf-space-md)] text-[length:var(--sf-text-sm)]">{site.content.tradeInNote} Las fotos sirven para una primera revisión.</p>
         <form onSubmit={handleFormSubmit} className="space-y-[var(--sf-space-lg)]">
           <input
             type="text"

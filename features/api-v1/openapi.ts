@@ -1,5 +1,6 @@
 import { TOTEM_REASONS, TOTEM_STATUS_LABELS } from '../totem/options'
 import { WEBHOOK_EVENTS } from '../webhooks/catalog'
+import { site } from '@/features/site'
 
 // Descripción OpenAPI 3.1 de /api/v1. Sirve para Postman, n8n, Make, Power Automate (conector
 // personalizado), acciones de ChatGPT, herramientas de Gemini o Claude, etc.
@@ -10,13 +11,13 @@ export function openApiSpec(origin: string) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Elvis Automotores API',
+      title: `${site.brand.name} API`,
       version: '1.0.0',
       description: [
         'API para conectar servicios propios con el sistema de la concesionaria.',
         'Autenticación: encabezado `Authorization: Bearer of_...` con una clave creada en Panel → Integraciones → API.',
         'Cada clave solo puede lo que permiten sus permisos (inventario, consultas, etc.).',
-        `Eventos salientes (webhooks): ${WEBHOOK_EVENTS.map((e) => e.value).join(', ')}. Se firman con X-Elvis-Signature: t=<unix>,v1=<HMAC-SHA256 hex de "<t>.<cuerpo>" con el secreto de la conexión>.`,
+        `Eventos salientes (webhooks): ${WEBHOOK_EVENTS.map((e) => e.value).join(', ')}. Se firman con X-Webhook-Signature: t=<unix>,v1=<HMAC-SHA256 hex de "<t>.<cuerpo>" con el secreto de la conexión>.`,
       ].join('\n\n'),
     },
     servers: [{ url: `${origin}/api/v1` }],

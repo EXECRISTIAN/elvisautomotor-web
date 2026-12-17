@@ -1,6 +1,11 @@
-# Elvis Automotores — sitio web y panel
+# Plataforma base — sitio web y panel
 
-Sitio público (inventario, ofertas, financiación, toma de usados, contacto) y panel de administración de Elvis Automotores.
+Base propia (sin WordPress ni similares) para armar sitios de concesionarias y negocios de autos:
+sitio público, panel de administración, tótem de bienvenida, pantallas de TV, app del celular para
+el personal, club de miembros, API pública e integraciones.
+
+Cada proyecto se arma cambiando un solo archivo: **`site.config.ts`** (marca, dominio, colores,
+imágenes, textos y qué módulos están encendidos). Guía completa en [`docs/SITIO.md`](docs/SITIO.md).
 
 Tecnología: Next.js + Keystone 6 (GraphQL) + Prisma/PostgreSQL.
 
@@ -13,5 +18,3 @@ npm run dev
 ```
 
 Sitio en http://localhost:3000 y panel en http://localhost:3000/dashboard.
-
-Más información en `docs/elvis/` (demo, muestra sin internet, pendientes).

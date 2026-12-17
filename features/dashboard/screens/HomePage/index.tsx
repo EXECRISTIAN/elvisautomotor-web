@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { isElvisVisibleList } from '../../lib/elvisLists'
+import { isSiteVisibleList } from '../../lib/siteLists'
 import Link from 'next/link'
 import { PlusIcon, Database } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -95,7 +95,7 @@ export async function HomePage() {
   const adminMeta = adminMetaResponse.data
   const lists = adminMeta?.lists || []
   // Lists are already enhanced with gqlNames from getAdminMetaAction
-  const enhancedLists = lists.filter((list: any) => !list.isHidden && isElvisVisibleList(list))
+  const enhancedLists = lists.filter((list: any) => !list.isHidden && isSiteVisibleList(list))
 
   // Fetch list counts server-side
   let countData: Record<string, number> = {}

@@ -119,7 +119,7 @@ export function LocalCarsTab({ user }: { user?: { name: string } }) {
     const rows = shown.map((car) => { const k = vehicleKind(car as Record<string, string>); return [car.year, car.make, car.model, car.trim, car.patente ?? '', car.stockNumber ?? '', car.condition === 'new' ? '0 km' : 'Usado', k.carroceria, k.traccion, k.tipoTraccion, car.mileage ?? 0, car.price ?? 0, car.previousPrice ?? '', STATUS[car.status] ?? car.status, offerLabel(car)] })
     const csv = '\ufeff' + [head, ...rows].map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n')
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-    const a = Object.assign(document.createElement('a'), { href: url, download: `elvis-autos-${new Date().toISOString().slice(0, 10)}.csv` })
+    const a = Object.assign(document.createElement('a'), { href: url, download: `autos-${new Date().toISOString().slice(0, 10)}.csv` })
     a.click(); URL.revokeObjectURL(url)
   }
   const kind = vehicleKind((editing ?? {}) as Record<string, string>)
@@ -144,7 +144,7 @@ export function LocalCarsTab({ user }: { user?: { name: string } }) {
       </div>
 
       {editing && (
-        <form onSubmit={save} className="elv-pq-panel mt-4 grid gap-4">
+        <form onSubmit={save} className="sb-pq-panel mt-4 grid gap-4">
           <h2 className="sf-display text-[1.3rem]">{editing.__new ? 'Agregar auto' : `Editar ${editing.year} ${editing.make} ${editing.model}`}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div><span className="sf-label">Estado</span><div className="sf-track sf-track-choices mt-2">{[['used', 'Usado'], ['new', '0 km']].map(([v, l]) => <button key={v} type="button" className="sf-pill min-h-11" aria-pressed={editing.condition === v} onClick={() => set({ condition: v })}>{l}</button>)}</div></div>
@@ -229,7 +229,7 @@ export function LocalCarsTab({ user }: { user?: { name: string } }) {
       <p className="sf-faint mt-4 text-[0.8rem]">{cars.length} autos · {cars.filter((c) => c.condition === 'new').length} 0 km · {cars.filter((c) => c.condition !== 'new').length} usados</p>
       <ul className="mt-3 grid gap-3">
         {shown.map((car) => (
-          <li key={car.id} className="elv-pq-panel !p-3 flex flex-wrap items-center gap-3">
+          <li key={car.id} className="sb-pq-panel !p-3 flex flex-wrap items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {photoUrl(car) ? <img src={photoUrl(car)} alt="" className="h-16 w-24 shrink-0 rounded-[6px] object-cover" /> : <span className="grid h-16 w-24 shrink-0 place-items-center rounded-[6px] text-[0.7rem]" style={{ background: 'var(--sf-rule)' }}>Sin foto</span>}
             <span className="min-w-0 flex-1">

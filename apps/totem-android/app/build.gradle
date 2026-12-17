@@ -6,11 +6,13 @@ def appVersionCode = (project.findProperty('versionCode') ?: '1').toString().toI
 def appVersionName = (project.findProperty('versionName') ?: '1.0.0').toString()
 
 android {
-    namespace 'com.elvisautomotores.totem'
+    namespace 'com.plataforma.totem'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.elvisautomotores.totem'
+        // Por proyecto: gradle assembleRelease -PappId=com.cliente.totem -PappName="Nombre"
+        applicationId((project.findProperty('appId') ?: 'com.plataforma.totem').toString())
+        resValue 'string', 'app_name', (project.findProperty('appName') ?: 'Tótem').toString()
         minSdk 21
         targetSdk 34
         versionCode appVersionCode
@@ -19,13 +21,13 @@ android {
 
     signingConfigs {
         release {
-            // Misma clave que Elvis TV (variables de entorno / secretos del repositorio). Sin ellas, clave de debug.
-            def ks = System.getenv('ELVIS_TV_KEYSTORE')
+            // Misma clave que la app de TV (variables de entorno / secretos del repositorio). Sin ellas, clave de debug.
+            def ks = System.getenv('APP_KEYSTORE')
             if (ks) {
                 storeFile file(ks)
-                storePassword System.getenv('ELVIS_TV_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ELVIS_TV_KEY_ALIAS')
-                keyPassword System.getenv('ELVIS_TV_KEY_PASSWORD')
+                storePassword System.getenv('APP_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('APP_KEY_ALIAS')
+                keyPassword System.getenv('APP_KEY_PASSWORD')
             }
         }
     }
@@ -33,7 +35,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig System.getenv('ELVIS_TV_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+            signingConfig System.getenv('APP_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
         }
     }
 
@@ -49,7 +51,7 @@ android {
 }
 
 tasks.register('copyTotem', Copy) {
-    from "${rootDir}/../../docs/elvis/totem-offline/totem-offline.html"
+    from "${rootDir}/../../apps/totem-offline/totem-offline.html"
     into "$buildDir/generated/totem/totem"
     rename { 'index.html' }
 }

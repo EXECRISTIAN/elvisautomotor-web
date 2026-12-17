@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Inferred from the repository and the owner's redesign brief (`~/Code/Euler/state/briefs/batches-2-6-full-redesign-2026-10-25.md`) on 2026-10-25. The owner ordered the work without an approval stage, so no interview took place. Every line below is inferred, not confirmed.
+Base reutilizable: cada proyecto define su marca, imágenes, textos y módulos en `site.config.ts` (ver `docs/SITIO.md`).
 
 ## Platform
 
@@ -13,7 +13,7 @@ web
 - **Dealership staff (platform):** sales managers and salespeople working leads, test drives and deals; F&I managers on finance applications and products; delivery coordinators; service advisors and technicians on appointments and repair orders; parts counter; office/accounting on payments and journal batches; the owner reading the overview.
 
 ## Product Purpose
-Elvis Automotores is a self-hostable showroom plus dealer management system for one dealer group's rooftops: inventory, CRM, test drives, trade-ins, the deal desk, finance, delivery, service, parts, payments and accounting. Success is a staff member seeing what needs them today and acting on it in one or two clicks, and a shopper getting from "which car" to a booked visit.
+This platform is a self-hostable, white-label showroom plus dealer management system for one dealer group's rooftops: inventory, CRM, test drives, trade-ins, the deal desk, finance, delivery, service, parts, payments and accounting. Success is a staff member seeing what needs them today and acting on it in one or two clicks, and a shopper getting from "which car" to a booked visit.
 
 ## Positioning
 The storefront is a live projection of the same inventory, pricing, hours and service menu the staff work in, so every price, stock number and slot shown is the one on the desk.
@@ -30,7 +30,8 @@ The storefront is a live projection of the same inventory, pricing, hours and se
 - Vehicle photos are licensed third-party photos with visible credits; credits must stay.
 
 ## Brand Commitments
-- The rooftop's own name, logo and logo hue come from store settings.
+- Brand (name, logo, palette, font, images, copy) comes from `site.config.ts`; contact data, hours and currency from store settings in the dashboard.
+- Modules are switched on/off in `site.config.ts` (`features`) or with `SITE_FEATURES`; a disabled module disappears from menus and its routes redirect or 404.
 - Owner direction (2026-10-25): no pill-shaped or heavily rounded tabs, chips or cards on platform pages (radii ≤6px, flat or underline tabs, dense tables, real status columns). UI copy is labels, states and errors only.
 
 ## Evidence on Hand

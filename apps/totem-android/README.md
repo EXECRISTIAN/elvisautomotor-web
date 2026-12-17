@@ -1,10 +1,10 @@
-# Elvis Tótem (Android)
+# Tótem (Android)
 
 Una sola app para **celular, tablet, Google TV y Smart TV con Android**. Trae adentro el tótem, la Pantalla de turnos,
-Recepción y Configuraciones (el mismo HTML de `docs/elvis/totem-offline/`), así que funciona sin internet.
+Recepción y Configuraciones (el mismo HTML de `apps/totem-offline/`), así que funciona sin internet.
 
 ## Instalar
-1. Bajá `elvis-totem.apk` (GitHub → Actions → "App Elvis Tótem" → Artifacts, o el que te mandaron).
+1. Bajá `totem.apk` (GitHub → Actions → "App Tótem" → Artifacts, o el que te mandaron).
 2. En el equipo: permitir "Instalar apps desconocidas" y abrir el APK. En Google TV: pasarlo con un pendrive o con "Send Files to TV".
 3. En la tele arranca en la Pantalla de turnos; en celular y tablet, en el tótem.
 
@@ -26,4 +26,4 @@ Recepción → botón amarillo **"Llamar al siguiente"**: llama al primero de la
 Con el control remoto es el primer botón: OK y listo.
 
 ## Compilar
-`gradle assembleRelease` dentro de `apps/totem-android` (necesita el SDK de Android). La firma usa los mismos secretos que Elvis TV.
+`gradle assembleRelease` dentro de `apps/totem-android` (necesita el SDK de Android). La firma usa los mismos secretos que la app de TV.

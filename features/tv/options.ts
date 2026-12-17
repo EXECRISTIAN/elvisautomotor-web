@@ -18,7 +18,7 @@ export const TV_ORIENTATIONS = [
 export const TV_THEMES = [
   { value: 'dark', label: 'Oscuro', hint: 'Negro con acentos neón (el de fábrica).' },
   { value: 'light', label: 'Claro', hint: 'Fondo claro, ideal para salones con mucha luz.' },
-  { value: 'yellow', label: 'Amarillo', hint: 'Amarillo Elvis con letras negras.' },
+  { value: 'yellow', label: 'Amarillo', hint: 'Amarillo con letras negras.' },
   { value: 'custom', label: 'Personalizado', hint: 'Elegís los colores.' },
 ] as const
 

@@ -12,7 +12,7 @@ export type AccountState = { error: string | null; success?: string }
 // A dónde volver después de entrar o registrarse (solo rutas internas del Club).
 function nextPath(data: FormData): string | null {
   const next = String(data.get('next') || '')
-  return /^\/rey(\/[\w\-/]*)?$/.test(next) ? next : null
+  return /^\/club(\/[\w\-/]*)?$/.test(next) ? next : null
 }
 
 export type CustomerProfile = {

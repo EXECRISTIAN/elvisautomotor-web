@@ -255,3 +255,7 @@
 .tvb-ico.is-off{opacity:.5}
 .tvb-ico.is-bad{color:var(--t-fire)}
 @media (orientation:portrait){.tvb-right{gap:2vw}.tvb-ico{width:6.4vw;height:6.4vw}.tvb-ico svg{width:5vw;height:5vw}}
+/* Logo armado desde site.config.ts (features/site/SiteLogo.tsx): escala con font-size. */
+.totem-logo.site-logo{width:auto;height:clamp(90px,16vh,170px);font-size:clamp(2rem,4.5vh,3.4rem);color:#fff}
+.totem-bar-logo.site-logo{font-size:1.2rem;color:#fff}
+.tvb-logo.site-logo{font-size:2.6vh;color:#fff}

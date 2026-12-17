@@ -4,7 +4,7 @@ import { checkbox, relationship, text } from '@keystone-6/core/fields'
 import { permissions } from '../access'
 import { trackingFields } from './trackingFields'
 
-// Entidades con las que trabaja Elvis Automotores. Se administran desde el panel (Tablas → Bancos).
+// Entidades financieras con las que trabaja el negocio. Se administran desde el panel (Tablas → Bancos).
 export const Bank = list({
   access: {
     operation: {

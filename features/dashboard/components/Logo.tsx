@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { ElvisLogo } from "@/features/storefront/components/ElvisLogo";
+import { site } from "@/features/site";
+import { SiteMark, splitName } from "@/features/site/SiteLogo";
 import { LogoIcon } from "./LogoIcon";
 
 interface LogoProps {
@@ -9,22 +10,24 @@ interface LogoProps {
   variant?: "default" | "sidebar";
 }
 
-// Marca del panel: isotipo AE original sobre negro + "Elvis Automotores".
-// El panel usa fondo claro, por eso el isotipo va en una placa negra (como en el original).
+// Marca del panel: isotipo (site.config.ts → brand.logo.mark o monograma) + nombre del sitio.
 export const Logo = ({ className, textClassName, iconClassName, variant = "default" }: LogoProps) => {
   const isSidebar = variant === "sidebar";
+  const { lead, rest } = splitName(site.brand.name);
   return (
     <div className={cn(className, "flex items-center text-left", isSidebar ? "gap-2" : "gap-3")}>
-      <span className={cn("grid shrink-0 place-items-center rounded-md bg-black", isSidebar ? "size-8" : "size-11", iconClassName)}>
-        <ElvisLogo variant="mark" title="" className={isSidebar ? "h-5 w-auto" : "h-7 w-auto"} />
+      <span className={cn("grid shrink-0 place-items-center rounded-md bg-foreground text-background", isSidebar ? "size-8" : "size-11", iconClassName)}>
+        <SiteMark title="" className={isSidebar ? "h-6 w-auto" : "h-8 w-auto"} />
       </span>
       <div className="flex flex-col justify-center">
         <span className={cn(textClassName, "font-semibold uppercase tracking-[0.12em] text-foreground", isSidebar ? "text-[13px] leading-none" : "text-lg leading-none")}>
-          Elvis
+          {lead}
         </span>
-        <span className={cn("mt-1 font-medium uppercase text-muted-foreground", isSidebar ? "text-[10px] leading-none tracking-[0.28em]" : "text-[11px] tracking-[0.3em]")}>
-          Automotores
-        </span>
+        {rest && (
+          <span className={cn("mt-1 font-medium uppercase text-muted-foreground", isSidebar ? "text-[10px] leading-none tracking-[0.28em]" : "text-[11px] tracking-[0.3em]")}>
+            {rest}
+          </span>
+        )}
       </div>
     </div>
   );

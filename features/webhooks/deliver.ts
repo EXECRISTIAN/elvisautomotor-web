@@ -32,10 +32,10 @@ export async function deliverWebhook(context: any, endpoint: Endpoint, envelope:
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': 'ElvisAutomotores-Webhooks/1.0',
-        'X-Elvis-Event': envelope.event,
-        'X-Elvis-Delivery': envelope.id,
-        'X-Elvis-Signature': signWebhook(endpoint.secret, timestamp, body),
+        'User-Agent': 'Site-Webhooks/1.0',
+        'X-Webhook-Event': envelope.event,
+        'X-Webhook-Delivery': envelope.id,
+        'X-Webhook-Signature': signWebhook(endpoint.secret, timestamp, body),
       },
       body,
     })

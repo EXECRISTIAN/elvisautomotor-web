@@ -53,7 +53,7 @@ const DEALERSHIP_FIELDS = [
 
 type DealershipDetails = Record<(typeof DEALERSHIP_FIELDS)[number]['key'], string>;
 
-// Elvis Automotores: el formulario arranca con los datos del negocio de la plantilla (seed.json).
+// El formulario arranca con los datos del negocio de la plantilla (seed.json).
 const EMPTY_DEALERSHIP: DealershipDetails = Object.fromEntries(
   DEALERSHIP_FIELDS.map(({ key }) => [key, String((seedData as any)?.dealership?.[key] ?? '')]),
 ) as DealershipDetails;

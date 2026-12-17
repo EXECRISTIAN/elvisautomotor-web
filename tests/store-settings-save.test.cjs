@@ -70,15 +70,13 @@ test('an unsafe SVG rejects the save', () => {
   assert.deepEqual(payload({ logoIcon: '<svg onload="alert(1)"></svg>' }), { success: false, error: 'Invalid SVG format' });
 });
 
-test('the storefront always keeps the AE isotype, bar and ELVIS AUTOMOTORES lockup in one inline SVG', () => {
+test('the storefront logo comes from the site config, with the store name', () => {
   const business = fs.readFileSync(path.join(root, 'features/storefront/lib/business.ts'), 'utf8');
   assert.doesNotMatch(business, /svg !== DEFAULT_STORE_LOGO_ICON \? svg : ''/);
   assert.match(business, /sanitizeStoreLogoSvg\(DEFAULT_STORE_LOGO_ICON\)/);
   const mark = fs.readFileSync(path.join(root, 'features/storefront/components/BrandMark.tsx'), 'utf8');
-  // Elvis Automotores: la marca usa siempre el monograma AE (public/brand/elvis-ae.svg).
-  assert.match(mark, /<ElvisLogo /);
-  assert.ok(fs.existsSync(path.join(root, 'public/brand/elvis-ae.svg')));
-  assert.match(fs.readFileSync(path.join(root, 'features/storefront/components/ElvisLogo.tsx'), 'utf8'), /AUTOMOTORES/);
+  assert.match(mark, /<SiteLogo name=\{business\.shortName\}/);
+  assert.ok(fs.existsSync(path.join(root, 'site.config.ts')));
   const { DEFAULT_STORE_LOGO_ICON } = load('features/lib/store-logo.ts');
   assert.ok(sanitizeStoreLogoSvg(DEFAULT_STORE_LOGO_ICON));
 });

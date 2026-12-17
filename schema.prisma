@@ -623,8 +623,8 @@ model TotemConfig {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @default(now()) @updatedAt
   active              Boolean  @default(true)
-  welcomeTitle        String   @default("Bienvenido a Elvis Automotores")
-  welcomeSubtitle     String   @default("Tocá la pantalla para avisarnos que llegaste")
+  welcomeTitle        String   @default("Bienvenido")
+  welcomeSubtitle     String   @default("")
   thankYouMessage     String   @default("En breve un asesor te atiende. ¡Gracias por venir!")
   allowDni            Boolean  @default(true)
   allowPhone          Boolean  @default(true)

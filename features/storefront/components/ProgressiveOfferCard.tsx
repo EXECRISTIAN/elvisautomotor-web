@@ -71,7 +71,7 @@ export function ProgressiveOfferCard({ offer: given, compact = false }: { offer:
   const message = `Hola ${business.shortName}, me interesa la ${title}${currentPrice != null && phase === 'live' ? `. Precio actual: ${price(currentPrice)}` : ''}.`
 
   return (
-    <article className="elv-panel !p-0 overflow-hidden" aria-labelledby={`offer-${offer.id}`}>
+    <article className="sb-panel !p-0 overflow-hidden" aria-labelledby={`offer-${offer.id}`}>
       <div className={`grid ${compact ? '' : 'lg:grid-cols-[1.1fr_1fr]'}`}>
         {offer.imageUrl && (
           <div className="relative aspect-[4/3] bg-black lg:aspect-auto lg:min-h-full">
@@ -84,7 +84,7 @@ export function ProgressiveOfferCard({ offer: given, compact = false }: { offer:
         )}
         <div className="flex flex-col gap-4 p-6 md:p-8">
           <div>
-            <p className="elv-eyebrow">{offer.number != null ? `Oferta progresiva N${offer.number}` : 'Oferta progresiva'}</p>
+            <p className="sb-eyebrow">{offer.number != null ? `Oferta progresiva N${offer.number}` : 'Oferta progresiva'}</p>
             <h3 id={`offer-${offer.id}`} className="sf-display mt-2 text-[clamp(1.3rem,2.4vw,1.8rem)]">{offer.title}</h3>
           </div>
 

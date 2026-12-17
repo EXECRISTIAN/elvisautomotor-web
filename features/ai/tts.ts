@@ -79,7 +79,7 @@ export async function synthesizeSpeech(tts: ResolvedTts, text: string): Promise<
         'Ocp-Apim-Subscription-Key': tts.apiKey,
         'Content-Type': 'application/ssml+xml',
         'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-        'User-Agent': 'elvis-totem',
+        'User-Agent': 'site-totem',
       },
       body: `<speak version="1.0" xml:lang="${lang}"><voice name="${escapeXml(tts.voice)}">${escapeXml(input)}</voice></speak>`,
     })

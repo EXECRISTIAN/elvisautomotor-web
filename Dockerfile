@@ -1,4 +1,4 @@
-# Elvis Automotores — imagen para correr el sitio y el panel (en una PC o en un servidor).
+# Imagen para correr el sitio y el panel (en una PC o en un servidor).
 FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
