@@ -463,7 +463,7 @@ export function StoreSettingsPageClient({
 
         <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
           <Section title="Página web">
-            <Field label="Título de la página principal" value={form.homepageTitle} onChange={value => update('homepageTitle', value)} placeholder="Tu próximo auto, más cerca." />
+            <Field label="Título de la página principal" value={form.homepageTitle} onChange={value => update('homepageTitle', value)} placeholder="Autos usados y 0 km" />
             <div className="space-y-1.5">
               <Label htmlFor="store-settings-homepage-description" className={labelClass}>Descripción</Label>
               <Textarea

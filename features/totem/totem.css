@@ -1,4 +1,4 @@
-/* Tótem de bienvenida (/totem): pantalla táctil del salón. Fondo negro y acentos del isotipo AE. */
+/* Tótem de bienvenida (/totem): pantalla táctil del salón. Fondo negro y acentos de la marca. */
 .totem{--t-bg:#070707;--t-panel:#121212;--t-panel-2:#1a1a1a;--t-line:#2a2a2a;--t-ink:#f5f3ee;--t-mute:#a29d93;
   --t-neon:#fff459;--t-fire:#e83000;--t-ok:#3ddc84;--t-bad:#ff6b5a;
   position:fixed;inset:0;background:var(--t-bg);color:var(--t-ink);font-family:var(--totem-sans),system-ui,sans-serif;

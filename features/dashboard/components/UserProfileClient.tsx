@@ -1,6 +1,6 @@
 /**
  * UserProfileClient - dashboard user profile dropdown
- * Based on Dashboard1's UserProfileClient with dashboard styling
+ * User profile (client component)
  */
 
 "use client";

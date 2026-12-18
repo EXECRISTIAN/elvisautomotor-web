@@ -1,6 +1,6 @@
 'use client'
 
-import { installPhotoFallback } from '@/features/storefront/lib/oemPhotos'
+import { installPhotoFallback } from '@/features/storefront/lib/photoFallback'
 if (typeof window !== 'undefined') installPhotoFallback()
 
 import { useEffect, useRef, useState } from 'react'

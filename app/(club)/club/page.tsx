@@ -8,14 +8,14 @@ import { site } from '@/features/site'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ReyClub() {
+export default async function ClubPage() {
   const status = await getClubStatus()
   if (status.member) return <MemberClub name={status.name} until={status.memberUntil} />
   return (
     <section className="club-page club-club">
       <ClubGuestGate />
       <Crown className="club-crown" />
-      <p className="club-kicker">Solo miembros</p>
+      <p className="club-kicker">Para miembros</p>
       <h1><em>{site.apps.clubName}</em></h1>
       <p className="club-lead">{CLUB.lead}</p>
 
@@ -34,8 +34,8 @@ export default async function ReyClub() {
 
       <div className="club-join">
         <p className="club-price"><span>{CLUB.priceLabel}</span> / mes</p>
-        <p className="club-small">Se renueva solo cada mes. Lo cancelas cuando quieras desde Mercado Pago.</p>
-        <a href="/club/entrar" className="club-btn club-btn-gold">Quiero entrar</a>
+        <p className="club-small">Suscripción mensual. Se puede cancelar en cualquier momento.</p>
+        <a href="/club/entrar" className="club-btn club-btn-gold">Hacerme miembro</a>
         <p className="club-small club-test">Versión de muestra: el pago funciona en modo prueba, sin cobros reales.</p>
       </div>
     </section>
@@ -50,8 +50,8 @@ function MemberClub({ name, until }: { name?: string | null; until?: string | nu
       <Crown className="club-crown" />
       <PointsBadge />
       <p className="club-kicker">Miembro del Club{hasta ? ` · activo hasta el ${hasta}` : ''}</p>
-      <h1>Bienvenido{name ? <>, <MemberName fallback={name.split(' ')[0]} /></> : ''}<br /><em>a la primera fila.</em></h1>
-      <p className="club-lead">Esto es lo que hay adentro este mes.</p>
+      <h1>Bienvenido{name ? <>, <MemberName fallback={name.split(' ')[0]} /></> : ''}<br /><em>al club.</em></h1>
+      <p className="club-lead">Contenido disponible este mes.</p>
       <p className="club-small club-test">Contenido de ejemplo para la demo: fechas, premios y unidades se cargan desde el panel.</p>
       {CLUB_GROUPS.map((g) => (
         <div key={g.title} className="club-group">

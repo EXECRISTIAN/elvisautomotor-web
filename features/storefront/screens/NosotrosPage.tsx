@@ -19,7 +19,7 @@ export function NosotrosPage() {
         <Container className="relative py-20 md:py-28">
           <p className="sb-eyebrow">Nosotros</p>
           <h1 id="nos-title" className="sf-display mt-3 max-w-3xl text-[clamp(2rem,4.5vw,3.4rem)]">
-            {years > 0 ? <>{years} años recibiendo a la gente </> : <>Te recibimos </>}<span className="sf-gold-text">en persona</span>
+            {years > 0 ? <>{years} años de </> : <>Conoce </>}<span className="sf-gold-text">{years > 0 ? 'trayectoria' : 'quiénes somos'}</span>
           </h1>
           <p className="mt-5 max-w-2xl text-[1.05rem] leading-relaxed" style={{ color: 'var(--sf-ink-2)' }} data-edit="nosotrosIntro">
             Somos {site.brand.name}{site.content.aboutSince ? `, desde ${site.content.aboutSince}` : ''}. {site.content.aboutIntro}
@@ -44,7 +44,7 @@ export function NosotrosPage() {
 
       <section className="sb-band sb-section" aria-labelledby="nos-visita">
         <Container>
-          <h2 id="nos-visita" className="sf-display text-[clamp(1.5rem,3vw,2.1rem)]">Te esperamos</h2>
+          <h2 id="nos-visita" className="sf-display text-[clamp(1.5rem,3vw,2.1rem)]">Visítanos</h2>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {mapsHref('') && <a href={mapsHref('')} target="_blank" rel="noreferrer" className="sf-btn sf-btn-primary rounded-[8px]"><MapPin className="size-4" aria-hidden="true" />Cómo llegar</a>}
             <Link href="/contact" className="sf-btn sf-btn-outline rounded-[8px]">Horarios y contacto</Link>

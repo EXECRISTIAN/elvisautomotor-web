@@ -1,6 +1,6 @@
 /**
  * dashboardLayout - Client component that receives server-side data
- * Follows Dashboard1's pattern: server layout fetches data, client layout provides it
+ * Server layout fetches data, client layout provides it
  */
 
 'use client'

@@ -1,6 +1,6 @@
 /**
  * HomePage for Dashboard 2 - Server Component
- * Follows Dashboard1's server-side rendering approach
+ * Server-side rendered
  */
 
 import React from 'react'

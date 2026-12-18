@@ -12,7 +12,7 @@ const sans = Montserrat({ subsets: ['latin'], weight: ['400', '500', '600'], var
 
 export const metadata: Metadata = {
   title: `${site.apps.clubName} · ${site.brand.name}`,
-  description: 'Ven a la agencia. Algunas cosas no se publican.',
+  description: 'Contenido y beneficios para miembros.',
   robots: { index: false, follow: false },
 }
 

@@ -26,20 +26,20 @@ function Sorteo() {
   return (
     <div className="club-sec-grid">
       <Box title="El premio">
-        <p>Service completo + juego de 4 cubiertas para tu auto.</p>
-        <ul className="club-facts"><li><b>Cierra</b> el 28 a las 20 h</li><li><b>Sorteo</b> en vivo por Instagram el 29</li><li><b>Participan</b> 214 miembros</li></ul>
+        <p>Premio de ejemplo. Se define por proyecto.</p>
+        <ul className="club-facts"><li><b>Cierre</b> a definir</li><li><b>Sorteo</b> fecha y medio a definir</li></ul>
       </Box>
       <Box title="Tu participación">
-        {ok ? <Done>Ya estás participando. Tu número es el 0157.</Done> : (
+        {ok ? <Done>Participación registrada.</Done> : (
           <button type="button" className="club-btn club-btn-gold" onClick={() => { setOk(true); sendFormCopy('club-sorteo', 'Club: participar del sorteo', {}) }}>Quiero participar</button>
         )}
         <p className="club-small">1 chance por miembro activo. Ser miembro al momento del sorteo es requisito.</p>
       </Box>
       <Box title="Bases">
-        <ol className="club-list"><li>Participan los miembros activos al cierre.</li><li>El ganador se elige al azar en vivo.</li><li>Tiene 15 días para retirar el premio en la agencia.</li></ol>
+        <ol className="club-list"><li>Participan los miembros activos al cierre.</li><li>El ganador se elige al azar en vivo.</li><li>Plazo y lugar de entrega a definir.</li></ol>
       </Box>
       <Box title="Ganadores anteriores">
-        <ul className="club-facts"><li><b>Noviembre</b> Martín G. · cambio de aceite y filtros</li><li><b>Octubre</b> Carla R. · polarizado completo</li></ul>
+        <p className="club-small">Todavía no hay ganadores.</p>
       </Box>
     </div>
   )
@@ -61,9 +61,9 @@ function Rifa() {
         <p className="club-small">Gris: ya elegido. Quedan {100 - vendidos.size} números.</p>
       </Box>
       <Box title="Premio mayor">
-        <p>Un fin de semana con un 0 km a elección, con tanque lleno.</p>
-        <ul className="club-facts"><li><b>2.º premio</b> lavado premium + tratamiento cerámico</li><li><b>Precio</b> $ 5.000 el número</li><li><b>Se sortea</b> por Lotería Nacional nocturna del 30</li></ul>
-        {ok ? <Done>Número {String(mio).padStart(2, '0')} reservado. Lo pagas en la agencia o por Mercado Pago.</Done> : (
+        <p>Premio de ejemplo. Se define por proyecto.</p>
+        <ul className="club-facts"><li><b>Precio</b> a definir</li><li><b>Fecha</b> a definir</li></ul>
+        {ok ? <Done>Número {String(mio).padStart(2, '0')} reservado.</Done> : (
           <button type="button" className="club-btn club-btn-gold" disabled={mio === null} onClick={() => { setOk(true); sendFormCopy('club-rifa', 'Club: reserva de número de rifa', { numero: mio }) }}>
             {mio === null ? 'Elige un número' : `Reservar el ${String(mio).padStart(2, '0')}`}
           </button>
@@ -83,60 +83,58 @@ function Juego() {
     <div className="club-sec-grid">
       <Box title="La unidad de esta semana">
         <div className="club-car-ph" aria-hidden="true">Foto de la unidad</div>
-        <ul className="club-facts"><li><b>Modelo</b> Peugeot 208 Allure 1.6</li><li><b>Año</b> 2022 · 41.000 km</li><li><b>Estado</b> único dueño, service oficial</li></ul>
+        <ul className="club-facts"><li><b>Modelo</b> Unidad de ejemplo</li><li><b>Año</b> — · — km</li></ul>
       </Box>
       <Box title="¿Cuánto cuesta?">
         {res === null ? (
           <form onSubmit={(e) => { e.preventDefault(); if (n) { setRes(n); if (Math.abs(REAL - n) / REAL <= 0.05) setWon(winPoints(500, 'Ganaste "Adivina el precio"', `precio-${Math.floor(Date.now() / 604800000)}`)); sendFormCopy('club-juego', 'Club: adivina el precio', { precio: n }) } }} className="club-form">
             <label>Tu precio en pesos<input inputMode="numeric" value={v} onChange={(e) => setV(e.target.value)} placeholder="$ 0" /></label>
             <button type="submit" className="club-btn club-btn-gold" disabled={!n}>Enviar mi precio</button>
-            <p className="club-small">Una respuesta por semana. Si te acercas a menos del 5 %, ganas 500 puntos al instante; el que más se acerque, además, un bono para la agencia.</p>
+            <p className="club-small">Una respuesta por semana. Si te acercas a menos del 5 %, ganas 500 puntos.</p>
           </form>
         ) : (
           <>
-            <Done>Tu precio: $ {res.toLocaleString('es-AR')}. El lunes publicamos el precio real y el ganador.</Done>
+            <Done>Tu precio: $ {res.toLocaleString('es-AR')}. El precio real se publica al cerrar la ronda.</Done>
             {won && <Done>¡Te acercaste a menos del 5 %! Ganaste 500 puntos.</Done>}
             <p className="club-small">(En la demo: el precio era $ {REAL.toLocaleString('es-AR')}. Te quedaste a $ {Math.abs(REAL - res).toLocaleString('es-AR')}).</p>
           </>
         )}
       </Box>
       <Box title="Tabla de la temporada">
-        <ol className="club-list"><li>Lucas D. · 3 rondas cerca</li><li>Valeria S. · 2 rondas</li><li>Fernando M. · 2 rondas</li></ol>
+        <p className="club-small">La tabla se completa con las rondas jugadas.</p>
       </Box>
     </div>
   )
 }
 
 function Subasta() {
-  const [oferta, setOferta] = useState(14_350_000)
+  const [oferta, setOferta] = useState(10_000_000)
   const [mia, setMia] = useState(false)
   const paso = 50_000
   return (
     <div className="club-sec-grid">
       <Box title="La unidad">
         <div className="club-car-ph" aria-hidden="true">Foto de la unidad</div>
-        <ul className="club-facts"><li><b>Modelo</b> Volkswagen Gol Trend 1.6</li><li><b>Año</b> 2019 · 78.000 km</li><li><b>Precio base</b> $ 13.500.000</li></ul>
+        <ul className="club-facts"><li><b>Modelo</b> Unidad de ejemplo</li><li><b>Precio base</b> $ 10.000.000</li></ul>
       </Box>
       <Box title="Subasta en vivo">
         <p className="club-big">$ {oferta.toLocaleString('es-AR')}</p>
-        <p className="club-small">{mia ? 'Vas ganando.' : 'Oferta más alta de otro miembro.'} Cierra el viernes a las 21 h.</p>
+        <p className="club-small">{mia ? 'Vas ganando.' : 'Oferta más alta de otro miembro.'} Cierre a definir.</p>
         <button type="button" className="club-btn club-btn-gold" onClick={() => { setOferta(oferta + paso); setMia(true); sendFormCopy('club-subasta', 'Club: oferta en subasta', { oferta: oferta + paso }) }}>
           Ofertar $ {(oferta + paso).toLocaleString('es-AR')}
         </button>
-        <p className="club-small">Pujas de a $ 50.000. La oferta ganadora se confirma en la agencia con seña presencial.</p>
+        <p className="club-small">Pujas de a $ 50.000. La oferta ganadora se confirma con el equipo.</p>
       </Box>
       <Box title="Historial">
-        <ul className="club-facts">{mia && <li><b>Tú</b> $ {oferta.toLocaleString('es-AR')}</li>}<li><b>Miembro 0412</b> $ 14.350.000</li><li><b>Miembro 0088</b> $ 14.000.000</li><li><b>Miembro 0412</b> $ 13.700.000</li></ul>
+        <ul className="club-facts">{mia && <li><b>Tú</b> $ {oferta.toLocaleString('es-AR')}</li>}<li><b>Precio base</b> $ 10.000.000</li></ul>
       </Box>
     </div>
   )
 }
 
 const OFERTAS = [
-  { t: 'Gestoría bonificada', d: 'Transferencia e informes sin cargo al comprar tu usado.', c: 'CLUB-GEST' },
-  { t: '20% en accesorios', d: 'Polarizado, alarma, cubre asientos y más.', c: 'CLUB-20' },
-  { t: 'Entrega con tanque lleno', d: 'En cualquier 0 km que retires este mes.', c: 'CLUB-TANQUE' },
-  { t: 'Tasación +3%', d: 'Sobre la tasación de tu usado en Plan Canje.', c: 'CLUB-CANJE' },
+  { t: 'Oferta de ejemplo 1', d: 'Descripción del beneficio.', c: 'CODIGO-1' },
+  { t: 'Oferta de ejemplo 2', d: 'Descripción del beneficio.', c: 'CODIGO-2' },
 ]
 function Ofertas() {
   const [ver, setVer] = useState<string | null>(null)
@@ -146,7 +144,7 @@ function Ofertas() {
         <Box key={o.t} title={o.t}>
           <p>{o.d}</p>
           {ver === o.c ? <p className="club-code">{o.c}</p> : <button type="button" className="club-btn" onClick={() => setVer(o.c)}>Ver código</button>}
-          <p className="club-small">Muestra el código en la agencia. Válido hasta fin de mes.</p>
+          <p className="club-small">Vigencia a definir.</p>
         </Box>
       ))}
     </div>
@@ -154,9 +152,8 @@ function Ofertas() {
 }
 
 const UNIDADES = [
-  { m: 'Toyota Yaris XLS 2025', l: 'Llega en ~10 días', q: 2 },
-  { m: 'Jetour X70 Plus', l: 'Llega en ~3 semanas', q: 1 },
-  { m: 'Fiat Cronos Precision', l: 'Llega en ~2 semanas', q: 3 },
+  { m: 'Unidad de ejemplo A', l: 'A confirmar', q: 2 },
+  { m: 'Unidad de ejemplo B', l: 'A confirmar', q: 1 },
 ]
 function Preventa() {
   const [r, setR] = useState<string[]>([])
@@ -166,7 +163,7 @@ function Preventa() {
         <Box key={u.m} title={u.m}>
           <div className="club-car-ph" aria-hidden="true">Foto</div>
           <ul className="club-facts"><li><b>Ingreso</b> {u.l}</li><li><b>Cupos</b> {u.q} para miembros</li></ul>
-          {r.includes(u.m) ? <Done>Te anotamos. Te escribimos por WhatsApp cuando llegue.</Done> : (
+          {r.includes(u.m) ? <Done>Te anotamos. Te avisamos cuando ingrese.</Done> : (
             <button type="button" className="club-btn club-btn-gold" onClick={() => { setR([...r, u.m]); sendFormCopy('club-preventa', 'Club: anotarse en preventa', { unidad: u.m }) }}>Anotarme primero</button>
           )}
         </Box>
@@ -176,9 +173,7 @@ function Preventa() {
 }
 
 const EVENTOS = [
-  { t: 'Presentación Jetour en la agencia', f: 'Sábado 20 · 11 h', c: 'Quedan 12 lugares' },
-  { t: 'Test drive nocturno', f: 'Jueves 25 · 19 h', c: 'Quedan 6 lugares' },
-  { t: 'Desayuno de fin de año', f: 'Viernes 19 · 9 h', c: 'A confirmar' },
+  { t: 'Evento de ejemplo', f: 'Fecha a definir', c: 'A confirmar' },
 ]
 function Eventos() {
   const [r, setR] = useState<string[]>([])
@@ -186,8 +181,8 @@ function Eventos() {
     <div className="club-sec-grid">
       {EVENTOS.map((e) => (
         <Box key={e.t} title={e.t}>
-          <ul className="club-facts"><li><b>Cuándo</b> {e.f}</li><li><b>Dónde</b> En la agencia</li><li><b>Lugares</b> {e.c}</li></ul>
-          {r.includes(e.t) ? <Done>Lugar reservado para ti + 1 acompañante.</Done> : (
+          <ul className="club-facts"><li><b>Cuándo</b> {e.f}</li><li><b>Dónde</b> A confirmar</li><li><b>Lugares</b> {e.c}</li></ul>
+          {r.includes(e.t) ? <Done>Lugar reservado.</Done> : (
             <button type="button" className="club-btn club-btn-gold" onClick={() => { setR([...r, e.t]); sendFormCopy('club-evento', 'Club: reserva de evento', { evento: e.t }) }}>Reservar mi lugar</button>
           )}
         </Box>
@@ -206,13 +201,12 @@ function Preguntas() {
         <form className="club-form" onSubmit={(e) => { e.preventDefault(); if (txt.trim() && quedan) { sendFormCopy('club-pregunta', 'Club: pregunta para el equipo', { pregunta: txt.trim() }); setHechas([txt.trim(), ...hechas]); setTxt(''); setQuedan(quedan - 1) } }}>
           <label>Tu pregunta para el equipo<textarea rows={4} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ej.: ¿Me conviene cambiar mi auto ahora o esperar?" disabled={!quedan} /></label>
           <button type="submit" className="club-btn club-btn-gold" disabled={!txt.trim() || !quedan}>Enviar pregunta</button>
-          <p className="club-small">Te respondemos en hasta 72 h hábiles.</p>
+          <p className="club-small">El equipo responde cada consulta.</p>
         </form>
       </Box>
       <Box title="Tus preguntas">
         <ul className="club-qa">
           {hechas.map((q) => <li key={q}><p>{q}</p><span>Pendiente de respuesta</span></li>)}
-          <li><p>¿Qué tasa tiene hoy el crédito prendario?</p><span className="is-ok">Respondida: «Depende del banco y tu perfil; pásate el martes y lo vemos juntos». — El equipo</span></li>
         </ul>
       </Box>
     </div>

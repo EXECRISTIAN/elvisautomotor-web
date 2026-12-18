@@ -1,6 +1,6 @@
 @layer components {
 .storefront {
-  /* Sirius: a dark showroom at dusk. Near-black floor, charcoal panels, warm bone type and a
+  /* Default theme: a dark showroom at dusk. Near-black floor, charcoal panels, warm bone type and a
      single signal orange for every call to action. */
   --sf-logo-hue: 0;
 

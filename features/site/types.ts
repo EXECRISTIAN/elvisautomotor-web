@@ -186,6 +186,8 @@ export type SiteConfig = {
   social: SocialLink[]
   content: {
     aboutSince: number | null
+    /** Frase corta arriba del título de la portada. Vacío = no se muestra. */
+    heroKicker: string
     aboutIntro: string
     aboutHighlights: { title: string; text: string }[]
     financingIntro: string

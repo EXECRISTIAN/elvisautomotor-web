@@ -72,7 +72,7 @@ export const ProgressiveOffer = list({
       ],
     }),
     soldAt: timestamp({ label: 'Vendida el' }),
-    financing: text({ label: 'Financiación', ui: { displayMode: 'textarea', description: 'Ej.: Contado o hasta 90% financiado con Banco Provincia aprobado. Anticipo mínimo $500.000.' } }),
+    financing: text({ label: 'Financiación', ui: { displayMode: 'textarea', description: 'Ej.: Contado o hasta 90% financiado con crédito aprobado. Anticipo mínimo $500.000.' } }),
     conditions: text({ label: 'Condiciones y aclaraciones', ui: { displayMode: 'textarea', description: 'Ej.: Tomado en Plan Canje, sin inspección y sin garantía. Precio con transferencia incluida.' } }),
     includesTransfer: select({ label: 'Transferencia', type: 'string', defaultValue: 'included', options: [{ label: 'Incluida (se entrega transferido)', value: 'included' }, { label: 'No incluida', value: 'excluded' }] }),
     noAppointment: select({ label: 'Cita', type: 'string', defaultValue: 'walk-in', options: [{ label: 'Se puede venir sin cita', value: 'walk-in' }, { label: 'Con cita', value: 'appointment' }] }),

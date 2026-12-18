@@ -46,8 +46,8 @@ function labels(type: SectionType, filter: (item: any) => boolean = () => true):
   return ((seedData as any)[type] as any[]).filter(filter).map(item => seedItemLabel(type, item))
 }
 
-const basicMakes = ['Toyota', 'Honda', 'Ford']
-const basicVehicleModels = ['Camry', 'Highlander', 'CR-V', 'Mustang Mach-E']
+const basicMakes = ['Toyota', 'Honda', 'Peugeot']
+const basicVehicleModels = ['Camry', 'CR-V', '208']
 
 const fullDisplayNames = Object.fromEntries(SECTION_TYPES.map(type => [type, labels(type)])) as DisplayNames
 
@@ -56,9 +56,9 @@ const basicDisplayNames: DisplayNames = {
   vehicleMakes: labels('vehicleMakes', item => basicMakes.includes(item.name)),
   vehicleModels: labels('vehicleModels', item => basicVehicleModels.includes(item.name)),
   vehicles: labels('vehicles', item => basicVehicleModels.includes(item.model)),
-  services: labels('services', item => ['Synthetic Oil Change', 'Tire Rotation & Balance', 'Multi-Point Inspection'].includes(item.name)),
-  parts: labels('parts', item => ['90915-YZZD1', '15400-PLM-A02', '0W20-SYN-5QT'].includes(item.partNumber)),
-  financeProducts: labels('financeProducts', item => ['VSC-60-75', 'GAP-PLUS'].includes(item.code)),
+  services: labels('services', item => ['Cambio de aceite sintético', 'Rotación y balanceo', 'Revisión general'].includes(item.name)),
+  parts: labels('parts', item => ['FA-001', 'FA-002', 'AC-0W20-4L'].includes(item.partNumber)),
+  financeProducts: labels('financeProducts', item => ['GAR-EXT-36', 'SEG-SALDO'].includes(item.code)),
   leadRoutingRules: labels('leadRoutingRules', item => ['website', 'phone'].includes(item.source)),
   accountingMappings: labels('accountingMappings'),
   paymentProviders: labels('paymentProviders', item => item.code === 'pp_system_default'),

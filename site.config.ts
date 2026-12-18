@@ -64,9 +64,10 @@ const siteConfig: SiteConfig = {
   ],
 
   content: {
+    heroKicker: 'Compra · Venta · Financiación',
     aboutSince: null,
     aboutIntro:
-      'Compramos y vendemos vehículos usados y 0 km con seguridad, honestidad y eficiencia. Te acompañamos en cada paso de la compra.',
+      'Compramos y vendemos vehículos usados y 0 km y te asesoramos durante toda la compra.',
     aboutHighlights: [
       { title: 'Respaldo', text: 'Cada vehículo se revisa y se entrega con la documentación en regla.' },
       { title: 'Financiación', text: 'Opciones de crédito según tu perfil, sujetas a aprobación.' },
@@ -79,7 +80,7 @@ const siteConfig: SiteConfig = {
     tradeInTitle: 'Vende tu auto',
     tradeInNote: 'Puedes entregar tu usado como parte de pago. La tasación definitiva es presencial.',
     footerNote: '',
-    contactNote: 'Días y horarios de referencia; pueden variar los feriados.',
+    contactNote: 'Horarios sujetos a cambios.',
     featuredBrands: [],
     banks: [],
     faq: [

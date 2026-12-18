@@ -41,7 +41,7 @@ export async function HomePage() {
         <span className="sb-hero-shade" aria-hidden="true" />
         <span className="sb-hero-stripe" aria-hidden="true" />
         <Container className="relative flex min-h-[34rem] flex-col justify-center pb-14 pt-14 md:min-h-[38rem] md:pb-16">
-          <p className="sb-kicker" data-edit="kicker">Calidad <span aria-hidden="true">•</span> Confianza <span aria-hidden="true">•</span> Respaldo</p>
+          {site.content.heroKicker && <p className="sb-kicker" data-edit="kicker">{site.content.heroKicker}</p>}
           <h1 id="hero-title" className="mt-4">
             <span className="block text-[clamp(3rem,9vw,5.75rem)] font-semibold uppercase leading-none tracking-[0.12em]" style={{ color: 'var(--sf-bone)' }}>{lead}</span>
             {rest && <span className="sf-gold-text mt-2 block text-[clamp(1.6rem,5vw,3.25rem)] font-bold uppercase leading-none tracking-[0.12em]">{rest}</span>}

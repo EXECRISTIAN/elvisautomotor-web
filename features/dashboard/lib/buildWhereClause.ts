@@ -297,7 +297,7 @@ export function buildWhereClause(
 ): Record<string, any> {
   const whereConditions: any[] = []
 
-  // Handle search parameter - following dashboard1's exact logic
+  // Handle search parameter
   if (searchParams?.search) {
     const searchConditions = []
     const searchTerm = searchParams.search.trim()

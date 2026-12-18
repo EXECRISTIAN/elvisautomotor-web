@@ -492,7 +492,7 @@ export function ClientsSection() {
 // ---------- Sitio (contenido y diseño) ----------
 const SITE_FIELDS: Array<[string, string, string, boolean?]> = [
   ['aviso', 'Aviso destacado arriba de todo (vacío = sin aviso)', 'Ej.: Este sábado abrimos de 9 a 13 h'],
-  ['kicker', 'Frase corta de la portada', 'Calidad • Confianza • Respaldo'],
+  ['kicker', 'Frase corta de la portada', siteConfig.content.heroKicker],
   ['heroTitulo', 'Título de la portada', siteConfig.brand.tagline],
   ['heroTexto', 'Texto de la portada', siteConfig.brand.description, true],
   ['nosotrosIntro', 'Texto de "Nosotros"', siteConfig.content.aboutIntro, true],

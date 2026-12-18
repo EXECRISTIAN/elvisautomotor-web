@@ -47,7 +47,7 @@ export async function ListPage({ params, searchParams }: PageProps) {
   // Build filters from URL params using Keystone's approach
   const filterWhere = buildWhereClause(list, searchParamsObj)
 
-  // Build search where clause using dashboard1's proper implementation
+  // Build search where clause
   const searchParameters = searchString ? { search: searchString } : {}
   const searchWhere = buildWhereClause(list, searchParameters)
 

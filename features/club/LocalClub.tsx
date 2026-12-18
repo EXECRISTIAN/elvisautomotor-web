@@ -119,7 +119,7 @@ export function ClubAccess() {
       <ol className="club-stepper" aria-label="Pasos para entrar">
         <li className={state === 'cuenta' ? 'is-on' : 'is-done'}>1 · Tu cuenta</li>
         <li className={state !== 'cuenta' ? 'is-on' : ''}>2 · Membresía</li>
-        <li>3 · Adentro</li>
+        <li>3 · Listo</li>
       </ol>
       {state === 'cuenta' ? (
         <div className="club-box club-access">
@@ -131,10 +131,10 @@ export function ClubAccess() {
         </div>
       ) : (
         <form className="club-box club-access" onSubmit={pay} noValidate>
-          <h3>Hola, {client?.nombre}. Un paso y estás adentro.</h3>
+          <h3>Hola, {client?.nombre}. Falta un paso.</h3>
           <p className="club-big">$ {CLUB_PRICE.toLocaleString('es-AR')} <small>/ mes</small></p>
           <ul className="club-facts">
-            <li><b>Incluye</b> juegos, sorteos, rifas, subastas, ofertas, preventa, eventos y 3 preguntas por mes al equipo</li>
+            <li><b>Incluye</b> juegos, sorteos, rifas, subastas, ofertas, preventa, eventos y 3 consultas por mes al equipo</li>
             <li><b>Puntos</b> 500 de bienvenida + {POINTS_PER_MONTH.toLocaleString('es-AR')} cada mes, para canjear</li>
             <li><b>Renovación</b> mensual, la cancelas cuando quieras</li>
           </ul>
@@ -169,10 +169,8 @@ export function ClubAccess() {
 // ---------- Puntos ----------
 const PREMIOS = [
   { t: 'Chance extra en el sorteo del mes', p: 800 },
-  { t: 'Lavado premium', p: 2500 },
   { t: 'Número de rifa sin cargo', p: 3000 },
-  { t: 'Polarizado completo', p: 9000 },
-  { t: 'Service completo', p: 15000 },
+  { t: 'Beneficio de ejemplo', p: 5000 },
 ]
 
 export function PointsSection() {
@@ -190,7 +188,7 @@ export function PointsSection() {
           <li><b>Cada mes</b> +{POINTS_PER_MONTH.toLocaleString('es-AR')} puntos por ser miembro</li>
           <li><b>Juegos</b> puntos extra si ganas (Adivina el precio, Adivina qué auto es)</li>
         </ul>
-        {code && <p className="club-done">✦ Canjeaste «{code.t}». Tu código es <b>{code.c}</b>: muéstralo en la agencia.</p>}
+        {code && <p className="club-done">✦ Canjeaste «{code.t}». Tu código es <b>{code.c}</b>.</p>}
       </div>
       <div className="club-box">
         <h3>Canjear</h3>
@@ -229,15 +227,16 @@ export function winPoints(puntos: number, detalle: string, clave: string) {
 }
 
 // ---------- Juego: Adivina qué auto es ----------
-// DATOS DE EJEMPLO: fotos oficiales de Fiat Argentina (enlazadas). Las rondas se cargan desde el panel.
+// DATOS DE EJEMPLO: cada proyecto carga sus rondas (foto propia, marca, modelo, año y versión).
+const FOTO_EJEMPLO = '/images/vehicles/foto-proximamente.jpg'
 const RONDAS = [
-  { foto: 'https://600.fiat.com.ar//asset/versoes/600/blanco.png', marca: 'Fiat', modelo: '600', anio: '2026', version: 'Hybrid 1.2', zoom: '62% 55%' },
-  { foto: 'https://toro.fiat.com.ar/asset/versoes/volcano-13t/Negro_Carbon.png', marca: 'Fiat', modelo: 'Toro', anio: '2026', version: 'Volcano 1.3T', zoom: '30% 50%' },
-  { foto: 'https://titano.fiat.com.ar/images/Versions/endurance-mt/principal/249.png', marca: 'Fiat', modelo: 'Titano', anio: '2026', version: 'Endurance 4x4 MT', zoom: '75% 45%' },
+  { foto: FOTO_EJEMPLO, marca: 'Toyota', modelo: 'Hilux', anio: '2025', version: 'Intermedia', zoom: '50% 50%' },
+  { foto: FOTO_EJEMPLO, marca: 'Volkswagen', modelo: 'Amarok', anio: '2024', version: 'Tope de gama', zoom: '50% 50%' },
+  { foto: FOTO_EJEMPLO, marca: 'Chevrolet', modelo: 'Onix', anio: '2026', version: 'Base', zoom: '50% 50%' },
 ]
 const MARCAS = ['Chevrolet', 'Citroën', 'Fiat', 'Peugeot', 'Renault', 'Toyota', 'Volkswagen']
 const MODELOS: Record<string, string[]> = { Fiat: ['600', 'Cronos', 'Pulse', 'Titano', 'Toro'], Peugeot: ['208', '2008', 'Partner'], Toyota: ['Hilux', 'Yaris', 'Corolla Cross'], Volkswagen: ['Amarok', 'Polo', 'T-Cross'], Renault: ['Kardian', 'Duster', 'Alaskan'], Chevrolet: ['Tracker', 'Onix', 'S10'], 'Citroën': ['C3', 'C4 Cactus', 'Basalt'] }
-const VERSIONES: Record<string, string[]> = { '600': ['Hybrid 1.2', 'Hybrid La Prima', 'Abarth'], Toro: ['Freedom 1.3T', 'Volcano 1.3T', 'Ultra 2.2TD'], Titano: ['Endurance 4x4 MT', 'Freedom 4x4 MT', 'Ranch 4x4 AT'] }
+const VERSIONES: Record<string, string[]> = {}
 const PREMIO_AUTO = 300
 
 export function CarGuessGame() {
@@ -269,7 +268,7 @@ export function CarGuessGame() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ronda.foto} alt={res ? `${ronda.marca} ${ronda.modelo} ${ronda.version}` : 'Detalle del auto a adivinar'} style={{ transformOrigin: ronda.zoom }} referrerPolicy="no-referrer" />
         </div>
-        <p className="club-small">{res ? 'Este era el auto.' : 'Solo ves un detalle. ¿Qué auto es?'} Foto: Fiat Argentina.</p>
+        <p className="club-small">{res ? 'Este era el auto.' : 'Solo ves un detalle. ¿Qué auto es?'}</p>
       </div>
       <form className="club-box club-form" onSubmit={check}>
         <h3>Tu respuesta</h3>
@@ -284,7 +283,7 @@ export function CarGuessGame() {
             <p className="club-done">{res.ok ? `✦ ¡Exacto! ${res.puntos ? `Ganaste ${PREMIO_AUTO} puntos.` : 'Esta ronda ya te sumó puntos esta semana.'}` : `Acertaste ${res.aciertos.length} de 4${res.aciertos.length ? ` (${res.aciertos.map((a) => NOMBRES[a]).join(', ')})` : ''}. Era ${ronda.marca} ${ronda.modelo} ${ronda.anio}, ${ronda.version}.`}</p>
             {r + 1 < RONDAS.length
               ? <button type="button" className="club-btn club-btn-gold" onClick={() => { setR(r + 1); setG({ marca: '', modelo: '', anio: '', version: '' }); setRes(null) }}>Siguiente auto</button>
-              : <p className="club-small">Terminaste las rondas de esta semana. El lunes hay autos nuevos.</p>}
+              : <p className="club-small">Terminaste las rondas de esta semana. Pronto hay rondas nuevas.</p>}
           </>
         )}
         <p className="club-small">Acierta marca, modelo, año y versión exacta: {PREMIO_AUTO} puntos por auto.</p>

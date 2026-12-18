@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { site } from '@/features/site'
 
 export { NosotrosPage as default } from '@/features/storefront/screens/NosotrosPage'
 
 export const metadata: Metadata = {
   title: 'Nosotros',
-  description: 'Compra y venta de autos usados y 0 km desde 2009. Venta a crédito y compra de tu usado.',
+  description: `Quiénes somos: ${site.brand.name}.`,
 }

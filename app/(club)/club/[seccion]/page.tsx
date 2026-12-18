@@ -23,7 +23,7 @@ export default async function ClubSeccion({ params }: { params: Promise<{ seccio
       <MemberGuard />
       <Crown className="club-crown" />
       <PointsBadge />
-      <p className="club-kicker">{item.kind} · Solo miembros</p>
+      <p className="club-kicker">{item.kind} · Para miembros</p>
       <h1>{item.title}</h1>
       <p className="club-lead">{item.text}</p>
       <p className="club-small club-test">Contenido de ejemplo para la demo.</p>

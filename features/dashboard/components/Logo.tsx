@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { site } from "@/features/site";
 import { SiteMark, splitName } from "@/features/site/SiteLogo";
-import { LogoIcon } from "./LogoIcon";
 
 interface LogoProps {
   className?: string;
@@ -33,4 +32,3 @@ export const Logo = ({ className, textClassName, iconClassName, variant = "defau
   );
 };
 
-export { LogoIcon };
