@@ -1,20 +1,20 @@
 /*
  * Asistente de configuración del Smart TV. Corre dentro de la app de Android TV (con el puente
- * window.ElvisAndroid: red, búsqueda en la red local, actualizaciones) o en el navegador del TV
+ * window.SiteAndroid: red, búsqueda en la red local, actualizaciones) o en el navegador del TV
  * (servido por el mismo sistema en /tv-app/).
  */
 (function () {
   'use strict'
 
-  var A = window.ElvisAndroid || null
+  var A = window.SiteAndroid || null
   var APP = (function () { try { return A ? JSON.parse(A.appInfo()) : {} } catch (e) { return {} } })()
   var IN_APP = Boolean(A)
-  var STORE_KEY = 'elvis-tv'
+  var STORE_KEY = 'site-tv'
 
   var THEMES = [
     { value: 'dark', label: 'Oscuro', hint: 'Negro con acentos neón', colors: { bg: '#070707', panel: '#121212', text: '#f5f3ee', accent: '#fff459' } },
     { value: 'light', label: 'Claro', hint: 'Para salones con mucha luz', colors: { bg: '#f4f2ec', panel: '#ffffff', text: '#161512', accent: '#c23a00' } },
-    { value: 'yellow', label: 'Amarillo', hint: 'Amarillo Elvis, letras negras', colors: { bg: '#ffe94d', panel: '#fff6b0', text: '#141209', accent: '#141209' } },
+    { value: 'yellow', label: 'Amarillo', hint: 'Amarillo, letras negras', colors: { bg: '#ffe94d', panel: '#fff6b0', text: '#141209', accent: '#141209' } },
     { value: 'custom', label: 'Personalizado', hint: 'Elegís los colores', colors: null }
   ]
   var BG_SWATCHES = ['#070707', '#10151f', '#0b2a1d', '#2a0b0b', '#f4f2ec', '#ffffff', '#ffe94d', '#e9eef5']
@@ -85,8 +85,8 @@
 
   function hello(server) {
     return fetchJson(server + '/api/tv/hello', {}, 5000).then(function (body) {
-      if (body.app !== 'elvis-automotores') throw new Error('Esa dirección no es el sistema de Elvis.')
-      return { url: server, name: body.name || 'Elvis Automotores' }
+      if (body.app !== 'plataforma-tv') throw new Error('Esa dirección no es el sistema.')
+      return { url: server, name: body.name || 'Sistema' }
     })
   }
 
@@ -141,7 +141,7 @@
     setTimeout(function () {
       if (document.getElementById('app') !== app || app.contains(document.activeElement) && document.activeElement !== app && document.activeElement.classList.contains('etv-focus') && !focusSel) return
       var target = (focusSel && app.querySelector(focusSel)) || app.querySelector('[autofocus]') || app.querySelector('.is-on') || app.querySelector('button,input')
-      if (target) window.ElvisTvKit.focus(target)
+      if (target) window.SiteTvKit.focus(target)
     }, 30)
   }
 
@@ -190,7 +190,7 @@
     var n = networkInfo()
     paint(
       '<h1>Configuremos esta pantalla</h1>' +
-      '<p class="lead">En unos pasos la conectamos con el sistema de Elvis Automotores, elegís cómo está colgado el TV y cómo se ve.</p>' +
+      '<p class="lead">En unos pasos la conectamos con el sistema del negocio, elegís cómo está colgado el TV y cómo se ve.</p>' +
       (n.type === 'none' ? '<p class="err">El TV no tiene conexión. Conectalo por Wi-Fi o con un cable de red.</p>' : '') +
       '<div class="btns">' +
       (IN_APP ? '<button class="btn btn-ghost" id="wifi" type="button">Configurar Wi-Fi o red</button>' : '') +
@@ -204,10 +204,10 @@
   function stepConnect() {
     paint(
       '<h1>Conexión con el sistema</h1>' +
-      '<p class="lead">Elegí cómo encontrar el sistema de Elvis en la red.</p>' +
+      '<p class="lead">Elegí cómo encontrar el sistema en la red.</p>' +
       '<div class="grid g2">' +
       '<button class="card' + (state.connectMode !== 'manual' ? ' is-on' : '') + '" id="auto" type="button"><strong>Automática</strong><span>Busca el sistema en la red del local' + (prefs.provisioningUrl || APP.provisioningUrl ? ' y en el punto de configuración' : '') + '.</span></button>' +
-      '<button class="card' + (state.connectMode === 'manual' ? ' is-on' : '') + '" id="manual" type="button"><strong>Manual</strong><span>Escribís la dirección (por ejemplo 192.168.1.20:3000 o elvisautomotores.com).</span></button>' +
+      '<button class="card' + (state.connectMode === 'manual' ? ' is-on' : '') + '" id="manual" type="button"><strong>Manual</strong><span>Escribís la dirección (por ejemplo 192.168.1.20:3000 o www.example.com).</span></button>' +
       '</div><div id="connect-body" class="list"></div>' +
       '<div class="btns"><button class="btn btn-ghost" id="back" type="button">← Volver</button></div>',
       state.connectMode === 'manual' ? '#server' : null
@@ -230,7 +230,7 @@
     body.innerHTML = html
     on('[data-pick]', function (el) { choose(state.found[Number(el.getAttribute('data-pick'))]) })
     var first = body.querySelector('[data-pick]')
-    if (first && !state.scanning) window.ElvisTvKit.focus(first)
+    if (first && !state.scanning) window.SiteTvKit.focus(first)
   }
 
   function addFound(entry) {
@@ -256,8 +256,8 @@
     if (!IN_APP && /^https?:/.test(location.protocol)) jobs.push(hello(location.origin).then(function (f) { f.via = 'este servidor'; addFound(f) }).catch(function () {}))
     if (IN_APP && A.startScan) {
       jobs.push(new Promise(function (resolve) {
-        window.ElvisTvSetup.onScanResult = function (json) { try { var f = JSON.parse(json); f.via = 'red local'; addFound(f) } catch (e) {} }
-        window.ElvisTvSetup.onScanDone = resolve
+        window.SiteTvSetup.onScanResult = function (json) { try { var f = JSON.parse(json); f.via = 'red local'; addFound(f) } catch (e) {} }
+        window.SiteTvSetup.onScanDone = resolve
         A.startScan()
         setTimeout(resolve, 40000)
       }))
@@ -281,7 +281,7 @@
       $('#manual-msg').innerHTML = '<div class="status"><span class="spin"></span>Probando ' + esc(url) + '…</div>'
       hello(url).then(choose, function (e) { $('#manual-msg').innerHTML = '<p class="err">' + esc(e.message) + '</p>' })
     })
-    window.ElvisTvKit.focus($('#server'))
+    window.SiteTvKit.focus($('#server'))
   }
 
   function choose(found) {
@@ -441,11 +441,11 @@
         d.colors[kind] = c
         if (kind === 'bg') { var light = isLight(c); d.colors.text = light ? '#161512' : '#f5f3ee'; d.colors.panel = mix(c, light ? '#000000' : '#ffffff', 0.06) }
         stepLook()
-        window.ElvisTvKit.focus(document.querySelector('[data-kind="' + kind + '"] [data-color="' + c + '"]'))
+        window.SiteTvKit.focus(document.querySelector('[data-kind="' + kind + '"] [data-color="' + c + '"]'))
       })
       if ($('#dim-less')) {
-        $('#dim-less').addEventListener('click', function () { d.backgroundDim = Math.max(0, d.backgroundDim - 10); stepLook(); window.ElvisTvKit.focus($('#dim-less')) })
-        $('#dim-more').addEventListener('click', function () { d.backgroundDim = Math.min(90, d.backgroundDim + 10); stepLook(); window.ElvisTvKit.focus($('#dim-more')) })
+        $('#dim-less').addEventListener('click', function () { d.backgroundDim = Math.max(0, d.backgroundDim - 10); stepLook(); window.SiteTvKit.focus($('#dim-less')) })
+        $('#dim-more').addEventListener('click', function () { d.backgroundDim = Math.min(90, d.backgroundDim + 10); stepLook(); window.SiteTvKit.focus($('#dim-more')) })
       }
       if ($('#bgurl')) $('#bgurl').addEventListener('input', function (e) { d.backgroundUrl = e.target.value })
       $('#next').addEventListener('click', function () {
@@ -469,8 +469,8 @@
       showSafe(d.overscan)
       bindNav()
       $('#name').addEventListener('input', function (e) { d.name = e.target.value })
-      $('#os-less').addEventListener('click', function () { d.overscan = Math.max(0, d.overscan - 1); stepName(); window.ElvisTvKit.focus($('#os-less')) })
-      $('#os-more').addEventListener('click', function () { d.overscan = Math.min(6, d.overscan + 1); stepName(); window.ElvisTvKit.focus($('#os-more')) })
+      $('#os-less').addEventListener('click', function () { d.overscan = Math.max(0, d.overscan - 1); stepName(); window.SiteTvKit.focus($('#os-less')) })
+      $('#os-more').addEventListener('click', function () { d.overscan = Math.min(6, d.overscan + 1); stepName(); window.SiteTvKit.focus($('#os-more')) })
       $('#next').addEventListener('click', function () { hideSafe(); saveDevice({ name: d.name, overscan: d.overscan }).then(nextStep, showError) })
       if ($('#back')) $('#back').addEventListener('click', hideSafe)
     })
@@ -509,7 +509,7 @@
       p = next
       prefs.autoUpdates = next.auto; save()
       if (A && A.setUpdatePolicy) A.setUpdatePolicy(JSON.stringify(next))
-      var done = function () { stepUpdates(); if (focusId && $('#' + focusId)) window.ElvisTvKit.focus($('#' + focusId)) }
+      var done = function () { stepUpdates(); if (focusId && $('#' + focusId)) window.SiteTvKit.focus($('#' + focusId)) }
       if (d) saveDevice({ updates: next }).then(done, showError)
       else { state.device = state.device || null; done() }
     }
@@ -527,7 +527,7 @@
       '<button class="row' + (d && d.followAuto ? ' is-on' : '') + '" id="follow" type="button"><span>Tomar la configuración automática<small>Si el sistema publica una configuración nueva (tema, orientación, fondo…), esta pantalla la aplica sola.</small></span><span class="toggle"><i></i></span></button>' +
       '</div>' +
       '<p class="small">También se cambia desde el panel (Pantallas de TV). Vale para la pantalla y para la app.</p>' +
-      '<div class="field"><label for="prov">Punto de configuración (opcional)</label><input id="prov" data-osk="url" maxlength="300" value="' + esc(prefs.provisioningUrl || '') + '" placeholder="' + esc(APP.provisioningUrl || 'https://…/elvis-tv.json  (se define más adelante)') + '">' +
+      '<div class="field"><label for="prov">Punto de configuración (opcional)</label><input id="prov" data-osk="url" maxlength="300" value="' + esc(prefs.provisioningUrl || '') + '" placeholder="' + esc(APP.provisioningUrl || 'https://…/tv.json  (se define más adelante)') + '">' +
       '<span class="small">Dirección de un archivo con la configuración y las versiones nuevas. Si lo dejás vacío se usa el que indica el sistema.</span></div>' +
       (IN_APP && !canInstall ? '<div class="btns"><button class="btn btn-ghost" id="perm" type="button">Permitir instalar actualizaciones</button></div><p class="small">Android pide autorizar una vez que esta app instale sus actualizaciones.</p>' : '') +
       (IN_APP ? '<div class="btns"><button class="btn btn-ghost" id="check" type="button">Buscar actualización ahora</button>' +
@@ -552,11 +552,11 @@
     }
     $('#follow').addEventListener('click', function () {
       if (!state.device) return
-      saveDevice({ followAuto: !state.device.followAuto }).then(function () { stepUpdates(); window.ElvisTvKit.focus($('#follow')) }, showError)
+      saveDevice({ followAuto: !state.device.followAuto }).then(function () { stepUpdates(); window.SiteTvKit.focus($('#follow')) }, showError)
     })
     $('#prov').addEventListener('change', function (e) { prefs.provisioningUrl = cleanServer(e.target.value); save() })
     if ($('#perm')) $('#perm').addEventListener('click', function () { A.openInstallPermission() })
-    window.ElvisTvSetup.onUpdateStatus = function (text) { if ($('#upd-msg')) $('#upd-msg').innerHTML = '<div class="status">' + esc(text) + '</div>' }
+    window.SiteTvSetup.onUpdateStatus = function (text) { if ($('#upd-msg')) $('#upd-msg').innerHTML = '<div class="status">' + esc(text) + '</div>' }
     if ($('#check')) $('#check').addEventListener('click', function () {
       $('#upd-msg').innerHTML = '<div class="status"><span class="spin"></span>Buscando…</div>'
       A.checkUpdates(prefs.provisioningUrl || '')
@@ -639,15 +639,15 @@
 
   // ---------------------------------------------------------------- inicio
 
-  window.ElvisTvSetup = {
+  window.SiteTvSetup = {
     onScanResult: function () {}, onScanDone: function () {}, onUpdateStatus: function () {},
     /** La app llama esto con la tecla Atrás. */
     back: function () { if (state.step === 'menu' && prefs.token) openDisplay(); else prevStep() }
   }
 
-  window.ElvisTvKit.install(window, {
+  window.SiteTvKit.install(window, {
     oskParent: document.getElementById('frame'),
-    onBack: function () { window.ElvisTvSetup.back() },
+    onBack: function () { window.SiteTvSetup.back() },
     onMenu: function () { if (prefs.token) { state.device = null; ensureDevice(showMenu) } }
   })
 

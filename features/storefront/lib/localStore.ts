@@ -1,9 +1,10 @@
 'use client'
+import { site } from '@/features/site'
 
 // Muestra local (demostración, sin servidor de datos). Todo lo que se carga —consultas, usuarios,
 // autos y fotos— se guarda en la carpeta "datos" junto a INICIAR-MUESTRA.bat (el iniciador expone
 // /_local/db y /_local/fotos). Se guarda además una copia en el navegador por si acaso.
-// Se activa solo cuando la página la sirve el iniciador (window.__ELVIS_OFFLINE__).
+// Se activa solo cuando la página la sirve el iniciador (window.__SITE_OFFLINE__).
 
 export type LocalSubmission = { id: string; kind: string; label: string; createdAt: string; status: string; data: Record<string, unknown>; photos?: string[]; asignado?: string; notas?: Array<{ fecha: string; usuario: string; texto: string }> }
 export type LocalUser = { id: string; name: string; username: string; password: string; role: string; active: boolean; createdAt: string }
@@ -12,7 +13,7 @@ type CarChanges = { added: LocalCar[]; edits: Record<string, Partial<LocalCar>>;
 export type PointsMove = { fecha: string; detalle: string; puntos: number }
 export type Client = {
   id: string; nombre: string; apellido: string; dni: string; telefono: string; email: string; domicilio: string; localidad: string; creado: string; usuario?: string; clave?: string
-  /** El Club de la Corona: miembro hasta esta fecha (ISO). */
+  /** Club de miembros: miembro hasta esta fecha (ISO). */
   clubHasta?: string; clubDesde?: string
   /** Puntos del Club: saldo, meses ya acreditados (AAAA-MM) y movimientos. */
   puntos?: number; mesesAcreditados?: string[]; movimientos?: PointsMove[]; premiosGanados?: string[]
@@ -38,11 +39,11 @@ export type RaffleEntry = { numero: number; nombre: string; telefono: string; es
 export type Raffle = { id: string; titulo: string; premio: string; autoId: string; precioNumero: number; cantidad: number; fechaSorteo: string; estado: 'activa' | 'cerrada' | 'sorteada'; bases: string; numeros: RaffleEntry[]; ganador: number | null; creada: string }
 type Db = { consultas: LocalSubmission[]; usuarios: LocalUser[]; autos: CarChanges; ventas: Sale[]; caja: CashMove[]; cierres: CashClose[]; actividad: Activity[]; permisos: Record<string, string[]>; sitio: SiteSettings; secciones: OfferSection[]; rifas: Raffle[]; visitas: Record<string, Record<string, number>>; carga: number[]; clientes: Client[] }
 
-const MIRROR = 'elvis:datos'
+const MIRROR = 'site:datos'
 const EMPTY: Db = { consultas: [], usuarios: [], autos: { added: [], edits: {}, deleted: [] }, ventas: [], caja: [], cierres: [], actividad: [], permisos: {}, sitio: {}, secciones: [], rifas: [], visitas: {}, carga: [], clientes: [] }
 
 export function isLocalDemo() {
-  return typeof window !== 'undefined' && (window as unknown as { __ELVIS_OFFLINE__?: boolean }).__ELVIS_OFFLINE__ === true
+  return typeof window !== 'undefined' && (window as unknown as { __SITE_OFFLINE__?: boolean }).__SITE_OFFLINE__ === true
 }
 
 let cache: Db | null = null
@@ -71,7 +72,7 @@ function db(): Db {
   if (cache) return cache
   let fromDisk: Db | null = null
   // Publicada en un servicio de archivos (Tweakmark) no hay disco local: solo la copia del navegador.
-  const hosted = Boolean((window as unknown as { __ELVIS_FORM_ENDPOINT__?: string }).__ELVIS_FORM_ENDPOINT__)
+  const hosted = Boolean((window as unknown as { __SITE_FORM_ENDPOINT__?: string }).__SITE_FORM_ENDPOINT__)
   if (!hosted) try {
     // Lectura síncrona (archivo chico, servidor local): así el resto del código sigue siendo simple.
     const xhr = new XMLHttpRequest()
@@ -116,10 +117,10 @@ function queueDiskWrite(json: string) {
 }
 
 /** Copia del envío para el servicio que publica la muestra (Tweakmark guarda los POST al propio sitio).
- *  Solo si la página define window.__ELVIS_FORM_ENDPOINT__; con el iniciador local no hace nada. */
+ *  Solo si la página define window.__SITE_FORM_ENDPOINT__; con el iniciador local no hace nada. */
 export function sendFormCopy(kind: string, label: string, data: Record<string, unknown>) {
   if (typeof window === 'undefined') return
-  const endpoint = (window as unknown as { __ELVIS_FORM_ENDPOINT__?: string }).__ELVIS_FORM_ENDPOINT__
+  const endpoint = (window as unknown as { __SITE_FORM_ENDPOINT__?: string }).__SITE_FORM_ENDPOINT__
   if (!endpoint) return
   const body = JSON.stringify({ tipo: kind, formulario: label, pagina: window.location.pathname, enviado: new Date().toISOString(), datos: data })
   if (body.length > 60000) return
@@ -153,7 +154,7 @@ export function deleteSubmission(id: string) {
 }
 
 // ---------- Usuarios ----------
-const DEFAULT_ADMIN: LocalUser = { id: 'U-ADMIN', name: 'Administrador', username: 'admin', password: 'Elvis2026', role: 'Administrador', active: true, createdAt: '2026-11-20T00:00:00.000Z' }
+const DEFAULT_ADMIN: LocalUser = { id: 'U-ADMIN', name: 'Administrador', username: 'admin', password: 'admin1234', role: 'Administrador', active: true, createdAt: '2026-11-20T00:00:00.000Z' }
 export function listUsers(): LocalUser[] {
   return db().usuarios.length ? db().usuarios : [DEFAULT_ADMIN]
 }
@@ -227,7 +228,7 @@ export function deletePhoto(url?: string) {
 /** Enlace a la ficha de un auto. En la muestra local, los autos agregados desde el panel usan una ficha base. */
 export function vehicleHref(id: string) {
   if (typeof window !== 'undefined' && id.startsWith('auto-') && isLocalDemo()) {
-    const base = (window as unknown as { __ELVIS_TEMPLATE__?: string }).__ELVIS_TEMPLATE__
+    const base = (window as unknown as { __SITE_TEMPLATE__?: string }).__SITE_TEMPLATE__
     if (base) return `/inventory/${base}#${id}`
   }
   return `/inventory/${id}`
@@ -308,7 +309,7 @@ export function exportAll() {
 /** Reemplaza todos los datos por los de un respaldo. */
 export function importAll(json: string) {
   const parsed = JSON.parse(json)
-  if (!parsed || typeof parsed !== 'object' || !('consultas' in parsed || 'usuarios' in parsed || 'autos' in parsed)) throw new Error('El archivo no es un respaldo de Elvis.')
+  if (!parsed || typeof parsed !== 'object' || !('consultas' in parsed || 'usuarios' in parsed || 'autos' in parsed)) throw new Error('El archivo no es un respaldo válido.')
   cache = normalize(parsed)
   persist()
 }
@@ -406,10 +407,10 @@ export async function saveFile(file: File): Promise<{ nombre: string; url: strin
   return { nombre: file.name, url }
 }
 
-// ---------- Sesión del cliente y El Club de la Corona (muestra sin servidor) ----------
+// ---------- Sesión del cliente y el club (muestra sin servidor) ----------
 // La sesión queda en el navegador (localStorage) para que siga al navegar entre páginas.
 // En la web real la membresía la confirma el webhook de Mercado Pago y los puntos se guardan en la base.
-export const CLIENT_SESSION = 'elvis:cliente'
+export const CLIENT_SESSION = 'site:cliente'
 export const CLUB_PRICE = 15000
 export const POINTS_PER_MONTH = 1000
 export function sessionClient(): Client | null {
@@ -541,7 +542,7 @@ export function payClubMonth(c: Client, medio: string) {
   c.clubHasta = base.toISOString()
   c.clubDesde ??= new Date().toISOString()
   c.clubRenovar ??= true
-  recordPayment(c, 'El Club de la Corona: 1 mes', CLUB_PRICE, medio)
+  recordPayment(c, `${site.apps.clubName}: 1 mes`, CLUB_PRICE, medio)
   if (!(c.movimientos ?? []).some((m) => m.detalle.startsWith('Bienvenida'))) move(c, 500, 'Bienvenida al Club')
   saveClient(c)
   creditMonthlyPoints(c)
@@ -582,17 +583,17 @@ export function startPasswordReset(id: string) {
   const staff = listUsers().find((u) => u.username.toLowerCase() === key)
   if (!client && !staff) return null
   const code = String(Math.floor(100000 + Math.random() * 900000))
-  try { window.sessionStorage.setItem('elvis:reset', JSON.stringify({ code, client: client?.id, staff: staff?.id, at: Date.now() })) } catch { /* nada */ }
+  try { window.sessionStorage.setItem('site:reset', JSON.stringify({ code, client: client?.id, staff: staff?.id, at: Date.now() })) } catch { /* nada */ }
   const email = client?.email ?? ''
   sendFormCopy('recuperar', 'Recuperar contraseña', { cuenta: client ? clientName(client) : staff?.name, email, tipo: client ? 'cliente' : 'personal' })
   return { code, email: email.replace(/^(.).*?(@.*)$/, '$1•••$2'), staff: Boolean(staff && !client) }
 }
 export function finishPasswordReset(code: string, password: string) {
   let pending: { code: string; client?: string; staff?: string; at: number } | null = null
-  try { pending = JSON.parse(window.sessionStorage.getItem('elvis:reset') || 'null') } catch { /* nada */ }
+  try { pending = JSON.parse(window.sessionStorage.getItem('site:reset') || 'null') } catch { /* nada */ }
   if (!pending || pending.code !== code.trim() || Date.now() - pending.at > 30 * 60 * 1000) return 'El código no es correcto o venció. Pide uno nuevo.'
   if (pending.client) { const c = db().clientes.find((x) => x.id === pending!.client); if (c) saveClient({ ...c, clave: password }) }
   if (pending.staff) saveUsers(listUsers().map((u) => (u.id === pending!.staff ? { ...u, password } : u)))
-  try { window.sessionStorage.removeItem('elvis:reset') } catch { /* nada */ }
+  try { window.sessionStorage.removeItem('site:reset') } catch { /* nada */ }
   return ''
 }

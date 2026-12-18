@@ -9,6 +9,7 @@ import { ClientList, LeadEditor, Pendientes, PersonDetail } from './MovilCliente
 import { buildPeople, when } from './people'
 import { checkForUpdate, installUpdate, setUpdatePolicy, startUpdates, updateStore, type UpdateState } from './updates'
 import { login, logout, movilStore, saveSettings, startMovil, syncNow, wipeLocal, type MovilSettings, type MovilState } from './sync'
+import { site } from '@/features/site'
 
 type Route = { tab: 'clientes' | 'pendientes' | 'nuevo' | 'ajustes'; person?: string }
 
@@ -118,7 +119,7 @@ export function MovilApp({ build }: { build: string }) {
         {route.person && !wide
           ? <button type="button" className="mv-back" aria-label="Volver" onClick={() => (window.history.length > 1 ? window.history.back() : go('clientes'))}>‹</button>
           : <span className="mv-mark" aria-hidden>AE</span>}
-        <div className="mv-title">{title}<small>{viewer?.name || 'Elvis Automotores'}</small></div>
+        <div className="mv-title">{title}<small>{viewer?.name || site.brand.name}</small></div>
         <SyncChip s={s} pending={pending} rejected={rejected} onClick={() => { if (!s.online) say('Sin internet. Los cambios quedan guardados en el teléfono.'); else void syncNow(true) }} />
       </header>
 
@@ -230,7 +231,7 @@ function Login() {
     <div className="mv-login">
       <div className="mv-login-box">
         <span className="mv-mark" aria-hidden>AE</span>
-        <h1>Elvis Clientes</h1>
+        <h1>{site.apps.mobileName}</h1>
         <p>Tus clientes y consultas en el celular, también sin internet.</p>
         <LoginForm />
       </div>

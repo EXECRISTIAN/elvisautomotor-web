@@ -1,4 +1,4 @@
-// "Oferta progresiva" de Elvis Automotores: el precio baja un monto fijo cada cierto tiempo
+// "Oferta progresiva": el precio baja un monto fijo cada cierto tiempo
 // desde la hora de inicio hasta un precio final (que puede ser $0 = "gratis"). Función pura,
 // usada por el servidor y por el navegador (cuenta regresiva en vivo).
 

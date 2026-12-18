@@ -3,6 +3,8 @@ import {
   touchScreen, TV_API_VERSION, TV_CORS, tvError, tvJson, updateScreenFromTv,
 } from '@/features/tv/server'
 import { keystoneContext } from '@/features/keystone/context'
+import { site } from '@/features/site'
+import { disabledApiResponse } from '@/features/site'
 
 // API de las pantallas Smart TV (app de Android TV y navegadores):
 //   GET  /api/tv/hello            → para que el TV encuentre el sistema en la red
@@ -32,7 +34,7 @@ async function handle(req: Request, path: string[]) {
   if (method === 'OPTIONS') return new Response(null, { status: 204, headers: TV_CORS })
 
   if (route === 'hello' && method === 'GET') {
-    return tvJson({ app: 'elvis-automotores', name: 'Elvis Automotores', apiVersion: TV_API_VERSION, pairing: true, server: originOf(req) })
+    return tvJson({ app: 'plataforma-tv', name: site.brand.name, apiVersion: TV_API_VERSION, pairing: true, server: originOf(req) })
   }
 
   if (route === 'pair' && method === 'POST') {
@@ -74,6 +76,8 @@ async function handle(req: Request, path: string[]) {
 }
 
 async function entry(req: Request, { params }: { params: Promise<{ path?: string[] }> }) {
+  const disabled = disabledApiResponse(new URL(req.url).pathname)
+  if (disabled) return disabled
   const { path = [] } = await params
   try {
     return await handle(req, path)

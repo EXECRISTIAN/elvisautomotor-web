@@ -1,6 +1,6 @@
 /**
  * Get List Counts - dashboard server action to fetch item counts for all lists
- * Matches Dashboard1 implementation but uses dashboard's keystoneClient
+ * Uses the dashboard keystoneClient
  */
 
 'use server'

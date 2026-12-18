@@ -1,11 +1,13 @@
-// Manifiesto de la app instalable "Elvis Clientes" (Android, iPhone/iPad, computadoras).
+// Manifiesto de la app instalable del personal (Android, iPhone/iPad, computadoras).
+import { site } from '@/features/site'
+
 export function GET() {
   const manifest = {
     id: '/movil',
-    name: 'Elvis Clientes',
-    short_name: 'Elvis Clientes',
-    description: 'Clientes y consultas de Elvis Automotores en el celular o la tablet, también sin conexión.',
-    lang: 'es-AR',
+    name: `${site.brand.name} · ${site.apps.mobileName}`,
+    short_name: site.apps.mobileName,
+    description: `Clientes y consultas de ${site.brand.name} en el celular o la tablet, también sin conexión.`,
+    lang: site.locale.lang,
     start_url: '/movil',
     scope: '/movil',
     display: 'standalone',

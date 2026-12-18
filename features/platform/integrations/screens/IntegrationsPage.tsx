@@ -1,5 +1,6 @@
 import { getIntegrations } from '../actions'
 import { IntegrationsPageClient } from './IntegrationsPageClient'
+import { integrationStatuses } from '@/features/integrations/registry'
 
 export async function IntegrationsPage() {
   const response = await getIntegrations()
@@ -10,6 +11,7 @@ export async function IntegrationsPage() {
       envFallbackModel={response.success ? response.data.envFallbackModel : null}
       apiKeys={response.success ? response.data.apiKeys : []}
       initialError={response.success ? null : response.error}
+      modules={integrationStatuses()}
     />
   )
 }

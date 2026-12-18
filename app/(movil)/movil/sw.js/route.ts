@@ -8,8 +8,8 @@ export const dynamic = 'force-dynamic'
 
 const SCRIPT = `
 const SW_VERSION = 2
-const META = 'elvis-movil-meta'
-const PREFIX = 'elvis-movil-v-'
+const META = 'site-movil-meta'
+const PREFIX = 'site-movil-v-'
 const START = '/movil'
 const EXTRA = ['/movil/manifest.webmanifest', '/movil-icons/icon-192.png', '/movil-icons/icon-512.png', '/movil-icons/apple-touch-icon.png']
 
@@ -22,7 +22,7 @@ async function writeMeta(key, value) {
   if (value == null) return cache.delete('/__' + key)
   return cache.put('/__' + key, new Response(JSON.stringify({ value }), { headers: { 'content-type': 'application/json' } }))
 }
-const buildOf = (html) => (/name="elvis-build" content="([^"]+)"/.exec(html) || [])[1] || 'desconocida'
+const buildOf = (html) => (/name="site-build" content="([^"]+)"/.exec(html) || [])[1] || 'desconocida'
 
 /** Descarga la versión publicada (pantalla + archivos) a su propia caché. Devuelve su número. */
 async function downloadVersion() {
@@ -43,7 +43,7 @@ async function prune() {
   const keep = [await readMeta('current'), await readMeta('next')].filter(Boolean).map((b) => PREFIX + b)
   for (const k of await caches.keys()) if (k.startsWith(PREFIX) && !keep.includes(k)) await caches.delete(k)
   // Cachés de la primera versión de la app (antes de poder elegir cuándo actualizar).
-  for (const k of await caches.keys()) if (k.startsWith('elvis-movil-shell-') || k === 'elvis-movil-assets') await caches.delete(k)
+  for (const k of await caches.keys()) if (k.startsWith('site-movil-shell-') || k === 'site-movil-assets') await caches.delete(k)
 }
 
 self.addEventListener('install', (event) => {

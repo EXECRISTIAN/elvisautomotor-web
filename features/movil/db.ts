@@ -5,7 +5,7 @@
  */
 import type { MChange, MCustomer, MLead } from './types'
 
-const NAME = 'elvis-movil'
+const NAME = 'site-movil'
 const VERSION = 1
 
 /** Cambio pendiente, con su número de orden y estado de envío. */

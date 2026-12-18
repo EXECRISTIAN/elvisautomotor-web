@@ -1,4 +1,4 @@
-// Especificaciones de vehículos para Elvis Automotores (combustible, transmisión, cilindrada).
+// Especificaciones de vehículos (combustible, transmisión, cilindrada).
 export const FUEL_OPTIONS = [
   { value: 'nafta', label: 'Gasolina' },
   { value: 'diesel', label: 'Diésel' },

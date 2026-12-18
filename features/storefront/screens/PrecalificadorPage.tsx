@@ -7,6 +7,7 @@ import { Container } from '../components/Container'
 import { ComboField } from '../components/ComboField'
 import { WhatsAppChannelButton } from '../components/WhatsAppChannelButton'
 import { useStorefrontBusiness } from '../components/StorefrontBusinessProvider'
+import { site } from '@/features/site'
 import { submitStorefrontPrecalification } from '../lib/submit'
 import { catalogMakes, POPULAR_MAKES, makeLogo, catalogModels, catalogVersions } from '@/features/lib/vehicleCatalog'
 
@@ -36,7 +37,7 @@ const CHOICES: Choice[] = [
   { id: 'loans', title: '¿Tuviste créditos o financiación de auto recientemente?', subtitle: 'Elige la opción más cercana.', options: ['Terminé de pagar un crédito hace menos de un año', 'Tengo un crédito y lo pago al día', 'Tuve créditos, pero hace tiempo', 'Nunca tuve créditos importantes', 'Tengo atrasos en créditos'], when: financing },
   { id: 'eligibility', title: '¿Cómo está hoy tu situación para pedir un crédito?', subtitle: 'Elige la opción que mejor represente tu caso.', options: ['Sé que estoy apto porque ya califiqué en otro lado', 'No estoy seguro / no averigüé en ningún lado', 'Ya sé que hoy no me aprueban / estoy en Veraz'], when: financing },
   { id: 'when', title: '¿Cuándo quieres resolver la compra?', subtitle: 'Esto nos ayuda a priorizar correctamente la atención.', options: ['Esta semana', 'Dentro de 30 días', 'En 1 a 3 meses', 'Solo estoy averiguando'] },
-  { id: 'why', title: '¿Por qué quieres comprar tu 0 km en Elvis?', subtitle: 'Elige la opción que mejor te represente.', options: ['Porque ya soy cliente', 'Porque me mintieron en otro lado y quiero probar con Elvis', 'Porque busco el mejor precio', 'Para conocer a Elvis personalmente', 'Otro'] },
+  { id: 'why', title: `¿Por qué quieres comprar tu 0 km con ${site.brand.name}?`, subtitle: 'Elige la opción que mejor te represente.', options: ['Porque ya soy cliente', 'Por recomendación', 'Porque busco el mejor precio', 'Por la financiación', 'Otro'] },
 ]
 
 const PROVINCES = ['Buenos Aires', 'Ciudad Autónoma de Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán']
@@ -115,13 +116,13 @@ export function PrecalificadorPage() {
     }
   }
 
-  const card = 'elv-pq-card'
+  const card = 'sb-pq-card'
   return (
     <section className="py-8 md:py-14">
       <Container className="max-w-xl">
         <div ref={top} className="scroll-mt-24">
           <div className="flex items-center justify-between gap-4">
-            <p className="sf-display text-[1.35rem]">Precalificador <span className="sf-gold-text">Elvis</span></p>
+            <p className="sf-display text-[1.35rem]">Precalificador <span className="sf-gold-text">{site.brand.name}</span></p>
             {!done && <p className="sf-muted text-[0.9rem]">Paso {Math.min(position, total)} de {total}</p>}
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full" style={{ background: 'var(--sf-rule)' }} role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={done ? total : position} aria-label="Avance">
@@ -129,7 +130,7 @@ export function PrecalificadorPage() {
           </div>
         </div>
 
-        <div className="elv-pq-panel mt-6">
+        <div className="sb-pq-panel mt-6">
           {done ? (
             <div role="status">
               <span className="grid size-12 place-items-center rounded-full" style={{ background: 'var(--sf-gold-gradient)', color: 'var(--sf-accent-ink)' }}><Check className="size-6" aria-hidden="true" /></span>
@@ -143,18 +144,18 @@ export function PrecalificadorPage() {
               <p className="sf-muted mt-1">Ingresa tu número de WhatsApp.</p>
               <label htmlFor="pq-phone" className="sf-label mt-6 block">Número de celular / WhatsApp</label>
               <input id="pq-phone" type="tel" inputMode="numeric" autoComplete="tel-national" required value={phone} onChange={(e) => setPhone(onlyDigits(e.target.value).slice(0, 13))} className="sf-input mt-2 w-full text-[1.1rem]" placeholder="Ej.: 1123456789" />
-              <p className="elv-pq-note mt-4"><strong>Importante:</strong> carga bien el número: es al que te vamos a contactar.</p>
+              <p className="sb-pq-note mt-4"><strong>Importante:</strong> carga bien el número: es al que te vamos a contactar.</p>
               {error && <p role="alert" className="mt-3 text-[0.9rem]" style={{ color: 'var(--sf-warn, #e0a23a)' }}>{error}</p>}
               <button type="submit" className="sf-btn sf-btn-primary mt-6 min-h-14 w-full rounded-[12px] text-[1rem]">Continuar</button>
             </form>
           ) : used && step === 2 && !final ? (
             <div>
               <h1 className="sf-display text-[1.6rem]">Usados</h1>
-              <p className="elv-pq-note mt-4"><strong>Para usados no hace falta completar el precalificador.</strong> Mira los usados disponibles o síguenos en el canal de WhatsApp para enterarte de las oportunidades.</p>
+              <p className="sb-pq-note mt-4"><strong>Para usados no hace falta completar el precalificador.</strong> Mira los usados disponibles o síguenos en el canal de WhatsApp para enterarte de las oportunidades.</p>
               <div className="mt-6 grid gap-3">
                 <Link href="/inventory?condition=used" className="sf-btn sf-btn-primary min-h-14 rounded-[12px]">Ver autos usados</Link>
                 <WhatsAppChannelButton />
-                {business.directionsHref && <a href={business.directionsHref} target="_blank" rel="noreferrer" className="sf-btn sf-btn-outline min-h-14 rounded-[12px]"><MapPin className="size-4" aria-hidden="true" />Cómo llegar a Elvis</a>}
+                {business.directionsHref && <a href={business.directionsHref} target="_blank" rel="noreferrer" className="sf-btn sf-btn-outline min-h-14 rounded-[12px]"><MapPin className="size-4" aria-hidden="true" />Cómo llegar</a>}
                 <button type="button" onClick={toFinal} className="sf-btn sf-btn-ghost min-h-12 rounded-[12px]">Prefiero que me contacten</button>
               </div>
             </div>
@@ -200,12 +201,12 @@ export function PrecalificadorPage() {
                   <div><label htmlFor="pq-cuil" className="sf-label">CUIL</label><input id="pq-cuil" inputMode="numeric" value={form.cuil} onChange={(e) => setForm((f) => ({ ...f, cuil: formatCuil(e.target.value) }))} className="sf-input mt-2 w-full" placeholder="XX-XXXXXXXX-X" /></div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div><label htmlFor="pq-locality" className="sf-label">Localidad</label><input id="pq-locality" autoComplete="address-level2" value={form.locality} onChange={(e) => setForm((f) => ({ ...f, locality: e.target.value }))} className="sf-input mt-2 w-full" placeholder="Ej.: Quilmes" /></div>
+                  <div><label htmlFor="pq-locality" className="sf-label">Localidad</label><input id="pq-locality" autoComplete="address-level2" value={form.locality} onChange={(e) => setForm((f) => ({ ...f, locality: e.target.value }))} className="sf-input mt-2 w-full" placeholder="Ej.: Rosario" /></div>
                   <div><label htmlFor="pq-province" className="sf-label">Provincia</label><div className="mt-2"><ComboField id="pq-province" value={form.province} onChange={(v) => setForm((f) => ({ ...f, province: v }))} options={PROVINCES} allowCustom={false} placeholder="Elige la provincia" /></div></div>
                 </div>
                 <div><label htmlFor="pq-confirm" className="sf-label">Confirma tu número de WhatsApp</label><input id="pq-confirm" type="tel" inputMode="numeric" required value={form.confirmPhone} onChange={(e) => setForm((f) => ({ ...f, confirmPhone: onlyDigits(e.target.value).slice(0, 13) }))} className="sf-input mt-2 w-full" /></div>
                 <div><label htmlFor="pq-message" className="sf-label">Mensaje para el vendedor <span className="sf-faint">(opcional)</span></label><textarea id="pq-message" rows={4} value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} className="sf-input mt-2 w-full" placeholder="Si quieres, cuéntanos algo más: qué vehículo buscas o cualquier detalle importante." /></div>
-                <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9rem]"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={form.consent} onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))} /><span>Acepto que Elvis Automotores me contacte por WhatsApp por esta consulta. Mis datos se usan solo para evaluarla.</span></label>
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9rem]"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={form.consent} onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))} /><span>Acepto que {business.shortName} me contacte por WhatsApp por esta consulta. Mis datos se usan solo para evaluarla.</span></label>
               </div>
               {error && <p role="alert" className="mt-3 text-[0.9rem]" style={{ color: 'var(--sf-warn, #e0a23a)' }}>{error}</p>}
               <button type="submit" disabled={sending} className="sf-btn sf-btn-primary mt-6 min-h-14 w-full rounded-[12px] text-[1rem]">{sending ? 'Enviando…' : 'Enviar consulta'}</button>

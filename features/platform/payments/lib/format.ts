@@ -18,7 +18,7 @@ export function paymentSource(tx: Pick<PaymentListItem, 'sourceType' | 'deal' | 
   return { label: tx.sourceType, detail: '', href: null }
 }
 
-export const BUILT_IN_ADAPTERS = ['manual', 'stripe'] as const
+export const BUILT_IN_ADAPTERS = ['manual', 'stripe', 'mercadopago'] as const
 
 /** The adapter all six function fields point at, or null when they differ. */
 export function providerAdapter(provider: PaymentProviderRecord) {

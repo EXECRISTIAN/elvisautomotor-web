@@ -38,3 +38,11 @@
     color: var(--color-foreground);
   }
 }
+
+/* Logo armado desde site.config.ts (features/site/SiteLogo.tsx). */
+.site-logo { font-size: 1rem; display: inline-flex; align-items: center; gap: 0.65em; line-height: 1; color: inherit; }
+.site-logo-mark { height: 100%; width: auto; aspect-ratio: 1; flex: none; }
+.site-logo-text { display: flex; flex-direction: column; justify-content: center; gap: 0.35em; min-width: 0; }
+.site-logo-lead { font-size: 1.5em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.site-logo-rest { font-size: 0.66em; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; white-space: nowrap; color: var(--site-accent, currentColor); }
+.storefront { --site-accent: var(--sf-accent); }

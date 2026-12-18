@@ -142,9 +142,9 @@ function RaffleCard({ initial }: { initial: Raffle }) {
   }
 
   return (
-    <article className="elv-panel grid gap-5">
+    <article className="sb-panel grid gap-5">
       <div>
-        <p className="elv-eyebrow"><Ticket className="mr-1 inline size-4" aria-hidden="true" />{raffle.titulo}</p>
+        <p className="sb-eyebrow"><Ticket className="mr-1 inline size-4" aria-hidden="true" />{raffle.titulo}</p>
         <h3 className="sf-display mt-2 text-[1.5rem]">Premio: {raffle.premio}</h3>
         <p className="sf-muted mt-2">{money(raffle.precioNumero)} por número · {free} de {raffle.cantidad} libres{raffle.fechaSorteo ? ` · sorteo el ${raffle.fechaSorteo.split('-').reverse().join('/')}` : ''}</p>
       </div>

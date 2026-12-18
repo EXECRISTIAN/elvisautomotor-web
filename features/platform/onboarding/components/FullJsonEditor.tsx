@@ -96,7 +96,7 @@ export function FullJsonEditor({
         </Label>
         {templateName === 'Custom' && (
           <p className="text-xs text-muted-foreground">
-            Copy this configuration, edit it, and paste it back to set up your dealership.
+            Copia esta configuración, edítala y pégala de nuevo para configurar el negocio.
           </p>
         )}
       </div>
@@ -104,7 +104,7 @@ export function FullJsonEditor({
       <div className="relative">
         <div className="bg-muted rounded-lg border">
           <div className="flex items-center justify-between p-3 border-b border-border">
-            <span className="text-xs font-medium text-muted-foreground">JSON Configuration</span>
+            <span className="text-xs font-medium text-muted-foreground">Configuración en JSON</span>
             <div className="flex items-center gap-2">
               <Button
                 size="sm"
@@ -165,7 +165,7 @@ export function FullJsonEditor({
               onClick={validateAndApply}
               disabled={!isEditing}
             >
-              Apply Configuration
+              Aplicar configuración
             </Button>
           </div>
         </div>

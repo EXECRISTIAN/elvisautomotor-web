@@ -1,6 +1,6 @@
 /**
  * dashboardLayout - Client component that receives server-side data
- * Follows Dashboard1's pattern: server layout fetches data, client layout provides it
+ * Server layout fetches data, client layout provides it
  */
 
 'use client'
@@ -12,6 +12,7 @@ import { Sidebar } from './Sidebar'
 import { ErrorBoundary } from './ErrorBoundary'
 import { DashboardProvider } from '../context/DashboardProvider'
 import { RightSidebar } from './dual-sidebar/right-sidebar'
+import { isEnabled } from '@/features/site'
 import { ChevronRight, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -98,8 +99,9 @@ function DashboardLayoutContent({ children, adminMeta, authenticatedItem }: Dash
       <SidebarInset className="min-w-0 pb-20">
         {children}
       </SidebarInset>
-      <RightSidebar side="right" />
-      <FloatingChatButton />
+      {/* Asistente de IA del panel: solo con el módulo integrations.ai encendido. */}
+      {isEnabled('integrations.ai') && <RightSidebar side="right" />}
+      {isEnabled('integrations.ai') && <FloatingChatButton />}
       {/* Onboarding Dialog - Now at layout level, not hidden by sidebar */}
       <OnboardingDialog
         isOpen={isOnboardingDialogOpen}

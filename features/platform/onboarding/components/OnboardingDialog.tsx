@@ -53,7 +53,7 @@ const DEALERSHIP_FIELDS = [
 
 type DealershipDetails = Record<(typeof DEALERSHIP_FIELDS)[number]['key'], string>;
 
-// Elvis Automotores: el formulario arranca con los datos del negocio de la plantilla (seed.json).
+// El formulario arranca con los datos del negocio de la plantilla (seed.json).
 const EMPTY_DEALERSHIP: DealershipDetails = Object.fromEntries(
   DEALERSHIP_FIELDS.map(({ key }) => [key, String((seedData as any)?.dealership?.[key] ?? '')]),
 ) as DealershipDetails;
@@ -144,22 +144,22 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
     ? Object.fromEntries(SECTION_TYPES.map((type) => [type, getItemsFromJsonData(currentJsonData, type)]))
     : templateConfig.displayNames;
   const savedCounts: Array<[number, string, string]> = [
-    [displayNames.vehicles.length, 'vehicle', 'vehicles'],
-    [displayNames.services.length, 'service package', 'service packages'],
-    [displayNames.parts.length, 'part', 'parts'],
-    [displayNames.financeProducts.length, 'finance product', 'finance products'],
-    [displayNames.staff.length, 'staff role', 'staff roles'],
+    [displayNames.vehicles.length, 'vehículo', 'vehículos'],
+    [displayNames.services.length, 'servicio de taller', 'servicios de taller'],
+    [displayNames.parts.length, 'repuesto', 'repuestos'],
+    [displayNames.financeProducts.length, 'producto financiero', 'productos financieros'],
+    [displayNames.staff.length, 'rol del personal', 'roles del personal'],
   ];
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-[95vw] flex-col overflow-hidden p-0 gap-0 sm:max-w-4xl">
         <DialogHeader className="border-b px-4 sm:px-6 py-4 mb-0 shrink-0">
-          <DialogTitle>Dealership Setup</DialogTitle>
+          <DialogTitle>Configuración inicial</DialogTitle>
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-          {/* Mobile-first layout: Store Setup header and Setup Type appear first */}
+          {/* Mobile-first layout: Store Setup header and Tipo de configuración appear first */}
           <div className="order-1 flex shrink-0 flex-col lg:order-none lg:w-80 lg:justify-between lg:border-r">
             <div className="flex-1">
               <div className="p-4 sm:p-6">
@@ -173,12 +173,12 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                   </div>
                   <div className="space-y-0.5">
                     <h3 className="text-sm font-medium text-foreground">
-                      Dealership Setup
+                      Configuración inicial
                     </h3>
                     <p className="text-sm text-muted-foreground">
                       {step === 'done'
-                        ? 'Your dealership is set up'
-                        : 'Set up inventory, service and staff'}
+                        ? 'Tu negocio está configurado'
+                        : 'Carga inventario, taller y personal'}
                     </p>
                   </div>
                 </div>
@@ -187,10 +187,10 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                 {step === 'done' ? (
                   <>
                     <h4 className="text-sm font-medium text-foreground mb-2">
-                      Setup complete
+                      Configuración lista
                     </h4>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Your {selectedTemplate === 'minimal' ? 'basic' : 'complete'} dealership setup is saved.
+                      Se guardó la configuración {selectedTemplate === 'minimal' ? 'básica' : 'completa'}.
                     </p>
 
                     <div className="space-y-3 text-sm">
@@ -198,7 +198,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                         <div key={plural} className="flex items-center space-x-2 text-muted-foreground">
                           <CircleCheck className="h-4 w-4 fill-muted-foreground text-background" />
                           <span className="font-medium">
-                            {count} {count === 1 ? singular : plural} saved
+                            {count} {count === 1 ? singular : plural} {count === 1 ? 'guardado' : 'guardados'}
                           </span>
                         </div>
                       ))}
@@ -207,7 +207,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                 ) : !isLoading ? (
                   <>
                     <h4 className="text-sm font-medium text-foreground mb-4">
-                      Setup Type
+                      Tipo de configuración
                     </h4>
                     
                     {/* Mobile: Dropdown selector */}
@@ -222,20 +222,20 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                         <SelectContent>
                           <SelectItem value="minimal">
                             <div className="flex flex-col items-start text-left">
-                              <span className="font-medium">Basic Setup</span>
-                              <span className="text-xs text-muted-foreground">A few vehicles, services and staff roles to get started</span>
+                              <span className="font-medium">Configuración básica</span>
+                              <span className="text-xs text-muted-foreground">Algunos vehículos, servicios y roles para empezar</span>
                             </div>
                           </SelectItem>
                           <SelectItem value="full">
                             <div className="flex flex-col items-start text-left">
-                              <span className="font-medium">Complete Setup</span>
-                              <span className="text-xs text-muted-foreground">Full inventory, service, parts, financing and staff roles</span>
+                              <span className="font-medium">Configuración completa</span>
+                              <span className="text-xs text-muted-foreground">Inventario completo, taller, repuestos, financiación y roles</span>
                             </div>
                           </SelectItem>
                           <SelectItem value="custom">
                             <div className="flex flex-col items-start text-left">
-                              <span className="font-medium">Custom Setup</span>
-                              <span className="text-xs text-muted-foreground">Use your own JSON templates</span>
+                              <span className="font-medium">Configuración a medida</span>
+                              <span className="text-xs text-muted-foreground">Usa tu propia plantilla en JSON</span>
                             </div>
                           </SelectItem>
                         </SelectContent>
@@ -280,10 +280,10 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                                 className="flex-1 cursor-pointer"
                               >
                                 <div className="font-medium text-base mb-1">
-                                  Basic Setup
+                                  Configuración básica
                                 </div>
                                 <div className="text-sm text-muted-foreground">
-                                  A few vehicles, services and staff roles to get started
+                                  Algunos vehículos, servicios y roles para empezar
                                 </div>
                               </Label>
                             </div>
@@ -318,10 +318,10 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                                 className="flex-1 cursor-pointer"
                               >
                                 <div className="font-medium text-base mb-1">
-                                  Complete Setup
+                                  Configuración completa
                                 </div>
                                 <div className="text-sm text-muted-foreground">
-                                  Full inventory, service, parts, financing and staff roles
+                                  Inventario completo, taller, repuestos, financiación y roles
                                 </div>
                               </Label>
                             </div>
@@ -356,10 +356,10 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                                 className="flex-1 cursor-pointer"
                               >
                                 <div className="font-medium text-base mb-1">
-                                  Custom Setup
+                                  Configuración a medida
                                 </div>
                                 <div className="text-sm text-muted-foreground">
-                                  Use your own JSON templates
+                                  Usa tu propia plantilla en JSON
                                 </div>
                               </Label>
                             </div>
@@ -406,7 +406,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                     </DialogClose>
                     <Button asChild className="w-full sm:w-auto">
                       <a href="/" target="_blank" rel="noopener noreferrer">
-                        View your storefront
+                        Ver el sitio
                         <ArrowUpRight className="ml-1.5 h-4 w-4" />
                       </a>
                     </Button>
@@ -430,7 +430,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                       </Button>
                     ) : (
                       <Button onClick={runOnboarding} className="w-full sm:w-auto">
-                        {error ? 'Retry setup' : 'Confirm'}
+                        {error ? 'Reintentar' : 'Confirm'}
                       </Button>
                     )}
                   </div>
@@ -441,7 +441,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
 
           <div className="order-2 min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:order-none">
             {selectedTemplate === 'custom' && !customJsonApplied && step !== 'done' ? (
-              /* Custom Setup Steps */
+              /* Configuración a medida Steps */
               <CustomSetupSteps
                 currentJson={currentJsonData}
                 onJsonUpdate={(newJsonData) => {
@@ -455,7 +455,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
               <>
               {usesDealershipDetails && step === 'template' && !isLoading && (
                 <fieldset className="mb-6 grid gap-3 sm:grid-cols-2">
-                  <legend className="mb-3 text-sm font-medium text-foreground">Dealership</legend>
+                  <legend className="mb-3 text-sm font-medium text-foreground">Negocio</legend>
                   {DEALERSHIP_FIELDS.map((field) => (
                     <div key={field.key} className={field.key === 'name' || field.key === 'addressLine1' ? 'grid gap-1.5 sm:col-span-2' : 'grid gap-1.5'}>
                       <Label htmlFor={`onboarding-${field.key}`}>{field.label}</Label>
@@ -513,7 +513,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                 </DialogClose>
                 <Button asChild className="flex-1">
                   <a href="/" target="_blank" rel="noopener noreferrer">
-                    View your storefront
+                    Ver el sitio
                     <ArrowUpRight className="ml-1.5 h-4 w-4" />
                   </a>
                 </Button>
@@ -537,7 +537,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
                   </Button>
                 ) : (
                   <Button onClick={runOnboarding} className="flex-1">
-                    {error ? 'Retry setup' : 'Confirm'}
+                    {error ? 'Reintentar' : 'Confirm'}
                   </Button>
                 )}
               </div>

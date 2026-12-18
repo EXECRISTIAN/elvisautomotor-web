@@ -1,0 +1,295 @@
+'use client'
+/* eslint-disable @next/next/no-html-link-for-pages -- en la muestra estática conviene navegar con recarga completa */
+
+import { useEffect, useState } from 'react'
+
+import {
+  CLUB_PRICE, POINTS_PER_MONTH, addPayMethod, awardPoints, cardBrand, defaultPayMethod, payMethodLabel, clientName, creditMonthlyPoints, isClubMember, isLocalDemo, payClubMonth, redeemPoints, saveClient,
+  sessionClient, type Client,
+} from '@/features/storefront/lib/localStore'
+
+// El Club en la muestra sin servidor (Tweakmark): la sesión, la membresía y los puntos viven en el navegador.
+// En la web real con servidor, la membresía la decide el servidor; los puntos todavía se guardan en el navegador
+// (cuenta "sombra" del miembro) hasta conectarlos a la base de datos.
+
+const SHADOW = 'srv-miembro'
+
+/** Cuenta del miembro para puntos y juegos. Con servidor, una cuenta local "sombra" (ya validada por el servidor). */
+export function memberAccount(): Client | null {
+  if (typeof window === 'undefined') return null
+  const c = sessionClient()
+  if (c) return isClubMember(c) ? creditMonthlyPoints(c) : null
+  if (isLocalDemo()) return null
+  const shadow: Client = { id: SHADOW, nombre: 'Miembro', apellido: '', dni: '', telefono: '', email: '', domicilio: '', localidad: '', creado: new Date().toISOString() }
+  const existing = (() => { try { return JSON.parse(window.localStorage.getItem('site:miembro') || 'null') as Client | null } catch { return null } })()
+  const acc = existing ?? shadow
+  const far = new Date(); far.setFullYear(far.getFullYear() + 1)
+  acc.clubHasta = far.toISOString()
+  return acc
+}
+/** Guarda la cuenta (la sombra va aparte, en el navegador). */
+export function saveAccount(c: Client) {
+  if (c.id === SHADOW) { try { window.localStorage.setItem('site:miembro', JSON.stringify(c)) } catch { /* nada */ } return }
+  saveClient(c)
+}
+
+export function useMember() {
+  const [acc, setAcc] = useState<Client | null>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const load = () => { const a = memberAccount(); setAcc(a ? { ...a } : null); setReady(true) }
+    load()
+    window.addEventListener('site:puntos', load)
+    return () => window.removeEventListener('site:puntos', load)
+  }, [])
+  return { acc, ready, refresh: () => window.dispatchEvent(new Event('site:puntos')) }
+}
+
+/** En la página pública del Club: si ya es miembro (muestra sin servidor), lo lleva al contenido. */
+export function ClubGuestGate() {
+  useEffect(() => {
+    if (isLocalDemo() && isClubMember(sessionClient())) window.location.replace('/club/miembros')
+  }, [])
+  return null
+}
+
+/** En las páginas de miembros (muestra sin servidor): si no es miembro, lo lleva a la entrada. */
+export function MemberGuard() {
+  useEffect(() => {
+    if (isLocalDemo() && !isClubMember(sessionClient())) window.location.replace('/club/entrar')
+  }, [])
+  return null
+}
+
+/** Nombre del miembro en el saludo (en la muestra, el de la cuenta con la que ingresó). */
+export function MemberName({ fallback }: { fallback: string }) {
+  const [name, setName] = useState(fallback)
+  useEffect(() => { const c = sessionClient(); if (isLocalDemo() && c) setName(c.nombre) }, [])
+  return <>{name}</>
+}
+
+/** Saldo de puntos en la cabecera del Club. */
+export function PointsBadge() {
+  const { acc } = useMember()
+  if (!acc) return null
+  return <a href="/club/puntos" className="club-points-badge">✦ {(acc.puntos ?? 0).toLocaleString('es-AR')} puntos</a>
+}
+
+/** Entrada al Club en 3 pasos: cuenta → pago → contenido. */
+export function ClubAccess() {
+  const [state, setState] = useState<'cargando' | 'cuenta' | 'pago' | 'pagando'>('cargando')
+  const [client, setClient] = useState<Client | null>(null)
+  const [card, setCard] = useState({ numero: '', nombre: '', vence: '', cvv: '' })
+  const [error, setError] = useState('')
+  const [saveCard, setSaveCard] = useState(true)
+  const [useSaved, setUseSaved] = useState(true)
+  useEffect(() => {
+    if (!isLocalDemo()) { window.location.replace('/club/entrar'); return }
+    const c = sessionClient()
+    if (isClubMember(c)) { window.location.replace('/club/miembros'); return }
+    setClient(c)
+    setState(c ? 'pago' : 'cuenta')
+  }, [])
+
+  const saved = defaultPayMethod(client)
+  function pay(e: React.FormEvent) {
+    e.preventDefault()
+    if (saved && useSaved) {
+      setState('pagando')
+      setTimeout(() => { if (client) payClubMonth(client, payMethodLabel(saved)); window.location.href = '/club/miembros' }, 1200)
+      return
+    }
+// Versión de prueba: aunque falten datos de la tarjeta, el pago se aprueba igual.
+    setState('pagando')
+    const digitsOnly = card.numero.replace(/\D/g, '')
+    setTimeout(() => {
+      if (client) {
+        // De la tarjeta se guarda solo la marca y los últimos 4 números (si el cliente lo pidió).
+        const complete = digitsOnly.length >= 13
+        if (saveCard && complete) addPayMethod(client, { tipo: 'tarjeta', numero: digitsOnly, titular: card.nombre || clientName(client), vence: card.vence })
+        payClubMonth(client, complete ? `${cardBrand(digitsOnly)} •••• ${digitsOnly.slice(-4)}` : 'Tarjeta de prueba')
+      }
+      window.location.href = '/club/miembros'
+    }, 1200)
+  }
+
+  if (state === 'cargando') return null
+  return (
+    <div className="club-steps">
+      <ol className="club-stepper" aria-label="Pasos para entrar">
+        <li className={state === 'cuenta' ? 'is-on' : 'is-done'}>1 · Tu cuenta</li>
+        <li className={state !== 'cuenta' ? 'is-on' : ''}>2 · Membresía</li>
+        <li>3 · Listo</li>
+      </ol>
+      {state === 'cuenta' ? (
+        <div className="club-box club-access">
+          <h3>Primero, tu cuenta</h3>
+          <p>Con el mismo usuario entras al Club y, si eres del equipo, al panel.</p>
+          <a className="club-btn club-btn-gold" href="/panel?next=/club/entrar">Ingresar</a>
+          <a className="club-btn" href="/panel?crear=1&next=/club/entrar">Crear mi usuario</a>
+          <a className="club-small" href="/panel?olvide=1">Olvidé mi contraseña</a>
+        </div>
+      ) : (
+        <form className="club-box club-access" onSubmit={pay} noValidate>
+          <h3>Hola, {client?.nombre}. Falta un paso.</h3>
+          <p className="club-big">$ {CLUB_PRICE.toLocaleString('es-AR')} <small>/ mes</small></p>
+          <ul className="club-facts">
+            <li><b>Incluye</b> juegos, sorteos, rifas, subastas, ofertas, preventa, eventos y 3 consultas por mes al equipo</li>
+            <li><b>Puntos</b> 500 de bienvenida + {POINTS_PER_MONTH.toLocaleString('es-AR')} cada mes, para canjear</li>
+            <li><b>Renovación</b> mensual, la cancelas cuando quieras</li>
+          </ul>
+          <div className="club-mp"><span>Mercado Pago</span> · pago con tarjeta</div>
+          {saved && (
+            <label className="club-small club-check">
+              <input type="checkbox" checked={useSaved} onChange={(e) => { setUseSaved(e.target.checked); setError('') }} />
+              Pagar con {payMethodLabel(saved)}
+            </label>
+          )}
+          {!(saved && useSaved) && <div className="club-form">
+            <label>Número de tarjeta<input inputMode="numeric" autoComplete="cc-number" value={card.numero} onChange={(e) => { setCard({ ...card, numero: e.target.value.replace(/[^\d ]/g, '').slice(0, 19) }); setError('') }} placeholder="0000 0000 0000 0000" /></label>
+            <label>Nombre como figura en la tarjeta<input autoComplete="cc-name" value={card.nombre} onChange={(e) => { setCard({ ...card, nombre: e.target.value }); setError('') }} /></label>
+            <div className="club-form-row">
+              <label>Vence<input inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={card.vence} onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 4); setCard({ ...card, vence: d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d }); setError('') }} /></label>
+              <label>Código<input inputMode="numeric" autoComplete="cc-csc" value={card.cvv} onChange={(e) => { setCard({ ...card, cvv: e.target.value.replace(/\D/g, '').slice(0, 4) }); setError('') }} /></label>
+            </div>
+            <label className="club-small club-check">
+              <input type="checkbox" checked={saveCard} onChange={(e) => setSaveCard(e.target.checked)} />
+              Guardar la tarjeta para renovar automáticamente (solo marca y últimos 4 números)
+            </label>
+          </div>}
+          {error && <p role="alert" className="club-error">{error}</p>}
+          <button type="submit" className="club-btn club-btn-gold" disabled={state === 'pagando'}>{state === 'pagando' ? 'Procesando pago…' : `Pagar $ ${CLUB_PRICE.toLocaleString('es-AR')}`}</button>
+          <p className="club-small club-test">Versión de muestra: el pago es simulado, no se cobra nada. De la tarjeta solo se guarda la marca y los últimos 4 números.</p>
+        </form>
+      )}
+    </div>
+  )
+}
+
+// ---------- Puntos ----------
+const PREMIOS = [
+  { t: 'Chance extra en el sorteo del mes', p: 800 },
+  { t: 'Número de rifa sin cargo', p: 3000 },
+  { t: 'Beneficio de ejemplo', p: 5000 },
+]
+
+export function PointsSection() {
+  const { acc, ready, refresh } = useMember()
+  const [code, setCode] = useState<{ t: string; c: string } | null>(null)
+  if (!ready) return null
+  if (!acc) return <p className="club-small">Ingresa como miembro para ver tus puntos.</p>
+  const saldo = acc.puntos ?? 0
+  return (
+    <div className="club-sec-grid">
+      <div className="club-box">
+        <h3>Tu saldo</h3>
+        <p className="club-big">{saldo.toLocaleString('es-AR')} <small>puntos</small></p>
+        <ul className="club-facts">
+          <li><b>Cada mes</b> +{POINTS_PER_MONTH.toLocaleString('es-AR')} puntos por ser miembro</li>
+          <li><b>Juegos</b> puntos extra si ganas (Adivina el precio, Adivina qué auto es)</li>
+        </ul>
+        {code && <p className="club-done">✦ Canjeaste «{code.t}». Tu código es <b>{code.c}</b>.</p>}
+      </div>
+      <div className="club-box">
+        <h3>Canjear</h3>
+        <ul className="club-prizes">
+          {PREMIOS.map((pr) => (
+            <li key={pr.t}>
+              <span>{pr.t}<small>{pr.p.toLocaleString('es-AR')} puntos</small></span>
+              <button type="button" className="club-btn" disabled={saldo < pr.p} onClick={() => { const c = redeemPoints(acc, pr.p, pr.t); if (c) { if (acc.id === SHADOW) saveAccount(acc); setCode({ t: pr.t, c }); refresh() } }}>
+                {saldo < pr.p ? `Faltan ${(pr.p - saldo).toLocaleString('es-AR')}` : 'Canjear'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="club-box">
+        <h3>Movimientos</h3>
+        <ul className="club-moves">
+          {(acc.movimientos ?? []).length === 0 && <li><span>Todavía no hay movimientos.</span></li>}
+          {(acc.movimientos ?? []).slice(0, 12).map((m, i) => (
+            <li key={i}><span>{m.detalle}<small>{new Date(m.fecha).toLocaleDateString('es-AR')}</small></span><b className={m.puntos < 0 ? 'is-neg' : ''}>{m.puntos > 0 ? '+' : ''}{m.puntos.toLocaleString('es-AR')}</b></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+/** Suma puntos por ganar un juego (una vez por ronda) y devuelve si se acreditaron. */
+export function winPoints(puntos: number, detalle: string, clave: string) {
+  const acc = memberAccount()
+  if (!acc) return false
+  const ok = awardPoints(acc, puntos, detalle, clave)
+  if (acc.id === SHADOW) saveAccount(acc)
+  window.dispatchEvent(new Event('site:puntos'))
+  return ok
+}
+
+// ---------- Juego: Adivina qué auto es ----------
+// DATOS DE EJEMPLO: cada proyecto carga sus rondas (foto propia, marca, modelo, año y versión).
+const FOTO_EJEMPLO = '/images/vehicles/foto-proximamente.jpg'
+const RONDAS = [
+  { foto: FOTO_EJEMPLO, marca: 'Toyota', modelo: 'Hilux', anio: '2025', version: 'Intermedia', zoom: '50% 50%' },
+  { foto: FOTO_EJEMPLO, marca: 'Volkswagen', modelo: 'Amarok', anio: '2024', version: 'Tope de gama', zoom: '50% 50%' },
+  { foto: FOTO_EJEMPLO, marca: 'Chevrolet', modelo: 'Onix', anio: '2026', version: 'Base', zoom: '50% 50%' },
+]
+const MARCAS = ['Chevrolet', 'Citroën', 'Fiat', 'Peugeot', 'Renault', 'Toyota', 'Volkswagen']
+const MODELOS: Record<string, string[]> = { Fiat: ['600', 'Cronos', 'Pulse', 'Titano', 'Toro'], Peugeot: ['208', '2008', 'Partner'], Toyota: ['Hilux', 'Yaris', 'Corolla Cross'], Volkswagen: ['Amarok', 'Polo', 'T-Cross'], Renault: ['Kardian', 'Duster', 'Alaskan'], Chevrolet: ['Tracker', 'Onix', 'S10'], 'Citroën': ['C3', 'C4 Cactus', 'Basalt'] }
+const VERSIONES: Record<string, string[]> = {}
+const PREMIO_AUTO = 300
+
+export function CarGuessGame() {
+  const [r, setR] = useState(0)
+  const [g, setG] = useState({ marca: '', modelo: '', anio: '', version: '' })
+  const [res, setRes] = useState<null | { ok: boolean; aciertos: string[]; puntos: boolean }>(null)
+  const ronda = RONDAS[r]
+  const week = Math.floor(Date.now() / (7 * 86400000))
+  function check(e: React.FormEvent) {
+    e.preventDefault()
+    const aciertos = (['marca', 'modelo', 'anio', 'version'] as const).filter((k) => g[k] === ronda[k])
+    const ok = aciertos.length === 4
+    const puntos = ok ? winPoints(PREMIO_AUTO, `Ganaste "Adivina qué auto es" (${ronda.modelo})`, `auto-${week}-${r}`) : false
+    setRes({ ok, aciertos, puntos })
+  }
+  const sel = (k: keyof typeof g, opts: string[], label: string, disabled = false) => (
+    <label>{label}
+      <select value={g[k]} disabled={disabled || Boolean(res)} onChange={(e) => setG({ ...g, [k]: e.target.value, ...(k === 'marca' ? { modelo: '', version: '' } : k === 'modelo' ? { version: '' } : {}) })}>
+        <option value="">Elige…</option>{opts.map((o) => <option key={o}>{o}</option>)}
+      </select>
+    </label>
+  )
+  const NOMBRES: Record<string, string> = { marca: 'marca', modelo: 'modelo', anio: 'año', version: 'versión' }
+  return (
+    <div className="club-sec-grid">
+      <div className="club-box">
+        <h3>Ronda {r + 1} de {RONDAS.length}</h3>
+        <div className={`club-guess-photo${res ? ' is-open' : ''}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ronda.foto} alt={res ? `${ronda.marca} ${ronda.modelo} ${ronda.version}` : 'Detalle del auto a adivinar'} style={{ transformOrigin: ronda.zoom }} referrerPolicy="no-referrer" />
+        </div>
+        <p className="club-small">{res ? 'Este era el auto.' : 'Solo ves un detalle. ¿Qué auto es?'}</p>
+      </div>
+      <form className="club-box club-form" onSubmit={check}>
+        <h3>Tu respuesta</h3>
+        {sel('marca', MARCAS, 'Marca')}
+        {sel('modelo', MODELOS[g.marca] ?? [], 'Modelo', !g.marca)}
+        {sel('anio', ['2023', '2024', '2025', '2026'], 'Año')}
+        {sel('version', VERSIONES[g.modelo] ?? (g.modelo ? ['Base', 'Intermedia', 'Tope de gama'] : []), 'Versión exacta', !g.modelo)}
+        {!res ? (
+          <button type="submit" className="club-btn club-btn-gold" disabled={!g.marca || !g.modelo || !g.anio || !g.version}>Responder</button>
+        ) : (
+          <>
+            <p className="club-done">{res.ok ? `✦ ¡Exacto! ${res.puntos ? `Ganaste ${PREMIO_AUTO} puntos.` : 'Esta ronda ya te sumó puntos esta semana.'}` : `Acertaste ${res.aciertos.length} de 4${res.aciertos.length ? ` (${res.aciertos.map((a) => NOMBRES[a]).join(', ')})` : ''}. Era ${ronda.marca} ${ronda.modelo} ${ronda.anio}, ${ronda.version}.`}</p>
+            {r + 1 < RONDAS.length
+              ? <button type="button" className="club-btn club-btn-gold" onClick={() => { setR(r + 1); setG({ marca: '', modelo: '', anio: '', version: '' }); setRes(null) }}>Siguiente auto</button>
+              : <p className="club-small">Terminaste las rondas de esta semana. Pronto hay rondas nuevas.</p>}
+          </>
+        )}
+        <p className="club-small">Acierta marca, modelo, año y versión exacta: {PREMIO_AUTO} puntos por auto.</p>
+      </form>
+    </div>
+  )
+}
+
+export const memberLabel = (c: Client) => clientName(c)

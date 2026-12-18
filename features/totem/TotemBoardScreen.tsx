@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { MapPin, Volume2, VolumeOff, VolumeX } from 'lucide-react'
 
-import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
+import { SiteLogo } from '@/features/site/SiteLogo'
 import { getTotemBoard } from './actions'
 import type { TotemBoard, TotemBoardEntry } from './options'
 import { playAudioUrl, playCallSound } from './sounds'
@@ -175,7 +175,7 @@ export function TotemBoardScreen({ initialBoard, status }: { initialBoard: Totem
     return (
       <main className="totem-screen tvb">
         <div className="tvb-off">
-          <ElvisLogo className="totem-logo" />
+          <SiteLogo className="totem-logo" />
           <p className="totem-sub">Bienvenido. En breve te atendemos.</p>
         </div>
       </main>
@@ -185,7 +185,7 @@ export function TotemBoardScreen({ initialBoard, status }: { initialBoard: Totem
   return (
     <main className="totem-screen tvb">
       <header className="tvb-bar">
-        <ElvisLogo className="tvb-logo" />
+        <SiteLogo className="tvb-logo" />
         <h1 className="tvb-title">{board.title}</h1>
         <div className="tvb-right">
           {!board.sound

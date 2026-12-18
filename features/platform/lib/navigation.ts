@@ -27,6 +27,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
+import { isPathEnabled } from '@/features/site'
 
 export interface PlatformNavItem {
   title: string
@@ -44,9 +45,8 @@ export interface PlatformNavGroup {
   items: PlatformNavItem[]
 }
 
-// Menú del panel para Elvis Automotores. Los módulos que Elvis no usa (taller, repuestos, pagos con
-// tarjeta, contabilidad, entregas) quedan fuera del menú pero NO se borran: sus rutas siguen
-// existiendo y se pueden volver a mostrar quitándolos de HIDDEN_FOR_ELVIS.
+// Menú del panel. Cada módulo aparece solo si está encendido en site.config.ts (features.platform /
+// features.apps); los apagados además no se pueden abrir por URL (ver features/site).
 const allPlatformNavItems: PlatformNavItem[] = [
   // Principal
   { title: 'Resumen',        href: '/platform/overview',       color: 'slate',   description: 'Ventas, inventario y actividad del día.',                       icon: Gauge,         group: 'standalone' },
@@ -58,7 +58,7 @@ const allPlatformNavItems: PlatformNavItem[] = [
   // Ventas
   { title: 'Consultas',      href: '/platform/crm',            color: 'purple',  description: 'Consultas, seguimiento y oportunidades de venta.',             icon: Users,         group: 'sales' },
   { title: 'Pruebas de manejo', href: '/platform/test-drives', color: 'cyan',    description: 'Citas de prueba de manejo.',                                   icon: CalendarClock, group: 'sales' },
-  { title: 'Usados ofrecidos', href: '/platform/trade-ins',    color: 'amber',   description: 'Autos que ofrecen los clientes (Véndelo en Elvis).',            icon: CarFront,      group: 'sales' },
+  { title: 'Usados ofrecidos', href: '/platform/trade-ins',    color: 'amber',   description: 'Autos que ofrecen los clientes para vender o entregar.',            icon: CarFront,      group: 'sales' },
   { title: 'Ofertas progresivas', href: '/progressive-offers', color: 'amber', description: 'Precios que bajan por hora o por día (se ven en /ofertas).', icon: Tag, group: 'sales' },
   { title: 'Tótem',          href: '/platform/totem',          color: 'amber',   description: 'Pantalla de bienvenida de la agencia: fila de espera y opciones.',  icon: TabletSmartphone, group: 'sales' },
   { title: 'Clientes',       href: '/platform/customers',      color: 'pink',    description: 'Fichas de clientes e historial.',                                icon: Contact,       group: 'sales' },
@@ -84,18 +84,14 @@ const allPlatformNavItems: PlatformNavItem[] = [
   { title: 'Claves de API',  href: '/platform/api-keys',       color: 'zinc',    description: 'Claves de acceso para integraciones.',                          icon: KeyRound,      group: 'operations' },
 ]
 
-export const HIDDEN_FOR_ELVIS = new Set([
-  '/platform/delivery', '/platform/payments', '/platform/accounting',
-  '/platform/service', '/platform/parts',
-])
-
-export const platformNavItems = allPlatformNavItems.filter((item) => !HIDDEN_FOR_ELVIS.has(item.href))
+export const platformNavItems = allPlatformNavItems.filter((item) => isPathEnabled(`/dashboard${item.href}`))
 
 export const platformStandaloneItems = platformNavItems.filter((item) => item.group === 'standalone')
 
 export const platformNavGroups: PlatformNavGroup[] = [
   { id: 'sales',      title: 'Ventas',         icon: Users,         items: platformNavItems.filter((i) => i.group === 'sales') },
   { id: 'finance',    title: 'Financiación',   icon: CreditCard,    items: platformNavItems.filter((i) => i.group === 'finance') },
+  { id: 'service',    title: 'Taller',         icon: Wrench,        items: platformNavItems.filter((i) => i.group === 'service') },
   { id: 'operations', title: 'Administración', icon: ClipboardList, items: platformNavItems.filter((i) => i.group === 'operations') },
 ].filter((group) => group.items.length > 0)
 

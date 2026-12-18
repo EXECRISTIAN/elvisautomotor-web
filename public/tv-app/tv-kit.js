@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-this-alias -- ES5 a propósito: corre en navegadores viejos de TV */
 /*
- * Elvis TV kit: control remoto, teclado, mouse y teclado en pantalla para Smart TV.
+ * Kit de TV: control remoto, teclado, mouse y teclado en pantalla para Smart TV.
  * JavaScript simple (sin compilar) para que funcione en navegadores de TV viejos y dentro de la
  * app de Android TV. Lo usan el asistente de configuración (/tv-app/) y la página /tv.
  *
- *   ElvisTvKit.install(window, { onMenu, onBack, autoSound })
- *   ElvisTvKit.openKeyboard(input)   // también se abre con OK sobre un campo de texto
+ *   SiteTvKit.install(window, { onMenu, onBack, autoSound })
+ *   SiteTvKit.openKeyboard(input)   // también se abre con OK sobre un campo de texto
  */
 (function () {
   'use strict'
@@ -360,7 +360,7 @@
   }
 
   var kits = []
-  window.ElvisTvKit = {
+  window.SiteTvKit = {
     install: function (win, opts) {
       var kit = new Kit(win || window, opts)
       kit.install()

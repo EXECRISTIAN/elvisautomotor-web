@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from 'next'
 import { Montserrat } from 'next/font/google'
 
 import '@/features/totem/totem.css'
+import { site } from '@/features/site'
 
 const sans = Montserrat({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--totem-sans' })
 
 export const metadata: Metadata = {
-  title: 'Bienvenida · Elvis Automotores',
+  title: `Bienvenida · ${site.brand.name}`,
   robots: { index: false, follow: false },
 }
 

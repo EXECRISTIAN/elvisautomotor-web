@@ -3,7 +3,7 @@ import { runPublicSubmission } from './publicSubmissionPolicy'
 import { SubmissionError } from './submissionErrors'
 import { optionalText, requiredText, validPhone } from './submissionUtils'
 
-// Precalificador de Elvis: preguntas guiadas (0 km / usado, forma de pago, permuta, cuota,
+// Precalificador: preguntas guiadas (0 km / usado, forma de pago, permuta, cuota,
 // situación laboral, ingresos, crédito) y datos de contacto. Queda como una consulta en el panel
 // con un resumen legible para el vendedor. No consulta bancos ni burós: solo registra lo que dice el cliente.
 

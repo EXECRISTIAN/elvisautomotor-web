@@ -45,7 +45,7 @@ export function OffersAdminSection({ user }: { user: LocalUser }) {
 
   return (
     <div className="mt-6 grid gap-8">
-      <section className="elv-pq-panel grid gap-4">
+      <section className="sb-pq-panel grid gap-4">
         <h2 className="sf-display text-[1.2rem]">Nombres de las secciones</h2>
         <p className="sf-muted text-[0.9rem]">Déjalo vacío para usar el nombre de siempre.</p>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -59,7 +59,7 @@ export function OffersAdminSection({ user }: { user: LocalUser }) {
         </div>
       </section>
 
-      <section className="elv-pq-panel grid gap-4">
+      <section className="sb-pq-panel grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="sf-display text-[1.2rem]">Secciones de ofertas propias</h2>
           <button type="button" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]" onClick={addSection}><Plus className="size-4" aria-hidden="true" />Nueva sección</button>
@@ -151,7 +151,7 @@ function RafflesAdmin({ user }: { user: LocalUser }) {
   }
 
   return (
-    <section className="elv-pq-panel grid gap-4">
+    <section className="sb-pq-panel grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="sf-display text-[1.2rem]">Rifas</h2>
         <button type="button" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]" onClick={() => { setEditing(emptyRaffle()); setError('') }}><Plus className="size-4" aria-hidden="true" />Nueva rifa</button>

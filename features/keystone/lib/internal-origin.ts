@@ -41,9 +41,9 @@ export function internalIdentityHeaders(
     const signed = signInternalClientIdentity(source, secret, now)
     if (!signed) return {}
     return {
-      'x-elvis-client-identity': signed.identity,
-      'x-elvis-client-timestamp': signed.timestamp,
-      'x-elvis-client-signature': signed.signature,
+      'x-site-client-identity': signed.identity,
+      'x-site-client-timestamp': signed.timestamp,
+      'x-site-client-signature': signed.signature,
     }
   } catch {
     return {}

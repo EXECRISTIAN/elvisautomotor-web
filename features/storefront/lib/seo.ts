@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { site } from '@/features/site'
 
 import type { StorefrontBusiness } from './business'
 import { formatMileage, formatPrice, vehicleTitle } from './format'
@@ -6,7 +7,7 @@ import { primaryVehicleImage, vehicleImageUrl } from './images'
 import type { Vehicle } from './types'
 
 // Shared photo of the showroom used when a page has no picture of its own (link previews).
-export const SHARE_PHOTO = '/images/elvis/salon-frente-og.jpg'
+export const SHARE_PHOTO = site.images.share
 
 function place(business: StorefrontBusiness) {
   return business.addressLine2.split(',')[0]?.replace(/^[A-Z]?\d{4}\s*/, '').trim() || ''

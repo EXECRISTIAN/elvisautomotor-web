@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { keystoneContext } from "@/features/keystone/context";
 import handlePaymentProviderWebhook from "@/features/keystone/mutations/handlePaymentProviderWebhook";
+import { disabledApiResponse } from '@/features/site'
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ providerId: string }> }
 ) {
+  const disabled = disabledApiResponse(new URL(request.url).pathname)
+  if (disabled) return disabled
   const { providerId } = await params;
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > 1_000_000) {

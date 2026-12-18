@@ -8,7 +8,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import { ElvisLogo } from '@/features/storefront/components/ElvisLogo'
+import { SiteLogo } from '@/features/site/SiteLogo'
 import { getTotemConfig, submitTotemVisitAction } from './actions'
 import {
   cleanCellphone, cleanDni, TOTEM_ID_OPTIONS, TOTEM_REASONS,
@@ -248,14 +248,14 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       {step !== 'welcome' && step !== 'done' && step !== 'sending' && (
         <header className="totem-bar">
           <button type="button" className="totem-nav" onClick={back}><ChevronLeft aria-hidden /> Volver</button>
-          <ElvisLogo className="totem-bar-logo" />
+          <SiteLogo className="totem-bar-logo" />
           <button type="button" className="totem-nav" onClick={reset}><X aria-hidden /> Cancelar</button>
         </header>
       )}
 
       {step === 'welcome' && (
         <button type="button" className="totem-welcome" onClick={start} disabled={!ready}>
-          <ElvisLogo className="totem-logo" />
+          <SiteLogo className="totem-logo" />
           <h1>{config.welcomeTitle}</h1>
           {ready ? (
             <>
@@ -275,7 +275,7 @@ export function TotemScreen({ initialConfig, rooftopSlug, layout }: { initialCon
       {step === 'identify' && (
         <section className="totem-step">
           <h2>¿Cómo querés registrarte?</h2>
-          <p className="totem-help">Elegí una opción. Tus datos solo los usa el equipo de Elvis para atenderte.</p>
+          <p className="totem-help">Elegí una opción. Tus datos solo los usa el equipo para atenderte.</p>
           <div className={`totem-grid totem-grid-${idOptions.length}`}>
             {idOptions.map((o) => {
               const Icon = ID_ICONS[o.key]

@@ -6,25 +6,24 @@ import { Container } from '../components/Container'
 import { PageHeader } from '../components/PageHeader'
 import { WeekdayHours } from '../components/WeekdayHours'
 import { useStorefrontBusiness } from '../components/StorefrontBusinessProvider'
-import { ELVIS_ABOUT, ELVIS_INFO } from '../lib/elvisContent'
+import { site } from '@/features/site'
 
-// "Cómo llegar": todo se resuelve en persona, así que acá solo va dónde estamos y cuándo atendemos.
-// Sin formulario: Elvis no responde consultas online (las novedades salen por las redes).
+// Contacto: dirección, horarios y teléfono cargados en el panel (Configuración).
 export function ContactPage() {
   const business = useStorefrontBusiness()
   const rows = [
-    { label: 'Lunes a viernes', value: business.hoursMonFri ? <WeekdayHours value={business.hoursMonFri} /> : 'Sin cita: 9 a 13 h' },
+    { label: 'Lunes a viernes', value: business.hoursMonFri ? <WeekdayHours value={business.hoursMonFri} /> : '—' },
     { label: 'Sábados', value: business.hoursSaturday || 'Cerrado' },
     { label: 'Domingos', value: business.hoursSunday || 'Cerrado' },
   ]
   return (
     <>
-      <PageHeader title="Cómo llegar" />
+      <PageHeader title="Contacto" />
       <section className="py-[var(--sf-space-xl)]">
         <Container className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div>
-            <p className="elv-eyebrow">La agencia</p>
-            <h2 className="sf-display mt-2 text-[clamp(1.5rem,3vw,2.1rem)]">{business.addressLine1 || 'Andrés Baranda 2134'}</h2>
+            <p className="sb-eyebrow">La agencia</p>
+            <h2 className="sf-display mt-2 text-[clamp(1.5rem,3vw,2.1rem)]">{business.addressLine1 || business.shortName}</h2>
             {business.addressLine2 && <p className="sf-muted mt-1">{business.addressLine2}</p>}
             <div className="mt-6 flex flex-wrap gap-2">
               {business.directionsHref && (
@@ -42,11 +41,10 @@ export function ContactPage() {
                 </div>
               ))}
             </dl>
-            <p className="sf-muted mt-3 text-[0.8rem]">{ELVIS_ABOUT.hoursNote} {ELVIS_INFO.noTransfers}</p>
-            <p className="mt-6 text-[0.95rem]">Precios, financiación y tasación de tu usado se ven acá, en persona. Las novedades, en nuestras redes.</p>
+            {site.content.contactNote && <p className="sf-muted mt-3 text-[0.8rem]">{site.content.contactNote}</p>}
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--sf-radius-md)]">
-            <Image src="/images/elvis/salon-frente.jpg" alt="Frente de la agencia de Elvis Automotores" fill unoptimized sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[50%_70%]" />
+            <Image src={site.images.about} alt={`${business.shortName}`} fill unoptimized sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[50%_70%]" />
           </div>
         </Container>
       </section>

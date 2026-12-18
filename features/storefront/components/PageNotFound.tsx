@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { Container } from './Container'
+import { site } from '@/features/site'
 
 const SHORTCUTS = [
   { href: '/', label: 'Inicio' },
-  { href: '/rey/club', label: 'El Club de la Corona' },
+  { href: '/club', label: site.apps.clubName },
   { href: '/nosotros', label: 'Nosotros' },
   { href: '/contact', label: 'Cómo llegar' },
 ]

@@ -3,7 +3,7 @@ import { PrecalificadorPage } from '@/features/storefront/screens/Precalificador
 
 export const metadata: Metadata = {
   title: 'Precalificador',
-  description: 'Responde unas preguntas rápidas y un vendedor de Elvis te contacta por WhatsApp con la mejor opción para tu 0 km.',
+  description: 'Responde unas preguntas rápidas y un vendedor te contacta por WhatsApp con la mejor opción para tu 0 km.',
 }
 
 export default function Page() {

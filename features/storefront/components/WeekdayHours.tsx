@@ -1,10 +1,10 @@
-/** "9 a 13 h sin cita (por la tarde, solo con cita asignada)" en dos líneas cortas: Sin cita / Con cita. */
+/** Horario en varias líneas: "9 a 13 h | 15 a 19 h con turno" → una línea por tramo. Sin "|" se muestra tal cual. */
 export function WeekdayHours({ value, align = 'start' }: { value: string; align?: 'start' | 'end' }) {
-  if (!/sin cita/i.test(value)) return <>{value}</>
+  const parts = value.split('|').map((p) => p.trim()).filter(Boolean)
+  if (parts.length < 2) return <>{value}</>
   return (
     <span className={`inline-flex flex-col gap-1 ${align === 'end' ? 'items-end' : 'items-start'}`}>
-      <span>Sin cita: {value.split(/\s*sin cita/i)[0].trim()}</span>
-      <span>Con cita: por la tarde, solo con cita asignada</span>
+      {parts.map((p) => <span key={p}>{p}</span>)}
     </span>
   )
 }

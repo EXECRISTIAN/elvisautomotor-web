@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Download, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ComboField } from '../components/ComboField'
+import { site as siteConfig } from '@/features/site'
 import {
   PERMISSIONS, ROLES, addCashClose, analytics, addCashMove, applyCarChanges, deleteCashMove, listActivity, listCash, listCloses, listSales,
   listSubmissions, logActivity, newId, exportAll, importAll, rolePermissions, saveCar, saveRolePermissions, saveSale, saveSiteSettings, siteSettings, voidSale,
@@ -44,8 +45,8 @@ function Stat({ label, value, note, onClick }: { label: string; value: string; n
     </>
   )
   return onClick
-    ? <button type="button" onClick={onClick} className="elv-pq-panel !p-4 text-left transition-colors hover:border-[var(--sf-accent)]" aria-label={`${label}: ${value}. Ver detalle`}>{body}</button>
-    : <div className="elv-pq-panel !p-4">{body}</div>
+    ? <button type="button" onClick={onClick} className="sb-pq-panel !p-4 text-left transition-colors hover:border-[var(--sf-accent)]" aria-label={`${label}: ${value}. Ver detalle`}>{body}</button>
+    : <div className="sb-pq-panel !p-4">{body}</div>
 }
 function Bars({ data, fmt = money }: { data: Array<{ label: string; value: number }>; fmt?: (n: number) => string }) {
   const max = Math.max(1, ...data.map((d) => d.value))
@@ -96,7 +97,7 @@ export function SummarySection({ go }: { go?: (tab: string, filter?: string) => 
         <Stat onClick={go && (() => go('ventas'))} label="Vendido en total" value={money(sales.reduce((t, s) => t + s.precio, 0))} note={`${sales.length} ventas`} />
         <Stat onClick={go && (() => go('ventas'))} label="Ticket promedio" value={money(sales.length ? sales.reduce((t, s) => t + s.precio, 0) / sales.length : 0)} />
       </div>
-      <div className="elv-pq-panel overflow-x-auto">
+      <div className="sb-pq-panel overflow-x-auto">
         <p className="font-bold">Este mes contra el anterior</p>
         <table className="mt-3 w-full min-w-[28rem] text-[0.9rem]">
           <thead><tr className="sf-muted text-left"><th className="py-1 font-semibold">Dato</th><th className="py-1 text-right font-semibold">{monthLabel(month)}</th><th className="py-1 text-right font-semibold">{monthLabel(prev)}</th><th className="py-1 text-right font-semibold">Cambio</th></tr></thead>
@@ -104,8 +105,8 @@ export function SummarySection({ go }: { go?: (tab: string, filter?: string) => 
         </table>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="elv-pq-panel"><p className="font-bold">Ventas por mes</p><div className="mt-4"><Bars data={months.map((m) => ({ label: monthLabel(m), value: sales.filter((s) => monthKey(s.fecha) === m).reduce((t, s) => t + s.precio, 0) }))} /></div></div>
-        <div className="elv-pq-panel"><p className="font-bold">Balance de caja por mes (ingresos − egresos)</p><div className="mt-4"><Bars data={months.map((m) => ({ label: monthLabel(m), value: Math.max(0, cash.filter((c) => monthKey(c.fecha) === m).reduce((t, c) => t + (c.tipo === 'ingreso' ? c.monto : -c.monto), 0)) }))} /></div></div>
+        <div className="sb-pq-panel"><p className="font-bold">Ventas por mes</p><div className="mt-4"><Bars data={months.map((m) => ({ label: monthLabel(m), value: sales.filter((s) => monthKey(s.fecha) === m).reduce((t, s) => t + s.precio, 0) }))} /></div></div>
+        <div className="sb-pq-panel"><p className="font-bold">Balance de caja por mes (ingresos − egresos)</p><div className="mt-4"><Bars data={months.map((m) => ({ label: monthLabel(m), value: Math.max(0, cash.filter((c) => monthKey(c.fecha) === m).reduce((t, c) => t + (c.tipo === 'ingreso' ? c.monto : -c.monto), 0)) }))} /></div></div>
       </div>
       <TrafficPanel />
     </div>
@@ -117,12 +118,12 @@ function TrafficPanel() {
   const names: Record<string, string> = { '/': 'Inicio', '/inventory': 'Inventario', '/inventory/(auto)': 'Fichas de autos', '/ofertas': 'Ofertas', '/financing': 'Financiación', '/precalificador': 'Precalificador', '/trade-in': 'Vende tu auto', '/nosotros': 'Nosotros', '/contact': 'Cómo llegar', '/test-drive': 'Prueba de manejo', '/compare': 'Comparar' }
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <div className="elv-pq-panel">
+      <div className="sb-pq-panel">
         <p className="font-bold">Visitas a la web (últimos 7 días)</p>
         <p className="sf-muted text-[0.85rem]">{a.total} visitas · {a.leads} consultas · conversión {a.total ? ((a.leads / a.total) * 100).toFixed(1) : '0'}%{a.medianLoad != null ? ` · carga típica ${(a.medianLoad / 1000).toFixed(1)} s` : ''}</p>
         <div className="mt-4"><Bars data={a.perDay.map((d) => ({ label: d.day.slice(8) + '/' + d.day.slice(5, 7), value: d.total }))} fmt={(n) => `${n} visitas`} /></div>
       </div>
-      <div className="elv-pq-panel">
+      <div className="sb-pq-panel">
         <p className="font-bold">Páginas más vistas</p>
         {a.pages.length ? (
           <ol className="mt-3 grid gap-2 text-[0.9rem]">
@@ -148,13 +149,13 @@ function printReceipt(sale: Sale) {
 <style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:32px;max-width:720px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:24px 0 8px;text-transform:uppercase;letter-spacing:.06em}
 .head{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:12px}.muted{color:#555;font-size:13px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 4px;border-bottom:1px solid #ddd;font-size:14px}th{width:38%;color:#444;font-weight:600}
 .total{font-size:20px;font-weight:700}.firmas{display:flex;gap:48px;margin-top:64px}.firmas div{flex:1;border-top:1px solid #111;padding-top:6px;text-align:center;font-size:13px}.nota{margin-top:28px;font-size:12px;color:#555}@media print{button{display:none}body{margin:12mm}}</style></head><body>
-<div class="head"><div><h1>Elvis Automotores S.R.L.</h1><div class="muted">${esc(site.direccion || 'Andrés Baranda 2134')}, ${esc(site.localidad || 'Quilmes, Provincia de Buenos Aires, Argentina')}<br>Tel. ${esc(site.telefono || '(011) 4259-1365')}</div></div>
+<div class="head"><div><h1>${esc(siteConfig.brand.legalName)}</h1><div class="muted">${esc([site.direccion, site.localidad].filter(Boolean).join(', '))}${site.telefono ? `<br>Tel. ${esc(site.telefono)}` : ''}</div></div>
 <div style="text-align:right"><strong>Comprobante de venta</strong><div class="muted">N.º ${esc(sale.id)}<br>Fecha: ${esc(sale.fecha.split("-").reverse().join("/"))}</div></div></div>
 <h2>Cliente</h2><table>${row('Nombre', sale.cliente)}${sale.dni ? row('DNI', sale.dni) : ''}${sale.telefono ? row('Teléfono', sale.telefono) : ''}</table>
 <h2>Vehículo</h2><table>${row('Unidad', sale.auto)}</table>
 <h2>Operación</h2><table>${row('Forma de pago', sale.formaPago)}${sale.canje ? row('Usado entregado (valor)', money(sale.canje)) : ''}${sale.anticipo ? row('Anticipo', money(sale.anticipo)) : ''}${row('Vendedor', sale.vendedor)}${sale.notas ? row('Notas', sale.notas) : ''}
 <tr><th>Precio total</th><td class="total">${esc(money(sale.precio))}</td></tr></table>
-<div class="firmas"><div>Firma del cliente</div><div>Por Elvis Automotores</div></div>
+<div class="firmas"><div>Firma del cliente</div><div>Por ${esc(siteConfig.brand.name)}</div></div>
 <p class="nota">Documento interno, no válido como factura. La transferencia del dominio se realiza ante el Registro de la Propiedad Automotor.</p>
 <p><button onclick="window.print()" style="padding:10px 18px;font-size:15px">Imprimir o guardar en PDF</button></p>
 <script>setTimeout(function(){window.print()},300)</script></body></html>`)
@@ -165,14 +166,14 @@ function printReceipt(sale: Sale) {
 const mailto = (to: string, subject: string, body: string) => `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 function registrationMail(c: Client) {
   const site = siteSettings()
-  return mailto(c.email, 'Bienvenido a Elvis Automotores', `Hola ${c.nombre}:\n\nTe registramos como cliente de Elvis Automotores.\n\nPara ver tus compras y tu contrato, entra en la web a Clientes → Crear usuario con tu DNI y este email.\n\nTus datos: ${clientName(c)} · DNI ${c.dni} · ${c.telefono || 'sin teléfono'}\n\nAnte cualquier consulta escríbenos o llámanos${site.telefono ? ` al ${site.telefono}` : ''}.\n\nGracias por elegirnos.\nElvis Automotores`)
+  return mailto(c.email, `Bienvenido a ${siteConfig.brand.name}`, `Hola ${c.nombre}:\n\nTe registramos como cliente de ${siteConfig.brand.name}.\n\nPara ver tus compras y tu contrato, entra en la web a Clientes → Crear usuario con tu DNI y este email.\n\nTus datos: ${clientName(c)} · DNI ${c.dni} · ${c.telefono || 'sin teléfono'}\n\nAnte cualquier consulta escríbenos o llámanos${site.telefono ? ` al ${site.telefono}` : ''}.\n\nGracias por elegirnos.\n${siteConfig.brand.name}`)
 }
 function contractMail(s: Sale) {
-  return mailto(s.email ?? '', `Contrato de venta · ${s.auto}`, `Hola ${s.cliente}:\n\nTe enviamos el contrato de compraventa del ${s.auto} (fecha ${s.fecha.split('-').reverse().join('/')}, precio ${money(s.precio)}).\n\n${s.contrato ? `Va adjunto el archivo “${s.contrato.nombre}”.` : 'Va adjunto el contrato.'}\n\nGracias por tu compra.\nElvis Automotores`)
+  return mailto(s.email ?? '', `Contrato de venta · ${s.auto}`, `Hola ${s.cliente}:\n\nTe enviamos el contrato de compraventa del ${s.auto} (fecha ${s.fecha.split('-').reverse().join('/')}, precio ${money(s.precio)}).\n\n${s.contrato ? `Va adjunto el archivo “${s.contrato.nombre}”.` : 'Va adjunto el contrato.'}\n\nGracias por tu compra.\n${siteConfig.brand.name}`)
 }
 function SaleDone({ sale, client, registered, onClose }: { sale: Sale; client: Client; registered: boolean; onClose: () => void }) {
   return (
-    <div className="elv-pq-panel mt-4 grid gap-3" role="status">
+    <div className="sb-pq-panel mt-4 grid gap-3" role="status">
       <p className="font-bold">Venta guardada: {sale.auto} a {clientName(client)}.</p>
       <p className="sf-muted text-[0.9rem]">Los mails se abren en tu programa de correo, ya escritos y dirigidos a {client.email}.{sale.contrato ? ' Para el contrato, descárgalo y adjúntalo al mail antes de enviarlo.' : ''}</p>
       <div className="flex flex-wrap gap-2">
@@ -239,10 +240,10 @@ export function SalesSection({ user }: { user: LocalUser }) {
     <div className="mt-6">
       <div className="flex flex-wrap gap-2">
         <button type="button" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]" onClick={() => { setError(''); setDone(null); setNewClient(null); setContract(null); setForm(blank()) }}><Plus className="size-4" aria-hidden="true" />Registrar venta</button>
-        <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" disabled={!sales.length} onClick={() => csv('elvis-ventas', [['Fecha', 'Auto', 'Cliente', 'Teléfono', 'DNI', 'Precio', 'Costo', 'Ganancia', 'Forma de pago', 'Anticipo', 'Canje', 'Vendedor', 'Estado'], ...sales.map((s) => [s.fecha, s.auto, s.cliente, s.telefono, s.dni, s.precio, s.costo, s.precio - s.costo, s.formaPago, s.anticipo, s.canje, s.vendedor, s.anulada ? 'Anulada' : 'Vigente'])])}><Download className="size-4" aria-hidden="true" />Exportar a Excel</button>
+        <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" disabled={!sales.length} onClick={() => csv('ventas', [['Fecha', 'Auto', 'Cliente', 'Teléfono', 'DNI', 'Precio', 'Costo', 'Ganancia', 'Forma de pago', 'Anticipo', 'Canje', 'Vendedor', 'Estado'], ...sales.map((s) => [s.fecha, s.auto, s.cliente, s.telefono, s.dni, s.precio, s.costo, s.precio - s.costo, s.formaPago, s.anticipo, s.canje, s.vendedor, s.anulada ? 'Anulada' : 'Vigente'])])}><Download className="size-4" aria-hidden="true" />Exportar a Excel</button>
       </div>
       {form && (
-        <form onSubmit={save} className="elv-pq-panel mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <form onSubmit={save} className="sb-pq-panel mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="sm:col-span-2 lg:col-span-3"><label htmlFor="sv-auto" className="sf-label">Auto</label><div className="mt-2"><ComboField id="sv-auto" value={form.auto} onChange={(v) => { const car = available.find((c) => label(c) === v); setForm({ ...form, auto: v, autoId: car?.id ?? '', precio: car ? Number(car.price) || 0 : form.precio }) }} options={available.map(label)} allowCustom={false} placeholder="Elige el auto vendido" /></div></div>
           <div><label htmlFor="sv-fecha" className="sf-label">Fecha</label><input id="sv-fecha" type="date" value={form.fecha} onChange={(e) => setForm({ ...form, fecha: e.target.value })} className={field} /></div>
           <div className="sm:col-span-2 lg:col-span-2">
@@ -282,7 +283,7 @@ export function SalesSection({ user }: { user: LocalUser }) {
       <ul className="mt-4 grid gap-3">
         {sales.length === 0 && <li className="sf-muted">Todavía no hay ventas registradas.</li>}
         {sales.map((s) => (
-          <li key={s.id} className="elv-pq-panel !p-4 flex flex-wrap items-center justify-between gap-3" style={s.anulada ? { opacity: 0.55 } : undefined}>
+          <li key={s.id} className="sb-pq-panel !p-4 flex flex-wrap items-center justify-between gap-3" style={s.anulada ? { opacity: 0.55 } : undefined}>
             <span className="min-w-0"><span className="block font-bold">{s.auto}</span><span className="sf-muted block text-[0.85rem]">{s.fecha} · {s.cliente} · {s.formaPago} · {s.vendedor}{s.anulada ? ' · ANULADA' : ''}</span></span>
             <span className="flex items-center gap-3"><span className="text-right"><span className="block font-bold tabular-nums">{money(s.precio)}</span>{s.costo > 0 && <span className="sf-faint block text-[0.8rem] tabular-nums">Ganancia {money(s.precio - s.costo)}</span>}</span>
               {s.contrato && <a className="sf-btn sf-btn-ghost min-h-11 rounded-[8px]" href={s.contrato.url} download={s.contrato.nombre} target="_blank" rel="noreferrer">Contrato</a>}
@@ -339,7 +340,7 @@ export function CashSection({ user }: { user: LocalUser }) {
         <Stat label={`Ingresos ${rangeLabel}`} value={money(dayIn)} />
         <Stat label={`Egresos ${rangeLabel}`} value={money(dayOut)} />
       </div>
-      <form onSubmit={add} className="elv-pq-panel grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <form onSubmit={add} className="sb-pq-panel grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <p className="font-bold sm:col-span-2 lg:col-span-3">Nuevo movimiento</p>
         <div><span className="sf-label">Tipo</span><div className="sf-track sf-track-choices mt-2">{(['ingreso', 'egreso'] as const).map((t) => <button key={t} type="button" className="sf-pill min-h-11" aria-pressed={form.tipo === t} onClick={() => setForm({ ...form, tipo: t, categoria: '' })}>{t === 'ingreso' ? 'Ingreso' : 'Egreso'}</button>)}</div></div>
         <div><label htmlFor="cj-cat" className="sf-label">Categoría</label><div className="mt-2"><ComboField id="cj-cat" value={form.categoria} onChange={(v) => setForm({ ...form, categoria: v })} options={form.tipo === 'ingreso' ? CAT_IN : CAT_OUT} placeholder="Elige o escribe" /></div></div>
@@ -349,7 +350,7 @@ export function CashSection({ user }: { user: LocalUser }) {
         {error && <p role="alert" className="sm:col-span-2 lg:col-span-3 text-[0.9rem]" style={{ color: 'var(--sf-warn, #e0a23a)' }}>{error}</p>}
         <div className="sm:col-span-2 lg:col-span-3"><button type="submit" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]"><Plus className="size-4" aria-hidden="true" />Agregar movimiento</button></div>
       </form>
-      <div className="elv-pq-panel grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div className="sb-pq-panel grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <div><p className="font-bold">Cierre de caja (arqueo de efectivo)</p><p className="sf-muted text-[0.85rem]">Cuenta el efectivo físico y anótalo: se guarda la diferencia con lo esperado ({money(cashOnly)}).</p>
           <label htmlFor="cj-count" className="sf-label mt-3 block">Efectivo contado ($)</label><input id="cj-count" inputMode="numeric" value={(count) ? Number(count).toLocaleString('es-AR') : ''} onChange={(e) => setCount(digits(e.target.value))} className={field} /></div>
         <button type="button" className="sf-btn sf-btn-primary min-h-12 rounded-[10px]" disabled={!count} onClick={close}>Cerrar caja</button>
@@ -357,13 +358,13 @@ export function CashSection({ user }: { user: LocalUser }) {
       <div className="flex flex-wrap items-end gap-3">
         <div><label htmlFor="cj-day" className="sf-label">Movimientos desde</label><input id="cj-day" type="date" value={day} onChange={(e) => setDay(e.target.value)} className={field} /></div>
         <div><label htmlFor="cj-until" className="sf-label">Hasta</label><input id="cj-until" type="date" value={to} min={day} onChange={(e) => setUntil(e.target.value)} className={field} /></div>
-        <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" disabled={!moves.length} onClick={() => csv('elvis-caja', [['Fecha', 'Tipo', 'Categoría', 'Medio', 'Monto', 'Detalle', 'Usuario'], ...moves.map((m) => [fmtDate(m.fecha), m.tipo, m.categoria, m.medio, m.tipo === 'ingreso' ? m.monto : -m.monto, m.detalle, m.usuario])])}><Download className="size-4" aria-hidden="true" />Exportar caja a Excel</button>
+        <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" disabled={!moves.length} onClick={() => csv('caja', [['Fecha', 'Tipo', 'Categoría', 'Medio', 'Monto', 'Detalle', 'Usuario'], ...moves.map((m) => [fmtDate(m.fecha), m.tipo, m.categoria, m.medio, m.tipo === 'ingreso' ? m.monto : -m.monto, m.detalle, m.usuario])])}><Download className="size-4" aria-hidden="true" />Exportar caja a Excel</button>
       </div>
       <ul className="grid gap-2">
-        {byMedio.length > 0 && <li className="elv-pq-panel !p-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem]"><span className="font-bold">Neto por medio:</span>{byMedio.map(([medio, total]) => <span key={medio} className="tabular-nums">{medio}: <strong>{money(total)}</strong></span>)}</li>}
+        {byMedio.length > 0 && <li className="sb-pq-panel !p-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem]"><span className="font-bold">Neto por medio:</span>{byMedio.map(([medio, total]) => <span key={medio} className="tabular-nums">{medio}: <strong>{money(total)}</strong></span>)}</li>}
         {dayMoves.length === 0 && <li className="sf-muted">Sin movimientos en esas fechas.</li>}
         {dayMoves.map((m) => (
-          <li key={m.id} className="elv-pq-panel !p-3 flex flex-wrap items-center justify-between gap-2">
+          <li key={m.id} className="sb-pq-panel !p-3 flex flex-wrap items-center justify-between gap-2">
             <span className="min-w-0"><span className="block font-semibold">{m.categoria}{m.detalle ? ` · ${m.detalle}` : ''}</span><span className="sf-muted block text-[0.8rem]">{fmtDate(m.fecha)} · {m.medio} · {m.usuario}</span></span>
             <span className="flex items-center gap-2"><span className="font-bold tabular-nums" style={{ color: m.tipo === 'ingreso' ? '#3fb37f' : '#e0703a' }}>{m.tipo === 'ingreso' ? '+' : '−'}{money(m.monto)}</span>
               {!m.ventaId && <button type="button" className="sf-btn sf-btn-ghost min-h-11 rounded-[8px]" aria-label="Borrar movimiento" onClick={() => { if (window.confirm('¿Borrar este movimiento?')) { deleteCashMove(m.id); logActivity(user.name, `Borró un ${m.tipo} de ${money(m.monto)}`); setV((x) => x + 1) } }}><Trash2 className="size-4" aria-hidden="true" /></button>}</span>
@@ -371,7 +372,7 @@ export function CashSection({ user }: { user: LocalUser }) {
         ))}
       </ul>
       {closes.length > 0 && (
-        <div className="elv-pq-panel"><p className="font-bold">Cierres anteriores</p>
+        <div className="sb-pq-panel"><p className="font-bold">Cierres anteriores</p>
           <ul className="mt-2 grid gap-1 text-[0.9rem]">{closes.slice(0, 15).map((c) => <li key={c.id} className="flex flex-wrap justify-between gap-2"><span>{fmtDate(c.fecha)} · {c.usuario}</span><span className="tabular-nums">Esperado {money(c.esperado)} · Contado {money(c.contado)} · <strong style={{ color: c.diferencia === 0 ? '#3fb37f' : '#e0703a' }}>Dif. {money(c.diferencia)}</strong></span></li>)}</ul>
         </div>
       )}
@@ -437,10 +438,10 @@ export function ClientsSection() {
     <div className="mt-6">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1 sm:max-w-xs"><label htmlFor="cl-q" className="sf-label">Buscar</label><input id="cl-q" value={q} onChange={(e) => setQ(e.target.value)} className={field} placeholder="Nombre, teléfono, email o DNI" /></div>
-        <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" disabled={!clients.length} onClick={() => csv('elvis-clientes', [['Nombre', 'Teléfono', 'Email', 'DNI', 'Consultas', 'Compras'], ...clients.map((c) => [c.nombre, c.telefono, c.email, c.dni, c.consultas, c.compras])])}><Download className="size-4" aria-hidden="true" />Exportar a Excel</button>
+        <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" disabled={!clients.length} onClick={() => csv('clientes', [['Nombre', 'Teléfono', 'Email', 'DNI', 'Consultas', 'Compras'], ...clients.map((c) => [c.nombre, c.telefono, c.email, c.dni, c.consultas, c.compras])])}><Download className="size-4" aria-hidden="true" />Exportar a Excel</button>
       </div>
       {registered.length > 0 && (
-        <div className="elv-pq-panel mt-4">
+        <div className="sb-pq-panel mt-4">
           <p className="font-bold">Clientes con cuenta</p>
           <ul className="mt-3 grid gap-2">
             {registered.map((c) => (
@@ -477,7 +478,7 @@ export function ClientsSection() {
       <ul className="mt-4 grid gap-2">
         {shown.length === 0 && <li className="sf-muted">Todavía no hay clientes: aparecen cuando llegan consultas o registras ventas.</li>}
         {shown.map((c) => (
-          <li key={`${c.nombre}${c.telefono}`} className="elv-pq-panel !p-3 flex flex-wrap items-center justify-between gap-2">
+          <li key={`${c.nombre}${c.telefono}`} className="sb-pq-panel !p-3 flex flex-wrap items-center justify-between gap-2">
             <span className="min-w-0"><span className="block font-semibold">{c.nombre}</span><span className="sf-muted block text-[0.8rem]">{[c.telefono, c.email, c.dni && `DNI ${c.dni}`].filter(Boolean).join(' · ')}</span></span>
             <span className="flex items-center gap-2"><span className="sf-chip">{c.consultas} consultas</span>{c.compras > 0 && <span className="sf-chip">{c.compras} compras</span>}
               {c.telefono && <a className="sf-btn sf-btn-ghost min-h-11 rounded-[8px]" href={`https://wa.me/549${digits(c.telefono).replace(/^0/, '')}`} target="_blank" rel="noreferrer">WhatsApp</a>}</span>
@@ -491,16 +492,16 @@ export function ClientsSection() {
 // ---------- Sitio (contenido y diseño) ----------
 const SITE_FIELDS: Array<[string, string, string, boolean?]> = [
   ['aviso', 'Aviso destacado arriba de todo (vacío = sin aviso)', 'Ej.: Este sábado abrimos de 9 a 13 h'],
-  ['kicker', 'Frase corta de la portada', 'Calidad • Confianza • Respaldo'],
-  ['heroTitulo', 'Título de la portada', 'Tu próximo auto, más cerca.'],
-  ['heroTexto', 'Texto de la portada', 'Compra y venta de usados y 0 km desde 2009…', true],
-  ['nosotrosIntro', 'Texto de "Nosotros"', 'Somos una empresa de compra y venta de autos…', true],
-  ['telefono', 'Teléfono', '(011) 4259-1365'],
-  ['whatsapp', 'WhatsApp (con código de país)', '5491127235886'],
-  ['email', 'Email', 'elvisautomotores@gmail.com'],
-  ['direccion', 'Dirección', 'Andrés Baranda 2134'],
-  ['localidad', 'Localidad', 'Quilmes, Provincia de Buenos Aires, Argentina'],
-  ['horarioSemana', 'Horario lunes a viernes', '9 a 13 h'],
+  ['kicker', 'Frase corta de la portada', siteConfig.content.heroKicker],
+  ['heroTitulo', 'Título de la portada', siteConfig.brand.tagline],
+  ['heroTexto', 'Texto de la portada', siteConfig.brand.description, true],
+  ['nosotrosIntro', 'Texto de "Nosotros"', siteConfig.content.aboutIntro, true],
+  ['telefono', 'Teléfono', '(011) 1234-5678'],
+  ['whatsapp', 'WhatsApp (con código de país)', '5491100000000'],
+  ['email', 'Email', 'ventas@example.com'],
+  ['direccion', 'Dirección', 'Av. Siempre Viva 123'],
+  ['localidad', 'Localidad', 'Ciudad, Provincia'],
+  ['horarioSemana', 'Horario lunes a viernes', '9 a 18 h'],
   ['horarioSabado', 'Horario sábados', 'Cerrado'],
 ]
 export function SiteSection({ user }: { user: LocalUser }) {
@@ -513,12 +514,12 @@ export function SiteSection({ user }: { user: LocalUser }) {
   return (
     <form onSubmit={save} className="mt-6 grid gap-4">
       <p className="sf-muted text-[0.9rem]">Lo que cambies acá se ve en el sitio al recargar la página. Deja un campo vacío para usar el texto original.</p>
-      <div className="elv-pq-panel grid gap-4 sm:grid-cols-2">
+      <div className="sb-pq-panel grid gap-4 sm:grid-cols-2">
         <p className="font-bold sm:col-span-2">Diseño</p>
         <div><label htmlFor="st-acc" className="sf-label">Color principal (botones y detalles)</label><div className="mt-2 flex items-center gap-3"><input id="st-acc" type="color" value={values.colorAcento || '#d8b25a'} onChange={(e) => { setSaved(false); setValues({ ...values, colorAcento: e.target.value }) }} className="h-12 w-20 cursor-pointer rounded-[8px] border" /><button type="button" className="sf-btn sf-btn-ghost min-h-11 rounded-[8px]" onClick={() => { setSaved(false); setValues({ ...values, colorAcento: '' }) }}>Usar el dorado original</button></div></div>
         <div><label htmlFor="st-bg" className="sf-label">Color de fondo de las tarjetas</label><div className="mt-2 flex items-center gap-3"><input id="st-bg" type="color" value={values.colorFondo || '#111111'} onChange={(e) => { setSaved(false); setValues({ ...values, colorFondo: e.target.value }) }} className="h-12 w-20 cursor-pointer rounded-[8px] border" /><button type="button" className="sf-btn sf-btn-ghost min-h-11 rounded-[8px]" onClick={() => { setSaved(false); setValues({ ...values, colorFondo: '' }) }}>Original</button></div></div>
       </div>
-      <div className="elv-pq-panel grid gap-4 sm:grid-cols-2">
+      <div className="sb-pq-panel grid gap-4 sm:grid-cols-2">
         <p className="font-bold sm:col-span-2">Textos e información</p>
         {SITE_FIELDS.map(([key, label, placeholder, long]) => (
           <div key={key} className={long ? 'sm:col-span-2' : ''}>
@@ -528,11 +529,11 @@ export function SiteSection({ user }: { user: LocalUser }) {
           </div>
         ))}
       </div>
-      <div className="elv-pq-panel grid gap-3">
+      <div className="sb-pq-panel grid gap-3">
         <p className="font-bold">Respaldo de datos</p>
         <p className="sf-muted text-[0.85rem]">Descarga una copia de todo (consultas, autos, ventas, caja, usuarios y ajustes) o carga una copia anterior. Las fotos están en la carpeta "datos/fotos".</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" onClick={() => { const url = URL.createObjectURL(new Blob([exportAll()], { type: 'application/json' })); Object.assign(document.createElement('a'), { href: url, download: `elvis-respaldo-${today()}.json` }).click(); URL.revokeObjectURL(url); logActivity(user.name, 'Descargó un respaldo de datos') }}><Download className="size-4" aria-hidden="true" />Descargar respaldo</button>
+          <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" onClick={() => { const url = URL.createObjectURL(new Blob([exportAll()], { type: 'application/json' })); Object.assign(document.createElement('a'), { href: url, download: `respaldo-${today()}.json` }).click(); URL.revokeObjectURL(url); logActivity(user.name, 'Descargó un respaldo de datos') }}><Download className="size-4" aria-hidden="true" />Descargar respaldo</button>
           <label className="sf-btn sf-btn-ghost min-h-12 cursor-pointer rounded-[10px]">Cargar respaldo
             <input type="file" accept="application/json,.json" className="sr-only" onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; if (!window.confirm('¿Reemplazar todos los datos actuales por los del respaldo?')) return; try { importAll(await file.text()); logActivity(user.name, 'Cargó un respaldo de datos'); window.alert('Respaldo cargado.'); window.location.reload() } catch (err) { window.alert(err instanceof Error ? err.message : 'No se pudo cargar el respaldo.') } }} />
           </label>
@@ -584,7 +585,7 @@ export function ActivitySection() {
         <div><label htmlFor="ac-from" className="sf-label">Desde</label><input id="ac-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={field} /></div>
         <div><label htmlFor="ac-to" className="sf-label">Hasta</label><input id="ac-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className={field} /></div>
       </div>
-      <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" disabled={!items.length} onClick={() => csv('elvis-actividad', [['Fecha', 'Usuario', 'Acción'], ...items.map((a) => [fmtDate(a.fecha), a.usuario, a.accion])])}><Download className="size-4" aria-hidden="true" />Exportar a Excel</button>
+      <button type="button" className="sf-btn sf-btn-outline min-h-12 rounded-[10px]" disabled={!items.length} onClick={() => csv('actividad', [['Fecha', 'Usuario', 'Acción'], ...items.map((a) => [fmtDate(a.fecha), a.usuario, a.accion])])}><Download className="size-4" aria-hidden="true" />Exportar a Excel</button>
       <ul className="mt-4 grid gap-1 text-[0.9rem]">
         {items.length === 0 && <li className="sf-muted">Sin actividad registrada todavía.</li>}
         {items.slice(0, 300).map((a) => <li key={a.id} className="flex flex-wrap gap-x-3 border-b py-2" style={{ borderColor: 'var(--sf-rule)' }}><span className="sf-faint tabular-nums">{fmtDate(a.fecha)}</span><span className="font-semibold">{a.usuario}</span><span>{a.accion}</span></li>)}

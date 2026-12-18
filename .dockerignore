@@ -4,5 +4,3 @@ node_modules
 .env
 .env.*
 !.env.example
-docs/elvis/muestra
-docs/elvis/*.zip

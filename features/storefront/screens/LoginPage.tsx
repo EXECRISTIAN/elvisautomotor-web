@@ -5,13 +5,14 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 import { signInCustomer, signUpCustomer, type AccountState } from '../actions/account'
+import { site } from '@/features/site'
 
 const INITIAL: AccountState = { error: null }
 
 export function LoginPage() {
   const params = useSearchParams()
   const next = params?.get('next') || ''
-  const fromClub = next.startsWith('/rey')
+  const fromClub = next.startsWith('/club')
   const [view, setView] = useState<'signin' | 'signup'>(params?.get('crear') ? 'signup' : 'signin')
   const [signinState, signinAction, signinPending] = useActionState(signInCustomer, INITIAL)
   const [signupState, signupAction, signupPending] = useActionState(signUpCustomer, INITIAL)
@@ -33,7 +34,7 @@ export function LoginPage() {
 
       {fromClub && (
         <p className="mt-4 text-center text-[length:var(--sf-text-sm)]" style={{ color: 'var(--sf-ink-2)' }}>
-          Para entrar a <strong style={{ color: 'var(--sf-accent)' }}>El Club de la Corona</strong> primero necesitas tu cuenta en la web.
+          Para entrar a <strong style={{ color: 'var(--sf-accent)' }}>{site.apps.clubName}</strong> primero necesitas tu cuenta en la web.
         </p>
       )}
       <div className="sf-panel mt-5 p-5 sm:p-6">

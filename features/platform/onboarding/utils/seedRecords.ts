@@ -18,10 +18,10 @@ export type SeedRecordResult = { id: string; name?: string; reused: boolean; roo
 
 export function validateDealershipSeed(data: any) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Choose a setup before confirming')
-  if (!data.dealership?.name) throw new Error('Setup requires a dealership name')
+  if (!data.dealership?.name) throw new Error('Falta el nombre del negocio')
   for (const section of SECTION_TYPES) {
     if (section === 'dealership') continue
-    if (!Array.isArray(data[section])) throw new Error(`Setup ${section} must be a list`)
+    if (!Array.isArray(data[section])) throw new Error(`${section} tiene que ser una lista`)
   }
   const makes = new Set(data.vehicleMakes.map((make: any) => make.name))
   for (const model of data.vehicleModels) {
@@ -37,7 +37,7 @@ export function validateDealershipSeed(data: any) {
     for (const record of data[section]) {
       for (const field of fields) {
         if (!Number.isSafeInteger(record[field]) || record[field] < 0) {
-          throw new Error(`${field} must be a whole number of cents in ${section}`)
+          throw new Error(`${field} tiene que ser un número entero de centavos en ${section}`)
         }
       }
     }
@@ -50,7 +50,7 @@ export async function requestSeedRecord(client: Pick<GraphQLClient, 'request'>, 
     { entity, data }
   )
   const record = result?.ensureDealershipOnboardingRecord as SeedRecordResult | undefined
-  if (!record?.id) throw new Error(`${entity} setup did not return a saved record`)
+  if (!record?.id) throw new Error(`${entity}: no se guardó el registro`)
   return record
 }
 
@@ -60,8 +60,8 @@ export async function runSeedPhases(
   complete: () => Promise<{ success: boolean; error?: string }>
 ) {
   const started = await start()
-  if (!started.success) throw new Error(started.error || 'Could not record setup progress')
+  if (!started.success) throw new Error(started.error || 'No se pudo guardar el avance')
   for (const phase of phases) await phase()
   const completed = await complete()
-  if (!completed.success) throw new Error(completed.error || 'Could not complete setup')
+  if (!completed.success) throw new Error(completed.error || 'No se pudo completar la configuración')
 }

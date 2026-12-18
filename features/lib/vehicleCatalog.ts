@@ -1,5 +1,5 @@
 import { VEHICLE_YEARS } from './vehicleYears'
-// Catálogo de referencia de marcas, modelos y versiones comercializados en Argentina
+// Catálogo de referencia (origen: data/catalogo/, ver LEEME.md) de marcas, modelos y versiones comercializados en Argentina
 // (0 km y usados frecuentes). Se usa para las listas desplegables; si algo no figura,
 // el cliente puede escribirlo igual. Versiones: denominaciones comerciales habituales.
 

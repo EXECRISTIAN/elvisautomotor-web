@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import { movilApplyChanges, movilSync, movilViewer } from '@/features/movil/server'
 import { MOVIL_API_VERSION, type MChange } from '@/features/movil/types'
+import { disabledApiResponse } from '@/features/site'
 
 // API de la app del celular (/movil):
 //   GET  /api/movil/version          → versión publicada (la app se actualiza sola cuando cambia)
@@ -11,17 +12,19 @@ import { MOVIL_API_VERSION, type MChange } from '@/features/movil/types'
 //   POST /api/movil/cambios          → cambios hechos en el teléfono, en orden
 //   POST /api/movil/ingresar         → iniciar sesión
 //   POST /api/movil/salir            → cerrar sesión
-// Los POST exigen el encabezado x-elvis-movil: un sitio ajeno no puede mandarlo sin permiso (CORS).
+// Los POST exigen el encabezado x-site-movil: un sitio ajeno no puede mandarlo sin permiso (CORS).
 
 export const dynamic = 'force-dynamic'
 
-const BUILD = process.env.ELVIS_APP_BUILD || 'dev'
+const BUILD = process.env.APP_BUILD || 'dev'
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 const fail = (status: number, message: string) => json({ error: message }, status)
 
 async function route(req: NextRequest, path: string[]) {
+  const disabled = disabledApiResponse(new URL(req.url).pathname)
+  if (disabled) return disabled
   const name = path.join('/')
-  if (req.method === 'POST' && req.headers.get('x-elvis-movil') !== '1') return fail(403, 'Pedido no permitido.')
+  if (req.method === 'POST' && req.headers.get('x-site-movil') !== '1') return fail(403, 'Pedido no permitido.')
 
   if (name === 'version' && req.method === 'GET') return json({ build: BUILD, apiVersion: MOVIL_API_VERSION })
 

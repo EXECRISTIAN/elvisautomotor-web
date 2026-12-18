@@ -3,24 +3,26 @@ plugins {
 }
 
 // Dirección del sistema y punto de configuración "de fábrica". Se pueden pasar al compilar:
-//   gradle assembleRelease -PelvisServer=https://elvisautomotores.com -PelvisProvisioning=https://…/elvis-tv.json
-def elvisServer = (project.findProperty('elvisServer') ?: '').toString()
-def elvisProvisioning = (project.findProperty('elvisProvisioning') ?: '').toString()
+//   gradle assembleRelease -PappServer=https://www.example.com -PappProvisioning=https://…/tv.json
+def appServer = (project.findProperty('appServer') ?: '').toString()
+def appProvisioning = (project.findProperty('appProvisioning') ?: '').toString()
 def appVersionCode = (project.findProperty('versionCode') ?: '1').toString().toInteger()
 def appVersionName = (project.findProperty('versionName') ?: '1.0.0').toString()
 
 android {
-    namespace 'com.elvisautomotores.tv'
+    namespace 'com.plataforma.tv'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.elvisautomotores.tv'
+        // Por proyecto: gradle assembleRelease -PappId=com.cliente.tv -PappName="Nombre"
+        applicationId((project.findProperty('appId') ?: 'com.plataforma.tv').toString())
+        resValue 'string', 'app_name', (project.findProperty('appName') ?: 'Pantallas').toString()
         minSdk 21
         targetSdk 34
         versionCode appVersionCode
         versionName appVersionName
-        buildConfigField 'String', 'DEFAULT_SERVER', "\"${elvisServer}\""
-        buildConfigField 'String', 'PROVISIONING_URL', "\"${elvisProvisioning}\""
+        buildConfigField 'String', 'DEFAULT_SERVER', "\"${appServer}\""
+        buildConfigField 'String', 'PROVISIONING_URL', "\"${appProvisioning}\""
     }
 
     buildFeatures { buildConfig true }
@@ -28,12 +30,12 @@ android {
     signingConfigs {
         release {
             // Firma: variables de entorno (en CI, secretos del repositorio). Sin ellas se firma con la clave de debug.
-            def ks = System.getenv('ELVIS_TV_KEYSTORE')
+            def ks = System.getenv('APP_KEYSTORE')
             if (ks) {
                 storeFile file(ks)
-                storePassword System.getenv('ELVIS_TV_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ELVIS_TV_KEY_ALIAS')
-                keyPassword System.getenv('ELVIS_TV_KEY_PASSWORD')
+                storePassword System.getenv('APP_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('APP_KEY_ALIAS')
+                keyPassword System.getenv('APP_KEY_PASSWORD')
             }
         }
     }
@@ -41,7 +43,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig System.getenv('ELVIS_TV_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+            signingConfig System.getenv('APP_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
         }
     }
 

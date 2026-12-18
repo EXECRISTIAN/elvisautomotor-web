@@ -5,10 +5,11 @@ import { cn } from "@/lib/utils";
 import { Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getStoreSetupState } from "../actions/onboarding";
+import { site } from '@/features/site'
 
 const DEALERSHIP_WELCOME_STEP = {
-  title: "Bienvenido al panel de Elvis Automotores",
-  description: "Set up your dealership profile, inventory, service, parts, financing and staff roles.",
+  title: `Bienvenido al panel de ${site.brand.name}`,
+  description: "Carga los datos del negocio, el inventario, el taller, repuestos, financiación y los roles del personal.",
 };
 
 export interface OnboardingStep {
@@ -189,7 +190,7 @@ function OnboardingCard({
         <InfoCardFooter>
           <div className="m-2 space-x-2">
             <Button size="sm" onClick={onOpenDialog} className="text-xs h-6">
-              Get started
+              Empezar
             </Button>
             <Button
               variant="ghost"
@@ -197,7 +198,7 @@ function OnboardingCard({
               onClick={handleDismiss}
               className="text-xs h-6"
             >
-              Skip for now
+              Ahora no
             </Button>
           </div>
         </InfoCardFooter>

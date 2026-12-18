@@ -1,10 +1,10 @@
-name: App Elvis Tótem (Android: celular, tablet, Google TV)
+name: App Tótem (Android: celular, tablet, Google TV)
 
 on:
   push:
-    paths: ['apps/totem-android/**', 'docs/elvis/totem-offline/**', '.github/workflows/android-totem.yml']
+    paths: ['apps/totem-android/**', 'apps/totem-offline/**', '.github/workflows/android-totem.yml']
   pull_request:
-    paths: ['apps/totem-android/**', 'docs/elvis/totem-offline/**', '.github/workflows/android-totem.yml']
+    paths: ['apps/totem-android/**', 'apps/totem-offline/**', '.github/workflows/android-totem.yml']
   workflow_dispatch:
     inputs:
       versionCode: { description: 'Número de versión (entero, mayor al anterior)', default: '1' }
@@ -25,39 +25,39 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - name: Firma (si hay clave cargada en los secretos)
-        env: { KEYSTORE_B64: '${{ secrets.ELVIS_TV_KEYSTORE_B64 }}' }
+        env: { KEYSTORE_B64: '${{ secrets.APP_KEYSTORE_B64 }}' }
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/elvis-tv.jks"
-            echo "ELVIS_TV_KEYSTORE=$RUNNER_TEMP/elvis-tv.jks" >> "$GITHUB_ENV"
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/app.jks"
+            echo "APP_KEYSTORE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
           fi
       - name: Compilar APK
         working-directory: apps/totem-android
         env:
-          ELVIS_TV_KEYSTORE_PASSWORD: '${{ secrets.ELVIS_TV_KEYSTORE_PASSWORD }}'
-          ELVIS_TV_KEY_ALIAS: '${{ secrets.ELVIS_TV_KEY_ALIAS }}'
-          ELVIS_TV_KEY_PASSWORD: '${{ secrets.ELVIS_TV_KEY_PASSWORD }}'
+          APP_KEYSTORE_PASSWORD: '${{ secrets.APP_KEYSTORE_PASSWORD }}'
+          APP_KEY_ALIAS: '${{ secrets.APP_KEY_ALIAS }}'
+          APP_KEY_PASSWORD: '${{ secrets.APP_KEY_PASSWORD }}'
           VERSION_CODE: '${{ inputs.versionCode || ''1'' }}'
           VERSION_NAME: '${{ inputs.versionName || ''1.0.0'' }}'
-          ELVIS_SERVER: '${{ inputs.server }}'
-          ELVIS_PROVISIONING: '${{ inputs.provisioning }}'
+          APP_SERVER: '${{ inputs.server }}'
+          APP_PROVISIONING: '${{ inputs.provisioning }}'
         run: >
           gradle --no-daemon assembleRelease
           -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
-          -PelvisServer="$ELVIS_SERVER" -PelvisProvisioning="$ELVIS_PROVISIONING"
+          -PappServer="$APP_SERVER" -PappProvisioning="$APP_PROVISIONING"
       - name: Huella SHA-256 (para el punto de configuración)
         run: |
           cd apps/totem-android/app/build/outputs/apk/release
-          mv app-release.apk elvis-totem.apk
-          sha256sum elvis-totem.apk | tee elvis-totem.apk.sha256
-          echo "### SHA-256: \`$(cut -d' ' -f1 elvis-totem.apk.sha256)\`" >> "$GITHUB_STEP_SUMMARY"
-      - name: Certificado de firma (debe coincidir con la clave de Elvis)
+          mv app-release.apk totem.apk
+          sha256sum totem.apk | tee totem.apk.sha256
+          echo "### SHA-256: \`$(cut -d' ' -f1 totem.apk.sha256)\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Certificado de firma (debe coincidir con la clave del proyecto)
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs apps/totem-android/app/build/outputs/apk/release/elvis-totem.apk | tee certs.txt
+          "$APKSIGNER" verify --print-certs apps/totem-android/app/build/outputs/apk/release/totem.apk | tee certs.txt
           echo "### Firma: $(grep -m1 'SHA-256' certs.txt | sed 's/.*: //')" >> "$GITHUB_STEP_SUMMARY"
           if grep -q 'CN=Android Debug' certs.txt; then echo "### ⚠️ Firmado con la clave de prueba (faltan los secretos)" >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: elvis-totem-apk
-          path: apps/totem-android/app/build/outputs/apk/release/elvis-totem.apk*
+          name: totem-apk
+          path: apps/totem-android/app/build/outputs/apk/release/totem.apk*

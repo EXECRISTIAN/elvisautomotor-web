@@ -1,4 +1,4 @@
-// Simulador de cuotas de Elvis Automotores. Función pura: la usan el navegador (simulación en vivo)
+// Simulador de cuotas. Función pura: la usan el navegador (simulación en vivo)
 // y el servidor (lo que queda registrado en la solicitud). Los resultados son ESTIMATIVOS.
 
 export type AmortizationSystem = 'frances' | 'aleman'

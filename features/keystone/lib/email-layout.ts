@@ -1,9 +1,10 @@
+import { site } from '../../site'
 // Shared transactional email layout: plain HTML strings with inline styles, no dependencies.
 // 600px table layout that survives Gmail/Outlook/Apple Mail. Every wrapper sets an explicit background so
 // clients that invert colours in dark mode keep text readable, and the prefers-color-scheme block gives
 // Apple Mail / iOS a proper dark palette.
 
-export const SUPPORT_EMAIL = "info@elvisautomotores.com";
+export const SUPPORT_EMAIL = site.contact.supportEmail || process.env.SUPPORT_EMAIL || "";
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const C = {

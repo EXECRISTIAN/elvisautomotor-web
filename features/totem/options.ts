@@ -1,3 +1,4 @@
+import { site } from '../site'
 import { DEFAULT_SCREEN_TEMPLATE, DEFAULT_VOICE_TEMPLATE } from './announce'
 // Tótem de bienvenida: motivos de visita y formas de identificarse.
 // Módulo plano (sin imports de servidor): lo usan el modelo, la mutación pública, la pantalla
@@ -73,7 +74,7 @@ export type PublicTotemConfig = {
 
 export const TOTEM_DEFAULTS = {
   active: true,
-  welcomeTitle: 'Bienvenido a Elvis Automotores',
+  welcomeTitle: site.apps.totemWelcome,
   /** Vacío: la bienvenida muestra solo el título y el botón (con la mano animada). */
   welcomeSubtitle: '',
   thankYouMessage: 'En breve un asesor te atiende. ¡Gracias por venir!',

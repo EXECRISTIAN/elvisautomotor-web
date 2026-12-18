@@ -9,8 +9,11 @@ import { keystoneContext } from '@/features/keystone/context';
 import { permissions } from '@/features/keystone/access';
 import { PUBLIC_REQUEST_ERROR, safeErrorSummary } from '@/features/dashboard/lib/security';
 import { createScopedMcpFetch } from './scopedMcpFetch';
+import { disabledApiResponse } from '@/features/site'
 
 export async function POST(req: Request) {
+  const disabled = disabledApiResponse(new URL(req.url).pathname)
+  if (disabled) return disabled
   let mcpClient: any = null;
   let dataHasChanged = false;
 

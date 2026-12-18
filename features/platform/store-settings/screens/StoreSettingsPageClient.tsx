@@ -298,7 +298,7 @@ export function StoreSettingsPageClient({
               <Field label="WhatsApp (con código de país)" type="tel" value={form.whatsappNumber} onChange={value => update('whatsappNumber', value)} placeholder="5491122334455" />
               <Field label="Email de ventas" type="email" value={form.salesEmail} onChange={value => update('salesEmail', value)} />
               
-              <Field label="Sitio web" type="url" value={form.websiteUrl} onChange={value => update('websiteUrl', value)} placeholder="https://www.elvisautomotores.com" />
+              <Field label="Sitio web" type="url" value={form.websiteUrl} onChange={value => update('websiteUrl', value)} placeholder="https://www.example.com" />
             </div>
           </Section>
 
@@ -324,10 +324,9 @@ export function StoreSettingsPageClient({
           </Section>
         </div>
 
-        {/* Elvis Automotores: el logo AE está integrado en el diseño del sitio, así que el selector de ícono
-            de la plantilla no se muestra (no tendría efecto). Se conserva el código por si se reutiliza. */}
+        {/* El logo, los colores y las imágenes del sitio se definen en site.config.ts (ver docs/SITIO.md). */}
         <Section title="Marca">
-          <p className="text-sm text-muted-foreground">El logo de Elvis Automotores (isotipo AE + logotipo) está integrado en el diseño del sitio.</p>
+          <p className="text-sm text-muted-foreground">El logo, los colores y las imágenes del sitio se definen en el archivo <code>site.config.ts</code> del proyecto.</p>
         </Section>
         {SHOW_LOGO_PICKER && (
         <Section title="Ícono">
@@ -464,7 +463,7 @@ export function StoreSettingsPageClient({
 
         <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
           <Section title="Página web">
-            <Field label="Título de la página principal" value={form.homepageTitle} onChange={value => update('homepageTitle', value)} placeholder="Tu próximo auto, más cerca." />
+            <Field label="Título de la página principal" value={form.homepageTitle} onChange={value => update('homepageTitle', value)} placeholder="Autos usados y 0 km" />
             <div className="space-y-1.5">
               <Label htmlFor="store-settings-homepage-description" className={labelClass}>Descripción</Label>
               <Textarea

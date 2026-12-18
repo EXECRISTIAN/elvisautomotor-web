@@ -106,7 +106,7 @@ export function OffersExplorer({ vehicles: initial, offers }: { vehicles: Vehicl
               <button type="button" className="sf-btn sf-btn-outline min-h-11 rounded-[8px] lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal className="size-4" aria-hidden="true" />{open ? 'Ocultar filtros' : 'Filtrar'}</button>
             </div>
           </div>
-          <div data-elv-filters="" className={`${open ? 'grid' : 'hidden'} mt-4 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid lg:grid-cols-4 xl:grid-cols-5`}>
+          <div data-sb-filters="" className={`${open ? 'grid' : 'hidden'} mt-4 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid lg:grid-cols-4 xl:grid-cols-5`}>
             {select('tipo', 'Tipo de oferta', typeIds.filter((id) => id === 'progresiva' ? progCount > 0 || liveOffers.length > 0 : offered.some((v) => types(v as any).includes(id))).map(typeLabel))}
             {select('condicion', '0 km / usado', opts('condicion', (v) => (v.condition === 'new' ? '0 km' : 'Usado')))}
             {select('marca', 'Marca', opts('marca', (v) => v.make), false, makeLogo)}

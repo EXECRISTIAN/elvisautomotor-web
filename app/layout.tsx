@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { site, siteUrl } from "@/features/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,8 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Elvis Automotores",
-  description: "Concesionaria de vehículos usados y 0 km. Financiación bancaria y toma de usados.",
+  metadataBase: new URL(siteUrl()),
+  title: site.brand.name,
+  description: site.brand.description,
 };
 
 export default function RootLayout({
@@ -23,9 +25,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es-AR" suppressHydrationWarning>
+    <html lang={site.locale.lang} suppressHydrationWarning>
       <head>
-        <link href="/favicon.svg" rel="icon" />
+        <link href={site.brand.favicon} rel="icon" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-background font-sans`}

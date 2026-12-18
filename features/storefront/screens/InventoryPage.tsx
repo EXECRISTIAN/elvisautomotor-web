@@ -392,7 +392,7 @@ export function InventoryPage({ initial }: { initial?: InitialInventory | null }
             role={filtersOpen ? 'dialog' : undefined}
             aria-modal={filtersOpen || undefined}
             aria-labelledby="inventory-filters-title"
-            data-elv-filters=""
+            data-sb-filters=""
             onKeyDown={handleSheetKeyDown}
             className={`${filtersOpen ? 'flex max-lg:fixed max-lg:inset-0 max-lg:z-[60]' : 'hidden lg:flex'} flex-col lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:rounded-[12px] lg:border lg:p-5`}
             style={{ background: 'var(--sf-paper)', borderColor: 'var(--sf-rule)' }}

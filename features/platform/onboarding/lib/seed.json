@@ -1,26 +1,26 @@
 {
   "dealership": {
-    "name": "Elvis Automotores S.R.L.",
-    "shortName": "Elvis Automotores",
-    "groupSlug": "elvis-automotores",
+    "name": "Mi Concesionaria S.A.",
+    "shortName": "Mi Concesionaria",
+    "groupSlug": "mi-concesionaria",
     "rooftopSlug": "main",
-    "rooftopCode": "ELVIS-QUILMES",
-    "salesEmail": "elvisautomotores@gmail.com",
+    "rooftopCode": "PRINCIPAL",
+    "salesEmail": "ventas@example.com",
     "serviceEmail": "",
-    "phone": "(011) 4259-1365",
-    "whatsappNumber": "5491127235886",
-    "addressLine1": "Andrés Baranda 2134",
+    "phone": "(011) 1234-5678",
+    "whatsappNumber": "5491100000000",
+    "addressLine1": "Av. Siempre Viva 123",
     "addressLine2": "",
-    "city": "Quilmes",
-    "state": "Provincia de Buenos Aires, Argentina",
+    "city": "Ciudad",
+    "state": "Provincia, Argentina",
     "postalCode": "",
-    "hoursMonFri": "9 a 13 h sin cita (por la tarde, solo con cita asignada)",
-    "hoursSaturday": "Cerrado",
+    "hoursMonFri": "9 a 18 h",
+    "hoursSaturday": "9 a 13 h",
     "hoursSunday": "Cerrado",
-    "websiteUrl": "https://www.elvisautomotores.com",
+    "websiteUrl": "https://www.example.com",
     "currencyCode": "ARS",
-    "homepageTitle": "Tu próximo auto, más cerca.",
-    "homepageDescription": "Compra y venta de usados y 0 km desde 2009. Venta a crédito con financiación de hasta el 100% (sujeto a calificación y aprobación crediticia)."
+    "homepageTitle": "Autos usados y 0 km",
+    "homepageDescription": "Compra y venta de usados y 0 km. Financiación sujeta a aprobación crediticia."
   },
   "vehicleMakes": [
     {
@@ -149,7 +149,7 @@
   "vehicles": [
     {
       "vin": "8AXK2DEG0D9PCF43E",
-      "stockNumber": "EA-101",
+      "stockNumber": "ST-101",
       "acquisitionSource": "trade-in",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -180,7 +180,7 @@
     },
     {
       "vin": "8A4DHRD2DRCJV3KHW",
-      "stockNumber": "EA-102",
+      "stockNumber": "ST-102",
       "acquisitionSource": "trade-in",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -210,7 +210,7 @@
     },
     {
       "vin": "8AN0GEDP84X660WSM",
-      "stockNumber": "EA-103",
+      "stockNumber": "ST-103",
       "acquisitionSource": "trade-in",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -240,7 +240,7 @@
     },
     {
       "vin": "8AW8Y5VEH93LYK83C",
-      "stockNumber": "EA-104",
+      "stockNumber": "ST-104",
       "acquisitionSource": "trade-in",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -270,7 +270,7 @@
     },
     {
       "vin": "8AYZ86EFU7EDW5V1Z",
-      "stockNumber": "EA-105",
+      "stockNumber": "ST-105",
       "acquisitionSource": "trade-in",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -300,7 +300,7 @@
     },
     {
       "vin": "8AZLH8DPVJS228FL5",
-      "stockNumber": "EA-106",
+      "stockNumber": "ST-106",
       "acquisitionSource": "trade-in",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -330,7 +330,7 @@
     },
     {
       "vin": "9BJ4U3Z1RKFMKRRA8",
-      "stockNumber": "EA-201",
+      "stockNumber": "ST-201",
       "acquisitionSource": "oem-distributor",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -359,7 +359,7 @@
     },
     {
       "vin": "9BVAK30XJ9D62222G",
-      "stockNumber": "EA-202",
+      "stockNumber": "ST-202",
       "acquisitionSource": "oem-distributor",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -388,7 +388,7 @@
     },
     {
       "vin": "9BDNEP5LHYDGAKG0B",
-      "stockNumber": "EA-203",
+      "stockNumber": "ST-203",
       "acquisitionSource": "oem-distributor",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -417,7 +417,7 @@
     },
     {
       "vin": "9B1KTZ07HH8677WFK",
-      "stockNumber": "EA-204",
+      "stockNumber": "ST-204",
       "acquisitionSource": "oem-distributor",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -446,7 +446,7 @@
     },
     {
       "vin": "9BT7LBP0KBWFT0LZR",
-      "stockNumber": "EA-205",
+      "stockNumber": "ST-205",
       "acquisitionSource": "oem-distributor",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -475,7 +475,7 @@
     },
     {
       "vin": "9BRNS2RN8ZBBU7TNZ",
-      "stockNumber": "EA-206",
+      "stockNumber": "ST-206",
       "acquisitionSource": "oem-distributor",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -504,7 +504,7 @@
     },
     {
       "vin": "9B0FRGR7NYP7A7ZFH",
-      "stockNumber": "EA-207",
+      "stockNumber": "ST-207",
       "acquisitionSource": "oem-distributor",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -533,7 +533,7 @@
     },
     {
       "vin": "9B7M4YF262FLLJBK6",
-      "stockNumber": "EA-208",
+      "stockNumber": "ST-208",
       "acquisitionSource": "oem-distributor",
       "locationCode": "SALON",
       "locationLabel": "Salón",
@@ -563,172 +563,172 @@
   ],
   "services": [
     {
-      "name": "Synthetic Oil Change",
-      "description": "Full synthetic oil and filter change with a multi-point inspection.",
+      "name": "Cambio de aceite sintético",
+      "description": "Cambio de aceite y filtro con revisión general.",
       "priceCents": 8995,
       "estimatedDuration": 30
     },
     {
-      "name": "Tire Rotation & Balance",
-      "description": "Rotate and balance all four tires and set tire pressures.",
+      "name": "Rotación y balanceo",
+      "description": "Rotación y balanceo de las cuatro cubiertas y control de presión.",
       "priceCents": 5995,
       "estimatedDuration": 45
     },
     {
-      "name": "Front Brake Pad Replacement",
-      "description": "Replace front brake pads, resurface or inspect rotors and road test.",
+      "name": "Cambio de pastillas de freno delanteras",
+      "description": "Cambio de pastillas, control de discos y prueba de manejo.",
       "priceCents": 24995,
       "estimatedDuration": 120
     },
     {
-      "name": "Multi-Point Inspection",
-      "description": "Inspection of brakes, tires, fluids, belts, hoses, battery and lights.",
+      "name": "Revisión general",
+      "description": "Control de frenos, cubiertas, fluidos, correas, batería y luces.",
       "priceCents": 4995,
       "estimatedDuration": 45
     },
     {
-      "name": "Four-Wheel Alignment",
-      "description": "Computerized four-wheel alignment to manufacturer specifications.",
+      "name": "Alineación",
+      "description": "Alineación computarizada según especificaciones de fábrica.",
       "priceCents": 12995,
       "estimatedDuration": 60
     },
     {
-      "name": "Battery Test & Replacement",
-      "description": "Test the charging system and install a new 12V battery.",
+      "name": "Control y cambio de batería",
+      "description": "Control del sistema de carga e instalación de batería nueva de 12 V.",
       "priceCents": 21995,
       "estimatedDuration": 45
     },
     {
-      "name": "Cabin & Engine Air Filters",
-      "description": "Replace the cabin and engine air filters.",
+      "name": "Filtros de aire y habitáculo",
+      "description": "Cambio de filtro de aire de motor y de habitáculo.",
       "priceCents": 7995,
       "estimatedDuration": 30
     },
     {
-      "name": "Full Detail",
-      "description": "Hand wash, clay bar, wax, interior shampoo and leather conditioning.",
+      "name": "Limpieza completa",
+      "description": "Lavado a mano, encerado y limpieza de interior.",
       "priceCents": 24900,
       "estimatedDuration": 180
     }
   ],
   "parts": [
     {
-      "partNumber": "90915-YZZD1",
-      "description": "Toyota oil filter",
+      "partNumber": "FA-001",
+      "description": "Filtro de aceite (ejemplo A)",
       "binLocation": "A1-01",
       "minimumQuantity": 20,
       "costCents": 510,
       "priceCents": 999,
-      "supplier": "Toyota Parts Center",
+      "supplier": "Proveedor de repuestos",
       "quantity": 48
     },
     {
-      "partNumber": "15400-PLM-A02",
-      "description": "Honda oil filter",
+      "partNumber": "FA-002",
+      "description": "Filtro de aceite (ejemplo B)",
       "binLocation": "A1-02",
       "minimumQuantity": 20,
       "costCents": 480,
       "priceCents": 949,
-      "supplier": "Honda Parts Direct",
+      "supplier": "Proveedor de repuestos",
       "quantity": 40
     },
     {
-      "partNumber": "0W20-SYN-5QT",
-      "description": "Full synthetic 0W-20 motor oil, 5 qt",
+      "partNumber": "AC-0W20-4L",
+      "description": "Aceite sintético 0W-20, 4 L",
       "binLocation": "A2-01",
       "minimumQuantity": 24,
       "costCents": 2150,
       "priceCents": 3899,
-      "supplier": "Valvoline",
+      "supplier": "Proveedor de lubricantes",
       "quantity": 60
     },
     {
-      "partNumber": "BP-CER-F1024",
-      "description": "Ceramic front brake pad set",
+      "partNumber": "PF-DEL-01",
+      "description": "Juego de pastillas de freno delanteras",
       "binLocation": "B3-04",
       "minimumQuantity": 6,
       "costCents": 3800,
       "priceCents": 8999,
-      "supplier": "Akebono",
+      "supplier": "Proveedor de repuestos",
       "quantity": 12
     },
     {
-      "partNumber": "CAF-87139-YZZ08",
-      "description": "Cabin air filter",
+      "partNumber": "FH-001",
+      "description": "Filtro de habitáculo",
       "binLocation": "C1-03",
       "minimumQuantity": 10,
       "costCents": 920,
       "priceCents": 2499,
-      "supplier": "Toyota Parts Center",
+      "supplier": "Proveedor de repuestos",
       "quantity": 24
     },
     {
-      "partNumber": "EAF-17220-5PA",
-      "description": "Engine air filter",
+      "partNumber": "FM-001",
+      "description": "Filtro de aire de motor",
       "binLocation": "C1-04",
       "minimumQuantity": 10,
       "costCents": 1150,
       "priceCents": 2899,
-      "supplier": "Honda Parts Direct",
+      "supplier": "Proveedor de repuestos",
       "quantity": 20
     },
     {
-      "partNumber": "BAT-H6-AGM",
-      "description": "H6 AGM 12V battery",
+      "partNumber": "BAT-12V-75",
+      "description": "Batería 12 V 75 Ah",
       "binLocation": "D1-01",
       "minimumQuantity": 4,
       "costCents": 13500,
       "priceCents": 22999,
-      "supplier": "Interstate Batteries",
+      "supplier": "Proveedor de baterías",
       "quantity": 8
     },
     {
-      "partNumber": "WB-22-HYB",
-      "description": "22-inch hybrid wiper blade",
+      "partNumber": "LP-22",
+      "description": "Escobilla limpiaparabrisas 22\"",
       "binLocation": "C2-01",
       "minimumQuantity": 12,
       "costCents": 850,
       "priceCents": 2199,
-      "supplier": "Bosch",
+      "supplier": "Proveedor de repuestos",
       "quantity": 30
     }
   ],
   "financeProducts": [
     {
-      "code": "VSC-60-75",
-      "name": "Vehicle Service Contract, 60 months / 75,000 miles",
+      "code": "GAR-EXT-36",
+      "name": "Garantía extendida, 36 meses",
       "category": "service-contract",
       "retailPriceCents": 249500,
       "costCents": 120000,
       "providerKey": "operator-recorded"
     },
     {
-      "code": "GAP-PLUS",
-      "name": "GAP protection",
+      "code": "SEG-SALDO",
+      "name": "Cobertura de saldo deudor",
       "category": "gap",
       "retailPriceCents": 89500,
       "costCents": 32500,
       "providerKey": "operator-recorded"
     },
     {
-      "code": "PPM-3YR",
-      "name": "Prepaid maintenance, 3 years",
+      "code": "MANT-3A",
+      "name": "Mantenimiento prepago, 3 años",
       "category": "maintenance",
       "retailPriceCents": 69500,
       "costCents": 38000,
       "providerKey": "operator-recorded"
     },
     {
-      "code": "TW-60",
-      "name": "Tire & wheel protection, 60 months",
+      "code": "CUB-LLANTAS",
+      "name": "Protección de cubiertas y llantas",
       "category": "tire-wheel",
       "retailPriceCents": 79900,
       "costCents": 30000,
       "providerKey": "operator-recorded"
     },
     {
-      "code": "APPEAR-5",
-      "name": "Paint, fabric & leather protection, 5 years",
+      "code": "ESTETICA-5",
+      "name": "Protección de pintura y tapizado, 5 años",
       "category": "appearance",
       "retailPriceCents": 59900,
       "costCents": 18000,
@@ -737,31 +737,31 @@
   ],
   "leadRoutingRules": [
     {
-      "name": "Website leads",
+      "name": "Consultas web",
       "source": "website",
       "priority": 10,
       "firstResponseMinutes": 15
     },
     {
-      "name": "Phone leads",
+      "name": "Consultas telefónicas",
       "source": "phone",
       "priority": 20,
       "firstResponseMinutes": 10
     },
     {
-      "name": "Walk-in traffic",
+      "name": "Visitas al salón",
       "source": "walk-in",
       "priority": 30,
       "firstResponseMinutes": 5
     },
     {
-      "name": "Third-party leads",
+      "name": "Portales externos",
       "source": "third-party",
       "priority": 40,
       "firstResponseMinutes": 30
     },
     {
-      "name": "Referrals",
+      "name": "Referidos",
       "source": "referral",
       "priority": 50,
       "firstResponseMinutes": 60
@@ -771,78 +771,78 @@
     {
       "sourceType": "deal",
       "sourceCode": "vehicle-sale",
-      "debitAccount": "1100 Contracts in Transit",
-      "creditAccount": "4000 Vehicle Sales",
+      "debitAccount": "1100 Operaciones a cobrar",
+      "creditAccount": "4000 Venta de vehículos",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "deal",
       "sourceCode": "sales-tax",
-      "debitAccount": "1100 Contracts in Transit",
-      "creditAccount": "2310 Sales Tax Payable",
+      "debitAccount": "1100 Operaciones a cobrar",
+      "creditAccount": "2310 Impuestos a pagar",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "deal",
       "sourceCode": "fees",
-      "debitAccount": "1100 Contracts in Transit",
-      "creditAccount": "4900 Documentation Fees",
+      "debitAccount": "1100 Operaciones a cobrar",
+      "creditAccount": "4900 Gastos de gestoría",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "deal",
       "sourceCode": "finance-products",
-      "debitAccount": "1100 Contracts in Transit",
-      "creditAccount": "4800 F&I Product Income",
+      "debitAccount": "1100 Operaciones a cobrar",
+      "creditAccount": "4800 Ingresos por productos financieros",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "deal",
       "sourceCode": "rebates",
-      "debitAccount": "1250 Factory Receivables",
-      "creditAccount": "1100 Contracts in Transit",
+      "debitAccount": "1250 Créditos con fábrica",
+      "creditAccount": "1100 Operaciones a cobrar",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "deal",
       "sourceCode": "trade-in",
-      "debitAccount": "2400 Used Vehicle Inventory",
-      "creditAccount": "1100 Contracts in Transit",
+      "debitAccount": "2400 Stock de usados",
+      "creditAccount": "1100 Operaciones a cobrar",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "service",
       "sourceCode": "labor",
-      "debitAccount": "1200 Service Receivables",
-      "creditAccount": "4600 Customer Labor Sales",
+      "debitAccount": "1200 Créditos por servicios",
+      "creditAccount": "4600 Mano de obra",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "service",
       "sourceCode": "parts",
-      "debitAccount": "1200 Service Receivables",
-      "creditAccount": "4700 Parts Sales",
+      "debitAccount": "1200 Créditos por servicios",
+      "creditAccount": "4700 Venta de repuestos",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "service",
       "sourceCode": "sales-tax",
-      "debitAccount": "1200 Service Receivables",
-      "creditAccount": "2310 Sales Tax Payable",
+      "debitAccount": "1200 Créditos por servicios",
+      "creditAccount": "2310 Impuestos a pagar",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "parts",
       "sourceCode": "inventory-receipt",
-      "debitAccount": "1400 Parts Inventory",
-      "creditAccount": "2000 Accounts Payable",
+      "debitAccount": "1400 Stock de repuestos",
+      "creditAccount": "2000 Proveedores",
       "providerKey": "operator-recorded"
     },
     {
       "sourceType": "payment",
       "sourceCode": "payment-capture",
-      "debitAccount": "1010 Cash in Bank",
-      "creditAccount": "1200 Service Receivables",
+      "debitAccount": "1010 Banco",
+      "creditAccount": "1200 Créditos por servicios",
       "providerKey": "operator-recorded"
     }
   ],
@@ -868,6 +868,17 @@
       "getPaymentStatusFunction": "stripe",
       "generatePaymentLinkFunction": "stripe",
       "handleWebhookFunction": "stripe"
+    },
+    {
+      "name": "Mercado Pago",
+      "code": "pp_mercadopago",
+      "isInstalled": true,
+      "createPaymentFunction": "mercadopago",
+      "capturePaymentFunction": "mercadopago",
+      "refundPaymentFunction": "mercadopago",
+      "getPaymentStatusFunction": "mercadopago",
+      "generatePaymentLinkFunction": "mercadopago",
+      "handleWebhookFunction": "mercadopago"
     }
   ],
   "staff": [

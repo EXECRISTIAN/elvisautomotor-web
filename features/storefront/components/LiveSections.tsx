@@ -50,9 +50,9 @@ export function HomeUsedRail({ initial, total, currencyCode }: { initial: Vehicl
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
-      <div className="elv-used-rail mt-8" role="list" aria-label="Usados seleccionados">
+      <div className="sb-used-rail mt-8" role="list" aria-label="Usados seleccionados">
         {items.map((vehicle) => (
-          <div key={vehicle.id} role="listitem" className="elv-used-rail-item">
+          <div key={vehicle.id} role="listitem" className="sb-used-rail-item">
             <FeaturedVehicleCard vehicle={vehicle} currencyCode={currencyCode} />
           </div>
         ))}

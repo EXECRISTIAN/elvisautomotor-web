@@ -144,7 +144,7 @@ export function TotemCallSettings({ settings, set, canEdit }: {
           {voiceMode !== 'off' && str('voiceTextMode') === 'ai' && (
             <div className="grid gap-1.5">
               <Label htmlFor="ai-instructions">Indicaciones para la IA (opcional)</Label>
-              <textarea id="ai-instructions" className="min-h-16 rounded-md border bg-background px-3 py-2 text-[14px]" maxLength={600} placeholder="Ej.: Tono cálido. Nombrá siempre a Elvis Automotores. Si es Plan canje, recordá traer la cédula del auto." value={str('voiceAiInstructions')} onChange={(e) => set('voiceAiInstructions', e.target.value)} disabled={!canEdit} />
+              <textarea id="ai-instructions" className="min-h-16 rounded-md border bg-background px-3 py-2 text-[14px]" maxLength={600} placeholder="Ej.: Tono cálido. Nombrá siempre al negocio. Si trae su usado, recordá la cédula del auto." value={str('voiceAiInstructions')} onChange={(e) => set('voiceAiInstructions', e.target.value)} disabled={!canEdit} />
               <p className="text-[12px] text-muted-foreground">Usa el proveedor de IA de Panel → Integraciones → IA. La IA escribe una vez la frase para cada lugar y motivo; mientras no cambie nada, se repite exactamente la misma frase (y el mismo audio).</p>
             </div>
           )}

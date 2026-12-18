@@ -2,7 +2,7 @@
 // con dirección, teléfono, redes y precio. Solo usa datos cargados en el panel: nunca inventa.
 import type { StorefrontBusiness } from './business'
 import type { Vehicle } from './types'
-import { ELVIS_LINKS } from './elvisContent'
+import { site } from '@/features/site'
 import { primaryVehicleImage, vehicleImageUrl } from './images'
 import { fuelLabel, transmissionLabel } from '@/features/lib/vehicleSpecs'
 
@@ -29,7 +29,7 @@ export function dealerJsonLd(business: StorefrontBusiness, baseUrl: string | nul
     url: baseUrl ?? (business.websiteUrl || undefined),
     telephone: phone || undefined,
     email: business.salesEmail || undefined,
-    image: absolute('/images/elvis/salon-frente.jpg', baseUrl),
+    image: absolute(site.images.share, baseUrl),
     address: business.addressLine1
       ? clean({
           '@type': 'PostalAddress',
@@ -39,8 +39,8 @@ export function dealerJsonLd(business: StorefrontBusiness, baseUrl: string | nul
           addressCountry: 'AR',
         })
       : undefined,
-    hasMap: ELVIS_LINKS.maps,
-    sameAs: ELVIS_LINKS.social.map((s) => s.href),
+    hasMap: business.directionsHref || undefined,
+    sameAs: site.social.map((s) => s.href),
     currenciesAccepted: business.currencyCode || undefined,
   })
 }

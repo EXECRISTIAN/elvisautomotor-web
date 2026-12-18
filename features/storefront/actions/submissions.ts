@@ -5,6 +5,7 @@ import { getAuthHeaders } from '../lib/data/cookies'
 import { DEMO_SUBMISSION_MESSAGE, isDemoMode } from '@/features/lib/demoMode'
 import { getGraphQLEndpoint } from '../lib/getBaseUrl'
 import { getServerGraphQLTarget } from '@/features/dashboard/lib/getBaseUrl'
+import { captchaProblem } from '@/features/integrations/captcha/server'
 
 export type StorefrontSubmissionResult<T> =
   | { success: true; data: T }
@@ -30,6 +31,9 @@ async function executeSubmission<T extends SubmissionPayload>(
   input: CommonSubmissionInput & Record<string, unknown>
 ): Promise<StorefrontSubmissionResult<T>> {
   if (isDemoMode()) return { success: false, error: DEMO_SUBMISSION_MESSAGE, code: 'demo-mode' }
+  // Anti-spam (módulo integrations.captcha): solo exige algo si está encendido y configurado.
+  const captcha = await captchaProblem()
+  if (captcha) return { success: false, error: captcha, code: 'captcha' }
   let response: Record<string, T>
   try {
     response = await apiClient.request<Record<string, T>>(
@@ -229,7 +233,7 @@ export async function submitStorefrontService(input: CommonSubmissionInput & {
 
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
-/** Sube una foto de "Véndelo en Elvis" usando el código temporal devuelto al enviar el formulario. */
+/** Sube una foto de "Vende tu auto" usando el código temporal devuelto al enviar el formulario. */
 export async function uploadStorefrontTradeInPhoto(formData: FormData): Promise<StorefrontSubmissionResult<{ count: number }>> {
   if (isDemoMode()) return { success: false, error: DEMO_SUBMISSION_MESSAGE, code: 'demo-mode' }
   const tradeInId = String(formData.get('tradeInId') || '')

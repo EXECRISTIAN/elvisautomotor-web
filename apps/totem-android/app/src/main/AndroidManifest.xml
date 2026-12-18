@@ -21,7 +21,7 @@
         android:networkSecurityConfig="@xml/network_security"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"
-        android:theme="@style/ElvisTheme">
+        android:theme="@style/AppTheme">
 
         <activity
             android:name=".MainActivity"

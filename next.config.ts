@@ -1,23 +1,34 @@
 import type { NextConfig } from 'next';
 import { s3ForcePathStyle } from './features/keystone/lib/s3-storage';
+import { ROUTE_FEATURES, isEnabled } from './features/site';
 
 const s3Hostname = process.env.S3_ENDPOINT ? process.env.S3_ENDPOINT.replace(/^https?:\/\//, '').replace(/:\d+$/, '') : '/';
 
 const nextConfig: NextConfig = {
   // Marca de cada compilación: la app del celular (/movil) se actualiza sola cuando cambia.
-  env: { ELVIS_APP_BUILD: process.env.ELVIS_APP_BUILD || new Date().toISOString().replace(/\D/g, '').slice(0, 14) },
+  // SITE_FEATURES (módulos encendidos/apagados, ver site.config.ts) se fija al compilar para que el
+  // navegador vea lo mismo que el servidor.
+  env: {
+    APP_BUILD: process.env.APP_BUILD || new Date().toISOString().replace(/\D/g, '').slice(0, 14),
+    SITE_FEATURES: process.env.SITE_FEATURES || '',
+  },
   reactCompiler: true,
-  // Foto estática (Tweakmark): nombres de archivo solo en minúsculas.
-  ...(process.env.ELVIS_STATIC === '1' ? { generateBuildId: async () => 'elvis-demo' } : {}),
+  // Exportación estática de demostración (STATIC_EXPORT=1).
+  ...(process.env.STATIC_EXPORT === '1' ? { generateBuildId: async () => 'demo' } : {}),
   serverExternalPackages: ['graphql'],
-  // El sitio es informativo: precios, financiación y tasación se ven en persona en el salón.
+  // Módulos apagados en site.config.ts (o SITE_FEATURES): sus páginas redirigen al inicio
+  // (o al inicio del panel). Las API devuelven 404 desde la propia ruta.
   async redirects() {
-    const fuera = ['/inventory', '/inventory/:path*', '/ofertas', '/precalificador', '/compare', '/financing', '/trade-in', '/test-drive', '/service']
+    const off = ROUTE_FEATURES.filter(([prefix, key]) => !prefix.startsWith('/api/') && !isEnabled(key))
     return [
-      ...fuera.map((source) => ({ source, destination: '/', permanent: false })),
-      { source: '/rey', destination: '/rey/club', permanent: false },
-      { source: '/rey/salon', destination: '/contact', permanent: false },
-      { source: '/tv-app', destination: '/tv-app/index.html', permanent: false },
+      ...off.flatMap(([prefix]) => {
+        const destination = prefix.startsWith('/dashboard') ? '/dashboard' : '/'
+        return [
+          { source: prefix, destination, permanent: false },
+          { source: `${prefix}/:path*`, destination, permanent: false },
+        ]
+      }),
+      ...(isEnabled('apps.tv') ? [{ source: '/tv-app', destination: '/tv-app/index.html', permanent: false }] : []),
     ]
   },
   experimental: {
@@ -31,8 +42,8 @@ const nextConfig: NextConfig = {
   // },
   // Asistente del Smart TV (archivos estáticos en public/tv-app): "/tv-app" o "/tv-app/" abren el index.
   images: {
-    // Foto estática para Tweakmark: imágenes directas, sin /_next/image (no hay servidor).
-    unoptimized: process.env.ELVIS_STATIC === '1',
+    // Exportación estática: imágenes directas, sin /_next/image (no hay servidor).
+    unoptimized: process.env.STATIC_EXPORT === '1',
     remotePatterns: [
       {
         protocol: 'https',

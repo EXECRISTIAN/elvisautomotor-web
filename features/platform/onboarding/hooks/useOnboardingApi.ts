@@ -24,9 +24,9 @@ interface OnboardingApiProps {
 
 function errorMessage(error: any) {
   if (error?.response?.errors?.length) {
-    return error.response.errors.map((item: any) => item.message || 'Unknown error').join('\n')
+    return error.response.errors.map((item: any) => item.message || 'Error desconocido').join('\n')
   }
-  return error?.message || 'Unknown error'
+  return error?.message || 'Error desconocido'
 }
 
 export function useOnboardingApi({
@@ -56,8 +56,8 @@ export function useOnboardingApi({
     try {
       validateDealershipSeed(currentJsonData)
       const setup = await getStoreSetupState()
-      if (!setup.success) throw new Error('Store setup status could not be checked')
-      if (setup.configured && !setup.resumable && !startedRun.current) throw new Error('This store is already set up')
+      if (!setup.success) throw new Error('No se pudo comprobar el estado de la configuración')
+      if (setup.configured && !setup.resumable && !startedRun.current) throw new Error('Este negocio ya está configurado')
       startedRun.current = true
       const client = new GraphQLClient(GRAPHQL_ENDPOINT, { headers: { 'Content-Type': 'application/json' } })
       const data = currentJsonData
@@ -88,24 +88,24 @@ export function useOnboardingApi({
       const atRooftop = (record: any) => ({ ...record, rooftopId })
 
       await runSeedPhases(startOnboarding, [
-        () => createSection('dealership', 'Dealership', 'Creating dealership...', [data.dealership], dealership => ({
+        () => createSection('dealership', 'Dealership', 'Creando el negocio...', [data.dealership], dealership => ({
           ...dealership,
           logoIcon: dealership.logoIcon || DEFAULT_STORE_LOGO_ICON,
           logoColor: normalizeStoreLogoColor(dealership.logoColor || DEFAULT_STORE_LOGO_COLOR),
         })),
-        () => createSection('vehicleMakes', 'Make', 'Creating vehicle makes...', data.vehicleMakes, make => ({ name: make.name })),
-        () => createSection('vehicleModels', 'Model', 'Creating vehicle models...', data.vehicleModels, model => model),
-        () => createSection('vehicles', 'Vehicle', 'Adding vehicle inventory...', data.vehicles, atRooftop),
-        () => createSection('services', 'ServicePackage', 'Creating service packages...', data.services, atRooftop),
-        () => createSection('parts', 'Part', 'Stocking parts...', data.parts, atRooftop),
-        () => createSection('financeProducts', 'FinanceProduct', 'Creating finance products...', data.financeProducts, atRooftop),
-        () => createSection('leadRoutingRules', 'LeadRoutingRule', 'Creating lead routing rules...', data.leadRoutingRules, atRooftop),
-        () => createSection('accountingMappings', 'AccountingMapping', 'Creating accounting mappings...', data.accountingMappings, atRooftop),
-        () => createSection('paymentProviders', 'PaymentProvider', 'Installing payment providers...', data.paymentProviders, provider => provider),
-        () => createSection('staff', 'Role', 'Creating staff roles...', data.staff, role => role),
+        () => createSection('vehicleMakes', 'Make', 'Creando marcas...', data.vehicleMakes, make => ({ name: make.name })),
+        () => createSection('vehicleModels', 'Model', 'Creando modelos...', data.vehicleModels, model => model),
+        () => createSection('vehicles', 'Vehicle', 'Cargando inventario...', data.vehicles, atRooftop),
+        () => createSection('services', 'ServicePackage', 'Creando servicios de taller...', data.services, atRooftop),
+        () => createSection('parts', 'Part', 'Cargando repuestos...', data.parts, atRooftop),
+        () => createSection('financeProducts', 'FinanceProduct', 'Creando productos financieros...', data.financeProducts, atRooftop),
+        () => createSection('leadRoutingRules', 'LeadRoutingRule', 'Creando reglas de asignación...', data.leadRoutingRules, atRooftop),
+        () => createSection('accountingMappings', 'AccountingMapping', 'Creando cuentas contables...', data.accountingMappings, atRooftop),
+        () => createSection('paymentProviders', 'PaymentProvider', 'Instalando medios de pago...', data.paymentProviders, provider => provider),
+        () => createSection('staff', 'Role', 'Creando roles del personal...', data.staff, role => role),
       ], completeOnboarding)
 
-      setProgress('Onboarding complete!')
+      setProgress('¡Configuración lista!')
       setStep('done')
     } catch (error) {
       const message = errorMessage(error)
